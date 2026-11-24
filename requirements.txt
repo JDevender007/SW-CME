@@ -1,0 +1,20 @@
+# Runtime requirements for the ISW-CME v2 pipeline.
+# Versions are the ones actually used for the reported results (audit 2026-11-24).
+numpy==2.5.2
+pandas==2.3.3
+scipy==1.18.0
+scikit-learn==1.9.0
+xgboost==3.3.0
+lightgbm==4.6.0
+matplotlib==3.11.0
+pyarrow==24.0.0
+joblib==1.5.3
+PyYAML==6.0.3
+requests==2.34.2
+shap==0.52.0
+
+# Optional (AIA inspection / degradation correction). Not required for the v2 Tier-1
+# results, which use pre-extracted daily image statistics.
+# sunpy==8.0.1
+# astropy==8.0.2
+# aiapy  (not installed; required only if raw AIA FITS are reprocessed)

@@ -1,0 +1,37 @@
+# Data and heavy artefacts are never versioned.
+data/raw/
+data/processed/
+models/
+results/predictions/
+results/figures/
+archive/
+*.parquet
+*.joblib
+*.pkl
+*.h5
+
+# Keep the small, human-readable evidence
+!results/tables/
+!results/metrics/
+!results/exp_*/
+!docs/CLAIM_LEDGER.md
+!docs/DECISION_LOG.md
+!MODEL_INPUT_FEATURES.csv
+!configs/splits.yaml
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# OS / editors
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
+
+# Logs larger than a few MB
+results/logs/*.err.log

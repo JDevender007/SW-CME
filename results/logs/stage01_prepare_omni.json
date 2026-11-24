@@ -1,0 +1,124 @@
+{
+  "inputs": "E:\\VSSC_Project\\AIA 193 & 211\\data\\processed",
+  "splits": {
+    "train": {
+      "rows": 54905,
+      "cols": 58,
+      "start": "2010-01-02 00:00:00",
+      "end": "2016-12-31 23:00:00",
+      "n_features": 54,
+      "target_nonnull": {
+        "target_speed_1h": 54905,
+        "target_speed_3h": 54905,
+        "target_speed_6h": 54905
+      },
+      "dup_timestamps": 0,
+      "out": "E:\\VSSC_Project\\AIA 193 & 211\\VSSC_SOLAR_WIND_CME_FORECASTING\\data\\processed\\omni_lag_clean_train.parquet"
+    },
+    "val": {
+      "rows": 25003,
+      "cols": 58,
+      "start": "2017-01-01 00:00:00",
+      "end": "2019-12-31 23:00:00",
+      "n_features": null,
+      "target_nonnull": {
+        "target_speed_1h": 25003,
+        "target_speed_3h": 25003,
+        "target_speed_6h": 25003
+      },
+      "dup_timestamps": 0,
+      "out": "E:\\VSSC_Project\\AIA 193 & 211\\VSSC_SOLAR_WIND_CME_FORECASTING\\data\\processed\\omni_lag_clean_val.parquet"
+    },
+    "test": {
+      "rows": 47747,
+      "cols": 58,
+      "start": "2020-01-01 00:00:00",
+      "end": "2026-01-10 17:00:00",
+      "n_features": null,
+      "target_nonnull": {
+        "target_speed_1h": 47747,
+        "target_speed_3h": 47747,
+        "target_speed_6h": 47747
+      },
+      "dup_timestamps": 0,
+      "out": "E:\\VSSC_Project\\AIA 193 & 211\\VSSC_SOLAR_WIND_CME_FORECASTING\\data\\processed\\omni_lag_clean_test.parquet"
+    }
+  },
+  "issues_fixed": [
+    "duplicate CSV header(s) ['proton_temperature_k'] removed on load (MAJ-3)"
+  ],
+  "meta": {
+    "feature_cols": [
+      "flow_speed_kms",
+      "proton_density_cm3",
+      "bz_gsm_nt",
+      "proton_temperature_k",
+      "flow_pressure_npa",
+      "alpha_to_proton_ratio",
+      "sigma_b_mag_nt",
+      "sigma_bx_nt",
+      "sigma_by_nt",
+      "sigma_bz_nt",
+      "plasma_beta",
+      "kp_index",
+      "dst_index_nt",
+      "ap_index_nt",
+      "ae_index_nt",
+      "kp_times_10",
+      "flow_speed_kms_lag_1h",
+      "flow_speed_kms_lag_3h",
+      "flow_speed_kms_lag_6h",
+      "flow_speed_kms_lag_12h",
+      "flow_speed_kms_lag_24h",
+      "proton_density_cm3_lag_1h",
+      "proton_density_cm3_lag_3h",
+      "proton_density_cm3_lag_6h",
+      "proton_density_cm3_lag_12h",
+      "proton_density_cm3_lag_24h",
+      "bz_gsm_nt_lag_1h",
+      "bz_gsm_nt_lag_3h",
+      "bz_gsm_nt_lag_6h",
+      "bz_gsm_nt_lag_12h",
+      "bz_gsm_nt_lag_24h",
+      "flow_speed_kms_rolling_mean_3h",
+      "flow_speed_kms_rolling_std_3h",
+      "flow_speed_kms_rolling_mean_6h",
+      "flow_speed_kms_rolling_std_6h",
+      "flow_speed_kms_rolling_mean_12h",
+      "flow_speed_kms_rolling_std_12h",
+      "flow_speed_kms_rolling_mean_24h",
+      "flow_speed_kms_rolling_std_24h",
+      "proton_density_cm3_rolling_mean_3h",
+      "proton_density_cm3_rolling_std_3h",
+      "proton_density_cm3_rolling_mean_6h",
+      "proton_density_cm3_rolling_std_6h",
+      "proton_density_cm3_rolling_mean_12h",
+      "proton_density_cm3_rolling_std_12h",
+      "proton_density_cm3_rolling_mean_24h",
+      "proton_density_cm3_rolling_std_24h",
+      "hour_of_day",
+      "day_of_week",
+      "is_weekend",
+      "hour_sin",
+      "hour_cos",
+      "dow_sin",
+      "dow_cos"
+    ],
+    "n_features": 54,
+    "target_cols": [
+      "target_speed_1h",
+      "target_speed_3h",
+      "target_speed_6h"
+    ],
+    "seed": 42,
+    "split_years": {
+      "train_end": 2016,
+      "val_end": 2019
+    }
+  },
+  "target_distinctness": {
+    "frac_equal_1h_3h": 0.03555231763955924,
+    "frac_equal_1h_6h": 0.020872415991257626,
+    "note": "must be < 1.0; identical targets would indicate CRIT-1"
+  }
+}

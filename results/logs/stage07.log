@@ -1,0 +1,26 @@
+============================================================
+STAGE 07 — uncertainty + importance
+============================================================
+[conformal] random_forest_1h: coverage=0.855 (nominal 0.90) width=±15.90 km/s
+[conformal] random_forest_3h: coverage=0.865 (nominal 0.90) width=±28.29 km/s
+[conformal] random_forest_6h: coverage=0.866 (nominal 0.90) width=±40.25 km/s
+[conformal] xgboost_1h: coverage=0.855 (nominal 0.90) width=±15.64 km/s
+[conformal] xgboost_3h: coverage=0.862 (nominal 0.90) width=±27.86 km/s
+[conformal] xgboost_6h: coverage=0.861 (nominal 0.90) width=±39.36 km/s
+[conformal] lightgbm_1h: coverage=0.853 (nominal 0.90) width=±15.46 km/s
+[conformal] lightgbm_3h: coverage=0.864 (nominal 0.90) width=±27.75 km/s
+[conformal] lightgbm_6h: coverage=0.863 (nominal 0.90) width=±39.44 km/s
+[conformal] gru_1h: coverage=0.862 (nominal 0.90) width=±24.24 km/s
+[conformal] gru_3h: coverage=0.874 (nominal 0.90) width=±35.36 km/s
+[conformal] gru_6h: coverage=0.869 (nominal 0.90) width=±45.69 km/s
+[conformal] tcn_1h: coverage=0.861 (nominal 0.90) width=±25.48 km/s
+[conformal] tcn_3h: coverage=0.856 (nominal 0.90) width=±36.26 km/s
+[conformal] tcn_6h: coverage=0.852 (nominal 0.90) width=±53.86 km/s
+[conformal] ensemble_1h: coverage=0.857 (nominal 0.90) width=±15.67 km/s
+[conformal] ensemble_3h: coverage=0.863 (nominal 0.90) width=±27.69 km/s
+[conformal] ensemble_6h: coverage=0.864 (nominal 0.90) width=±39.28 km/s
+[conformal] persistence_1h: coverage=0.865 (nominal 0.90) width=±16.00 km/s
+[conformal] persistence_3h: coverage=0.885 (nominal 0.90) width=±31.00 km/s
+[conformal] persistence_6h: coverage=0.894 (nominal 0.90) width=±47.00 km/s
+[importance] A permutation...
+[importance] A shap...

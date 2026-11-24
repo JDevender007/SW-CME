@@ -1,0 +1,8 @@
+============================================================
+STAGE 02b — deep models (GRU, TCN) per horizon
+============================================================
+[deep] framework=pytorch 2.11.0+cu128 device=cuda
+[deep] gru 1h test MAE=12.6837 R2=0.95839 (47.7s)
+[deep] gru 3h test MAE=17.8256 R2=0.92093 (35.8s)
+[deep] gru 6h test MAE=23.8101 R2=0.86522 (52.6s)
+[deep] framework=pytorch 2.11.0+cu128 device=cuda

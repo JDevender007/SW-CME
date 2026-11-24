@@ -1,0 +1,28 @@
+[aia] 11300 files to process with 4 workers
+[aia] 500/11300 ok=500 fail=0 eta=10.0 min
+[aia] 1000/11300 ok=1000 fail=0 eta=8.9 min
+[aia] 1500/11300 ok=1500 fail=0 eta=8.3 min
+[aia] 2000/11300 ok=2000 fail=0 eta=7.8 min
+[aia] 2500/11300 ok=2500 fail=0 eta=7.3 min
+[aia] 3000/11300 ok=3000 fail=0 eta=6.9 min
+[aia] 3500/11300 ok=3500 fail=0 eta=6.5 min
+[aia] 4000/11300 ok=4000 fail=0 eta=6.1 min
+[aia] 4500/11300 ok=4500 fail=0 eta=5.6 min
+[aia] 5000/11300 ok=5000 fail=0 eta=5.2 min
+[aia] 5500/11300 ok=5500 fail=0 eta=4.7 min
+[aia] 6000/11300 ok=6000 fail=0 eta=4.3 min
+[aia] 6500/11300 ok=6500 fail=0 eta=3.9 min
+[aia] 7000/11300 ok=7000 fail=0 eta=3.4 min
+[aia] 7500/11300 ok=7500 fail=0 eta=3.0 min
+[aia] 8000/11300 ok=8000 fail=0 eta=2.6 min
+[aia] 8500/11300 ok=8500 fail=0 eta=2.2 min
+[aia] 9000/11300 ok=9000 fail=0 eta=1.8 min
+[aia] 9500/11300 ok=9500 fail=0 eta=1.4 min
+[aia] 10000/11300 ok=10000 fail=0 eta=1.0 min
+[aia] 10500/11300 ok=10500 fail=0 eta=0.6 min
+[aia] 11000/11300 ok=11000 fail=0 eta=0.2 min
+[aia] done: ok=11300 fail=0 elapsed=8.9 min
+[aia] wrote E:\VSSC_Project\AIA 193 & 211\VSSC_SOLAR_WIND_CME_FORECASTING\data\processed\aia_features_long.parquet shape=(11300, 56)
+[aia] wide features: (5675, 53) -> E:\VSSC_Project\AIA 193 & 211\VSSC_SOLAR_WIND_CME_FORECASTING\data\processed\aia_features.parquet
+[aia] dates covered: 5675 (2010-05-13 .. 2025-12-31)
+STAGE 04 OK

@@ -1,0 +1,18 @@
+============================================================
+OMNI-ONLY RUN: random_forest + xgboost + lstm
+============================================================
+
+--- RF + XGB (scikit-learn / xgboost) ---
+[train] random_forest 1h  test MAE=8.5592 R2=0.97971  (57.1s)
+[train] random_forest 3h  test MAE=15.0592 R2=0.94220  (53.5s)
+[train] random_forest 6h  test MAE=21.6573 R2=0.88624  (53.8s)
+[train] xgboost 1h  test MAE=8.5177 R2=0.97875  (5.3s)
+[train] xgboost 3h  test MAE=14.9027 R2=0.94229  (4.5s)
+[train] xgboost 6h  test MAE=21.3603 R2=0.88786  (4.6s)
+
+--- LSTM (PyTorch) ---
+[deep] framework=pytorch 2.11.0+cu128 device=cuda
+[deep] lstm 1h test MAE=12.7900 R2=0.95840 (105.7s)
+[deep] lstm 3h test MAE=18.1008 R2=0.91939 (90.9s)
+[deep] lstm 6h test MAE=24.4131 R2=0.85824 (102.9s)
+RUN COMPLETE

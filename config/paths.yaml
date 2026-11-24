@@ -1,0 +1,51 @@
+# Central path configuration — single source of truth.
+# Relative paths resolve against the project root (parent of config/).
+# All roots now resolve INSIDE the project folder (combined 2026-11-22); no drive letters in code.
+
+roots:
+  dataset: "data/raw/SDO_AIA_Daily_Dataset"        # SDO/AIA + Omniweb raw corpus (read-only)
+  legacy: "."                               # legacy project root (read-only lag CSVs live in data/processed)
+
+paths:
+  omni_lag_dir: "data/processed"             # under roots.legacy — original omni_*_lag.csv (read-only)
+  omni_source_dir: "raw/Omniweb/processed"   # under roots.dataset
+  aia_193: "raw/SWP_193"                    # under roots.dataset (organized_193 copy absent; SWP_193 is the MD5-identical canonical — audit S-2; fixed 2026-11-22)
+  aia_211: "raw/SWP_211"                    # under roots.dataset (same: organized_211 absent, SWP_211 canonical; fixed 2026-11-22)
+  cme_dir: "data/raw/cme"                    # under project root (copied CDAW inputs)
+  processed: "data/processed"                # under project root (new derived data)
+  models: "models"
+  results: "results"
+  reports: "reports"
+  docs: "docs"
+  logs: "results/logs"
+  metrics: "results/metrics"
+  predictions: "results/predictions"
+  figures: "results/figures"
+  tables: "results/tables"
+
+run:
+  seed: 42
+  horizons: [1, 3, 6]
+  split_years:          # chronological, no shuffle (year boundaries)
+    train_end: 2016     # train = ..2016
+    val_end: 2019       # val   = 2017..2019 ; test = 2020..
+  persistence_level: 0.90   # conformal interval nominal coverage
+  n_jobs: -1
+
+aia:
+  grid: 4                    # 4x4 spatial block means per channel
+  delay:
+    au_km: 149597870.7       # 1 AU
+    min_speed_kms: 50.0      # clamp for tau computation
+    tolerance_days: 7        # max gap accepted by merge_asof
+  extraction_workers: 4
+
+models:
+  random_forest: {n_estimators: 200, random_state: 42, n_jobs: -1}
+  xgboost: {n_estimators: 500, learning_rate: 0.05, max_depth: 6, subsample: 0.8, colsample_bytree: 0.8, random_state: 42, n_jobs: -1, tree_method: hist}
+  lightgbm: {n_estimators: 500, learning_rate: 0.05, num_leaves: 31, random_state: 42, n_jobs: -1, verbosity: -1}
+
+cme:
+  quality_min: 2             # ICME match quality threshold (higher = better)
+  year_start: 2010           # scope aligned with AIA era
+  year_end: 2025

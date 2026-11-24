@@ -1,0 +1,139 @@
+============================================================
+STAGE 01 - load, validate, clean OMNI lag splits
+============================================================
+[stage01] MAJ-3: removed duplicate column(s) ['proton_temperature_k.1']
+[stage01] MAJ-3: removed duplicate column(s) ['proton_temperature_k.1']
+[stage01] MAJ-3: removed duplicate column(s) ['proton_temperature_k.1']
+  train  54905 rows  2010-01-02 00:00:00 -> 2016-12-31 23:00:00
+  val    25003 rows  2017-01-01 00:00:00 -> 2019-12-31 23:00:00
+  test   47747 rows  2020-01-01 00:00:00 -> 2026-01-10 17:00:00
+  features=54  MAJ-3 dups=[]  targets distinct=True
+STAGE 01 OK
+============================================================
+STAGE 02 - tree models per horizon
+============================================================
+[stage01] MAJ-3: removed duplicate column(s) ['proton_temperature_k.1']
+[stage01] MAJ-3: removed duplicate column(s) ['proton_temperature_k.1']
+[stage01] MAJ-3: removed duplicate column(s) ['proton_temperature_k.1']
+  random_forest  1h  test MAE=8.5592 RMSE=13.3841 R2=0.97971  (53.29s)
+  random_forest  3h  test MAE=15.0592 RMSE=22.6006 R2=0.94220  (47.68s)
+  random_forest  6h  test MAE=21.6573 RMSE=31.7454 R2=0.88624  (46.68s)
+  xgboost        1h  test MAE=8.5177 RMSE=13.6950 R2=0.97875  (6.16s)
+  xgboost        3h  test MAE=14.9027 RMSE=22.5831 R2=0.94229  (3.27s)
+  xgboost        6h  test MAE=21.3603 RMSE=31.5190 R2=0.88786  (3.11s)
+  lightgbm       1h  test MAE=8.3972 RMSE=13.3597 R2=0.97978  (5.43s)
+  lightgbm       3h  test MAE=14.7582 RMSE=22.3480 R2=0.94349  (2.31s)
+  lightgbm       6h  test MAE=21.2361 RMSE=31.4194 R2=0.88857  (1.62s)
+STAGE 02 OK
+============================================================
+STAGE 02b - deep models (PyTorch)
+============================================================
+  framework=pytorch 2.11.0+cu128 device=cuda
+[stage01] MAJ-3: removed duplicate column(s) ['proton_temperature_k.1']
+[stage01] MAJ-3: removed duplicate column(s) ['proton_temperature_k.1']
+[stage01] MAJ-3: removed duplicate column(s) ['proton_temperature_k.1']
+  lstm  1h  test MAE=12.7900 RMSE=19.1624 R2=0.95840  epochs=11 (47.4s)
+  lstm  3h  test MAE=18.1008 RMSE=26.6888 R2=0.91939  epochs=11 (44.9s)
+  lstm  6h  test MAE=24.4131 RMSE=35.4382 R2=0.85824  epochs=10 (44.1s)
+  gru   1h  test MAE=12.6837 RMSE=19.1646 R2=0.95839  epochs=11 (39.5s)
+  gru   3h  test MAE=17.8256 RMSE=26.4332 R2=0.92093  epochs=11 (41.9s)
+  gru   6h  test MAE=23.8101 RMSE=34.5548 R2=0.86522  epochs=10 (37.2s)
+  tcn   1h  test MAE=13.0481 RMSE=19.3891 R2=0.95741  epochs=24 (185.8s)
+  tcn   3h  test MAE=19.3121 RMSE=27.4025 R2=0.91502  epochs=19 (143.4s)
+  tcn   6h  test MAE=26.6893 RMSE=36.9781 R2=0.84565  epochs=11 (126.9s)
+STAGE 02b OK
+============================================================
+BASELINE - persistence + ensemble
+============================================================
+[stage01] MAJ-3: removed duplicate column(s) ['proton_temperature_k.1']
+[stage01] MAJ-3: removed duplicate column(s) ['proton_temperature_k.1']
+[stage01] MAJ-3: removed duplicate column(s) ['proton_temperature_k.1']
+  persistence 1h  test MAE=8.4834 R2=0.98124
+  persistence 3h  test MAE=15.3748 R2=0.93984
+  persistence 6h  test MAE=22.6370 R2=0.87278
+  ensemble  1h  test MAE=8.4232  weights={'random_forest': 0.498, 'xgboost': 0.502}  skill=+0.007
+  ensemble  3h  test MAE=14.7940  weights={'random_forest': 0.496, 'xgboost': 0.504}  skill=+0.038
+  ensemble  6h  test MAE=21.2510  weights={'random_forest': 0.494, 'xgboost': 0.506}  skill=+0.061
+BASELINE OK
+============================================================
+STAGE 03 - verification
+============================================================
+[stage01] MAJ-3: removed duplicate column(s) ['proton_temperature_k.1']
+[stage01] MAJ-3: removed duplicate column(s) ['proton_temperature_k.1']
+[stage01] MAJ-3: removed duplicate column(s) ['proton_temperature_k.1']
+  [PASS] recompute ensemble_1h dMAE=0.00e+00
+  [PASS] recompute ensemble_3h dMAE=0.00e+00
+  [PASS] recompute ensemble_6h dMAE=0.00e+00
+  [PASS] recompute gru_1h dMAE=0.00e+00
+  [PASS] recompute gru_3h dMAE=0.00e+00
+  [PASS] recompute gru_6h dMAE=0.00e+00
+  [PASS] recompute lightgbm_1h dMAE=0.00e+00
+  [PASS] recompute lightgbm_3h dMAE=0.00e+00
+  [PASS] recompute lightgbm_6h dMAE=0.00e+00
+  [PASS] recompute lstm_1h dMAE=0.00e+00
+  [PASS] recompute lstm_3h dMAE=0.00e+00
+  [PASS] recompute lstm_6h dMAE=0.00e+00
+  [PASS] recompute persistence_1h dMAE=0.00e+00
+  [PASS] recompute persistence_3h dMAE=0.00e+00
+  [PASS] recompute persistence_6h dMAE=0.00e+00
+  [PASS] recompute random_forest_1h dMAE=0.00e+00
+  [PASS] recompute random_forest_3h dMAE=0.00e+00
+  [PASS] recompute random_forest_6h dMAE=0.00e+00
+  [PASS] recompute tcn_1h dMAE=0.00e+00
+  [PASS] recompute tcn_3h dMAE=0.00e+00
+  [PASS] recompute tcn_6h dMAE=0.00e+00
+  [PASS] recompute xgboost_1h dMAE=0.00e+00
+  [PASS] recompute xgboost_3h dMAE=0.00e+00
+  [PASS] recompute xgboost_6h dMAE=0.00e+00
+  [PASS] recomputed_at_least_15_tags n=24
+  [PASS] crit1_rf_horizons_distinct maes=[8.559182357006723, 15.059195446834357, 21.657317632521416]
+  [PASS] pred_clean ensemble_1h_test.parquet n=47747
+  [PASS] pred_clean ensemble_3h_test.parquet n=47747
+  [PASS] pred_clean ensemble_6h_test.parquet n=47747
+  [PASS] pred_clean gru_1h_test.parquet n=47735
+  [PASS] pred_clean gru_3h_test.parquet n=47723
+  [PASS] pred_clean gru_6h_test.parquet n=47699
+  [PASS] pred_clean lightgbm_1h_test.parquet n=47747
+  [PASS] pred_clean lightgbm_3h_test.parquet n=47747
+  [PASS] pred_clean lightgbm_6h_test.parquet n=47747
+  [PASS] pred_clean lstm_1h_test.parquet n=47735
+  [PASS] pred_clean lstm_3h_test.parquet n=47723
+  [PASS] pred_clean lstm_6h_test.parquet n=47699
+  [PASS] pred_clean persistence_1h_test.parquet n=47747
+  [PASS] pred_clean persistence_3h_test.parquet n=47747
+  [PASS] pred_clean persistence_6h_test.parquet n=47747
+  [PASS] pred_clean random_forest_1h_test.parquet n=47747
+  [PASS] pred_clean random_forest_3h_test.parquet n=47747
+  [PASS] pred_clean random_forest_6h_test.parquet n=47747
+  [PASS] pred_clean tcn_1h_test.parquet n=47735
+  [PASS] pred_clean tcn_3h_test.parquet n=47723
+  [PASS] pred_clean tcn_6h_test.parquet n=47699
+  [PASS] pred_clean xgboost_1h_test.parquet n=47747
+  [PASS] pred_clean xgboost_3h_test.parquet n=47747
+  [PASS] pred_clean xgboost_6h_test.parquet n=47747
+  [PASS] chronological_splits train_end=2016-12-31 23:00:00 test_start=2020-01-01 00:00:00
+  [PASS] persistence_1h_defined MAE=8.483
+  [PASS] persistence_3h_defined MAE=15.375
+  [PASS] persistence_6h_defined MAE=22.637
+VERIFICATION: 54/54 passed
+STAGE 03 OK
+============================================================
+STAGE 07 - conformal uncertainty
+============================================================
+  24 tags  coverage 0.853-0.894 (nominal 0.90)  -> uncertainty_conformal.json
+STAGE 07 OK
+
+========================================================================
+FINAL RESULTS (test set 2020+, MAE / RMSE km/s, R2)
+========================================================================
+model                            1h                 3h                 6h
+random_forest      8.559/ 13.384/ 0.980  15.059/ 22.601/ 0.942  21.657/ 31.745/ 0.886
+xgboost            8.518/ 13.695/ 0.979  14.903/ 22.583/ 0.942  21.360/ 31.519/ 0.888
+lightgbm           8.397/ 13.360/ 0.980  14.758/ 22.348/ 0.943  21.236/ 31.419/ 0.889
+lstm              12.790/ 19.162/ 0.958  18.101/ 26.689/ 0.919  24.413/ 35.438/ 0.858
+gru               12.684/ 19.165/ 0.958  17.826/ 26.433/ 0.921  23.810/ 34.555/ 0.865
+tcn               13.048/ 19.389/ 0.957  19.312/ 27.403/ 0.915  26.689/ 36.978/ 0.846
+ensemble           8.423/ 13.357/ 0.980  14.794/ 22.338/ 0.944  21.251/ 31.300/ 0.889
+persistence        8.483/ 12.867/ 0.981  15.375/ 23.057/ 0.940  22.637/ 33.571/ 0.873
+
+ALL DONE in 916s

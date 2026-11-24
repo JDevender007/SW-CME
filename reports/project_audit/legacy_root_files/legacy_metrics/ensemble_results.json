@@ -1,0 +1,48 @@
+{
+  "ensemble_horizon": {
+    "1h": {
+      "members": [
+        "random_forest",
+        "xgboost"
+      ],
+      "weights": {
+        "random_forest": 0.5433,
+        "xgboost": 0.4567
+      },
+      "ensemble_mae": 4.32295,
+      "rf_mae": 3.9786031661151235,
+      "xgb_mae": 4.732551373310424,
+      "beats_persistence": true
+    },
+    "3h": {
+      "members": [
+        "random_forest",
+        "xgboost"
+      ],
+      "weights": {
+        "random_forest": 0.5433,
+        "xgboost": 0.4567
+      },
+      "ensemble_mae": 4.32295,
+      "rf_mae": 3.978603166115123,
+      "xgb_mae": 4.732551373310424,
+      "beats_persistence": true
+    },
+    "6h": {
+      "members": [
+        "random_forest",
+        "xgboost"
+      ],
+      "weights": {
+        "random_forest": 0.5433,
+        "xgboost": 0.4567
+      },
+      "ensemble_mae": 4.32295,
+      "rf_mae": 3.978603166115123,
+      "xgb_mae": 4.732551373310424,
+      "beats_persistence": true
+    }
+  },
+  "method": "inverse_val_MAE_weighting_RF_XGB",
+  "note": "RF dominates; ensemble weights reflect inverse-MAE but RF alone is best performer"
+}

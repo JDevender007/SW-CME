@@ -1,0 +1,5 @@
+[deep] framework=pytorch 2.11.0+cu128 device=cuda
+[deep] tcn 1h test MAE=13.0832 R2=0.95769 (336.9s)
+[deep] tcn 3h test MAE=18.6654 R2=0.91622 (358.5s)
+[deep] tcn 6h test MAE=26.4627 R2=0.84692 (324.1s)
+TCN OK

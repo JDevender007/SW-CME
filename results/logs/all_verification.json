@@ -1,0 +1,612 @@
+{
+  "n_checks": 121,
+  "n_failed": 0,
+  "failed": [],
+  "checks": [
+    {
+      "name": "recompute B_random_forest_1h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute B_random_forest_3h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute B_random_forest_6h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute B_xgboost_1h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute B_xgboost_3h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute B_xgboost_6h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute C_random_forest_1h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute C_random_forest_3h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute C_random_forest_6h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute C_xgboost_1h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute C_xgboost_3h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute C_xgboost_6h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute cme_random_forest",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute cme_xgboost",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute Cnaive_random_forest_1h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute Cnaive_random_forest_3h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute Cnaive_random_forest_6h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute Cnaive_xgboost_1h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute Cnaive_xgboost_3h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute Cnaive_xgboost_6h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute ensemble_1h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute ensemble_3h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute ensemble_6h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute gru_1h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute gru_3h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute gru_6h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute lightgbm_1h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute lightgbm_3h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute lightgbm_6h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute lstm_1h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute lstm_3h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute lstm_6h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute persistence_1h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute persistence_3h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute persistence_6h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute random_forest_1h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute random_forest_3h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute random_forest_6h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute tcn_1h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute tcn_3h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute tcn_6h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute xgboost_1h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute xgboost_3h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recompute xgboost_6h",
+      "ok": true,
+      "detail": "dMAE=0.00e+00"
+    },
+    {
+      "name": "recomputed_at_least_15_tags",
+      "ok": true,
+      "detail": "n=44"
+    },
+    {
+      "name": "crit1_rf_horizons_distinct",
+      "ok": true,
+      "detail": "maes=[8.559182357006723, 15.059195446834357, 21.657317632521416]"
+    },
+    {
+      "name": "pred_clean abc_common_rf_1h_test.parquet",
+      "ok": true,
+      "detail": "n=46339"
+    },
+    {
+      "name": "pred_clean abc_common_rf_3h_test.parquet",
+      "ok": true,
+      "detail": "n=46339"
+    },
+    {
+      "name": "pred_clean abc_common_rf_6h_test.parquet",
+      "ok": true,
+      "detail": "n=46339"
+    },
+    {
+      "name": "pred_clean B_random_forest_1h_test.parquet",
+      "ok": true,
+      "detail": "n=47057"
+    },
+    {
+      "name": "pred_clean B_random_forest_3h_test.parquet",
+      "ok": true,
+      "detail": "n=47057"
+    },
+    {
+      "name": "pred_clean B_random_forest_6h_test.parquet",
+      "ok": true,
+      "detail": "n=47057"
+    },
+    {
+      "name": "pred_clean B_xgboost_1h_test.parquet",
+      "ok": true,
+      "detail": "n=47057"
+    },
+    {
+      "name": "pred_clean B_xgboost_3h_test.parquet",
+      "ok": true,
+      "detail": "n=47057"
+    },
+    {
+      "name": "pred_clean B_xgboost_6h_test.parquet",
+      "ok": true,
+      "detail": "n=47057"
+    },
+    {
+      "name": "pred_clean C_random_forest_1h_test.parquet",
+      "ok": true,
+      "detail": "n=47057"
+    },
+    {
+      "name": "pred_clean C_random_forest_3h_test.parquet",
+      "ok": true,
+      "detail": "n=47057"
+    },
+    {
+      "name": "pred_clean C_random_forest_6h_test.parquet",
+      "ok": true,
+      "detail": "n=47057"
+    },
+    {
+      "name": "pred_clean C_xgboost_1h_test.parquet",
+      "ok": true,
+      "detail": "n=47057"
+    },
+    {
+      "name": "pred_clean C_xgboost_3h_test.parquet",
+      "ok": true,
+      "detail": "n=47057"
+    },
+    {
+      "name": "pred_clean C_xgboost_6h_test.parquet",
+      "ok": true,
+      "detail": "n=47057"
+    },
+    {
+      "name": "pred_clean cme_random_forest_test.parquet",
+      "ok": true,
+      "detail": "n=21"
+    },
+    {
+      "name": "pred_clean cme_xgboost_test.parquet",
+      "ok": true,
+      "detail": "n=21"
+    },
+    {
+      "name": "pred_clean Cnaive_random_forest_1h_test.parquet",
+      "ok": true,
+      "detail": "n=46996"
+    },
+    {
+      "name": "pred_clean Cnaive_random_forest_3h_test.parquet",
+      "ok": true,
+      "detail": "n=46996"
+    },
+    {
+      "name": "pred_clean Cnaive_random_forest_6h_test.parquet",
+      "ok": true,
+      "detail": "n=46996"
+    },
+    {
+      "name": "pred_clean Cnaive_xgboost_1h_test.parquet",
+      "ok": true,
+      "detail": "n=46996"
+    },
+    {
+      "name": "pred_clean Cnaive_xgboost_3h_test.parquet",
+      "ok": true,
+      "detail": "n=46996"
+    },
+    {
+      "name": "pred_clean Cnaive_xgboost_6h_test.parquet",
+      "ok": true,
+      "detail": "n=46996"
+    },
+    {
+      "name": "pred_clean ensemble_1h_test.parquet",
+      "ok": true,
+      "detail": "n=47747"
+    },
+    {
+      "name": "pred_clean ensemble_3h_test.parquet",
+      "ok": true,
+      "detail": "n=47747"
+    },
+    {
+      "name": "pred_clean ensemble_6h_test.parquet",
+      "ok": true,
+      "detail": "n=47747"
+    },
+    {
+      "name": "pred_clean gru_1h_test.parquet",
+      "ok": true,
+      "detail": "n=47735"
+    },
+    {
+      "name": "pred_clean gru_3h_test.parquet",
+      "ok": true,
+      "detail": "n=47723"
+    },
+    {
+      "name": "pred_clean gru_6h_test.parquet",
+      "ok": true,
+      "detail": "n=47699"
+    },
+    {
+      "name": "pred_clean lightgbm_1h_test.parquet",
+      "ok": true,
+      "detail": "n=47747"
+    },
+    {
+      "name": "pred_clean lightgbm_3h_test.parquet",
+      "ok": true,
+      "detail": "n=47747"
+    },
+    {
+      "name": "pred_clean lightgbm_6h_test.parquet",
+      "ok": true,
+      "detail": "n=47747"
+    },
+    {
+      "name": "pred_clean lstm_1h_test.parquet",
+      "ok": true,
+      "detail": "n=47735"
+    },
+    {
+      "name": "pred_clean lstm_3h_test.parquet",
+      "ok": true,
+      "detail": "n=47723"
+    },
+    {
+      "name": "pred_clean lstm_6h_test.parquet",
+      "ok": true,
+      "detail": "n=47699"
+    },
+    {
+      "name": "pred_clean persistence_1h_test.parquet",
+      "ok": true,
+      "detail": "n=47747"
+    },
+    {
+      "name": "pred_clean persistence_3h_test.parquet",
+      "ok": true,
+      "detail": "n=47747"
+    },
+    {
+      "name": "pred_clean persistence_6h_test.parquet",
+      "ok": true,
+      "detail": "n=47747"
+    },
+    {
+      "name": "pred_clean random_forest_1h_test.parquet",
+      "ok": true,
+      "detail": "n=47747"
+    },
+    {
+      "name": "pred_clean random_forest_3h_test.parquet",
+      "ok": true,
+      "detail": "n=47747"
+    },
+    {
+      "name": "pred_clean random_forest_6h_test.parquet",
+      "ok": true,
+      "detail": "n=47747"
+    },
+    {
+      "name": "pred_clean tcn_1h_test.parquet",
+      "ok": true,
+      "detail": "n=47735"
+    },
+    {
+      "name": "pred_clean tcn_3h_test.parquet",
+      "ok": true,
+      "detail": "n=47723"
+    },
+    {
+      "name": "pred_clean tcn_6h_test.parquet",
+      "ok": true,
+      "detail": "n=47699"
+    },
+    {
+      "name": "pred_clean xgboost_1h_test.parquet",
+      "ok": true,
+      "detail": "n=47747"
+    },
+    {
+      "name": "pred_clean xgboost_3h_test.parquet",
+      "ok": true,
+      "detail": "n=47747"
+    },
+    {
+      "name": "pred_clean xgboost_6h_test.parquet",
+      "ok": true,
+      "detail": "n=47747"
+    },
+    {
+      "name": "chronological_splits",
+      "ok": true,
+      "detail": "train_end=2016-12-31 23:00:00 test_start=2020-01-01 00:00:00"
+    },
+    {
+      "name": "persistence_1h_defined",
+      "ok": true,
+      "detail": "MAE=8.483"
+    },
+    {
+      "name": "persistence_3h_defined",
+      "ok": true,
+      "detail": "MAE=15.375"
+    },
+    {
+      "name": "persistence_6h_defined",
+      "ok": true,
+      "detail": "MAE=22.637"
+    },
+    {
+      "name": "conformal_random_forest_1h",
+      "ok": true,
+      "detail": "coverage=0.855"
+    },
+    {
+      "name": "conformal_random_forest_3h",
+      "ok": true,
+      "detail": "coverage=0.865"
+    },
+    {
+      "name": "conformal_random_forest_6h",
+      "ok": true,
+      "detail": "coverage=0.866"
+    },
+    {
+      "name": "conformal_xgboost_1h",
+      "ok": true,
+      "detail": "coverage=0.855"
+    },
+    {
+      "name": "conformal_xgboost_3h",
+      "ok": true,
+      "detail": "coverage=0.862"
+    },
+    {
+      "name": "conformal_xgboost_6h",
+      "ok": true,
+      "detail": "coverage=0.861"
+    },
+    {
+      "name": "conformal_lightgbm_1h",
+      "ok": true,
+      "detail": "coverage=0.853"
+    },
+    {
+      "name": "conformal_lightgbm_3h",
+      "ok": true,
+      "detail": "coverage=0.864"
+    },
+    {
+      "name": "conformal_lightgbm_6h",
+      "ok": true,
+      "detail": "coverage=0.863"
+    },
+    {
+      "name": "conformal_lstm_1h",
+      "ok": true,
+      "detail": "coverage=0.859"
+    },
+    {
+      "name": "conformal_lstm_3h",
+      "ok": true,
+      "detail": "coverage=0.868"
+    },
+    {
+      "name": "conformal_lstm_6h",
+      "ok": true,
+      "detail": "coverage=0.866"
+    },
+    {
+      "name": "conformal_gru_1h",
+      "ok": true,
+      "detail": "coverage=0.863"
+    },
+    {
+      "name": "conformal_gru_3h",
+      "ok": true,
+      "detail": "coverage=0.871"
+    },
+    {
+      "name": "conformal_gru_6h",
+      "ok": true,
+      "detail": "coverage=0.873"
+    },
+    {
+      "name": "conformal_tcn_1h",
+      "ok": true,
+      "detail": "coverage=0.861"
+    },
+    {
+      "name": "conformal_tcn_3h",
+      "ok": true,
+      "detail": "coverage=0.862"
+    },
+    {
+      "name": "conformal_tcn_6h",
+      "ok": true,
+      "detail": "coverage=0.858"
+    },
+    {
+      "name": "conformal_ensemble_1h",
+      "ok": true,
+      "detail": "coverage=0.857"
+    },
+    {
+      "name": "conformal_ensemble_3h",
+      "ok": true,
+      "detail": "coverage=0.863"
+    },
+    {
+      "name": "conformal_ensemble_6h",
+      "ok": true,
+      "detail": "coverage=0.864"
+    },
+    {
+      "name": "conformal_persistence_1h",
+      "ok": true,
+      "detail": "coverage=0.865"
+    },
+    {
+      "name": "conformal_persistence_3h",
+      "ok": true,
+      "detail": "coverage=0.885"
+    },
+    {
+      "name": "conformal_persistence_6h",
+      "ok": true,
+      "detail": "coverage=0.894"
+    }
+  ]
+}

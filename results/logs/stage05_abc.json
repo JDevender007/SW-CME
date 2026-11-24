@@ -1,0 +1,40 @@
+{
+  "n_b_features": 52,
+  "n_c_features": 106,
+  "comparison": {
+    "note": "identical test rows for A, B, C, Cnaive (timestamps present in both delay-aware and naive C test frames; AIA matched; targets present)",
+    "horizon_1h": {
+      "n_common": 46339,
+      "A_RF_MAE": 8.482577526489568,
+      "B_RF_MAE": 77.31853154569426,
+      "C_RF_MAE": 9.014196033578628,
+      "Cnaive_RF_MAE": 8.967953883338009,
+      "A_RF_R2": 0.980677392281437,
+      "B_RF_R2": -0.13494624112829423,
+      "C_RF_R2": 0.9791416441355906,
+      "Cnaive_RF_R2": 0.9795669195834178
+    },
+    "horizon_3h": {
+      "n_common": 46339,
+      "A_RF_MAE": 14.962037053022291,
+      "B_RF_MAE": 78.18614658029658,
+      "C_RF_MAE": 16.390516843263775,
+      "Cnaive_RF_MAE": 17.0847613241546,
+      "A_RF_R2": 0.9436038836464489,
+      "B_RF_R2": -0.16269161739403715,
+      "C_RF_R2": 0.9373057293880929,
+      "Cnaive_RF_R2": 0.9343949775231118
+    },
+    "horizon_6h": {
+      "n_common": 46339,
+      "A_RF_MAE": 21.524295733615315,
+      "B_RF_MAE": 80.70462650835043,
+      "C_RF_MAE": 25.227684671658867,
+      "Cnaive_RF_MAE": 25.138703360020717,
+      "A_RF_R2": 0.8882160592396788,
+      "B_RF_R2": -0.20780624316188012,
+      "C_RF_R2": 0.8627293605899594,
+      "Cnaive_RF_R2": 0.8656153192287658
+    }
+  }
+}

@@ -1,0 +1,10 @@
+============================================================
+STAGE 02b — deep models (GRU, TCN) per horizon
+============================================================
+[deep] gru 1h test MAE=13.0076 R2=0.95671 (62.9s)
+[deep] gru 3h test MAE=18.3246 R2=0.91713 (96.3s)
+[deep] gru 6h test MAE=24.3147 R2=0.86180 (159.6s)
+[deep] tcn 1h test MAE=13.6419 R2=0.95392 (187.2s)
+[deep] tcn 3h test MAE=19.7087 R2=0.90979 (110.1s)
+[deep] tcn 6h test MAE=29.4264 R2=0.80606 (136.7s)
+STAGE 02b OK

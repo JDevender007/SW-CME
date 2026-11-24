@@ -1,0 +1,54 @@
+{
+  "checks": [
+    {
+      "name": "no_geomagnetic_features",
+      "passed": true
+    },
+    {
+      "name": "no_target_in_features",
+      "passed": true
+    },
+    {
+      "name": "train_before_val",
+      "passed": true
+    },
+    {
+      "name": "val_before_test",
+      "passed": true
+    },
+    {
+      "name": "embargo_train_flow_speed_kms",
+      "passed": true
+    },
+    {
+      "name": "embargo_train_proton_density_cm3",
+      "passed": true
+    },
+    {
+      "name": "embargo_train_b_field_mag_avg_nt",
+      "passed": true
+    },
+    {
+      "name": "embargo_train_bz_gsm_nt",
+      "passed": true
+    },
+    {
+      "name": "embargo_val_flow_speed_kms",
+      "passed": true
+    },
+    {
+      "name": "embargo_val_proton_density_cm3",
+      "passed": true
+    },
+    {
+      "name": "embargo_val_b_field_mag_avg_nt",
+      "passed": true
+    },
+    {
+      "name": "embargo_val_bz_gsm_nt",
+      "passed": true
+    }
+  ],
+  "n_checks": 12,
+  "n_failed": 0
+}

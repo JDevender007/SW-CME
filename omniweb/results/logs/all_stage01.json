@@ -1,0 +1,47 @@
+{
+  "inputs": "E:\\VSSC_Project\\AIA 193 & 211\\VSSC_SOLAR_WIND_CME_FORECASTING\\omniweb\\data\\processed",
+  "splits": {
+    "train": {
+      "rows": 54905,
+      "cols": 58,
+      "start": "2010-01-02 00:00:00",
+      "end": "2016-12-31 23:00:00",
+      "target_nonnull": {
+        "target_speed_1h": 54905,
+        "target_speed_3h": 54905,
+        "target_speed_6h": 54905
+      },
+      "dup_timestamps": 0
+    },
+    "val": {
+      "rows": 25003,
+      "cols": 58,
+      "start": "2017-01-01 00:00:00",
+      "end": "2019-12-31 23:00:00",
+      "target_nonnull": {
+        "target_speed_1h": 25003,
+        "target_speed_3h": 25003,
+        "target_speed_6h": 25003
+      },
+      "dup_timestamps": 0
+    },
+    "test": {
+      "rows": 47747,
+      "cols": 58,
+      "start": "2020-01-01 00:00:00",
+      "end": "2026-01-10 17:00:00",
+      "target_nonnull": {
+        "target_speed_1h": 47747,
+        "target_speed_3h": 47747,
+        "target_speed_6h": 47747
+      },
+      "dup_timestamps": 0
+    }
+  },
+  "issues_fixed": [],
+  "target_distinctness": {
+    "frac_equal_1h_3h": 0.03555231763955924,
+    "frac_equal_1h_6h": 0.020872415991257626
+  },
+  "n_features": 54
+}

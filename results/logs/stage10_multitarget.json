@@ -1,0 +1,94 @@
+{
+  "n_rows_raw": 140496,
+  "n_features": 60,
+  "feature_cols": [
+    "flow_speed_kms",
+    "proton_density_cm3",
+    "b_field_mag_avg_nt",
+    "bz_gsm_nt",
+    "kp_index",
+    "dst_index_nt",
+    "ap_index_nt",
+    "ae_index_nt",
+    "flow_speed_kms_lag_1h",
+    "flow_speed_kms_lag_3h",
+    "flow_speed_kms_lag_6h",
+    "flow_speed_kms_lag_12h",
+    "flow_speed_kms_lag_24h",
+    "flow_speed_kms_lag_48h",
+    "flow_speed_kms_roll_mean_6h",
+    "flow_speed_kms_roll_std_6h",
+    "flow_speed_kms_roll_mean_12h",
+    "flow_speed_kms_roll_std_12h",
+    "flow_speed_kms_roll_mean_24h",
+    "flow_speed_kms_roll_std_24h",
+    "proton_density_cm3_lag_1h",
+    "proton_density_cm3_lag_3h",
+    "proton_density_cm3_lag_6h",
+    "proton_density_cm3_lag_12h",
+    "proton_density_cm3_lag_24h",
+    "proton_density_cm3_lag_48h",
+    "proton_density_cm3_roll_mean_6h",
+    "proton_density_cm3_roll_std_6h",
+    "proton_density_cm3_roll_mean_12h",
+    "proton_density_cm3_roll_std_12h",
+    "proton_density_cm3_roll_mean_24h",
+    "proton_density_cm3_roll_std_24h",
+    "b_field_mag_avg_nt_lag_1h",
+    "b_field_mag_avg_nt_lag_3h",
+    "b_field_mag_avg_nt_lag_6h",
+    "b_field_mag_avg_nt_lag_12h",
+    "b_field_mag_avg_nt_lag_24h",
+    "b_field_mag_avg_nt_lag_48h",
+    "b_field_mag_avg_nt_roll_mean_6h",
+    "b_field_mag_avg_nt_roll_std_6h",
+    "b_field_mag_avg_nt_roll_mean_12h",
+    "b_field_mag_avg_nt_roll_std_12h",
+    "b_field_mag_avg_nt_roll_mean_24h",
+    "b_field_mag_avg_nt_roll_std_24h",
+    "bz_gsm_nt_lag_1h",
+    "bz_gsm_nt_lag_3h",
+    "bz_gsm_nt_lag_6h",
+    "bz_gsm_nt_lag_12h",
+    "bz_gsm_nt_lag_24h",
+    "bz_gsm_nt_lag_48h",
+    "bz_gsm_nt_roll_mean_6h",
+    "bz_gsm_nt_roll_std_6h",
+    "bz_gsm_nt_roll_mean_12h",
+    "bz_gsm_nt_roll_std_12h",
+    "bz_gsm_nt_roll_mean_24h",
+    "bz_gsm_nt_roll_std_24h",
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos"
+  ],
+  "parameters": {
+    "flow_speed_kms": {
+      "label": "Vsw",
+      "unit": "km/s"
+    },
+    "proton_density_cm3": {
+      "label": "Np",
+      "unit": "cm^-3"
+    },
+    "b_field_mag_avg_nt": {
+      "label": "|B|",
+      "unit": "nT"
+    },
+    "bz_gsm_nt": {
+      "label": "Bz",
+      "unit": "nT"
+    }
+  },
+  "split_years": {
+    "train_end": 2016,
+    "val_end": 2019
+  },
+  "split_rows": {
+    "train": 61368,
+    "val": 26280,
+    "test": 52848
+  },
+  "elapsed_seconds": 97.7
+}

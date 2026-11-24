@@ -1,0 +1,41 @@
+{
+  "1h": {
+    "members": [
+      "random_forest",
+      "xgboost"
+    ],
+    "weights": {
+      "random_forest": 0.0,
+      "xgboost": 1.0
+    },
+    "ensemble_mae": NaN,
+    "rf_mae": Infinity,
+    "xgb_mae": 4.732551373310424
+  },
+  "3h": {
+    "members": [
+      "random_forest",
+      "xgboost"
+    ],
+    "weights": {
+      "random_forest": 0.0,
+      "xgboost": 1.0
+    },
+    "ensemble_mae": NaN,
+    "rf_mae": Infinity,
+    "xgb_mae": 4.732551373310424
+  },
+  "6h": {
+    "members": [
+      "random_forest",
+      "xgboost"
+    ],
+    "weights": {
+      "random_forest": 0.0,
+      "xgboost": 1.0
+    },
+    "ensemble_mae": NaN,
+    "rf_mae": Infinity,
+    "xgb_mae": 4.732551373310424
+  }
+}

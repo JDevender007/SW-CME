@@ -1,0 +1,20 @@
+{
+  "1h": {
+    "rmse": 6.6443,
+    "mae": 3.9786,
+    "rmse_mae_ratio": 1.67,
+    "uncertainty_range_km_s": 2.67
+  },
+  "3h": {
+    "rmse": 6.6443,
+    "mae": 3.9786,
+    "rmse_mae_ratio": 1.67,
+    "uncertainty_range_km_s": 2.67
+  },
+  "6h": {
+    "rmse": 6.6443,
+    "mae": 3.9786,
+    "rmse_mae_ratio": 1.67,
+    "uncertainty_range_km_s": 2.67
+  }
+}

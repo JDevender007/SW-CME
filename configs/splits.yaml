@@ -1,0 +1,44 @@
+# Forecast split contract (v2). Chronological, no shuffle, per-horizon embargo.
+# Inherited reference splits from the audited pipeline, with the embargo required by
+# DEC-004 (audit finding D-01: a 1 h gap let 20 targets cross the boundary).
+
+version: 1
+timezone: UTC
+
+splits:
+  train: {start: "2010-01-01", end: "2016-12-31"}
+  val:   {start: "2017-01-01", end: "2019-12-31"}
+  test:  {start: "2020-01-01", end: null}      # null = latest available observation
+
+# Embargo = rows purged from the END of each earlier split so that no target_time
+# can cross into the next split. Must be >= the largest horizon in use.
+embargo:
+  rule: "purge max(horizon_h) rows at every split boundary"
+  rows_by_horizon_h: {1: 1, 3: 3, 6: 6, 12: 12, 24: 24, 48: 48, 72: 72, 96: 96}
+
+horizons:
+  tier1: [1, 3, 6, 12, 24]
+  tier2: [48, 72, 96]
+
+features:
+  # DEC-005: geomagnetic response indices are NOT part of the default feature set.
+  # They may appear only in the explicit ablation named below.
+  default_excludes:
+    - kp_index
+    - kp_times_10
+    - dst_index_nt
+    - ap_index_nt
+    - ae_index_nt
+  geomagnetic_ablation: "exp_geomag_ablation"
+
+cme:
+  # DEC-008 (pending confirmation): primary label set uses documented catalogue
+  # associations only; the geometric fallback is a sensitivity analysis.
+  label_primary: catalog_association
+  label_sensitivity: all_matched
+  occurrence_windows_h: [6, 12, 24]
+
+solar_cycle_note: >
+  Training covers solar cycle 24 decline/minimum (2010-2016); the test period covers
+  the cycle 25 rise (2020-2026). This domain shift is reported as a limitation (D-22)
+  and, if time permits, checked with a second split configuration.

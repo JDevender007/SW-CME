@@ -1,0 +1,220 @@
+{
+  "n_rows": 140496,
+  "start": "2010-01-01 00:00:00+00:00",
+  "end": "2026-01-10 23:00:00+00:00",
+  "duplicate_timestamps": 0,
+  "columns": {
+    "year": {
+      "nan": 0,
+      "min": 2010.0,
+      "max": 2026.0,
+      "p001": 2010.0,
+      "p999": 2026.0,
+      "fill_value_hits": {},
+      "physically_extreme": false
+    },
+    "day_of_year": {
+      "nan": 0,
+      "min": 1.0,
+      "max": 366.0,
+      "p001": 1.0,
+      "p999": 365.0,
+      "fill_value_hits": {},
+      "physically_extreme": false
+    },
+    "hour_utc": {
+      "nan": 0,
+      "min": 0.0,
+      "max": 23.0,
+      "p001": 0.0,
+      "p999": 23.0,
+      "fill_value_hits": {},
+      "physically_extreme": false
+    },
+    "b_field_mag_avg_nt": {
+      "nan": 352,
+      "min": 0.5,
+      "max": 68.9,
+      "p001": 1.1,
+      "p999": 26.0,
+      "fill_value_hits": {},
+      "physically_extreme": false
+    },
+    "bx_gse_nt": {
+      "nan": 352,
+      "min": -40.0,
+      "max": 33.5,
+      "p001": -11.5,
+      "p999": 12.4,
+      "fill_value_hits": {},
+      "physically_extreme": false
+    },
+    "by_gse_nt": {
+      "nan": 378,
+      "min": -34.1,
+      "max": 67.6,
+      "p001": -15.7,
+      "p999": 16.488300000000162,
+      "fill_value_hits": {},
+      "physically_extreme": false
+    },
+    "bz_gsm_nt": {
+      "nan": 378,
+      "min": -42.2,
+      "max": 33.7,
+      "p001": -16.0,
+      "p999": 15.388300000000163,
+      "fill_value_hits": {},
+      "physically_extreme": false
+    },
+    "sigma_b_mag_nt": {
+      "nan": 352,
+      "min": 0.0,
+      "max": 17.0,
+      "p001": 0.0,
+      "p999": 4.3,
+      "fill_value_hits": {},
+      "physically_extreme": false
+    },
+    "sigma_bx_nt": {
+      "nan": 352,
+      "min": 0.0,
+      "max": 20.0,
+      "p001": 0.0,
+      "p999": 6.485700000001816,
+      "fill_value_hits": {},
+      "physically_extreme": false
+    },
+    "sigma_by_nt": {
+      "nan": 352,
+      "min": 0.0,
+      "max": 50.6,
+      "p001": 0.1,
+      "p999": 9.0,
+      "fill_value_hits": {},
+      "physically_extreme": false
+    },
+    "sigma_bz_nt": {
+      "nan": 352,
+      "min": 0.0,
+      "max": 23.3,
+      "p001": 0.1,
+      "p999": 9.585700000001816,
+      "fill_value_hits": {},
+      "physically_extreme": false
+    },
+    "proton_temperature_k": {
+      "nan": 883,
+      "min": 3299.0,
+      "max": 3381460.0,
+      "p001": 6357.06,
+      "p999": 862703.4600000129,
+      "fill_value_hits": {},
+      "physically_extreme": false
+    },
+    "proton_density_cm3": {
+      "nan": 1407,
+      "min": 0.1,
+      "max": 137.2,
+      "p001": 0.3,
+      "p999": 44.29120000000111,
+      "fill_value_hits": {},
+      "physically_extreme": false
+    },
+    "flow_speed_kms": {
+      "nan": 720,
+      "min": 240.0,
+      "max": 1092.0,
+      "p001": 264.0,
+      "p999": 788.0,
+      "fill_value_hits": {},
+      "physically_extreme": false
+    },
+    "alpha_to_proton_ratio": {
+      "nan": 8644,
+      "min": 0.001,
+      "max": 0.583,
+      "p001": 0.002,
+      "p999": 0.152,
+      "fill_value_hits": {},
+      "physically_extreme": false
+    },
+    "flow_pressure_npa": {
+      "nan": 1415,
+      "min": 0.04,
+      "max": 55.89,
+      "p001": 0.13,
+      "p999": 16.825200000000766,
+      "fill_value_hits": {},
+      "physically_extreme": false
+    },
+    "electric_field_y_mvm": {
+      "nan": 815,
+      "min": -18.23,
+      "max": 28.95,
+      "p001": -7.31,
+      "p999": 7.74,
+      "fill_value_hits": {},
+      "physically_extreme": false
+    },
+    "plasma_beta": {
+      "nan": 1545,
+      "min": 0.0,
+      "max": 279.58,
+      "p001": 0.03,
+      "p999": 50.23300000000803,
+      "fill_value_hits": {},
+      "physically_extreme": false
+    },
+    "kp_times_10": {
+      "nan": 0,
+      "min": 0.0,
+      "max": 90.0,
+      "p001": 0.0,
+      "p999": 73.0,
+      "fill_value_hits": {},
+      "physically_extreme": false,
+      "frac_zero": 0.07033652203621456
+    },
+    "dst_index_nt": {
+      "nan": 0,
+      "min": -406.0,
+      "max": 77.0,
+      "p001": -143.0,
+      "p999": 33.0,
+      "fill_value_hits": {},
+      "physically_extreme": false,
+      "frac_zero": 0.030534677143833275
+    },
+    "ap_index_nt": {
+      "nan": 0,
+      "min": 0.0,
+      "max": 400.0,
+      "p001": 0.0,
+      "p999": 154.0,
+      "fill_value_hits": {},
+      "physically_extreme": false,
+      "frac_zero": 0.07033652203621456
+    },
+    "ae_index_nt": {
+      "nan": 0,
+      "min": 3.0,
+      "max": 2338.0,
+      "p001": 8.0,
+      "p999": 1219.0,
+      "fill_value_hits": {},
+      "physically_extreme": false,
+      "frac_zero": 0.0
+    },
+    "kp_index": {
+      "nan": 0,
+      "min": 0.0,
+      "max": 9.0,
+      "p001": 0.0,
+      "p999": 7.3,
+      "fill_value_hits": {},
+      "physically_extreme": false,
+      "frac_zero": 0.07033652203621456
+    }
+  }
+}
