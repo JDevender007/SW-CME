@@ -14,17 +14,20 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+# (order, log label, script). The order is numeric so that --from works; 18.5 is the
+# seed-robustness re-test of the AIA gate and runs between 18 and 19.
 STAGES = [
-    (12, "12_build_dataset_v2.py"),
-    (13, "13_baselines_v2.py"),
-    (14, "14_train_trees_v2.py"),
-    (15, "15_cme_occurrence.py"),
-    (16, "16_cme_parameters.py"),
-    (17, "17_uncertainty_v2.py"),
-    (18, "18_aia_gate.py"),
-    (19, "19_geomag_ablation.py"),
-    (20, "20_figures_v2.py"),
-    (21, "21_reports_v2.py"),
+    (12, "12", "12_build_dataset_v2.py"),
+    (13, "13", "13_baselines_v2.py"),
+    (14, "14", "14_train_trees_v2.py"),
+    (15, "15", "15_cme_occurrence.py"),
+    (16, "16", "16_cme_parameters.py"),
+    (17, "17", "17_uncertainty_v2.py"),
+    (18, "18", "18_aia_gate.py"),
+    (18.5, "18b", "18b_aia_seed_robustness.py"),
+    (19, "19", "19_geomag_ablation.py"),
+    (20, "20", "20_figures_v2.py"),
+    (21, "21", "21_reports_v2.py"),
 ]
 
 
@@ -36,22 +39,22 @@ def main():
 
     log_dir = ROOT / "results" / "logs"
     log_dir.mkdir(parents=True, exist_ok=True)
-    todo = [s for s in STAGES if s[0] >= args.start
-            and (args.only is None or s[0] in args.only)]
+    todo = [s for s in STAGES if int(s[0]) >= args.start
+            and (args.only is None or int(s[0]) in args.only)]
     if not todo:
         print("nothing to do")
         return 0
-    for num, script in todo:
+    for order, label, script in todo:
         t0 = time.time()
-        log = log_dir / f"stage{num}.log"
-        print(f"[run_all] stage {num} -> {log.name}", flush=True)
+        log = log_dir / f"stage{label}.log"
+        print(f"[run_all] stage {label} -> {log.name}", flush=True)
         with open(log, "w", encoding="utf-8") as f:
             proc = subprocess.run([sys.executable, "-u", str(ROOT / "scripts" / script)],
                                   stdout=f, stderr=subprocess.STDOUT, cwd=ROOT)
-        print(f"[run_all] stage {num} exit={proc.returncode} in {time.time() - t0:.1f}s",
+        print(f"[run_all] stage {label} exit={proc.returncode} in {time.time() - t0:.1f}s",
               flush=True)
         if proc.returncode != 0:
-            print(f"[run_all] FAILED at stage {num}; see {log}", flush=True)
+            print(f"[run_all] FAILED at stage {label}; see {log}", flush=True)
             return proc.returncode
     print("[run_all] all stages OK", flush=True)
     return 0
