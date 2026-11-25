@@ -1,48 +1,93 @@
-# Project Overview — Integrated ML Framework for Solar Wind Forecasting and CME Arrival Prediction
+# Project Overview — Integrated ML Framework for Solar Wind Forecasting and CME Tasks
 
 **Project root:** `VSSC_SOLAR_WIND_CME_FORECASTING/`
-**Status:** v1 pipeline complete and audited; **v2 rebuild in progress** (see `docs/CLAIM_LEDGER.md` and `docs/DECISION_LOG.md`). The previously cited `reports/PROJECT_COMPLETION_REPORT.md` does not exist and the reference was removed on 2026-11-24.
-**Replaces:** the legacy prototype (now preserved read-only under `archive/` — `Sample/`, `legacy_models/`, `legacy_results/`, `legacy_reports/`), whose metrics were invalidated by audit (see `reports/project_audit/PROJECT_AUDIT.md`).
+**Status:** **v2 complete.** All results below are regenerated from artefacts on disk by
+`scripts/21_reports_v2.py`; every number has a row in `docs/CLAIM_LEDGER.md` and every design
+choice has an entry in `docs/DECISION_LOG.md`. The previously cited
+`reports/PROJECT_COMPLETION_REPORT.md` does not exist and the reference was removed on
+2026-11-24.
+**Replaces:** the legacy prototype (preserved read-only under `archive/` — `Sample/`,
+`legacy_models/`, `legacy_results/`, `legacy_reports/`), whose metrics were invalidated by
+audit (see `reports/project_audit/PROJECT_AUDIT.md`).
 
-## Objectives
-1. Forecast solar-wind speed at L1 at 1, 3 and 6 hours ahead using in-situ OMNI features (Dataset A).
-2. Forecast the same targets from SDO/AIA coronal images alone (Dataset B, 193 Å + 211 Å daily images).
-3. Fuse both modalities with propagation-delay-aware alignment (Dataset C) and compare A vs B vs C rigorously on identical test rows.
-4. Predict CME arrival (transit time) from eruption-time CDAW catalog features as a **separate** module.
-5. Quantify uncertainty (split-conformal), evaluate extreme events, and provide reproducible artifacts.
+## Objectives (as built in v2)
+
+1. Forecast near-Earth solar wind speed, proton density, field magnitude and Bz at
+   +1/+3/+6/+12/+24 h from L1 in-situ observations.
+2. Test whether SDO/AIA daily imagery adds skill at +24/+48/+72/+96 h, with the
+   propagation delay applied and the solar-cycle component removed.
+3. Provide probabilistic CME-occurrence output at 6/12/24 h windows, scored with PR-AUC and
+   calibration rather than accuracy.
+4. Provide an **attribution baseline** for CME speed/width/position angle, explicitly not an
+   operational nowcast (no coronagraph imagery is held).
+5. Quantify uncertainty (split-conformal), test calibration transfer across the solar cycle,
+   and ablate the excluded geomagnetic indices.
 
 ## Data
+
 | Source | Content | Coverage |
 |---|---|---|
 | NASA OMNIWeb (hourly) | 24 plasma/field/index parameters | 2010-01-01 → 2026-01-10 (140,496 rows) |
 | SDO/AIA via JSOC daily synoptic | 00:00 UTC images, 193 Å & 211 Å, 1024×1024 compressed FITS | 2010-05-13 → 2025-12-31 (11,300 files) |
-| CDAW CME catalog + ICME matches | 42,342 CMEs; 623 matched events with transit times | 1996 → 2026 (project scope 2010–2025) |
+| CDAW CME catalog | 42,342 CMEs, of which 3,762 are halo | 1996 → 2026 (project scope 2010–2025) |
 
-Raw data lives read-only in `data/raw/SDO_AIA_Daily_Dataset/` and `data/raw/cme/` (copied from the validated prior-project pipeline; provenance in `FILE_MOVEMENT_LOG.csv`).
+Raw data lives read-only in `data/raw/` (provenance in `reports/project_audit/FILE_MOVEMENT_LOG.csv`).
 
-## Headline honest findings (recomputed, verified)
-- Solar-wind speed at 1 h ahead is **persistence-dominated**: the best model (LightGBM, test MAE 8.40 km/s) improves on persistence (8.48 km/s) by only ~1 %. At 3 h/6 h, models achieve 3–6 % skill over persistence.
-- The legacy project's claimed "R² = 0.994, MAE = 3.98 km/s" is **irreproducible** from the current data files (metrics artifacts pre-date the data they claim to evaluate; independent retraining with the authors' exact hyperparameters yields MAE 8.50 km/s ≈ persistence). All results in this project supersede the legacy numbers.
-- AIA-image features (Dataset B) and multimodal fusion (Dataset C) are evaluated on identical common test rows with explicit propagation-delay ablation; results and figures show exactly how much (if anything) images add.
-- CME transit-time prediction is a separate model family; its timing errors are never conflated with the v_sw forecast.
+## Headline findings (all verified from artefacts)
+
+- **Solar wind speed at +1 h is persistence-dominated.** The selected model reaches test MAE
+  8.401 km/s against the v2 persistence baseline of 8.617 km/s, i.e. +2.5 % skill with 95 % CI
+  [8.230, 8.566]. Skill grows with horizon to +10.6 % at +24 h. All 20 parameter/horizon tasks
+  beat persistence (minimum +2.4 %).
+- **The pre-v2 claim of R² = 0.994 and MAE = 3.98 km/s is irreproducible.** Independent
+  retraining with the legacy hyperparameters lands at MAE ≈ 8.50 km/s, i.e. persistence. All
+  v1-era numbers (including the v1 persistence MAE of 8.483 km/s) come from a different row
+  population and must never be quoted alongside the v2 values (DEC-019).
+- **Residual targeting is the dominant model form.** Trees fitted on `y(t+h) − y(t)` rather
+  than `y(t+h)` beat the level form at nearly every horizon, because the residual form starts
+  from persistence instead of having to reproduce it (DEC-021).
+- **CME occurrence is not forecastable from L1 state.** Measured ROC-AUC is 0.536–0.560 for the
+  halo label against a chance of 0.5. A CME is launched before any L1 signature exists, so the
+  task is causally ill-posed from in-situ data; it is published as a negative result rather
+  than tuned until the numbers look better (DEC-022).
+- **Daily AIA imagery carries usable signal only after cycle removal.** Absolute AIA
+  statistics degrade the test forecast at all four horizons (largest +30.9 km/s at +48 h)
+  because they act as a solar-cycle index. Cycle-removed AIA significantly improves +72 h
+  (−1.91 km/s) and +96 h (−4.71 km/s) on all three seeds tested, so the gate returns
+  `keep_daily_cadence` and a 6 h download is **not** requested (DEC-009, DEC-023, DEC-025).
+- **Geomagnetic indices add almost nothing.** Adding Kp/Dst/Ap/Ae changes relative MAE by at
+  most 1.4 %, which justifies excluding them by default (DEC-005).
+- **Uncertainty and calibration fail across the cycle boundary, and that is reported.** All 20
+  conformal intervals under-cover the test period; a calibration map fitted on the 2017–2019
+  minimum is actively harmful, while a training-period out-of-fold map recovers most of the
+  loss. Neither failure is patched by widening intervals until they look right (DEC-024,
+  DEC-026).
+- **The 98 % target is met for 1 of 20 regression tasks.** Only Vsw at +1 h reaches R² ≥ 0.98.
+  `reports/TARGET_98_SCORECARD.md` states the gap and its physical cause for every other task;
+  reaching 0.98 on Bz at +24 h would require leakage (DEC-010).
 
 ## Layout
+
 ```
 VSSC_SOLAR_WIND_CME_FORECASTING/
-├── config/paths.yaml      # single source of truth for every path
-├── src/vssc_sw/           # library (data, models, evaluation)
-├── scripts/               # 01..09 stage entry points
-├── tests/                 # pytest (CRIT-1 regression, leakage, physics checks)
-├── data/processed/        # derived tables only (raw data never modified)
-├── models/                # trained artifacts (this project's models)
-├── results/{metrics,predictions,figures,logs}
-├── reports/               # audit + completion report + movement log
-└── docs/                  # 10-documentation set
+├── configs/                # splits.yaml (split contract), paths.yaml
+├── src/vssc_sw/            # canonical package; v2/ holds the validated pipeline
+├── scripts/                # 12..21 v2 stages, plus run_all_v2.py
+├── tests/                  # pytest: leakage, embargo, causality, manifest contracts
+├── data/                   # raw (read-only), processed/v2, manifests
+├── models/v2/              # trained artefacts
+├── results/exp_01..exp_08/ # one directory per experiment
+├── results/figures/v2/     # 12 figures, each PNG + PDF + source CSV
+├── reports/                # RESEARCH_REPORT, PAPER_DRAFT, TARGET_98_SCORECARD, audit
+└── docs/                   # governance, model card, data sources, troubleshooting
 ```
 
 ## Reproduce everything
+
 ```powershell
 cd "E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING"
-python scripts/09_run_all.py          # runs stages 01..08 in order
-python -m pytest tests -q             # regression suite
+python scripts\run_all_v2.py        # stages 12..21 in order
+python -m pytest tests -q          # contract suite (18 tests)
 ```
+
+Individual stages: `python scripts\run_all_v2.py --only 14` or `--from 15`.

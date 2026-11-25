@@ -3,8 +3,9 @@
   "param": "flow_speed_kms",
   "horizon_h": 3,
   "target": "target_flow_speed_kms_3h",
+  "residual_target": false,
   "n_features": 64,
-  "train_seconds": 5.46,
+  "train_seconds": 5.73,
   "n_train": 61356,
   "splits": {
     "train": {

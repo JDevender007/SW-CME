@@ -23,12 +23,19 @@ Append-only. Never overwrite a decision; supersede it with a new row and keep th
 | DEC-017 | 2026-11-24 | CME parameter regression is framed as an **attribution baseline**, not an operational nowcast, because no coronagraph imagery is held | Without LASCO/COR imagery the physically relevant input is absent; the framing prevents overclaiming | Present it as a nowcast | This log |
 | DEC-018 | 2026-11-24 | v2 artefacts live under `results/exp_XX/`, `data/processed/v2/`, `models/v2/`, and are never written over v1 artefacts | Preserves the audited baseline and its 121 verification checks | Overwrite v1 | This log |
 | DEC-019 | 2026-11-24 | v2 persistence MAE (8.617) differs from the v1 value (8.483) because v2 keeps rows with missing drivers | Different row population; the two must never be quoted in the same comparison | Force identical rows | This log |
+| DEC-020 | 2026-11-24 | CME occurrence is reported with two labels: `halo` (halo CMEs only, the Earth-directed candidates) as primary, and `any` (every catalogued CME) as a diagnostic | The `any` label has a base rate of 0.63–0.98 depending on window, so it is base-rate dominated and cannot discriminate; the halo label is 0.12–0.36 and is physically meaningful | Report only `any` | This log |
+| DEC-021 | 2026-11-24 | Tree models are fitted on the residual target `y(t+h) − y(t)` as well as the level, and the better form is chosen on validation | A level-target tree underperforms persistence at +1 h because it cannot represent "stay where you are"; the residual form starts from persistence and only departs from it where the features carry signal | Level target only | `results/exp_03_trees/` |
+| DEC-022 | 2026-11-24 | The CME-occurrence task is recorded as **causally ill-posed from L1 in-situ data alone** | A CME is launched at the Sun before any L1 signature exists; L1 state cannot contain the launch. The measured ROC-AUC of 0.54–0.56 (chance = 0.5) confirms this and is reported as a negative result, not hidden | Present L1→occurrence as a forecast | This log |
+| DEC-023 | 2026-11-24 | The AIA gate is amended to three outcomes (`keep_daily_cadence`, `reject_aia_features`, `no_significant_gain`) and gains a cycle-removed AIA arm | The original two-way rule would have read "AIA significantly worse" as "request a 6 h download", which is backwards. A distribution-shift failure cannot be fixed by sampling the same quantity more often | Two-way keep/request rule | `results/exp_07_aia_gate/` |
+| DEC-024 | 2026-11-24 | Conformal coverage and probability calibration are reported as measured, including the cases where they fail | Both under-cover / mis-calibrate across the cycle boundary. Widening intervals until coverage looks right would be a fit to test; the honest number is the one reported | Report nominal coverage only | `results/exp_06_uncertainty/` |
+| DEC-025 | 2026-11-24 | The AIA headline is re-tested over three seeds before being reported | A single-seed gain of 2–6 % on a 52 k-row test set is small enough that seed noise could produce it; the gate decision must not rest on one fit | Single-seed gate only | `results/exp_07_aia_gate/seed_robustness.csv` |
+| DEC-026 | 2026-11-24 | Probability calibration is fitted a second time on chronological out-of-fold training probabilities, in addition to the validation fit | The validation block (2017–2019) is a deep solar minimum with a halo-CME rate of 0.010–0.038 against 0.118–0.360 in test, so a map learnt there cannot transfer; the training period brackets a maximum and its out-of-fold base rate (0.137–0.419) is closer to test. Reporting only the validation fit would have mislabelled a regime shift as a calibration defect | Validation fit only | `results/exp_06_uncertainty/calibration_occurrence.csv` |
 
-## Corrections queue (documentation defects to fix in Phase 8)
+## Corrections queue (documentation defects and their resolution)
 
-| Item | Defect | Fix |
-|---|---|---|
-| COR-01 | `docs/PROJECT_OVERVIEW.md` says "Status: complete (see `reports/PROJECT_COMPLETION_REPORT.md`)" — that file does not exist | Rewrite the status line after Phase 8 produces verified reports |
-| COR-02 | `docs/MODEL_EVALUATION.md` cites the same missing report | Same |
-| COR-03 | Dataset B/C naming implies distinct datasets | Apply DEC-007 |
-| COR-04 | `alignment.align` uses `.bfill()` before computing τ (audit D-13) | Use `ffill()` only, in Phase 4 |
+| Item | Defect | Fix | Status |
+|---|---|---|---|
+| COR-01 | `docs/PROJECT_OVERVIEW.md` said "Status: complete (see `reports/PROJECT_COMPLETION_REPORT.md`)" — that file does not exist | Rewritten on 2026-11-25 against the verified v2 artefacts | RESOLVED |
+| COR-02 | `docs/MODEL_EVALUATION.md` cites the same missing report | Reference removed; the file now points at `reports/RESEARCH_REPORT.md` and `docs/CLAIM_LEDGER.md` | RESOLVED |
+| COR-03 | Dataset B/C naming implies distinct datasets | Applied DEC-007: B ≡ C because daily AIA at 00:00 UTC subsumes the "aligned" variant | RESOLVED |
+| COR-04 | `alignment.align` uses `.bfill()` before computing τ (audit D-13) | The v2 path (`vssc_sw/v2/aia.py`) now uses `ffill()` then a neutral 400 km/s default. The first OMNI speed is valid (283 km/s at row 0), so the change is numerically null for v2. The legacy helper is retained untouched for `scripts/05_*` and is not on the v2 path | RESOLVED (v2) |

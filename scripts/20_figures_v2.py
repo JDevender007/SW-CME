@@ -20,6 +20,16 @@ from vssc_sw.v2.plots import PALETTE, annotate_n, save  # noqa: E402
 P_LABEL = {p: m["label"] for p, m in PARAMS.items()}
 
 
+def _selected() -> dict:
+    """{(param, horizon): model label} from the validation-selected table."""
+    sel = pd.read_csv(paths()["results"] / "exp_03_trees" / "selected_models.csv")
+    return {(r["param"], int(r["horizon_h"])): r["selected_model"] for _, r in sel.iterrows()}
+
+
+def _sel_pred(pred: Path, sel: dict, param: str, h: int) -> Path:
+    return pred / f"{sel[(param, h)]}_{param}_{h}h_test.parquet"
+
+
 def _load_json(p: Path):
     with open(p, encoding="utf-8") as f:
         return json.load(f)
@@ -51,9 +61,10 @@ def fig_coverage(figdir: Path) -> dict:
 
 
 def fig_forecast_example(figdir: Path, pred: Path) -> dict:
+    sel = _selected()
     frames = {}
     for h in (1, 6, 24):
-        p = pred / f"lightgbm_flow_speed_kms_{h}h_test.parquet"
+        p = _sel_pred(pred, sel, "flow_speed_kms", h)
         if p.exists():
             frames[h] = pd.read_parquet(p)
     if not frames:
@@ -125,10 +136,11 @@ def fig_skill_heatmap(figdir: Path) -> dict:
 
 
 def fig_scatter(figdir: Path, pred: Path) -> dict:
+    sel = _selected()
     fig, axes = plt.subplots(1, 2, figsize=(6.6, 3.0))
     rows = []
     for ax, h in zip(axes, (1, 24)):
-        p = pred / f"lightgbm_flow_speed_kms_{h}h_test.parquet"
+        p = _sel_pred(pred, sel, "flow_speed_kms", h)
         if not p.exists():
             continue
         df = pd.read_parquet(p)
@@ -152,10 +164,11 @@ def fig_scatter(figdir: Path, pred: Path) -> dict:
 
 
 def fig_residuals(figdir: Path, pred: Path) -> dict:
+    sel = _selected()
     fig, ax = plt.subplots(figsize=(5.6, 2.9))
     rows = []
     for i, h in enumerate((1, 6, 24)):
-        p = pred / f"lightgbm_flow_speed_kms_{h}h_test.parquet"
+        p = _sel_pred(pred, sel, "flow_speed_kms", h)
         if not p.exists():
             continue
         df = pd.read_parquet(p)
@@ -177,22 +190,24 @@ def fig_occurrence(figdir: Path) -> dict:
     rows = []
     for ax, w in zip(axes, ("6h", "12h", "24h")):
         for i, m in enumerate(("lightgbm", "logistic")):
-            f = occ_dir / f"occur_{m}_{w}_test.parquet"
+            f = occ_dir / f"occur_halo_{m}_{w}_test.parquet"
             if not f.exists():
                 continue
             df = pd.read_parquet(f)
             prec, rec, _ = precision_recall_curve(df["y_true"], df["y_pred"])
             base = df["y_true"].mean()
             ax.plot(rec, prec, color=PALETTE[i], lw=1.2, label=m)
-            rows.append(pd.DataFrame({"window": w, "model": m, "recall": rec, "precision": prec}))
+            rows.append(pd.DataFrame({"label_kind": "halo", "window": w, "model": m,
+                                      "recall": rec, "precision": prec}))
         ax.axhline(base, color="#888888", ls="--", lw=0.8)
-        ax.set_title(f"window {w}")
+        ax.set_title(f"halo CME, window {w}")
         ax.set_xlabel("Recall")
         ax.set_xlim(0, 1)
         ax.set_ylim(0, 1)
     axes[0].set_ylabel("Precision")
     axes[0].legend(loc="upper right")
-    fig.suptitle("CME occurrence: precision–recall (dashed = climatological base rate)", y=1.02)
+    fig.suptitle("Halo-CME occurrence: precision–recall (dashed = climatological base rate)",
+                 y=1.02)
     fig.tight_layout()
     return save(fig, figdir, "fig07_occurrence_pr", pd.concat(rows, ignore_index=True))
 
@@ -203,7 +218,7 @@ def fig_reliability(figdir: Path) -> dict:
     ax.plot([0, 1], [0, 1], color="#888888", ls="--", lw=0.8)
     rows = []
     for i, w in enumerate(("6h", "12h", "24h")):
-        f = occ_dir / f"occur_lightgbm_{w}_test.parquet"
+        f = occ_dir / f"occur_halo_lightgbm_{w}_test.parquet"
         if not f.exists():
             continue
         df = pd.read_parquet(f)
@@ -213,25 +228,27 @@ def fig_reliability(figdir: Path) -> dict:
         for b in range(10):
             m = idx == b
             if m.sum() >= 20:
-                xs.append(df["y_pred"][m].mean())
-                ys.append(df["y_true"][m].mean())
+                xs.append(float(df["y_pred"][m].mean()))
+                ys.append(float(df["y_true"][m].mean()))
                 rows.append({"window": w, "bin": b, "mean_pred": xs[-1], "observed": ys[-1],
                              "n": int(m.sum())})
         ax.plot(xs, ys, marker="o", ms=3, lw=1.0, color=PALETTE[i], label=f"{w}")
     ax.set_xlabel("Predicted probability")
     ax.set_ylabel("Observed frequency")
     ax.legend()
-    ax.set_title("Reliability of the CME-occurrence probability")
+    ax.set_title("Reliability of the halo-CME occurrence probability")
     return save(fig, figdir, "fig08_reliability", pd.DataFrame(rows))
 
 
 def fig_cme_params(figdir: Path) -> dict:
     d = paths()["results"] / "exp_05_cme_parameters"
+    meta = _load_json(d / "cme_parameters.json")
     fig, axes = plt.subplots(1, 2, figsize=(6.6, 3.0))
     rows = []
     for ax, tgt, label, unit in ((axes[0], "y_speed", "CME linear speed", "km/s"),
                                  (axes[1], "y_width", "CME angular width", "deg")):
-        f = d / f"lightgbm_{tgt}_test.parquet"
+        best = meta["tasks"][tgt]["selected"]
+        f = d / f"{best}_{tgt}_test.parquet"
         if not f.exists():
             continue
         df = pd.read_parquet(f)
@@ -241,10 +258,10 @@ def fig_cme_params(figdir: Path) -> dict:
                max(df["y_true"].max(), df["y_pred"].max())]
         ax.plot(lim, lim, color=PALETTE[1], lw=0.8)
         mae = float(np.mean(np.abs(df["y_true"] - df["y_pred"])))
-        ax.set_title(f"{label}\nMAE {mae:.1f} {unit}   n={len(df)}")
+        ax.set_title(f"{label} ({best})\nMAE {mae:.1f} {unit}   n={len(df)}")
         ax.set_xlabel(f"Observed ({unit})")
         ax.set_ylabel(f"Predicted ({unit})")
-        rows.append(pd.DataFrame({"target": tgt, "y_true": df["y_true"],
+        rows.append(pd.DataFrame({"target": tgt, "model": best, "y_true": df["y_true"],
                                   "y_pred": df["y_pred"]}))
     fig.suptitle("CME parameter regression (pre-event L1 state + previous-day AIA)", y=1.02)
     fig.tight_layout()
@@ -278,11 +295,13 @@ def fig_importance(figdir: Path) -> dict:
     f = paths()["results"] / "exp_06_uncertainty" / "feature_importance_vsw_1h.csv"
     if not f.exists():
         return {}
+    meta = _load_json(paths()["results"] / "exp_06_uncertainty" / "feature_importance_vsw_1h.json")
+    col = "value" if "value" in pd.read_csv(f, nrows=0).columns else "gain"
     df = pd.read_csv(f).head(20).iloc[::-1]
     fig, ax = plt.subplots(figsize=(4.8, 4.4))
-    ax.barh(df["feature"], df["gain"], color=PALETTE[0])
-    ax.set_xlabel("LightGBM gain")
-    ax.set_title("Top predictors, Vsw +1 h")
+    ax.barh(df["feature"], df[col], color=PALETTE[0])
+    ax.set_xlabel(meta.get("importance_type", col))
+    ax.set_title(f"Top predictors, Vsw +1 h ({meta.get('model', 'selected model')})")
     return save(fig, figdir, "fig11_feature_importance", df)
 
 

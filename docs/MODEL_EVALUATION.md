@@ -1,23 +1,116 @@
-# Model Evaluation
+# Model Evaluation — v2
 
-## Metrics
-MAE, RMSE, R², bias on each split; every number in `results/metrics/*.json` is **recomputed by stage 03** from `results/predictions/*.parquet` (tolerance 1e-9). Skill vs persistence = 1 − MAE_model / MAE_persistence on test.
+This document describes how every v2 number is produced and what it is allowed to mean.
+All values live in artefacts under `results/exp_*/` and are summarised in
+`docs/CLAIM_LEDGER.md` Part D and `reports/RESEARCH_REPORT.md`.
 
-## Baselines
-- **Persistence** for v_sw (predict current speed for future speed) — the physically meaningful reference; models are only interesting if they beat it.
-- **Train-median transit** for CMEs.
+## 1. Metrics
 
-## Fair A/B/C comparison
-Datasets B and C only exist on rows with a matched AIA image. Therefore the headline comparison table (`dataset_comparison.json`, `fig05`) evaluates A, B, C and C-naive models on the **exact same test rows** (common support), per horizon. Full-test A metrics are reported separately for completeness.
+| Quantity | Definition | Where |
+|---|---|---|
+| MAE, RMSE, R², bias | computed per split on the released prediction parquets | `results/exp_03_trees/` |
+| 95 % CI on test MAE | paired moving-block bootstrap (block = 24 h) on the test period | `results/exp_03_trees/selected_models.csv` |
+| Skill vs persistence | `1 − MAE_model / MAE_persistence` on the same test rows | `selected_models.csv` |
+| Skill vs best non-learned baseline | same formula against the better of persistence / recurrence / climatology | `selected_models.csv` |
 
-## Uncertainty
-Split-conformal 90 % intervals (validation residuals, finite-sample quantile). Reported: empirical test coverage, mean interval width, RMSE/MAE ratio. Nominal 90 % coverage is checked per model/horizon by stage 03 (accept band 75–99 %).
+R² is used as the "accuracy" proxy for regression because the 98 % instruction is read as
+98 % of test-period variance. Accuracy is never used for the classification tasks.
 
-## Extreme events
-Test rows binned by actual future speed (< 400 / 400–600 / > 600 km/s); MAE per bin per horizon (storm bins matter operationally and get their own figure).
+## 2. Baselines
 
-## CME evaluation
-Transit-time MAE/RMSE/R²/bias vs the median baseline on a chronological test tail; error distribution figure; scope note enforced in artifacts ("separate from v_sw forecasting").
+* **Persistence** — `ŷ(t+h) = y(t)`. The physically meaningful reference for L1 state.
+* **27-day recurrence** — `ŷ(t+h) = y(t+h−27 d)`. Included because rotation-based arguments are
+  common in the literature; it is *worse* than persistence at every horizon here, and that
+  negative result is reported rather than dropped.
+* **Monthly–diurnal climatology** — `ŷ(t+h) = f(month, hour)`. Strongest at long horizons.
+* **Ridge and SVR** — linear / kernel references fitted on the same 64 features.
 
-## Legacy-metric invalidation (why numbers changed)
-The legacy metrics files (e.g. `random_forest_1h_metrics.json`, written 2026-10-30 00:43) **pre-date** the feature CSVs they claim to evaluate (written 2026-10-30 23:22) and the model binaries (23:39). Independent retraining on the current CSVs — including with the legacy authors' exact RF hyperparameters — yields test MAE ≈ 8.50 km/s ≈ persistence (8.48). The legacy headline (MAE 3.98, R² 0.994) is therefore irreproducible and superseded by the figures/metrics in this project. See `reports/RESEARCH_REPORT.md` (v2) and `docs/DECISION_LOG.md`.
+A learned model is only reported as useful if it beats the **best** non-learned baseline at
+that task, not merely persistence.
+
+## 3. Selection protocol
+
+* Model family, target form (level vs residual) and hyperparameters are chosen on the
+  **validation** block only (2017–2019).
+* The test block (2020-01-01 → 2026-01-10) is evaluated once per finalised model.
+* No test row is used to choose a model, a threshold, a calibrator, or an interval width.
+* Two target forms are always fitted: `y(t+h)` and `y(t+h) − y(t)`. The residual form is the
+  better one nearly everywhere because it starts from persistence instead of re-learning it
+  (DEC-021).
+
+## 4. Leakage controls
+
+* Chronological splits declared in `configs/splits.yaml`.
+* `max(horizon)` rows purged at every split boundary, so no target window crosses a boundary
+  (DEC-004).
+* Warnings are raised if any feature is a forward-looking quantity.
+* 12 automated checks pass (`results/exp_01_dataset/leakage_checks_stage12.json`):
+  monotone timestamps, no centred windows, target strictly in the future of every feature,
+  no target column in the feature list, split disjointness, embargo honoured, and so on.
+* Geomagnetic indices (Kp, Dst, Ap, Ae) are excluded from the default feature set because they
+  are measured responses to the solar wind, not drivers (DEC-005). They are allowed only in the
+  documented ablation, which shows they change relative MAE by ≤ 1.4 %.
+
+## 5. Classification: CME occurrence
+
+Imbalanced, so accuracy and PR-AUC alone are not enough.
+
+* Reported: PR-AUC against the climatological base rate, ROC-AUC, Brier score,
+  precision/recall/F1 at a threshold chosen on validation by maximum F1, and the reliability
+  curve.
+* Two labels: **halo** (primary, Earth-directed candidates, base rate 0.12–0.36) and **any**
+  (diagnostic, base rate 0.63–0.95, base-rate dominated).
+* Calibration is measured with expected calibration error (ECE) under two calibrators, neither
+  of which sees a test label: a validation-fit isotonic map and a training-period out-of-fold
+  isotonic map (DEC-026).
+* Interpretation limit: the measured ROC-AUC of 0.54–0.56 (chance 0.5) shows that L1 state
+  does not contain launch information. The task is causally ill-posed from in-situ data and is
+  published as a negative result (DEC-022).
+
+## 6. CME parameters
+
+Speed, width and position angle are regressed from the pre-event L1 state and the previous
+day's AIA disc summary. The result is an **attribution baseline**, not an operational nowcast:
+the coronagraph that actually measures these quantities is not held (`[NOT-AVAILABLE]`).
+Negative test R² is reported as measured (DEC-017).
+
+## 7. Uncertainty
+
+* **Split conformal**, 90 % and 80 % levels, quantile from validation residuals.
+* **Rolling recalibration** — quantile from the first half of the test period, coverage on the
+  second half. This separates slow drift from a wrong method without using future data.
+* Coverage is reported as measured. It is below nominal for all 20 regression tasks because
+  the residual scale changes across the solar-cycle boundary; the intervals are not widened
+  post hoc (DEC-024).
+* Intervals are finite-sample statements, not physical bounds or guarantees.
+
+## 8. Multimodal gate (AIA)
+
+Three arms on identical rows: OMNI-only, OMNI + absolute AIA statistics, OMNI + cycle-removed
+AIA statistics (`x − trailing 27-image median`, shifted by one image).
+
+* AIA is aligned with the propagation delay `τ = 1 AU / v` using a backward as-of join, so only
+  the latest image at or before `t − τ` is used.
+* Significance is a paired moving-block bootstrap of the MAE difference.
+* The headline is re-tested over three LightGBM seeds before it is reported (DEC-025).
+* Decision rule: keep daily cadence if AIA significantly improves ≥ 2 of 4 horizons; reject if
+  it significantly degrades ≥ 2 of 4; otherwise no significant gain (DEC-023).
+
+## 9. What is deliberately not claimed
+
+* No single aggregate score across tasks. Every task is reported separately, because a mean
+  would hide the tasks where skill is zero or negative.
+* No claim that AIA fusion helps in general — only at the cadences and horizons measured.
+* No claim of operational readiness, and no comparison with operational CME arrival forecasts.
+* No claim that an interval is a guarantee.
+
+## 10. Legacy-metric invalidation
+
+The legacy metrics files (e.g. `random_forest_1h_metrics.json`, written 2026-10-30 00:43)
+**pre-date** the feature CSVs they claim to evaluate (2026-10-30 23:22) and the model binaries
+(23:39). Independent retraining on the current CSVs — including with the legacy authors' exact
+RF hyperparameters — yields test MAE ≈ 8.50 km/s ≈ persistence (8.48 km/s on the v1 row set).
+The legacy headline (MAE 3.98, R² 0.994) is therefore irreproducible and superseded.
+
+The v1 persistence MAE (8.483 km/s) and the v2 value (8.617 km/s) come from different row
+populations and must never be quoted in the same comparison (DEC-019).

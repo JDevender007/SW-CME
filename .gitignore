@@ -14,6 +14,13 @@ archive/
 !results/tables/
 !results/metrics/
 !results/exp_*/
+# ...but never the binary payloads inside the experiment folders
+results/exp_*/*.parquet
+results/exp_*/*.joblib
+results/exp_*/*.pkl
+results/exp_*/*.h5
+results/exp_*/**/*.parquet
+results/exp_*/**/*.joblib
 !docs/CLAIM_LEDGER.md
 !docs/DECISION_LOG.md
 !MODEL_INPUT_FEATURES.csv

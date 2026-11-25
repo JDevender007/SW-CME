@@ -60,12 +60,35 @@ def _slice_xy(df: pd.DataFrame, cols: list[str], target: str):
 
 def run_one(name: str, param: str, horizon: int, splits: dict, cols: list[str],
             out_dir: Path, pred_dir: Path, model_dir: Path,
-            svr_max_train: int = 6000, verbose: bool = True) -> dict:
-    """Fit one model on one (parameter, horizon) task and persist everything."""
+            svr_max_train: int = 6000, residual: bool = False,
+            family: str | None = None, verbose: bool = True) -> dict:
+    """Fit one model on one (parameter, horizon) task and persist everything.
+
+    ``residual=True`` fits the *change* ``y(t+h) - y(t)`` instead of the level. The
+    prediction is then ``y(t) + delta_hat``, so the model starts from persistence and
+    only departs from it where the features carry signal. This is the residual-target
+    experiment required by the protocol.
+    """
     target = f"target_{param}_{horizon}h"
     Xtr, ytr, ttr = _slice_xy(splits["train"], cols, target)
     Xva, yva, tva = _slice_xy(splits["val"], cols, target)
     Xte, yte, tte = _slice_xy(splits["test"], cols, target)
+
+    base_tr = splits["train"].loc[Xtr.index, param].to_numpy(dtype=float)
+    base_va = splits["val"].loc[Xva.index, param].to_numpy(dtype=float)
+    base_te = splits["test"].loc[Xte.index, param].to_numpy(dtype=float)
+
+    if residual:
+        # the residual target needs the *current* value, so rows without one are unusable
+        keep = np.isfinite(base_tr)
+        Xtr, ytr, ttr, base_tr = Xtr[keep], ytr[keep], ttr[keep], base_tr[keep]
+        keep = np.isfinite(base_va)
+        Xva, yva, tva, base_va = Xva[keep], yva[keep], tva[keep], base_va[keep]
+        keep = np.isfinite(base_te)
+        Xte, yte, tte, base_te = Xte[keep], yte[keep], tte[keep], base_te[keep]
+        ytr_fit = ytr - base_tr
+    else:
+        ytr_fit = ytr
 
     out_dir.mkdir(parents=True, exist_ok=True)
     pred_dir.mkdir(parents=True, exist_ok=True)
@@ -75,19 +98,24 @@ def run_one(name: str, param: str, horizon: int, splits: dict, cols: list[str],
         rng = np.random.default_rng(SEED)
         idx = np.sort(rng.choice(len(Xtr), svr_max_train, replace=False))
         Xtr, ytr, ttr = Xtr.iloc[idx], ytr[idx], ttr[idx]
+        ytr_fit, base_tr = ytr_fit[idx], base_tr[idx]
 
-    model = make_model(name)
+    model = make_model(family or name)
     t0 = time.time()
-    model.fit(Xtr, ytr)
+    model.fit(Xtr, ytr_fit)
     elapsed = time.time() - t0
 
     res = {"model": name, "param": param, "horizon_h": horizon, "target": target,
+           "residual_target": bool(residual),
            "n_features": int(Xtr.shape[1]), "train_seconds": round(elapsed, 2),
            "n_train": int(len(Xtr)), "splits": {}}
     preds = {}
-    for sname, X, y, ts in (("train", Xtr, ytr, ttr), ("val", Xva, yva, tva),
-                            ("test", Xte, yte, tte)):
+    for sname, X, y, ts, base in (("train", Xtr, ytr, ttr, base_tr),
+                                  ("val", Xva, yva, tva, base_va),
+                                  ("test", Xte, yte, tte, base_te)):
         p = model.predict(X)
+        if residual:
+            p = p + base
         res["splits"][sname] = E.metrics(y, p)
         preds[sname] = pd.DataFrame({"timestamp": pd.to_datetime(ts),
                                      "y_true": y, "y_pred": p})

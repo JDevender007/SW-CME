@@ -35,8 +35,10 @@ PRE_WINDOW_H = 6
 # Occurrence
 # --------------------------------------------------------------------------------------
 
-def load_cme_times(catalog_path) -> pd.Series:
+def load_cme_times(catalog_path, halo_only: bool = False) -> pd.Series:
     cat = pd.read_parquet(catalog_path)
+    if halo_only:
+        cat = cat[cat["is_halo"].astype(bool)]
     t = pd.to_datetime(cat["observation_time"], utc=True)
     return t.sort_values().reset_index(drop=True)
 
@@ -79,9 +81,38 @@ def _fit_occurrence(name: str, Xtr, ytr, Xva, yva, Xte, yte, seed: int = 42):
     return m, m.predict_proba(Xva)[:, 1], m.predict_proba(Xte)[:, 1]
 
 
-def run_occurrence(ds: dict, catalog_path, out_dir, windows=(6, 12, 24)) -> dict:
+def _fit_occurrence_cv(name: str, Xtr, ytr, n_splits: int = 3, seed: int = 42):
+    """Chronological out-of-fold probabilities inside the training period.
+
+    The validation block (2017-2019) is a deep solar minimum, so its event rate is an
+    order of magnitude below the test period's. A calibrator fitted there cannot transfer.
+    These out-of-fold training probabilities come from a period that brackets a solar
+    maximum, so their base rate is representative; no validation or test label is used.
+    """
+    from sklearn.model_selection import TimeSeriesSplit
+    oof = np.full(len(Xtr), np.nan)
+    for tr_idx, te_idx in TimeSeriesSplit(n_splits=n_splits).split(Xtr):
+        if len(np.unique(ytr.iloc[tr_idx])) < 2:
+            continue
+        m, _, _ = _fit_occurrence(name, Xtr.iloc[tr_idx], ytr.iloc[tr_idx],
+                                  Xtr.iloc[te_idx], ytr.iloc[te_idx],
+                                  Xtr.iloc[te_idx], ytr.iloc[te_idx], seed=seed)
+        oof[te_idx] = m.predict_proba(Xtr.iloc[te_idx])[:, 1]
+    return oof
+
+
+def run_occurrence(ds: dict, catalog_path, out_dir, windows=(6, 12, 24),
+                   label_kind: str = "any") -> dict:
+    """``label_kind='any'`` counts every CDAW CME; ``'halo'`` counts only halo CMEs.
+
+    Halo CMEs are the Earth-directed candidates, so the halo label is the physically
+    meaningful task and is reported first. The ``any`` label has a very high base rate
+    (a CME is catalogued somewhere on the limb several times a day) and is kept as a
+    diagnostic that demonstrates why base-rate-dominated tasks cannot be scored with
+    accuracy.
+    """
     omni = load_omni()
-    cme_times = load_cme_times(catalog_path)
+    cme_times = load_cme_times(catalog_path, halo_only=(label_kind == "halo"))
     cols = ds["feature_cols"]
     out = {}
     for w in windows:
@@ -109,7 +140,8 @@ def run_occurrence(ds: dict, catalog_path, out_dir, windows=(6, 12, 24)) -> dict
             # threshold chosen on validation by maximum F1
             from sklearn.metrics import precision_recall_curve
             prec, rec, thr = precision_recall_curve(yva, pva)
-            f1 = np.where((prec + rec) > 0, 2 * prec * rec / (prec + rec), 0)
+            denom = prec + rec
+            f1 = np.divide(2 * prec * rec, denom, out=np.zeros_like(denom), where=denom > 0)
             best = float(thr[np.argmax(f1[:-1])]) if len(thr) else 0.5
             records[mname] = {
                 "val": {"pr_auc": E.pr_auc(yva, pva), "roc_auc": E.roc_auc(yva, pva),
@@ -124,17 +156,36 @@ def run_occurrence(ds: dict, catalog_path, out_dir, windows=(6, 12, 24)) -> dict
             }
             pd.DataFrame({"timestamp": parts["test"]["timestamp_utc"].to_numpy(),
                           "y_true": yte.to_numpy(), "y_pred": pte}
-                         ).to_parquet(out_dir / f"occur_{mname}_{w}h_test.parquet", index=False)
+                         ).to_parquet(out_dir / f"occur_{label_kind}_{mname}_{w}h_test.parquet",
+                                      index=False)
+            pd.DataFrame({"timestamp": parts["val"]["timestamp_utc"].to_numpy(),
+                          "y_true": yva.to_numpy(), "y_pred": pva}
+                         ).to_parquet(out_dir / f"occur_{label_kind}_{mname}_{w}h_val.parquet",
+                                      index=False)
+            oof = _fit_occurrence_cv(mname, Xtr, ytr)
+            keep = np.isfinite(oof)
+            pd.DataFrame({"timestamp": parts["train"]["timestamp_utc"].to_numpy()[keep],
+                          "y_true": ytr.to_numpy()[keep], "y_pred": oof[keep]}
+                         ).to_parquet(out_dir / f"occur_{label_kind}_{mname}_{w}h_oof.parquet",
+                                      index=False)
+            records[mname]["oof"] = {
+                "pr_auc": E.pr_auc(ytr.to_numpy()[keep], oof[keep]),
+                "base_rate": float(ytr.to_numpy()[keep].mean()),
+                "n": int(keep.sum()),
+            }
 
-        # baselines: climatology (train rate) and recent-activity persistence
-        rec_recent = (parts["test"]["flow_speed_kms"].rolling(1).mean() * 0).fillna(0) + base_rate
-        recent_hits = np.zeros(len(parts["test"]))
+        # baseline: climatology (constant train base rate, carries no information)
+        rec_clim = np.full(len(yte), base_rate)
         records["climatology"] = {
-            "test": {"pr_auc": E.pr_auc(yte, rec_recent), "brier": E.brier(yte, rec_recent),
+            "test": {"pr_auc": E.pr_auc(yte, rec_clim), "brier": E.brier(yte, rec_clim),
                      "base_rate": float(yte.mean())}}
-        out[f"{w}h"] = {"base_rate_train": base_rate, "models": records,
-                        "n": {"train": int(len(Xtr)), "val": int(len(Xva)), "test": int(len(Xte))}}
-        print(f"[occurrence {w:2d}h] base_rate={base_rate:.4f}  "
+        out[f"{w}h"] = {"label_kind": label_kind, "base_rate_train": base_rate,
+                        "n_pos_train": int(ytr.sum()),
+                        "models": records,
+                        "n": {"train": int(len(Xtr)), "val": int(len(Xva)),
+                              "test": int(len(Xte))}}
+        print(f"[occurrence {label_kind:4s} {w:2d}h] base_rate={base_rate:.4f} "
+              f"pos_train={int(ytr.sum()):,}  "
               + "  ".join(f"{m}: PR-AUC={r['test']['pr_auc']:.4f} Brier={r['test']['brier']:.4f}"
                           for m, r in records.items() if m != "climatology"), flush=True)
     return out
@@ -177,7 +228,7 @@ def build_cme_parameter_table(root_paths, min_year: int = 2010) -> tuple[pd.Data
     cat = pd.read_parquet(root_paths["cme_dir"] / "cme_catalog.parquet")
     cat["t"] = pd.to_datetime(cat["observation_time"], utc=True)
     cat = cat[cat["t"].dt.year >= min_year].copy()
-    cat = cat.dropna(subset=["linear_speed_kms", "width_deg"])
+    cat = cat.dropna(subset=["linear_speed_kms", "width_deg", "central_pa_deg"])
     cat = cat.sort_values("t").reset_index(drop=True)
     omni = load_omni()
     pre = _pre_event_features(omni, cat["t"])
@@ -259,14 +310,32 @@ def run_parameter_regression(table: pd.DataFrame, cols: list[str], out_dir,
 
 
 def occurrence_table_markdown(occ: dict) -> str:
-    lines = ["| Window | Model | PR-AUC | ROC-AUC | Brier | Base rate | Precision | Recall | F1 |",
-             "|---|---|---|---|---|---|---|---|---|"]
-    for w, d in occ.items():
-        for m, r in d["models"].items():
-            if m == "climatology":
-                continue
-            tt = r["test"]
-            lines.append(f"| {w} | {m} | {tt['pr_auc']:.4f} | {tt['roc_auc']:.4f} | "
-                         f"{tt['brier']:.4f} | {tt['base_rate']:.4f} | {tt['precision']:.4f} | "
-                         f"{tt['recall']:.4f} | {tt['f1']:.4f} |")
+    """``occ`` is ``{label_kind: {window: {...}}}`` (halo first, then any)."""
+    lines = ["| Label | Window | Model | PR-AUC | ROC-AUC | Brier | Base rate | "
+             "Precision | Recall | F1 |",
+             "|---|---|---|---|---|---|---|---|---|---|"]
+    for kind, per_window in occ.items():
+        for w, d in per_window.items():
+            for m, r in d["models"].items():
+                tt = r["test"]
+                if m == "climatology":
+                    lines.append(f"| {kind} | {w} | climatology (no skill) | "
+                                 f"{tt['pr_auc']:.4f} | n/a | {tt['brier']:.4f} | "
+                                 f"{tt['base_rate']:.4f} | n/a | n/a | n/a |")
+                    continue
+                lines.append(f"| {kind} | {w} | {m} | {tt['pr_auc']:.4f} | "
+                             f"{tt['roc_auc']:.4f} | {tt['brier']:.4f} | "
+                             f"{tt['base_rate']:.4f} | {tt['precision']:.4f} | "
+                             f"{tt['recall']:.4f} | {tt['f1']:.4f} |")
+    lines += ["",
+              "A climatological forecast (constant train base rate) has PR-AUC equal to the "
+              "base rate by definition; any model at or below that line carries no usable "
+              "signal. The F1-maximising threshold degenerates to \"predict positive "
+              "everywhere\" when the base rate is very high, which is exactly why accuracy "
+              "is not used here.",
+              "",
+              "`halo` counts only halo CMEs (the Earth-directed candidates, ~12% of the "
+              "catalogue). `any` counts every catalogued CME and is a diagnostic: with "
+              "several CMEs detected per day the label is dominated by the base rate and "
+              "cannot be forecast from L1 state."]
     return "\n".join(lines)

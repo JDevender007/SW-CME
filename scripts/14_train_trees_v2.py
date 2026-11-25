@@ -19,7 +19,15 @@ from vssc_sw.v2 import eval as E  # noqa: E402
 from vssc_sw.v2.dataset import HORIZONS_T1, PARAMS, build_all  # noqa: E402
 from vssc_sw.v2.models import run_one  # noqa: E402
 
-MODELS = ("lightgbm", "xgboost", "random_forest")
+MODELS = ("lightgbm", "xgboost", "random_forest",
+          "lightgbm_res", "xgboost_res", "random_forest_res")
+
+
+def family_of(name: str) -> tuple[str, bool]:
+    """Map a candidate label to (model factory, residual-target flag)."""
+    if name.endswith("_res"):
+        return name[: -len("_res")], True
+    return name, False
 
 
 def main():
@@ -39,9 +47,11 @@ def main():
 
     results = {}
     for m in MODELS:
+        fam, is_res = family_of(m)
         for p in PARAMS:
             for h in HORIZONS_T1:
-                r = run_one(m, p, h, splits, cols, exp / "per_model", pred, mdl)
+                r = run_one(m, p, h, splits, cols, exp / "per_model", pred, mdl,
+                            residual=is_res, family=fam)
                 results[f"{m}_{p}_{h}h"] = r
 
     # validation-based selection

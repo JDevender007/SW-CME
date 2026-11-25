@@ -1,0 +1,52 @@
+# ISW-CME Forecasting System v2
+
+Leakage-controlled research pipeline for near-Earth solar wind forecasting and CME task modelling. Research code only — no website, dashboard, API or app.
+
+## Headline (test period, validation-selected models)
+
+* Vsw +1 h: MAE **8.401 km/s**, R² 0.9825, +2.5% vs persistence, 95% CI [8.230, 8.566].
+* Horizons: 1, 3, 6, 12, 24 h for four parameters (Vsw, Np, |B|, Bz); all 20 tasks beat persistence.
+* CME occurrence: PR-AUC and calibration, not accuracy. ROC-AUC 0.54–0.56 shows the task is not forecastable from L1 state and is published as a negative result.
+* AIA gate: `keep_daily_cadence`; 6 h download not requested.
+* The 98 % target is met for 1 of 20 tasks (Vsw +1 h); see `reports/TARGET_98_SCORECARD.md` for the gap and its physical cause everywhere else.
+
+## Read next
+
+* `reports/RESEARCH_REPORT.md` — full results with CIs.
+* `reports/PAPER_DRAFT.md` — paper-shaped write-up.
+* `reports/TARGET_98_SCORECARD.md` — the 98 % question, task by task.
+* `docs/CLAIM_LEDGER.md` — one row per claim; nothing may be quoted without one.
+* `docs/MODEL_CARD.md` — intended use and known limitations.
+
+## Reproduce
+
+```bash
+python scripts/run_all_v2.py
+```
+
+Each stage writes its own log to `results/logs/` and its artefacts to `results/exp_XX/`. Stages are independent and can be re-run individually.
+
+## Layout
+
+```
+configs/splits.yaml        split contract, embargo rule, horizon list
+src/vssc_sw/v2/            dataset, models, baselines, CME tasks, evaluation
+scripts/12..21_*.py        dataset → baselines → trees → CME → uncertainty → figures → reports
+docs/CLAIM_LEDGER.md       one row per claim
+docs/DECISION_LOG.md       append-only decisions (DEC-001 … DEC-026)
+data/manifests/            dataset hashes and row counts
+results/figures/v2/        12 figures, each PNG + PDF + source CSV
+```
+
+## Governance
+
+* A claim without a row in `docs/CLAIM_LEDGER.md` must not appear in any report.
+* Decisions are append-only in `docs/DECISION_LOG.md`.
+* Geomagnetic indices are excluded by default (DEC-005); ablation only.
+* Model selection uses validation only (DEC-006).
+* Accuracy is never the headline for imbalanced classification (DEC-010).
+* Negative results are reported, not tuned away (DEC-022, DEC-024).
+
+## Environment
+
+Uses the shared Python 3.13 environment; no project `.venv`. See `requirements.txt`.

@@ -1,0 +1,74 @@
+[
+  {
+    "name": "fig01_dataset_coverage",
+    "png": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig01_dataset_coverage.png",
+    "pdf": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig01_dataset_coverage.pdf",
+    "data": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig01_dataset_coverage_data.csv"
+  },
+  {
+    "name": "fig02_forecast_example",
+    "png": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig02_forecast_example.png",
+    "pdf": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig02_forecast_example.pdf",
+    "data": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig02_forecast_example_data.csv"
+  },
+  {
+    "name": "fig03_mae_vs_horizon",
+    "png": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig03_mae_vs_horizon.png",
+    "pdf": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig03_mae_vs_horizon.pdf",
+    "data": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig03_mae_vs_horizon_data.csv"
+  },
+  {
+    "name": "fig04_skill_vs_persistence",
+    "png": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig04_skill_vs_persistence.png",
+    "pdf": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig04_skill_vs_persistence.pdf",
+    "data": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig04_skill_vs_persistence_data.csv"
+  },
+  {
+    "name": "fig05_scatter_vsw",
+    "png": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig05_scatter_vsw.png",
+    "pdf": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig05_scatter_vsw.pdf",
+    "data": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig05_scatter_vsw_data.csv"
+  },
+  {
+    "name": "fig06_residuals_vsw",
+    "png": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig06_residuals_vsw.png",
+    "pdf": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig06_residuals_vsw.pdf",
+    "data": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig06_residuals_vsw_data.csv"
+  },
+  {
+    "name": "fig07_occurrence_pr",
+    "png": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig07_occurrence_pr.png",
+    "pdf": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig07_occurrence_pr.pdf",
+    "data": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig07_occurrence_pr_data.csv"
+  },
+  {
+    "name": "fig08_reliability",
+    "png": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig08_reliability.png",
+    "pdf": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig08_reliability.pdf",
+    "data": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig08_reliability_data.csv"
+  },
+  {
+    "name": "fig09_cme_parameters",
+    "png": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig09_cme_parameters.png",
+    "pdf": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig09_cme_parameters.pdf",
+    "data": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig09_cme_parameters_data.csv"
+  },
+  {
+    "name": "fig10_conformal_coverage",
+    "png": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig10_conformal_coverage.png",
+    "pdf": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig10_conformal_coverage.pdf",
+    "data": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig10_conformal_coverage_data.csv"
+  },
+  {
+    "name": "fig11_feature_importance",
+    "png": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig11_feature_importance.png",
+    "pdf": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig11_feature_importance.pdf",
+    "data": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig11_feature_importance_data.csv"
+  },
+  {
+    "name": "fig12_solar_cycle",
+    "png": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig12_solar_cycle.png",
+    "pdf": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig12_solar_cycle.pdf",
+    "data": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\results\\figures\\v2\\fig12_solar_cycle_data.csv"
+  }
+]

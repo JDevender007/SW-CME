@@ -15,16 +15,27 @@ AU_KM = 149597870.7
 TOLERANCE_DAYS = 7
 
 
+def _to_utc(s):
+    s = pd.to_datetime(s)
+    return s.dt.tz_localize("UTC") if s.dt.tz is None else s.dt.tz_convert("UTC")
+
+
 def align_aia(omni: pd.DataFrame, aia: pd.DataFrame,
               speed_col: str = "flow_speed_kms", min_speed: float = 50.0) -> pd.DataFrame:
     aia = aia.copy()
-    aia["date"] = pd.to_datetime(aia["date"]).dt.tz_localize(None).dt.normalize()
+    aia["date"] = _to_utc(aia["date"])
     aia = aia.sort_values("date").drop_duplicates("date")
     aia_cols = [c for c in aia.columns if c.startswith(("c193_", "c211_"))]
 
+    ts = pd.to_datetime(omni["timestamp_utc"])
+    if ts.dt.tz is None:
+        ts = ts.dt.tz_localize("UTC")
     left = pd.DataFrame({
-        "timestamp_utc": pd.to_datetime(omni["timestamp_utc"]).dt.tz_localize(None),
-        "v": np.maximum(omni[speed_col].astype(float).ffill().to_numpy(), min_speed),
+        "timestamp_utc": ts,
+        # Causal only: forward-fill, then a neutral default. No backward fill, because that
+        # would borrow a future speed measurement to compute the propagation delay.
+        "v": np.maximum(omni[speed_col].astype(float).ffill()
+                        .fillna(400.0).to_numpy(), min_speed),
     })
     tau = pd.to_timedelta(AU_KM / left["v"].to_numpy() / 86400.0, unit="D")
     left["img_date"] = left["timestamp_utc"] - tau
@@ -34,6 +45,26 @@ def align_aia(omni: pd.DataFrame, aia: pd.DataFrame,
                            tolerance=pd.Timedelta(days=TOLERANCE_DAYS))
     merged["has_image"] = merged["date"].notna()
     return merged[["timestamp_utc", "has_image"] + aia_cols].reset_index(drop=True)
+
+
+def add_relative_features(aia: pd.DataFrame, window_days: int = 27) -> pd.DataFrame:
+    """Add cycle-removed AIA features: ``x - median(x over the previous 27 images)``.
+
+    The absolute brightness of the solar disc tracks the solar cycle, so an absolute AIA
+    feature is a cycle index that the model can use as a time proxy and then extrapolate
+    badly outside the training cycle. The relative form keeps only the departure from the
+    recent disc state, which is what a forecast of the next few days could plausibly use.
+    The rolling median is shifted by one image, so no current or future image is used.
+    """
+    out = aia.copy()
+    out["date"] = _to_utc(out["date"])
+    out = out.sort_values("date").reset_index(drop=True)
+    cols = [c for c in out.columns if c.startswith(("c193_", "c211_"))]
+    for c in cols:
+        s = out[c].astype(float)
+        ref = s.shift(1).rolling(window_days, min_periods=5).median()
+        out[f"{c}_rel"] = s - ref
+    return out
 
 
 def paired_block_delta(y, p_a, p_b, block: int = 24, n_boot: int = 500, seed: int = 42):

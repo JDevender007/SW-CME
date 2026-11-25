@@ -33,6 +33,26 @@ def conformal_report(val_true, val_pred, test_true, test_pred, alphas=(0.10, 0.2
     return out
 
 
+def conformal_report_rolling(test_true, test_pred, alphas=(0.10, 0.20)) -> dict:
+    """Adaptive variant: quantile from the first half of the test period, coverage on the
+    second half. No future data is used for the evaluated half, so this measures how much
+    of a coverage miss is slow drift rather than a wrong method."""
+    y = np.asarray(test_true, dtype=float)
+    p = np.asarray(test_pred, dtype=float)
+    n = y.size
+    cut = n // 2
+    out = {}
+    for a in alphas:
+        q = conformal_quantile(y[:cut] - p[:cut], a)
+        lo, hi = p[cut:] - q, p[cut:] + q
+        cov = float(np.mean((y[cut:] >= lo) & (y[cut:] <= hi)))
+        out[f"{int((1 - a) * 100)}pct"] = {
+            "nominal": float(1 - a), "q": q, "coverage_second_half": cov,
+            "mean_width": float(np.mean(hi - lo)), "n_eval": int(n - cut),
+        }
+    return out
+
+
 def calibrate_isotonic(val_p, val_y, test_p):
     from sklearn.isotonic import IsotonicRegression
     iso = IsotonicRegression(out_of_bounds="clip", y_min=0.0, y_max=1.0)

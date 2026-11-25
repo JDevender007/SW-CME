@@ -22,7 +22,9 @@ def main():
     print("=" * 70, flush=True)
 
     ds = build_all(horizons=[1, 24], save=False, verbose=False)
-    occ = run_occurrence(ds, P["cme_dir"] / "cme_catalog.parquet", exp, windows=(6, 12, 24))
+    cat = P["cme_dir"] / "cme_catalog.parquet"
+    occ = {kind: run_occurrence(ds, cat, exp, windows=(6, 12, 24), label_kind=kind)
+           for kind in ("halo", "any")}
 
     with open(exp / "occurrence.json", "w", encoding="utf-8") as f:
         json.dump(occ, f, indent=2, default=float)
