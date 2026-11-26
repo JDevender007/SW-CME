@@ -117,6 +117,32 @@ def block_bootstrap_ci_generic(y, p, fn, block: int = 24, n_boot: int = 400,
     return (float(np.percentile(finite, 2.5)), float(np.percentile(finite, 97.5)))
 
 
+def block_bootstrap_ci_series(v, fn, block: int = 24, n_boot: int = 400,
+                              seed: int = 42) -> tuple[float, float]:
+    """Moving-block bootstrap CI for a statistic of a single series.
+
+    Used for paired differences such as ``|e_arm| - |e_full|``, where the bootstrap has to
+    resample the *pair* (one index series), not two independent arrays.
+    """
+    v = _arr(v)
+    v = v[np.isfinite(v)]
+    n = v.size
+    if n < block * 4:
+        return (float("nan"), float("nan"))
+    rng = np.random.default_rng(seed)
+    n_blocks = int(np.ceil(n / block))
+    starts_max = n - block
+    vals = np.empty(n_boot)
+    for i in range(n_boot):
+        starts = rng.integers(0, starts_max + 1, size=n_blocks)
+        idx = (starts[:, None] + np.arange(block)[None, :]).ravel()[:n]
+        vals[i] = fn(v[idx])
+    finite = vals[np.isfinite(vals)]
+    if finite.size < max(20, n_boot // 4):
+        return (float("nan"), float("nan"))
+    return (float(np.percentile(finite, 2.5)), float(np.percentile(finite, 97.5)))
+
+
 # --------------------------------------------------------------------------------------
 # Classification
 # --------------------------------------------------------------------------------------

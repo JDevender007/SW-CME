@@ -42,6 +42,8 @@ Append-only. Never overwrite a decision; supersede it with a new row and keep th
 
 | DEC-034 | 2026-11-26 | `docs/CLAIM_LEDGER.md` Part D is machine-verified: stage 27 re-renders it from the artefacts and fails the run on any row-level difference | The ledger only has value if it cannot go stale. A model re-run that leaves the committed table quoting the old MAE is exactly the failure the ledger exists to prevent, and no amount of prose review catches it reliably. Part D is now a derived artefact, and a test asserts the committed file equals the rebuild | Spot-check the table manually | `scripts/27_verify_claims.py`, `tests/test_v2_new_tasks.py` |
 
+| DEC-035 | 2026-11-26 | Feature-family attribution for Vsw is measured by leave-one-family-out ablation with one fixed learner (LightGBM, residual target) at all five horizons and seeds 42/7/2024; a family counts as *used* only if the paired dMAE is positive and its 95 % moving-block bootstrap interval excludes zero at all three seeds. Every arm at every horizon is reported, and nothing is selected on test | The stage-17 gain/SHAP ranking is descriptive only and splits credit arbitrarily between correlated features, so it cannot answer "which block of causal features carries the skill". The design was written down and this row created **before** the ablation was run, so the result cannot be read as post-hoc | Report only the descriptive importance ranking | `src/vssc_sw/v2/ablation.py`, `scripts/28_feature_ablation_v2.py` |
+
 ## Corrections queue (documentation defects and their resolution)
 
 | Item | Defect | Fix | Status |

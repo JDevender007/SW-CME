@@ -52,6 +52,8 @@ def load_artifacts():
     a["seedrob_tab"] = _maybe_csv(r / "exp_12_seed_robustness" / "seed_robustness.csv")
     a["regime"] = _maybe_json(r / "exp_13_extreme_events" / "regime_skill.json")
     a["regime_tab"] = _maybe_csv(r / "exp_13_extreme_events" / "regime_skill.csv")
+    a["ablation"] = _maybe_json(r / "exp_15_feature_ablation" / "feature_ablation.json")
+    a["ablation_tab"] = _maybe_csv(r / "exp_15_feature_ablation" / "feature_ablation.csv")
     a["manifest"] = _maybe_json(paths()["project_root"] / "data" / "manifests"
                                 / "model_manifest.json")
     return a
@@ -314,6 +316,28 @@ def table_regime(a) -> str:
     return md_table(pd.DataFrame(rows))
 
 
+def table_feature_ablation(a) -> str:
+    if a.get("ablation_tab") is None:
+        return "_stage 28 has not been run_"
+    d = a["ablation_tab"]
+    g = (d.groupby(["horizon_h", "family_removed"])
+           .agg(delta=("delta_test", "mean"), dmin=("delta_test", "min"),
+                dmax=("delta_test", "max"), sig=("significant_test", "sum"),
+                dval=("delta_val", "mean"))
+           .reset_index())
+    rows = []
+    for _, r in g.iterrows():
+        rows.append({
+            "Horizon": f"+{int(r['horizon_h'])} h",
+            "Family removed": r["family_removed"],
+            "dMAE test": f"{r['delta']:+.3f}",
+            "seed range": f"[{r['dmin']:+.3f}, {r['dmax']:+.3f}]",
+            "significant": f"{int(r['sig'])}/3",
+            "dMAE val": f"{r['dval']:+.3f}",
+        })
+    return md_table(pd.DataFrame(rows))
+
+
 def table_seed_robustness(a) -> str:
     if a.get("seedrob_tab") is None:
         return "_stage 24 has not been run_"
@@ -458,10 +482,11 @@ def write_reference_docs(a):
         "| 12 | 24 | `24_seed_robustness_v2.py` | `results/exp_12_seed_robustness/` |",
         "| 13 | 25 | `25_extreme_events_v2.py` | `results/exp_13_extreme_events/` |",
         "| 14 | 26 | `26_artefact_manifest.py` | `data/manifests/model_manifest.json` |",
-        "| 15 | 20 | `20_figures_v2.py` | `results/figures/v2/` |",
-        "| 16 | 21 | `21_reports_v2.py` | `README.md`, `reports/`, `docs/` |",
-        "| 17 | 27 | `27_verify_claims.py` | `results/exp_14_claim_verification/` |", "",
-        "Stages 20–21 run last because they consume every earlier artefact; stage 27 then "
+        "| 15 | 28 | `28_feature_ablation_v2.py` | `results/exp_15_feature_ablation/` |",
+        "| 16 | 20 | `20_figures_v2.py` | `results/figures/v2/` |",
+        "| 17 | 21 | `21_reports_v2.py` | `README.md`, `reports/`, `docs/` |",
+        "| 18 | 27 | `27_verify_claims.py` | `results/exp_14_claim_verification/` |", "",
+        "Stages 20-21 run last because they consume every earlier artefact; stage 27 then "
         "re-renders the ledger's Part D from the artefacts and fails if the committed file "
         "differs, so a stale claim cannot survive a full run.", "",
         "## Splits and embargo", "",
@@ -844,6 +869,25 @@ def write_research_report(a):
         "persistence** in quiet conditions beyond +3 h. That is worth stating plainly: a "
         "quiet-time user is better off persisting the last measurement, while a storm-time "
         "user benefits from the model.", "",
+        "### 2.11 Which feature family carries the skill", "",
+        "The gain ranking of stage 17 is descriptive: correlated inputs split their credit "
+        "arbitrarily. To attribute the skill, one family at a time is removed and everything "
+        "else is re-fitted with the same learner (LightGBM, residual target, seeds "
+        "42/7/2024, DEC-035). dMAE is paired on the same rows; positive means the removed "
+        "family was carrying skill.", "",
+        table_feature_ablation(a), "",
+        "Only the instantaneous block passes the pre-registered all-seed gate, at every "
+        "horizon: the forecast is driven by the current L1 state, which is exactly what a "
+        "persistence-anchored model should do. Neither the lag nor the rolling block clears "
+        "the gate at any horizon (the best cell is rolling at +24 h, 2 of 3 seeds, +0.41 "
+        "km/s), and at +1 h both are within ±0.02 km/s of zero — not because the history is "
+        "useless, but because the instantaneous state already encodes it and the extra "
+        "columns only add variance. The calendar block is actively "
+        "harmful at +6/+12/+24 h on test (removing it gains up to 1.5 km/s at +24 h). The "
+        "validation split shows the same sign but weaker significance (0/3, 1/3 and 2/3 "
+        "seeds at +6/+12/+24 h), so a calendar-free feature set is **not** adopted: it does "
+        "not clear the validation gate, and switching on the strength of the test numbers "
+        "would be tuning on test.", "",
         "## 3. Honest statement on the 98 % target", "",
         "The instruction was to reach at least 98 % for every model. That is met for Vsw at "
         "+1 h in R² terms and is reported; it is **not** met — and cannot be met without "
@@ -1003,6 +1047,18 @@ def write_paper(a):
         "disturbed and storm conditions but is worse than persistence in quiet conditions "
         "beyond +3 h. This is stated because a quiet-time user is better served by "
         "persistence, while a storm-time user benefits from the model.", "",
+        "### H. Which feature family carries the skill", "", table_feature_ablation(a), "",
+        "Removing one feature family at a time and re-fitting the same learner isolates the "
+        "contribution of each block, which a descriptive importance ranking cannot do because "
+        "correlated inputs split their credit arbitrarily. Only the instantaneous block passes "
+        "the pre-registered all-seed gate, at every horizon, with the cost of removing it "
+        "rising from 0.29 km/s at +1 h to 1.23 km/s at +12 h. Neither lag nor rolling clears "
+        "the gate at any horizon (best: rolling at +24 h, 2 of 3 seeds), and at +1 h both sit "
+        "within ±0.02 km/s of zero, because the instantaneous state already encodes that "
+        "history. The calendar block is harmful at +6/+12/+24 h on test (up to "
+        "1.49 km/s at +24 h) but does not clear the validation gate, so a calendar-free "
+        "feature set is not adopted — acting on the test numbers would be tuning on test "
+        "(DEC-035).", "",
         "## V. Discussion", "",
         "Skill is concentrated at short horizons and in speed and field magnitude. Bz skill "
         "decays toward zero, consistent with the intrinsic difficulty of predicting the "
@@ -1078,11 +1134,11 @@ def write_readme(a):
         "```",
         "configs/splits.yaml        split contract, embargo rule, horizon list",
         "src/vssc_sw/v2/            dataset, models, baselines, CME tasks, evaluation",
-        "scripts/12..27_*.py        dataset → baselines → trees → CME → uncertainty → CME arrival → CME-aware → seeds → extremes → manifest → figures → reports → verify",
+        "scripts/12..28_*.py        dataset → baselines → trees → CME → uncertainty → CME arrival → CME-aware → seeds → extremes → manifest → ablation → figures → reports → verify",
         "docs/CLAIM_LEDGER.md       one row per claim, machine-checked by stage 27",
         f"docs/DECISION_LOG.md       append-only decisions (DEC-001 … {_max_decision_id()})",
         "data/manifests/            dataset hashes, row counts, model sha256 manifest",
-        "results/figures/v2/        16 figures, each PNG + PDF + source CSV",
+        "results/figures/v2/        17 figures, each PNG + PDF + source CSV",
         "```", "",
         "## Governance", "",
         "* A claim without a row in `docs/CLAIM_LEDGER.md` must not appear in any report.",
@@ -1118,9 +1174,12 @@ def write_project_guide(a):
         "| 24 | `24_seed_robustness_v2.py` | `results/exp_12_seed_robustness/` |",
         "| 25 | `25_extreme_events_v2.py` | `results/exp_13_extreme_events/` |",
         "| 26 | `26_artefact_manifest.py` | `data/manifests/model_manifest.json` |",
+        "| 28 | `28_feature_ablation_v2.py` | `results/exp_15_feature_ablation/` |",
         "| 20 | `20_figures_v2.py` | `results/figures/v2/` |",
-        "| 21 | `21_reports_v2.py` | `README.md`, `reports/`, `docs/` |", "",
-        "Stages 22–26 execute before 20–21 because the figures and reports read their output.", "",
+        "| 21 | `21_reports_v2.py` | `README.md`, `reports/`, `docs/` |",
+        "| 27 | `27_verify_claims.py` | `results/exp_14_claim_verification/` |", "",
+        "Stages 22-28 execute before 20-21 because the figures and reports read their output; "
+        "stage 27 runs last and fails if the ledger no longer matches the artefacts.", "",
         "## Adding a new experiment", "",
         "1. Add the hypothesis to `docs/CLAIM_LEDGER.md` Part C with status `PENDING`.",
         "2. If it changes a protocol, add a row to `docs/DECISION_LOG.md`.",
@@ -1352,6 +1411,37 @@ def build_claim_rows(a):
                     f"{100 * quiet['skill_vs_persistence'].min():+.1f}% to "
                     f"{100 * quiet['skill_vs_persistence'].max():+.1f}% across "
                     f"{len(quiet)} horizons, negative at +3/+6/+12/+24 h | "
+                    f"2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+    if a.get("ablation_tab") is not None:
+        ab = a["ablation_tab"]
+        inst = ab[ab["family_removed"] == "instantaneous"].sort_values("horizon_h")
+        for h, g in inst.groupby("horizon_h"):
+            rows.append(f"| C-{i} | The instantaneous block carries the Vsw skill at "
+                        f"+{int(h)} h | "
+                        f"`results/exp_15_feature_ablation/feature_ablation.csv` | removing it "
+                        f"costs dMAE {g['delta_test'].mean():+.3f} km/s "
+                        f"(seed range {g['delta_test'].min():+.3f} to "
+                        f"{g['delta_test'].max():+.3f}), significant "
+                        f"{int(g['significant_test'].sum())}/{len(g)} seeds | "
+                        f"2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+            i += 1
+        cal = ab[(ab["family_removed"] == "calendar") & (ab["horizon_h"] >= 6)]
+        for h, g in cal.groupby("horizon_h"):
+            rows.append(f"| C-{i} | Calendar features hurt the Vsw forecast at +{int(h)} h | "
+                        f"`results/exp_15_feature_ablation/feature_ablation.csv` | removing "
+                        f"them gains dMAE {g['delta_test'].mean():+.3f} km/s "
+                        f"(negative = removal helps), significant "
+                        f"{int(g['significant_test'].sum())}/{len(g)} seeds; not adopted "
+                        f"because the validation split does not confirm it at all seeds | "
+                        f"2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+            i += 1
+        rows.append(f"| C-{i} | Only the instantaneous family passes the pre-registered "
+                    f"all-seed gate | "
+                    f"`results/exp_15_feature_ablation/feature_ablation.json` | "
+                    f"{sum(r['significant_all_seeds'] for r in a['ablation']['seeds_significant_test'])} "
+                    f"of {len(a['ablation']['seeds_significant_test'])} "
+                    f"horizon x family cells have a positive dMAE significant at all 3 seeds | "
                     f"2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
         i += 1
     if a.get("manifest") is not None:

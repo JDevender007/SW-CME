@@ -94,5 +94,11 @@
     "png": "results/figures/v2/fig16_seed_robustness.png",
     "pdf": "results/figures/v2/fig16_seed_robustness.pdf",
     "data": "results/figures/v2/fig16_seed_robustness_data.csv"
+  },
+  {
+    "name": "fig17_feature_ablation",
+    "png": "results/figures/v2/fig17_feature_ablation.png",
+    "pdf": "results/figures/v2/fig17_feature_ablation.pdf",
+    "data": "results/figures/v2/fig17_feature_ablation_data.csv"
   }
 ]

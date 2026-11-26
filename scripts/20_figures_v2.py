@@ -454,6 +454,40 @@ def fig_seed_robustness(figdir: Path) -> dict:
                    "mae_spread", "skill_positive_all_seeds"]])
 
 
+def fig_feature_ablation(figdir: Path) -> dict:
+    f = paths()["results"] / "exp_15_feature_ablation" / "feature_ablation.csv"
+    if not f.exists():
+        return {}
+    d = pd.read_csv(f)
+    fams = ["instantaneous", "lag", "rolling", "calendar"]
+    hs = sorted(d["horizon_h"].unique())
+    agg = (d.groupby(["horizon_h", "family_removed"])["delta_test"]
+             .agg(["mean", "min", "max"]).reset_index())
+    fig, ax = plt.subplots(figsize=(7.2, 3.3))
+    w = 0.8 / len(fams)
+    for i, fam_name in enumerate(fams):
+        sub = agg[agg["family_removed"] == fam_name].set_index("horizon_h").reindex(hs)
+        x = np.arange(len(hs)) + i * w
+        ax.bar(x, sub["mean"], w * 0.92, color=PALETTE[i], label=fam_name)
+        ax.errorbar(x, sub["mean"], yerr=[sub["mean"] - sub["min"], sub["max"] - sub["mean"]],
+                    fmt="none", ecolor="#333333", capsize=1.6, lw=0.7)
+    ax.axhline(0, color="#333333", lw=0.9)
+    vals = pd.concat([agg["mean"], agg["min"], agg["max"]])
+    lo, hi = float(vals.min()), float(vals.max())
+    pad = 0.12 * (hi - lo + 1e-9)
+    ax.set_ylim(lo - pad, hi + 2.2 * pad)  # room for the legend above the tallest bar
+    ax.set_xticks(np.arange(len(hs)) + 0.4 - w / 2)
+    ax.set_xticklabels([f"+{h} h" for h in hs])
+    ax.set_ylabel("dMAE when the family is removed (km/s)")
+    ax.set_title("Which causal feature family carries the Vsw skill?")
+    ax.legend(ncol=4, fontsize=7, loc="upper left", frameon=False)
+    ax.text(0.005, 0.02, "positive = family carried skill; whiskers = seed range",
+            transform=ax.transAxes, ha="left", va="bottom", fontsize=6, color="#555555")
+    data = agg.rename(columns={"mean": "delta_mean_test", "min": "delta_min_test",
+                               "max": "delta_max_test"})
+    return save(fig, figdir, "fig17_feature_ablation", data)
+
+
 def main():
     P = paths()
     figdir = P["figures"] / "v2"
@@ -475,7 +509,8 @@ def main():
                lambda: fig_cme_arrival(figdir),
                lambda: fig_cme_aware(figdir),
                lambda: fig_regime_skill(figdir),
-               lambda: fig_seed_robustness(figdir)):
+               lambda: fig_seed_robustness(figdir),
+               lambda: fig_feature_ablation(figdir)):
         try:
             rec = fn()
             if rec:

@@ -90,12 +90,12 @@ VSSC_SOLAR_WIND_CME_FORECASTING/
 ├── config/                 # paths.yaml — filesystem locations only
 ├── configs/                # splits.yaml — dates, embargo, horizons, label policy
 ├── src/vssc_sw/            # canonical package; v2/ holds the validated pipeline
-├── scripts/                # 12..26 v2 stages, plus run_all_v2.py
+├── scripts/                # 12..28 v2 stages, plus run_all_v2.py
 ├── tests/                  # pytest: leakage, embargo, causality, manifest contracts
 ├── data/                   # raw (read-only), processed/v2, manifests (incl. model sha256)
 ├── models/v2/              # trained artefacts
-├── results/exp_01..exp_13/ # one directory per experiment
-├── results/figures/v2/     # 16 figures, each PNG + PDF + source CSV
+├── results/exp_01..exp_15/ # one directory per experiment
+├── results/figures/v2/     # 17 figures, each PNG + PDF + source CSV
 ├── reports/                # RESEARCH_REPORT, PAPER_DRAFT, TARGET_98_SCORECARD, audit
 └── docs/                   # governance, model card, data sources, troubleshooting
 ```
@@ -103,7 +103,7 @@ VSSC_SOLAR_WIND_CME_FORECASTING/
 ## Reproduce everything
 
 ```powershell
-python scripts\run_all_v2.py        # stages 12..27, figures and reports last
+python scripts\run_all_v2.py        # stages 12..28, figures and reports last
 python -m pytest tests -q          # contract suite
 ```
 

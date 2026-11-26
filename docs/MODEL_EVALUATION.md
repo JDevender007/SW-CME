@@ -137,6 +137,23 @@ number of halo CMEs in transit, and the time, speed and width of the next halo C
   model. This exists because an aggregate MAE hides the fact that the model loses to
   persistence in quiet conditions.
 
+## 11b. Feature-family attribution
+
+* `results/exp_15_feature_ablation/` — leave-one-family-out ablation for Vsw at +1/+3/+6/
+  +12/+24 h with one fixed learner (LightGBM, residual target) and seeds 42/7/2024
+  (DEC-035). The four default families are `instantaneous`, `lag`, `rolling` and
+  `calendar`; geomagnetic indices are not part of the default set, so they are not arms.
+* The statistic is paired `dMAE = MAE(without family) − MAE(all)`; positive means the
+  removed block was carrying skill. A family is called *used* only when the 95 %
+  moving-block bootstrap interval excludes zero at all three seeds and the sign is stable.
+  Both splits are scored and reported: test is the quoted number, validation is what any
+  feature-set change would have to be decided on.
+* This is attribution *relative to a fixed learner*, not an explanation of the selected
+  model's internals, and the families overlap in information, so a small `instantaneous`
+  dMAE would mean "the lag/rolling block already encodes it", not "the measurement is
+  useless". Calendar features are harmful on test at the long horizons but do not clear
+  the validation gate, so no calendar-free feature set is adopted.
+
 ## 12. Artefact provenance
 
 * `data/manifests/dataset_manifest_core.json` — row counts, split boundaries and hashes of

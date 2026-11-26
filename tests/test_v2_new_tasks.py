@@ -1,4 +1,4 @@
-"""Contract tests for the stage 22–26 additions plus pipeline hygiene.
+"""Contract tests for the stage 22–28 additions plus pipeline hygiene.
 
 These are cheap by design: they check the causal, arithmetic and provenance properties
 that the new modules rely on, not the fitted numbers (those live in `results/` and are
@@ -156,7 +156,7 @@ def test_orchestrator_resume_follows_execution_order():
 
     # resuming after a failed stage 24 must still reach the figures and reports
     i24 = m._start_index("24")
-    assert labels[i24:] == ["24", "25", "26", "20", "21", "27"]
+    assert labels[i24:] == ["24", "25", "26", "28", "20", "21", "27"]
 
     # labels and numbers resolve to the same place
     assert m._start_index("18b") == m._start_index("18.5")
@@ -202,3 +202,49 @@ def test_claim_verifier_detects_a_changed_number():
     cmp = v.compare_rows(expected, doctored)
     assert cmp["drifted_ids"] == [cid]
     assert cmp["n_matched"] == cmp["n_claim_rows"] - 1
+
+
+# ---------------------------------------------------------------------------------------
+# Stage 28: feature-family ablation
+# ---------------------------------------------------------------------------------------
+
+def _ablation_module():
+    from vssc_sw.v2 import ablation as A
+    return A
+
+
+def test_ablation_arms_remove_exactly_one_family():
+    A = _ablation_module()
+    fam = {"instantaneous": ["a", "b"], "lag": ["c"], "rolling": ["d"],
+           "calendar": ["e"]}
+    cols = ["a", "b", "c", "d", "e"]
+    assert A.arm_columns(cols, fam, None) == cols
+    for name, dropped in fam.items():
+        kept = A.arm_columns(cols, fam, name)
+        assert set(cols) - set(kept) == set(dropped)
+        assert len(kept) == len(cols) - len(dropped)
+
+
+def test_feature_ablation_artefact_is_complete_and_self_consistent():
+    p = ROOT / "results" / "exp_15_feature_ablation" / "feature_ablation.csv"
+    d = pd.read_csv(p)
+    A = _ablation_module()
+    # every horizon x family x seed cell is present; nothing was dropped from the report
+    assert sorted(d["horizon_h"].unique()) == sorted(A.HORIZONS)
+    assert sorted(d["family_removed"].unique()) == sorted(A.FAMILIES)
+    assert sorted(d["seed"].unique()) == sorted(A.SEEDS)
+    assert len(d) == len(A.HORIZONS) * len(A.FAMILIES) * len(A.SEEDS)
+    # the arm really dropped the family's features, and the row counts are shared
+    for _, r in d.iterrows():
+        assert r["n_features_arm"] < r["n_features_full"]
+        assert np.isfinite(r["delta_test"]) and np.isfinite(r["delta_val"])
+        assert r["ci_low_test"] <= r["delta_test"] <= r["ci_high_test"]
+    # the row set is identical for every arm and seed at a given horizon
+    for h, g in d.groupby("horizon_h"):
+        assert g["n_test"].nunique() == 1, h
+        assert g["n_val"].nunique() == 1, h
+        assert g["n_features_full"].nunique() == 1, h
+    # dMAE is defined against the full set on the same rows
+    for (h, seed), g in d.groupby(["horizon_h", "seed"]):
+        assert g["mae_full_test"].nunique() == 1, (h, seed)
+

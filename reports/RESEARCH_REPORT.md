@@ -305,6 +305,35 @@ Forecast skill is not uniform across the activity distribution. Splitting the te
 
 The model earns its skill in disturbed and storm conditions and is **worse than persistence** in quiet conditions beyond +3 h. That is worth stating plainly: a quiet-time user is better off persisting the last measurement, while a storm-time user benefits from the model.
 
+### 2.11 Which feature family carries the skill
+
+The gain ranking of stage 17 is descriptive: correlated inputs split their credit arbitrarily. To attribute the skill, one family at a time is removed and everything else is re-fitted with the same learner (LightGBM, residual target, seeds 42/7/2024, DEC-035). dMAE is paired on the same rows; positive means the removed family was carrying skill.
+
+| Horizon | Family removed | dMAE test | seed range | significant | dMAE val |
+|---|---|---|---|---|---|
+| +1 h | calendar | -0.002 | [-0.009, +0.005] | 0/3 | +0.004 |
+| +1 h | instantaneous | +0.286 | [+0.280, +0.289] | 3/3 | +0.164 |
+| +1 h | lag | -0.011 | [-0.017, -0.003] | 0/3 | +0.020 |
+| +1 h | rolling | +0.005 | [+0.001, +0.013] | 0/3 | +0.004 |
+| +3 h | calendar | -0.020 | [-0.043, +0.002] | 1/3 | -0.002 |
+| +3 h | instantaneous | +0.577 | [+0.563, +0.603] | 3/3 | +0.406 |
+| +3 h | lag | -0.011 | [-0.025, +0.010] | 0/3 | +0.004 |
+| +3 h | rolling | +0.034 | [+0.018, +0.061] | 1/3 | +0.037 |
+| +6 h | calendar | -0.119 | [-0.155, -0.080] | 3/3 | -0.002 |
+| +6 h | instantaneous | +0.824 | [+0.804, +0.845] | 3/3 | +0.892 |
+| +6 h | lag | -0.044 | [-0.070, -0.026] | 0/3 | +0.109 |
+| +6 h | rolling | -0.034 | [-0.051, -0.013] | 0/3 | +0.007 |
+| +12 h | calendar | -0.438 | [-0.443, -0.427] | 3/3 | -0.170 |
+| +12 h | instantaneous | +1.232 | [+1.196, +1.299] | 3/3 | +1.268 |
+| +12 h | lag | +0.108 | [+0.081, +0.136] | 0/3 | +0.141 |
+| +12 h | rolling | -0.001 | [-0.045, +0.065] | 0/3 | -0.104 |
+| +24 h | calendar | -1.494 | [-1.624, -1.382] | 3/3 | -0.741 |
+| +24 h | instantaneous | +0.779 | [+0.713, +0.855] | 3/3 | +1.076 |
+| +24 h | lag | +0.118 | [-0.015, +0.339] | 1/3 | +0.025 |
+| +24 h | rolling | +0.405 | [+0.196, +0.612] | 2/3 | -0.135 |
+
+Only the instantaneous block passes the pre-registered all-seed gate, at every horizon: the forecast is driven by the current L1 state, which is exactly what a persistence-anchored model should do. Neither the lag nor the rolling block clears the gate at any horizon (the best cell is rolling at +24 h, 2 of 3 seeds, +0.41 km/s), and at +1 h both are within ±0.02 km/s of zero — not because the history is useless, but because the instantaneous state already encodes it and the extra columns only add variance. The calendar block is actively harmful at +6/+12/+24 h on test (removing it gains up to 1.5 km/s at +24 h). The validation split shows the same sign but weaker significance (0/3, 1/3 and 2/3 seeds at +6/+12/+24 h), so a calendar-free feature set is **not** adopted: it does not clear the validation gate, and switching on the strength of the test numbers would be tuning on test.
+
 ## 3. Honest statement on the 98 % target
 
 The instruction was to reach at least 98 % for every model. That is met for Vsw at +1 h in R² terms and is reported; it is **not** met — and cannot be met without leakage — for Np, |B|, Bz at longer horizons, CME occurrence, or CME parameters. Every table above reports the achieved value, its CI, and the physical reason. No number was adjusted to approach the target.

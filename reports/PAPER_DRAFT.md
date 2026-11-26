@@ -190,6 +190,33 @@ Five causal in-transit CME features (count, halo count, and the time, speed and 
 
 Re-fitting the selected models at seeds 7 and 2024 leaves the Vsw test MAE unchanged to within 0.12 km/s on identical rows, so the headline does not depend on one seed. Skill is not uniform across the activity distribution: the model beats persistence in disturbed and storm conditions but is worse than persistence in quiet conditions beyond +3 h. This is stated because a quiet-time user is better served by persistence, while a storm-time user benefits from the model.
 
+### H. Which feature family carries the skill
+
+| Horizon | Family removed | dMAE test | seed range | significant | dMAE val |
+|---|---|---|---|---|---|
+| +1 h | calendar | -0.002 | [-0.009, +0.005] | 0/3 | +0.004 |
+| +1 h | instantaneous | +0.286 | [+0.280, +0.289] | 3/3 | +0.164 |
+| +1 h | lag | -0.011 | [-0.017, -0.003] | 0/3 | +0.020 |
+| +1 h | rolling | +0.005 | [+0.001, +0.013] | 0/3 | +0.004 |
+| +3 h | calendar | -0.020 | [-0.043, +0.002] | 1/3 | -0.002 |
+| +3 h | instantaneous | +0.577 | [+0.563, +0.603] | 3/3 | +0.406 |
+| +3 h | lag | -0.011 | [-0.025, +0.010] | 0/3 | +0.004 |
+| +3 h | rolling | +0.034 | [+0.018, +0.061] | 1/3 | +0.037 |
+| +6 h | calendar | -0.119 | [-0.155, -0.080] | 3/3 | -0.002 |
+| +6 h | instantaneous | +0.824 | [+0.804, +0.845] | 3/3 | +0.892 |
+| +6 h | lag | -0.044 | [-0.070, -0.026] | 0/3 | +0.109 |
+| +6 h | rolling | -0.034 | [-0.051, -0.013] | 0/3 | +0.007 |
+| +12 h | calendar | -0.438 | [-0.443, -0.427] | 3/3 | -0.170 |
+| +12 h | instantaneous | +1.232 | [+1.196, +1.299] | 3/3 | +1.268 |
+| +12 h | lag | +0.108 | [+0.081, +0.136] | 0/3 | +0.141 |
+| +12 h | rolling | -0.001 | [-0.045, +0.065] | 0/3 | -0.104 |
+| +24 h | calendar | -1.494 | [-1.624, -1.382] | 3/3 | -0.741 |
+| +24 h | instantaneous | +0.779 | [+0.713, +0.855] | 3/3 | +1.076 |
+| +24 h | lag | +0.118 | [-0.015, +0.339] | 1/3 | +0.025 |
+| +24 h | rolling | +0.405 | [+0.196, +0.612] | 2/3 | -0.135 |
+
+Removing one feature family at a time and re-fitting the same learner isolates the contribution of each block, which a descriptive importance ranking cannot do because correlated inputs split their credit arbitrarily. Only the instantaneous block passes the pre-registered all-seed gate, at every horizon, with the cost of removing it rising from 0.29 km/s at +1 h to 1.23 km/s at +12 h. Neither lag nor rolling clears the gate at any horizon (best: rolling at +24 h, 2 of 3 seeds), and at +1 h both sit within ±0.02 km/s of zero, because the instantaneous state already encodes that history. The calendar block is harmful at +6/+12/+24 h on test (up to 1.49 km/s at +24 h) but does not clear the validation gate, so a calendar-free feature set is not adopted — acting on the test numbers would be tuning on test (DEC-035).
+
 ## V. Discussion
 
 Skill is concentrated at short horizons and in speed and field magnitude. Bz skill decays toward zero, consistent with the intrinsic difficulty of predicting the transverse field [6]. The 27-day recurrence baseline underperforms persistence, which cautions against recurrence-based claims for L1 conditions.

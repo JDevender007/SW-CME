@@ -20,5 +20,6 @@ All figures are 300 DPI PNG plus vector PDF; the exact plotted data are exported
 | `fig14_cme_aware` | `fig14_cme_aware.png` | `fig14_cme_aware.pdf` | `fig14_cme_aware_data.csv` |
 | `fig15_regime_skill` | `fig15_regime_skill.png` | `fig15_regime_skill.pdf` | `fig15_regime_skill_data.csv` |
 | `fig16_seed_robustness` | `fig16_seed_robustness.png` | `fig16_seed_robustness.pdf` | `fig16_seed_robustness_data.csv` |
+| `fig17_feature_ablation` | `fig17_feature_ablation.png` | `fig17_feature_ablation.pdf` | `fig17_feature_ablation_data.csv` |
 
 Regenerate with `python scripts/20_figures_v2.py`.

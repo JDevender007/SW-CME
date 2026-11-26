@@ -18,10 +18,12 @@
 | 24 | `24_seed_robustness_v2.py` | `results/exp_12_seed_robustness/` |
 | 25 | `25_extreme_events_v2.py` | `results/exp_13_extreme_events/` |
 | 26 | `26_artefact_manifest.py` | `data/manifests/model_manifest.json` |
+| 28 | `28_feature_ablation_v2.py` | `results/exp_15_feature_ablation/` |
 | 20 | `20_figures_v2.py` | `results/figures/v2/` |
 | 21 | `21_reports_v2.py` | `README.md`, `reports/`, `docs/` |
+| 27 | `27_verify_claims.py` | `results/exp_14_claim_verification/` |
 
-Stages 22–26 execute before 20–21 because the figures and reports read their output.
+Stages 22-28 execute before 20-21 because the figures and reports read their output; stage 27 runs last and fails if the ledger no longer matches the artefacts.
 
 ## Adding a new experiment
 
