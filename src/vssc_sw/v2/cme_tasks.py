@@ -124,7 +124,7 @@ def run_occurrence(ds: dict, catalog_path, out_dir, windows=(6, 12, 24),
             lab = lab_all.reindex(ts).to_numpy()
             # embargo: rows whose forward window leaves the split are unlabelled
             boundary = ts.max()
-            inside = (ts + pd.Timedelta(hours=w) <= boundary) if s != "test" else np.ones(len(ts), bool)
+            inside = (ts + pd.Timedelta(w, unit="h") <= boundary) if s != "test" else np.ones(len(ts), bool)
             lab = np.where(inside, lab, np.nan)
             df["y"] = lab
             df = df.dropna(subset=["y"])
@@ -150,6 +150,12 @@ def run_occurrence(ds: dict, catalog_path, out_dir, windows=(6, 12, 24),
                 "test": {"pr_auc": E.pr_auc(yte, pte), "roc_auc": E.roc_auc(yte, pte),
                          "brier": E.brier(yte, pte), "base_rate": float(yte.mean()),
                          **E.threshold_report(yte, pte, best)},
+                # Hourly labels are strongly autocorrelated, so the interval is a moving-block
+                # bootstrap (24 h blocks), matching the regression CIs in stage 14.
+                "test_ci": {
+                    "pr_auc": E.block_bootstrap_ci_generic(yte.to_numpy(), pte, E.pr_auc),
+                    "roc_auc": E.block_bootstrap_ci_generic(yte.to_numpy(), pte, E.roc_auc),
+                },
                 "threshold": best,
                 "reliability_test": E.reliability(yte.to_numpy(), pte),
                 "n_train": int(len(Xtr)), "n_val": int(len(Xva)), "n_test": int(len(Xte)),
@@ -207,7 +213,7 @@ def _pre_event_features(omni: pd.DataFrame, times: pd.Series) -> pd.DataFrame:
     feats = feats.sort_values("timestamp_utc")
     q = pd.DataFrame({"timestamp_utc": pd.to_datetime(times, utc=True)}).sort_values("timestamp_utc")
     merged = pd.merge_asof(q, feats, on="timestamp_utc", direction="backward",
-                           tolerance=pd.Timedelta(hours=2))
+                           tolerance=pd.Timedelta(2, unit="h"))
     return merged
 
 
@@ -217,9 +223,9 @@ def _aia_previous_day(aia_path, times: pd.Series) -> pd.DataFrame:
     aia = aia.sort_values("date")
     q = pd.DataFrame({"date": pd.to_datetime(times, utc=True).dt.tz_localize(None).dt.normalize()})
     # previous day's image only
-    q["date"] = q["date"] - pd.Timedelta(days=1)
+    q["date"] = q["date"] - pd.Timedelta(1, unit="D")
     return pd.merge_asof(q.sort_values("date"), aia, on="date", direction="backward",
-                         tolerance=pd.Timedelta(days=3))
+                         tolerance=pd.Timedelta(3, unit="D"))
 
 
 def build_cme_parameter_table(root_paths, min_year: int = 2010) -> tuple[pd.DataFrame, list[str]]:

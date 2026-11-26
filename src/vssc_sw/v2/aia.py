@@ -42,7 +42,7 @@ def align_aia(omni: pd.DataFrame, aia: pd.DataFrame,
     left = left.sort_values("img_date")
     merged = pd.merge_asof(left, aia[["date"] + aia_cols], left_on="img_date",
                            right_on="date", direction="backward",
-                           tolerance=pd.Timedelta(days=TOLERANCE_DAYS))
+                           tolerance=pd.Timedelta(TOLERANCE_DAYS, unit="D"))
     merged["has_image"] = merged["date"].notna()
     return merged[["timestamp_utc", "has_image"] + aia_cols].reset_index(drop=True)
 

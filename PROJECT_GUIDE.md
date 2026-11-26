@@ -13,8 +13,15 @@
 | 18 | `18_aia_gate.py` | `results/exp_07_aia_gate/` |
 | 18b | `18b_aia_seed_robustness.py` | `results/exp_07_aia_gate/seed_robustness*.csv` |
 | 19 | `19_geomag_ablation.py` | `results/exp_08_geomag_ablation/` |
+| 22 | `22_cme_arrival_v2.py` | `results/exp_10_cme_arrival/` |
+| 23 | `23_cme_aware_v2.py` | `results/exp_11_cme_aware/` |
+| 24 | `24_seed_robustness_v2.py` | `results/exp_12_seed_robustness/` |
+| 25 | `25_extreme_events_v2.py` | `results/exp_13_extreme_events/` |
+| 26 | `26_artefact_manifest.py` | `data/manifests/model_manifest.json` |
 | 20 | `20_figures_v2.py` | `results/figures/v2/` |
 | 21 | `21_reports_v2.py` | `README.md`, `reports/`, `docs/` |
+
+Stages 22–26 execute before 20–21 because the figures and reports read their output.
 
 ## Adding a new experiment
 

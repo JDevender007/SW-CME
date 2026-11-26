@@ -66,7 +66,7 @@ def test_embargo_blocks_cross_split_targets(splits, split, horizon):
     df = splits[split]
     end = df["timestamp_utc"].max()
     for col in [c for c in df.columns if c.startswith("target_") and c.endswith(f"_{horizon}h")]:
-        beyond = df["timestamp_utc"] + pd.Timedelta(hours=horizon) > end
+        beyond = df["timestamp_utc"] + pd.Timedelta(horizon, unit="h") > end
         assert df.loc[beyond, col].isna().all(), f"{col} crosses the {split} boundary"
 
 

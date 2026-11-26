@@ -69,9 +69,10 @@ def fig_forecast_example(figdir: Path, pred: Path) -> dict:
             frames[h] = pd.read_parquet(p)
     if not frames:
         return {}
-    ts = frames[1]["timestamp"]
-    start = ts.iloc[len(ts) // 2]
-    win = (ts >= start) & (ts < start + pd.Timedelta(days=21))
+    ts = pd.to_datetime(frames[1]["timestamp"])
+    start = pd.Timestamp(ts.iloc[len(ts) // 2])
+    stop = start + pd.Timedelta(21, unit="D")
+    win = (ts >= start) & (ts < stop)
     fig, ax = plt.subplots(figsize=(7.2, 3.2))
     ax.plot(ts[win], frames[1]["y_true"][win], color="black", lw=1.0, label="observed")
     for i, h in enumerate(sorted(frames)):
@@ -273,22 +274,32 @@ def fig_conformal(figdir: Path) -> dict:
     if not f.exists():
         return {}
     df = pd.read_csv(f)
-    d90 = df[df["level"] == "90pct"]
-    fig, ax = plt.subplots(figsize=(6.2, 2.9))
-    params = list(PARAMS)
-    width = 0.8 / len(HORIZONS_T1)
-    for i, p in enumerate(params):
-        s = d90[d90["param"] == p].set_index("horizon_h").reindex(HORIZONS_T1)
-        x = np.arange(len(HORIZONS_T1)) + i * width
-        ax.bar(x, s["coverage"], width=width, color=PALETTE[i], label=P_LABEL[p])
-    ax.axhline(0.90, color="#333333", ls="--", lw=0.9)
-    ax.set_xticks(np.arange(len(HORIZONS_T1)) + 0.4 - width / 2)
-    ax.set_xticklabels([f"+{h} h" for h in HORIZONS_T1])
-    ax.set_ylim(0.5, 1.0)
-    ax.set_ylabel("Empirical coverage")
-    ax.legend(ncol=4, loc="lower left")
-    ax.set_title("Split-conformal 90 % intervals: achieved test coverage")
-    return save(fig, figdir, "fig10_conformal_coverage", d90)
+    levels = [("90pct", 0.90), ("80pct", 0.80)]
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.9), sharey=True)
+    rows = []
+    for ax, (level, nominal) in zip(axes, levels):
+        d = df[df["level"] == level]
+        width = 0.8 / len(PARAMS)
+        for i, p in enumerate(PARAMS):
+            s = d[d["param"] == p].set_index("horizon_h").reindex(HORIZONS_T1)
+            x = np.arange(len(HORIZONS_T1)) + i * width
+            ax.bar(x, s["coverage"], width=width, color=PALETTE[i], label=P_LABEL[p])
+            rows.append(pd.DataFrame({"level": level, "nominal": nominal,
+                                      "param": p, "horizon_h": HORIZONS_T1,
+                                      "coverage": s["coverage"].to_numpy(),
+                                      "mean_width": s["mean_width"].to_numpy(),
+                                      "under_covered": s["under_covered"].to_numpy()}))
+        ax.axhline(nominal, color="#333333", ls="--", lw=0.9)
+        ax.set_xticks(np.arange(len(HORIZONS_T1)) + 0.4 - width / 2)
+        ax.set_xticklabels([f"+{h} h" for h in HORIZONS_T1])
+        ax.set_ylim(0.5, 1.0)
+        ax.set_title(f"{int(nominal * 100)} % nominal intervals")
+    axes[0].set_ylabel("Empirical coverage")
+    axes[0].legend(ncol=2, loc="lower left", fontsize=6.5)
+    fig.suptitle("Split-conformal intervals: achieved test coverage", y=1.02)
+    fig.tight_layout()
+    return save(fig, figdir, "fig10_conformal_coverage",
+                pd.concat(rows, ignore_index=True))
 
 
 def fig_importance(figdir: Path) -> dict:
@@ -322,6 +333,127 @@ def fig_solar_cycle(figdir: Path) -> dict:
                 pd.DataFrame({"timestamp": monthly.index, "vsw_monthly_mean": monthly.values}))
 
 
+def fig_cme_arrival(figdir: Path) -> dict:
+    f = paths()["results"] / "exp_10_cme_arrival" / "arrival_test.csv"
+    if not f.exists():
+        return {}
+    d = pd.read_csv(f)
+    order = ["median", "physics", "ridge", "lightgbm"]
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.8),
+                             gridspec_kw={"width_ratios": [1.25, 1.0]})
+    ax = axes[0]
+    x = np.arange(len(order))
+    for i, ls in enumerate(("primary", "all")):
+        sub = d[d["label_set"] == ls].set_index("model").reindex(order)
+        ax.bar(x + i * 0.38, sub["MAE"], 0.36, color=PALETTE[i],
+               label="primary (catalog_association)" if ls == "primary" else "all matches")
+        ax.errorbar(x + i * 0.38, sub["MAE"],
+                    yerr=[sub["MAE"] - sub["ci_low"], sub["ci_high"] - sub["MAE"]],
+                    fmt="none", ecolor="#333333", capsize=2, lw=0.8)
+    ax.set_xticks(x + 0.19)
+    ax.set_xticklabels(order)
+    ax.set_ylabel("Test MAE (h)")
+    ax.legend(fontsize=6.5)
+    ax.set_title("CME transit time: a-priori models")
+
+    ax = axes[1]
+    sub = d[(d["label_set"] == "primary") & (d["model"] == "lightgbm")]
+    p = pd.read_parquet(paths()["results"] / "exp_10_cme_arrival"
+                        / "arrival_primary_lightgbm_test.parquet")
+    ax.scatter(p["y_true"], p["y_pred"], s=9, alpha=0.6, color=PALETTE[0],
+               edgecolor="none")
+    lim = [p[["y_true", "y_pred"]].min().min(), p[["y_true", "y_pred"]].max().max()]
+    ax.plot(lim, lim, ls="--", color="#333333", lw=0.9)
+    ax.set_xlabel("Observed transit (h)")
+    ax.set_ylabel("Predicted transit (h)")
+    ax.set_title("LightGBM, primary labels")
+    annotate_n(ax, f"n={len(p)}")
+    data = d[d["label_set"] == "primary"][["model", "MAE", "ci_low", "ci_high"]]
+    return save(fig, figdir, "fig13_cme_arrival", data)
+
+
+def fig_cme_aware(figdir: Path) -> dict:
+    f = paths()["results"] / "exp_11_cme_aware" / "cme_aware_test.csv"
+    if not f.exists():
+        return {}
+    d = pd.read_csv(f)
+    d = d.sort_values(["param", "horizon_h"])
+    fig, ax = plt.subplots(figsize=(6.4, 3.1))
+    y = np.arange(len(d))
+    delta = d["delta_mean"].to_numpy()
+    # The whiskers span the observed seed range: [mean - min, max - mean]. They are
+    # distances from the bar tip, never signed values, so they cannot go negative.
+    # Nine of the twelve tasks were fitted at one seed only (DEC-029 follow-up), so
+    # their range is degenerate by construction -- those bars are hatched.
+    lo = np.clip((d["delta_mean"] - d["delta_min"]).to_numpy(), 0.0, None)
+    hi = np.clip((d["delta_max"] - d["delta_mean"]).to_numpy(), 0.0, None)
+    multi = d["n_seeds"].to_numpy() > 1
+    colors = [PALETTE[1] if v > 0 else PALETTE[0] for v in delta]
+    bars = ax.barh(y, delta, color=colors, height=0.6)
+    for b, m in zip(bars, multi):
+        if not m:
+            b.set_hatch("////")
+            b.set_alpha(0.6)
+    ax.errorbar(delta, y, xerr=[lo, hi], fmt="none", ecolor="#333333", capsize=2, lw=0.8)
+    ax.axvline(0, color="#333333", lw=0.9)
+    ax.set_yticks(y)
+    ax.set_yticklabels([f"{P_LABEL[r['param']]} +{int(r['horizon_h'])} h"
+                        for _, r in d.iterrows()], fontsize=7)
+    ax.set_xlabel("MAE(OMNI + CME) - MAE(OMNI)  [negative = CME features help]")
+    ax.set_title("CME-aware forecasting: paired difference, with seed range")
+    ax.text(0.99, 0.02, "hatched = single seed (no seed sweep)", transform=ax.transAxes,
+            ha="right", va="bottom", fontsize=6, color="#555555")
+    return save(fig, figdir, "fig14_cme_aware", d)
+
+
+def fig_regime_skill(figdir: Path) -> dict:
+    f = paths()["results"] / "exp_13_extreme_events" / "regime_skill.csv"
+    if not f.exists():
+        return {}
+    d = pd.read_csv(f)
+    regimes = ["quiet", "disturbed", "storm"]
+    hs = sorted(d["horizon_h"].unique())
+    fig, ax = plt.subplots(figsize=(6.2, 2.9))
+    w = 0.8 / len(regimes)
+    for i, reg in enumerate(regimes):
+        sub = d[d["regime"] == reg].set_index("horizon_h").reindex(hs)
+        ax.bar(np.arange(len(hs)) + i * w, sub["skill_vs_persistence"], w,
+               color=PALETTE[i], label=reg)
+    ax.axhline(0, color="#333333", lw=0.9)
+    ax.set_xticks(np.arange(len(hs)) + 0.4 - w / 2)
+    ax.set_xticklabels([f"+{h} h" for h in hs])
+    ax.set_ylabel("Skill vs persistence")
+    ax.legend(ncol=3, loc="lower left")
+    ax.set_title("Vsw skill by activity regime (target-defined)")
+    return save(fig, figdir, "fig15_regime_skill",
+                d[d["regime"] != "all"][["horizon_h", "regime", "n",
+                                         "skill_vs_persistence", "mae_model"]])
+
+
+def fig_seed_robustness(figdir: Path) -> dict:
+    f = paths()["results"] / "exp_12_seed_robustness" / "seed_robustness.csv"
+    if not f.exists():
+        return {}
+    d = pd.read_csv(f)
+    d = d[d["param"] == "flow_speed_kms"].sort_values("horizon_h")
+    fig, ax = plt.subplots(figsize=(6.2, 2.8))
+    x = np.arange(len(d))
+    ax.plot(x, d["mae_mean"], "o-", color=PALETTE[0], lw=1.1, ms=4, label="mean of 3 seeds")
+    ax.errorbar(x, d["mae_mean"],
+                yerr=[d["mae_mean"] - d["mae_min"], d["mae_max"] - d["mae_mean"]],
+                fmt="none", ecolor=PALETTE[0], capsize=2, lw=0.8)
+    ax.plot(x, d["mae_max"] - d["mae_min"], "s--", color=PALETTE[2], ms=3,
+            lw=0.9, label="spread (max - min)")
+    ax.set_xticks(x)
+    ax.set_xticklabels([f"+{int(h)} h" for h in d["horizon_h"]])
+    ax.set_ylabel("Test MAE (km/s)")
+    ax.set_title("Seed robustness of the selected Vsw models (seeds 42/7/2024)")
+    ax.legend(fontsize=7)
+    return save(fig, figdir, "fig16_seed_robustness",
+                d[["horizon_h", "model_label", "mae_min", "mae_mean", "mae_max",
+                   "mae_spread", "skill_positive_all_seeds"]])
+
+
 def main():
     P = paths()
     figdir = P["figures"] / "v2"
@@ -339,7 +471,11 @@ def main():
                lambda: fig_cme_params(figdir),
                lambda: fig_conformal(figdir),
                lambda: fig_importance(figdir),
-               lambda: fig_solar_cycle(figdir)):
+               lambda: fig_solar_cycle(figdir),
+               lambda: fig_cme_arrival(figdir),
+               lambda: fig_cme_aware(figdir),
+               lambda: fig_regime_skill(figdir),
+               lambda: fig_seed_robustness(figdir)):
         try:
             rec = fn()
             if rec:
@@ -347,7 +483,8 @@ def main():
                 print(f"[figure] {rec['name']}", flush=True)
         except Exception as exc:
             print(f"[figure] FAILED {fn}: {type(exc).__name__}: {exc}", flush=True)
-    with open(P["results"] / "exp_09_figures" / "figure_index.json", "w") as f:
+    with open(P["results"] / "exp_09_figures" / "figure_index.json", "w",
+              encoding="utf-8") as f:
         json.dump(index, f, indent=2)
     print(f"[done] {len(index)} figures", flush=True)
     print("STAGE 20 OK", flush=True)

@@ -96,15 +96,70 @@ AIA statistics (`x − trailing 27-image median`, shifted by one image).
 * Decision rule: keep daily cadence if AIA significantly improves ≥ 2 of 4 horizons; reject if
   it significantly degrades ≥ 2 of 4; otherwise no significant gain (DEC-023).
 
-## 9. What is deliberately not claimed
+## 9. CME transit time
+
+The only causally well-posed CME timing task: the CME has already been observed, so the
+question is how long it takes to reach Earth.
+
+* Labels: `transit_hours` on the Richardson–Cane matches. **Primary** = documented
+  `catalog_association` (79 train / 9 validation / 89 test); the geometric
+  `nearest_in_window` matches are a sensitivity set only (DEC-008).
+* Because 9 validation events cannot support a model choice, the four forms are fixed a
+  priori and all four are reported on test: climatological median, constant-speed physics
+  (`τ = 1 AU / v`), ridge and LightGBM (DEC-027).
+* Leakage exclusion: `v_icme`, `v_max`, `b_max_nt`, `dst_min` and `quality` are measured at
+  or after the ICME passage and never enter the feature matrix.
+* Reported: MAE with a 1000-sample bootstrap CI, R², bias, and the fraction of events
+  predicted within ±6/12/24 h. Skill is stated against **both** constant-speed physics and
+  the train-median climatology, because "beating physics" alone flatters the model.
+
+## 10. CME-aware solar wind
+
+Adds five causal in-transit CME features to the 64 L1 features: number of CMEs in transit,
+number of halo CMEs in transit, and the time, speed and width of the next halo CME.
+
+* A CME becomes visible after a fixed 6 h reporting lag; its arrival is the stage-22
+  prediction, so neither the eventual arrival nor any post-eruption measurement is used.
+* The comparison is paired on identical rows: OMNI-only vs OMNI+CME, same LightGBM family,
+  same residual target, seeds 42/7/2024 for Vsw and seed 42 for Np, |B| and Bz.
+* Significance is a paired moving-block bootstrap of the MAE difference, 24 h blocks.
+* ΔMAE is defined as `MAE(+CME) − MAE(OMNI)`, so **positive means the CME features hurt**.
+  That sign convention is stated wherever the number appears.
+
+## 11. Seed robustness and regime analysis
+
+* The 20 validation-selected models are re-fitted at seeds 7 and 2024 with the selected
+  family, target form and hyperparameters held fixed; the seed-42 predictions are read from
+  the released artefacts rather than refitted (DEC-028). Reported: MAE per seed, spread,
+  and whether the sign of skill is stable.
+* Forecast skill is also split by the **observed** target speed (quiet < 400, disturbed
+  400–600, storm ≥ 600 km/s). The regime is an evaluation-only partition; it never enters a
+  model. This exists because an aggregate MAE hides the fact that the model loses to
+  persistence in quiet conditions.
+
+## 12. Artefact provenance
+
+* `data/manifests/dataset_manifest_core.json` — row counts, split boundaries and hashes of
+  the model input tables. Paths are project-relative (DEC-033).
+* `data/manifests/omni_quality_report.json` — per-column missingness and physical-range
+  flags (extreme values are flagged, never deleted).
+* `data/manifests/model_manifest.json` — sha256, size and mtime of every model and released
+  prediction file (DEC-030), because binaries are excluded from version control.
+
+Figure paths in `results/exp_09_figures/figure_index.json` are project-relative too, so the
+release can be moved to another drive or machine without rewriting any provenance record.
+
+## 13. What is deliberately not claimed
 
 * No single aggregate score across tasks. Every task is reported separately, because a mean
   would hide the tasks where skill is zero or negative.
 * No claim that AIA fusion helps in general — only at the cadences and horizons measured.
 * No claim of operational readiness, and no comparison with operational CME arrival forecasts.
 * No claim that an interval is a guarantee.
+* No claim that knowing a CME is in transit improves the forecast — that arm was tested and
+  it did not.
 
-## 10. Legacy-metric invalidation
+## 14. Legacy-metric invalidation
 
 The legacy metrics files (e.g. `random_forest_1h_metrics.json`, written 2026-10-30 00:43)
 **pre-date** the feature CSVs they claim to evaluate (2026-10-30 23:22) and the model binaries

@@ -97,7 +97,7 @@ def main():
         end = part["timestamp_utc"].max()
         for p in PARAMS:
             col = f"target_{p}_{max_h}h"
-            ok = bool(((part["timestamp_utc"] + pd.Timedelta(hours=max_h) <= end) |
+            ok = bool(((part["timestamp_utc"] + pd.Timedelta(max_h, unit="h") <= end) |
                        part[col].isna()).all())
             checks.append((f"embargo_{sname}_{p}", ok))
     bad = [c for c, ok in checks if not ok]

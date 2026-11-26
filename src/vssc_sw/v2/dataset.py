@@ -198,9 +198,9 @@ def _assign_split(ts: pd.Series, cfg: dict) -> pd.Series:
     tr = cfg["splits"]["train"]
     va = cfg["splits"]["val"]
     tr_start = pd.Timestamp(tr["start"], tz="UTC")
-    tr_end = pd.Timestamp(tr["end"], tz="UTC") + pd.Timedelta(days=1) - pd.Timedelta(hours=1)
+    tr_end = pd.Timestamp(tr["end"], tz="UTC") + pd.Timedelta(1, unit="D") - pd.Timedelta(1, unit="h")
     va_start = pd.Timestamp(va["start"], tz="UTC")
-    va_end = pd.Timestamp(va["end"], tz="UTC") + pd.Timedelta(days=1) - pd.Timedelta(hours=1)
+    va_end = pd.Timestamp(va["end"], tz="UTC") + pd.Timedelta(1, unit="D") - pd.Timedelta(1, unit="h")
     label[ts < tr_start] = "pre"
     label[(ts >= tr_start) & (ts <= tr_end)] = "train"
     label[(ts >= va_start) & (ts <= va_end)] = "val"
@@ -221,7 +221,7 @@ def build_all(horizons=HORIZONS_T1, include_geomagnetic: bool = False,
 
     out = {}
     manifest = {
-        "source": str(paths()["omni_source_dir"] / "omni_2010_2026_clean.parquet"),
+        "source": _rel(paths()["omni_source_dir"] / "omni_2010_2026_clean.parquet"),
         "horizons_h": list(horizons),
         "include_geomagnetic": bool(include_geomagnetic),
         "n_features": len(feature_cols),
@@ -241,7 +241,7 @@ def build_all(horizons=HORIZONS_T1, include_geomagnetic: bool = False,
             for h in horizons:
                 for c in PARAMS:
                     col = f"target_{c}_{h}h"
-                    beyond = part["timestamp_utc"] + pd.Timedelta(hours=h) > boundary
+                    beyond = part["timestamp_utc"] + pd.Timedelta(h, unit="h") > boundary
                     part.loc[beyond, col] = np.nan
         out[name] = part
         manifest["splits"][name] = {
@@ -266,7 +266,7 @@ def build_all(horizons=HORIZONS_T1, include_geomagnetic: bool = False,
         for name, part in out.items():
             p = dest / f"ds_{tag}_{name}.parquet"
             part.to_parquet(p, index=False)
-            manifest["splits"][name]["path"] = str(p)
+            manifest["splits"][name]["path"] = _rel(p)
             manifest["splits"][name]["sha256"] = _sha256(p)
         manifest["tag"] = tag
         write_dataset_manifest(dest / f"manifest_{tag}.json", manifest)
@@ -291,6 +291,14 @@ def _sha256(path: Path) -> str:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def _rel(path: Path) -> str:
+    """Project-relative POSIX path, so a manifest never stores a drive letter (DEC-030)."""
+    try:
+        return Path(path).resolve().relative_to(PROJECT_ROOT).as_posix()
+    except ValueError:
+        return Path(path).as_posix()
 
 
 def write_dataset_manifest(path: Path, manifest: dict) -> None:

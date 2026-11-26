@@ -8,6 +8,9 @@ Leakage-controlled research pipeline for near-Earth solar wind forecasting and C
 * Horizons: 1, 3, 6, 12, 24 h for four parameters (Vsw, Np, |B|, Bz); all 20 tasks beat persistence.
 * CME occurrence: PR-AUC and calibration, not accuracy. ROC-AUC 0.54–0.56 shows the task is not forecastable from L1 state and is published as a negative result.
 * AIA gate: `keep_daily_cadence`; 6 h download not requested.
+* CME transit time: 13.5 h MAE against a 13.7 h climatological constant — no gain, reported as a negative result.
+* CME-aware forecasting: adding in-transit CME features makes the 6–24 h speed forecast worse; blocked claim X-001 is rejected.
+* Skill is regime-dependent: better than persistence in disturbed/storm conditions, worse in quiet conditions beyond +3 h.
 * The 98 % target is met for 1 of 20 tasks (Vsw +1 h); see `reports/TARGET_98_SCORECARD.md` for the gap and its physical cause everywhere else.
 
 ## Read next
@@ -31,11 +34,11 @@ Each stage writes its own log to `results/logs/` and its artefacts to `results/e
 ```
 configs/splits.yaml        split contract, embargo rule, horizon list
 src/vssc_sw/v2/            dataset, models, baselines, CME tasks, evaluation
-scripts/12..21_*.py        dataset → baselines → trees → CME → uncertainty → figures → reports
+scripts/12..26_*.py        dataset → baselines → trees → CME → uncertainty → CME arrival → CME-aware → seeds → extremes → manifest → figures → reports
 docs/CLAIM_LEDGER.md       one row per claim
-docs/DECISION_LOG.md       append-only decisions (DEC-001 … DEC-026)
-data/manifests/            dataset hashes and row counts
-results/figures/v2/        12 figures, each PNG + PDF + source CSV
+docs/DECISION_LOG.md       append-only decisions (DEC-001 … DEC-028)
+data/manifests/            dataset hashes, row counts, model sha256 manifest
+results/figures/v2/        16 figures, each PNG + PDF + source CSV
 ```
 
 ## Governance

@@ -32,10 +32,11 @@ features:
   geomagnetic_ablation: "exp_geomag_ablation"
 
 cme:
-  # DEC-008 (pending confirmation): primary label set uses documented catalogue
-  # associations only; the geometric fallback is a sensitivity analysis.
+  # DEC-008 (accepted): primary label set uses documented catalogue associations only;
+  # the geometric time-window fallback is a sensitivity analysis. The code names the
+  # sensitivity set "all" in vssc_sw/v2/arrival.py.
   label_primary: catalog_association
-  label_sensitivity: all_matched
+  label_sensitivity: all
   occurrence_windows_h: [6, 12, 24]
 
 solar_cycle_note: >

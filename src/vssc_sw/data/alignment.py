@@ -53,7 +53,7 @@ def align(omni: pd.DataFrame, images_wide: pd.DataFrame, delay: bool = True,
         left, right,
         left_on="_ts", right_on="img_dt",
         direction="backward",
-        tolerance=pd.Timedelta(days=tol),
+        tolerance=pd.Timedelta(tol, unit="D"),
     ).set_index("_orig").reindex(df.index)
 
     out = df.copy()

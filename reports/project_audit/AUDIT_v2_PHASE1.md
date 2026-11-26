@@ -106,6 +106,10 @@ Missing packages: `aiapy`, `statsmodels`. `NASA_API_KEY` not set (DEMO_KEY works
 
 ## 5. Tier-1 readiness at audit time
 
+> **This is a dated snapshot (2026-11-22), kept as the audit record.** It describes what
+> existed *before* the v2 build and must not be read as the current state. The current
+> state is in `reports/RESEARCH_REPORT.md` §1 and `docs/PROJECT_OVERVIEW.md`.
+
 | Deliverable | Status |
 |---|---|
 | T1-A audit | ✅ this report |

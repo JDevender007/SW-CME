@@ -23,6 +23,24 @@ plt.rcParams.update(STYLE)
 PALETTE = ["#1f4e79", "#c0504d", "#4f81bd", "#9bbb59", "#8064a2", "#f79646", "#2e75b6"]
 
 
+def _project_root() -> Path:
+    """Walk up from this file until the directory that holds `config/paths.yaml`."""
+    here = Path(__file__).resolve()
+    for cand in here.parents:
+        if (cand / "config" / "paths.yaml").exists():
+            return cand
+    return here.parents[3]
+
+
+def _rel(p: Path) -> str:
+    """Path relative to the project root, so no artefact stores a drive letter."""
+    root = _project_root()
+    try:
+        return p.resolve().relative_to(root).as_posix()
+    except ValueError:
+        return p.as_posix()
+
+
 def save(fig, out_dir: Path, name: str, data: pd.DataFrame | None = None) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     png = out_dir / f"{name}.png"
@@ -30,11 +48,11 @@ def save(fig, out_dir: Path, name: str, data: pd.DataFrame | None = None) -> dic
     fig.savefig(png, dpi=DPI, bbox_inches="tight")
     fig.savefig(pdf, bbox_inches="tight")
     plt.close(fig)
-    rec = {"name": name, "png": str(png), "pdf": str(pdf)}
+    rec = {"name": name, "png": _rel(png), "pdf": _rel(pdf)}
     if data is not None:
         csv = out_dir / f"{name}_data.csv"
         data.to_csv(csv, index=False)
-        rec["data"] = str(csv)
+        rec["data"] = _rel(csv)
     return rec
 
 

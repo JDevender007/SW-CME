@@ -14,9 +14,9 @@ splits at once. Close other GPU/CPU jobs; reduce `n_estimators` in
 `src/vssc_sw/v2/models.py` if needed, and record the change in the decision log.
 
 ## SVR is much slower than the trees
-RBF SVR is O(n²). The pipeline subsamples 12,000 training rows and scales the target;
-both are documented in the model table. Do not raise the subsample above ~30,000 on
-this machine.
+RBF SVR is O(n²). The pipeline subsamples 6,000 training rows and scales the target
+(DEC-015); both are documented in the model table. Do not raise the subsample above
+~30,000 on this machine.
 
 ## Figures are missing
 `scripts/20_figures_v2.py` skips any figure whose source artefact is absent and prints
@@ -24,8 +24,9 @@ this machine.
 `results/exp_09_figures/figure_index.json`.
 
 ## Stage 21 fails with `FileNotFoundError`
-It reads every `results/exp_XX/` artefact. Run stages 12–20 first, or run the stages
-you need and accept that the reports will be incomplete.
+It reads every `results/exp_XX/` artefact. Run stages 12–26 first, or run the stages
+you need and accept that the reports will be incomplete (each missing block is printed
+as "_stage NN has not been run_" rather than invented).
 
 ## Windows `python -c "..."` with quotes fails
 Multi-line `python -c` breaks in this shell. Write a temporary `.py` file and run it.
@@ -42,5 +43,5 @@ v2 Tier-1 results use pre-extracted daily statistics. Install with
 ## Test metrics look worse than the legacy pipeline
 The legacy numbers were computed on rows where every engineered feature was non-null
 (47,747 test rows). The v2 dataset keeps rows with missing driver values and lets the
-model handle them (52,824 test rows). The two are not comparable; compare v2 numbers
+model handle them (52,848 test rows). The two are not comparable; compare v2 numbers
 only against v2 baselines.

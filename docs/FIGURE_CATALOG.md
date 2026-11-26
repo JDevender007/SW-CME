@@ -16,5 +16,9 @@ All figures are 300 DPI PNG plus vector PDF; the exact plotted data are exported
 | `fig10_conformal_coverage` | `fig10_conformal_coverage.png` | `fig10_conformal_coverage.pdf` | `fig10_conformal_coverage_data.csv` |
 | `fig11_feature_importance` | `fig11_feature_importance.png` | `fig11_feature_importance.pdf` | `fig11_feature_importance_data.csv` |
 | `fig12_solar_cycle` | `fig12_solar_cycle.png` | `fig12_solar_cycle.pdf` | `fig12_solar_cycle_data.csv` |
+| `fig13_cme_arrival` | `fig13_cme_arrival.png` | `fig13_cme_arrival.pdf` | `fig13_cme_arrival_data.csv` |
+| `fig14_cme_aware` | `fig14_cme_aware.png` | `fig14_cme_aware.pdf` | `fig14_cme_aware_data.csv` |
+| `fig15_regime_skill` | `fig15_regime_skill.png` | `fig15_regime_skill.pdf` | `fig15_regime_skill_data.csv` |
+| `fig16_seed_robustness` | `fig16_seed_robustness.png` | `fig16_seed_robustness.pdf` | `fig16_seed_robustness_data.csv` |
 
 Regenerate with `python scripts/20_figures_v2.py`.

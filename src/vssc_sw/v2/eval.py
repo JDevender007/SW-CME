@@ -44,7 +44,16 @@ def mape(y, p, eps: float = 1e-6) -> float:
 
 
 def skill_score(y, p, y_ref) -> float:
-    """1 - MAE(model)/MAE(reference); positive means better than the reference."""
+    """1 - MAE(model)/MAE(reference); positive means better than the reference.
+
+    All three series are masked to rows where every one of them is finite, so a single
+    missing reference value cannot turn the whole skill score into NaN.
+    """
+    y, p, y_ref = _arr(y), _arr(p), _arr(y_ref)
+    ok = np.isfinite(y) & np.isfinite(p) & np.isfinite(y_ref)
+    if not ok.any():
+        return float("nan")
+    y, p, y_ref = y[ok], p[ok], y_ref[ok]
     ref = mae(y, y_ref)
     return float("nan") if ref == 0 else 1.0 - mae(y, p) / ref
 
@@ -78,6 +87,34 @@ def block_bootstrap_ci(y, p, block: int = 24, n_boot: int = 500, seed: int = 42,
         idx = (starts[:, None] + np.arange(block)[None, :]).ravel()[:n]
         vals[i] = fn(y[idx], p[idx])
     return (float(np.percentile(vals, 2.5)), float(np.percentile(vals, 97.5)))
+
+
+def block_bootstrap_ci_generic(y, p, fn, block: int = 24, n_boot: int = 400,
+                               seed: int = 42) -> tuple[float, float]:
+    """Moving-block bootstrap CI for an arbitrary scorer ``fn(y, p) -> float``.
+
+    Used for PR-AUC / ROC-AUC, whose labels are strongly autocorrelated hour to hour:
+    resampling single rows would understate the interval badly.
+    """
+    y, p = _arr(y), _arr(p)
+    ok = np.isfinite(y) & np.isfinite(p)
+    y, p = y[ok], p[ok]
+    n = y.size
+    if n < block * 4:
+        return (float("nan"), float("nan"))
+    rng = np.random.default_rng(seed)
+    n_blocks = int(np.ceil(n / block))
+    starts_max = n - block
+    vals = np.empty(n_boot)
+    for i in range(n_boot):
+        starts = rng.integers(0, starts_max + 1, size=n_blocks)
+        idx = (starts[:, None] + np.arange(block)[None, :]).ravel()[:n]
+        v = fn(y[idx], p[idx])
+        vals[i] = v if np.isfinite(v) else np.nan
+    finite = vals[np.isfinite(vals)]
+    if finite.size < max(20, n_boot // 4):
+        return (float("nan"), float("nan"))
+    return (float(np.percentile(finite, 2.5)), float(np.percentile(finite, 97.5)))
 
 
 # --------------------------------------------------------------------------------------

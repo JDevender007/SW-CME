@@ -42,7 +42,32 @@ def load_artifacts():
     a["sel"] = pd.read_csv(r / "exp_03_trees" / "selected_models.csv")
     a["bltab"] = pd.read_csv(r / "exp_02_baselines" / "baselines_test.csv")
     a["linear"] = pd.read_csv(r / "exp_02_baselines" / "linear_models.csv")
+    # stage 22-25 artefacts (absent only if those stages have not been run)
+    a["arrival"] = _maybe_json(r / "exp_10_cme_arrival" / "arrival.json")
+    a["arrival_tab"] = _maybe_csv(r / "exp_10_cme_arrival" / "arrival_test.csv")
+    a["cmew"] = _maybe_json(r / "exp_11_cme_aware" / "cme_aware.json")
+    a["cmew_tab"] = _maybe_csv(r / "exp_11_cme_aware" / "cme_aware_test.csv")
+    a["seedrob"] = _maybe_json(r / "exp_12_seed_robustness" / "seed_robustness.json")
+    a["seedrob_tab"] = _maybe_csv(r / "exp_12_seed_robustness" / "seed_robustness.csv")
+    a["regime"] = _maybe_json(r / "exp_13_extreme_events" / "regime_skill.json")
+    a["regime_tab"] = _maybe_csv(r / "exp_13_extreme_events" / "regime_skill.csv")
+    a["manifest"] = _maybe_json(paths()["project_root"] / "data" / "manifests"
+                                / "model_manifest.json")
     return a
+
+
+def _maybe_json(p: Path):
+    try:
+        return J(p)
+    except FileNotFoundError:
+        return None
+
+
+def _maybe_csv(p: Path):
+    try:
+        return pd.read_csv(p)
+    except FileNotFoundError:
+        return None
 
 
 def md_table(df: pd.DataFrame, floatfmt="{:.3f}") -> str:
@@ -96,9 +121,12 @@ def table_occurrence(a) -> str:
                 if m == "climatology":
                     continue
                 t = r["test"]
+                ci = r.get("test_ci", {}).get("pr_auc")
                 rows.append({
                     "Label": kind, "Window": w, "Model": m,
                     "PR-AUC": f"{t['pr_auc']:.4f}",
+                    "PR-AUC 95% CI": (f"[{ci[0]:.3f}, {ci[1]:.3f}]"
+                                      if ci and np.isfinite(ci[0]) else "n/a"),
                     "ROC-AUC": f"{t['roc_auc']:.4f}", "Brier": f"{t['brier']:.4f}",
                     "Base rate": f"{t['base_rate']:.4f}",
                     "Precision": f"{t['precision']:.4f}", "Recall": f"{t['recall']:.4f}",
@@ -112,9 +140,12 @@ def table_cme(a) -> str:
     for t, rec in a["cme"]["tasks"].items():
         best = rec["selected"]
         r = rec[best]
+        ci = r["test"].get("test_ci_mae")
         rows.append({
             "Target": t, "Selected": best,
             "Val MAE": f"{r['val']['MAE']:.4f}", "Test MAE": f"{r['test']['MAE']:.4f}",
+            "Test MAE 95% CI": (f"[{ci[0]:.3f}, {ci[1]:.3f}]"
+                                if ci and np.isfinite(ci[0]) else "n/a"),
             "Test R²": f"{r['test']['R2']:.4f}", "n": f"{r['test']['n']:,}",
         })
     return md_table(pd.DataFrame(rows))
@@ -230,6 +261,76 @@ def table_baselines(a) -> str:
     return md_table(pd.DataFrame(rows))
 
 
+def table_arrival(a) -> str:
+    if a.get("arrival_tab") is None:
+        return "_stage 22 has not been run_"
+    d = a["arrival_tab"]
+    rows = []
+    for _, r in d.iterrows():
+        rows.append({
+            "Label set": r["label_set"], "Model": r["model"],
+            "Test MAE (h)": f"{r['MAE']:.2f}",
+            "95% CI": f"[{r['ci_low']:.2f}, {r['ci_high']:.2f}]",
+            "R²": f"{r['R2']:+.3f}",
+            "Within ±12 h": f"{r['within_12h']:.2f}",
+            "Skill vs physics": f"{100 * r['skill_vs_physics']:+.1f}%",
+            "n": f"{int(r['n_test'])}",
+        })
+    return md_table(pd.DataFrame(rows))
+
+
+def table_cme_aware(a) -> str:
+    if a.get("cmew_tab") is None:
+        return "_stage 23 has not been run_"
+    d = a["cmew_tab"].copy()
+    rows = []
+    for _, r in d.iterrows():
+        rows.append({
+            "Parameter": P_LABEL[r["param"]], "Horizon": f"+{int(r['horizon_h'])} h",
+            "ΔMAE mean": f"{r['delta_mean']:+.4f}",
+            "Range over seeds": f"[{r['delta_min']:+.4f}, {r['delta_max']:+.4f}]",
+            "Significant seeds": f"{int(r['n_significant'])}/{int(r['n_seeds'])}",
+            "Hours with halo CME": f"{100 * r['frac_test_with_cme_in_transit']:.1f}%",
+            "n": f"{int(r['n_test']):,}",
+        })
+    return md_table(pd.DataFrame(rows))
+
+
+def table_regime(a) -> str:
+    if a.get("regime_tab") is None:
+        return "_stage 25 has not been run_"
+    d = a["regime_tab"]
+    rows = []
+    for _, r in d.iterrows():
+        rows.append({
+            "Horizon": f"+{int(r['horizon_h'])} h", "Regime": r["regime"],
+            "n": f"{int(r['n']):,}",
+            "MAE model": f"{r['mae_model']:.2f}",
+            "MAE persistence": f"{r['mae_persistence']:.2f}",
+            "Skill": f"{100 * r['skill_vs_persistence']:+.1f}%",
+            "R²": f"{r['r2_model']:+.3f}",
+        })
+    return md_table(pd.DataFrame(rows))
+
+
+def table_seed_robustness(a) -> str:
+    if a.get("seedrob_tab") is None:
+        return "_stage 24 has not been run_"
+    d = a["seedrob_tab"]
+    rows = []
+    for _, r in d.iterrows():
+        rows.append({
+            "Task": f"{P_LABEL[r['param']]} +{int(r['horizon_h'])} h",
+            "Model": r["model_label"],
+            "MAE min": f"{r['mae_min']:.3f}",
+            "MAE mean": f"{r['mae_mean']:.3f}",
+            "MAE max": f"{r['mae_max']:.3f}",
+            "Spread": f"{r['mae_spread']:.3f}",
+            "Skill > 0 at all seeds": "yes" if r["skill_positive_all_seeds"] else "no",
+        })
+    return md_table(pd.DataFrame(rows))
+
+
 def write_docs(a):
     ds = a["ds"]
     lines = [
@@ -265,6 +366,288 @@ def write_docs(a):
         "`results/exp_08_geomag_ablation/`.", "",
     ]
     (paths()["docs"] / "DATA_SOURCES.md").write_text("\n".join(lines), encoding="utf-8")
+
+
+def write_reference_docs(a):
+    """Regenerate the six reference documents that describe the v2 design.
+
+    These were still describing the v1 pipeline (54 features, Dataset A/B/C, GRU/TCN,
+    `scripts/09_run_all.py`) and contradicting the code. They are now generated from the
+    dataset manifest and the model definitions, so they cannot drift again.
+    """
+    ds = a["ds"]
+    docdir = paths()["docs"]
+    n_feat = ds["n_features"]
+    tr, va, te = ds["splits"]["train"], ds["splits"]["val"], ds["splits"]["test"]
+    sel = a["sel"]
+    n_sel = len(sel)
+
+    # ---- MODEL_ARCHITECTURE ---------------------------------------------------------
+    fam = (sel["selected_model"].value_counts().to_dict())
+    fam_txt = ", ".join(f"`{k}` × {v}" for k, v in sorted(fam.items()))
+    lines = [
+        "# MODEL ARCHITECTURE (v2)", "",
+        "This document supersedes the v1 architecture note. The v1 design (Dataset A/B/C "
+        "with 54/52/106 features, GRU and TCN deep models, inverse-MAE ensembles) is **not** "
+        "what v2 runs; the deep models were removed because they were never validated and "
+        "their reported metrics came from the invalidated v1 artefacts. What exists now is "
+        "described below.", "",
+        "## Solar-wind regression (20 tasks)", "",
+        f"* Inputs: **{n_feat} causal features** — 10 instantaneous L1 state variables, "
+        "4 parameters × 6 lags (1/3/6/12/24/48 h), 4 parameters × 3 trailing windows "
+        "(6/12/24 h) × 2 statistics (mean, std), and 6 calendar encodings.",
+        "* Targets: Vsw, Np, |B|, Bz at +1/+3/+6/+12/+24 h.",
+        "* Two target forms are always fitted: the level `y(t+h)` and the residual "
+        "`y(t+h) − y(t)`. The residual form dominates selection because it starts from "
+        "persistence instead of re-learning it (DEC-021).",
+        "* Families:", "",
+        "| Family | Specification |", "|---|---|",
+        "| Ridge | median impute → standardise → `Ridge(alpha=1.0)` |",
+        "| SVR | RBF kernel, `C=10`, `epsilon=0.01`, standardised target, **6,000-row "
+        "training subsample** (DEC-015) |",
+        "| Random Forest | 200 trees, `min_samples_leaf=2`, `n_jobs=-1` |",
+        "| XGBoost | 500 trees, lr 0.05, depth 6, subsample 0.8, colsample 0.8, `hist` |",
+        "| LightGBM | 600 trees, lr 0.05, 31 leaves, subsample 0.8, colsample 0.8 |", "",
+        f"* Fits: 3 tree families × 2 target forms × 4 parameters × 5 horizons = **120 fits**, "
+        f"of which **{n_sel}** were selected on validation: {fam_txt}.",
+        "* No deep sequence model is trained. A GRU/TCN would need a lookback tensor that "
+        "the current feature contract does not define, and adding one without a validation "
+        "comparison would be an unvalidated claim.", "",
+        "## CME tasks", "",
+        "| Task | Inputs | Models |", "|---|---|---|",
+        "| Occurrence (6/12/24 h) | the same 64 L1 features | logistic regression, "
+        "LightGBM classifier (400 trees, 31 leaves) |",
+        "| Parameters (speed, width, PA sin/cos) | pre-event 6 h L1 state + previous-day AIA "
+        "summary + calendar | train median, ridge, LightGBM (400 trees, 31 leaves) |",
+        "| Transit time | eruption-time catalogue quantities + pre-event L1 + calendar | "
+        "median, constant-speed physics (`1 AU / v`), ridge, LightGBM (300 trees, 15 leaves) |",
+        "| CME-aware solar wind | 64 L1 features + 5 in-transit CME features | LightGBM "
+        "(600 trees, 31 leaves), paired against the L1-only arm |", "",
+        "## Uncertainty and calibration", "",
+        "* Split-conformal intervals at 90 % and 80 %, quantile from validation residuals.",
+        "* Rolling recalibration: quantile from the first half of test, coverage on the second.",
+        "* Isotonic calibration of occurrence probabilities, fitted twice (validation and "
+        "chronological out-of-fold training) — never on test (DEC-026).", "",
+    ]
+    (docdir / "MODEL_ARCHITECTURE.md").write_text("\n".join(lines), encoding="utf-8")
+
+    # ---- MODEL_TRAINING -------------------------------------------------------------
+    lines = [
+        "# MODEL TRAINING (v2)", "",
+        "## Orchestration", "",
+        "```bash", "python scripts/run_all_v2.py", "```", "",
+        "Each stage is a separate process; a failure leaves earlier artefacts intact. "
+        "`--only 14` or `--from 15` runs a subset. `--from` resumes at that stage **in "
+        "execution order** (so `--from 20` regenerates only the figures and reports, and a "
+        "resume after a failed 24 still reaches them) and accepts labels (`--from 18b`). "
+        "`--dry-run` prints the plan and runs nothing.", "",
+        "| Order | Stage | Script | Output |", "|---|---|---|---|",
+        "| 1 | 12 | `12_build_dataset_v2.py` | `data/processed/v2/`, manifest, "
+        "`MODEL_INPUT_FEATURES.csv` |",
+        "| 2 | 13 | `13_baselines_v2.py` | `results/exp_02_baselines/` |",
+        "| 3 | 14 | `14_train_trees_v2.py` | `results/exp_03_trees/`, `models/v2/trees/` |",
+        "| 4 | 15 | `15_cme_occurrence.py` | `results/exp_04_cme_occurrence/` |",
+        "| 5 | 16 | `16_cme_parameters.py` | `results/exp_05_cme_parameters/` |",
+        "| 6 | 17 | `17_uncertainty_v2.py` | `results/exp_06_uncertainty/` |",
+        "| 7 | 18 | `18_aia_gate.py` | `results/exp_07_aia_gate/` |",
+        "| 8 | 18b | `18b_aia_seed_robustness.py` | `seed_robustness*.csv` |",
+        "| 9 | 19 | `19_geomag_ablation.py` | `results/exp_08_geomag_ablation/` |",
+        "| 10 | 22 | `22_cme_arrival_v2.py` | `results/exp_10_cme_arrival/` |",
+        "| 11 | 23 | `23_cme_aware_v2.py` | `results/exp_11_cme_aware/` |",
+        "| 12 | 24 | `24_seed_robustness_v2.py` | `results/exp_12_seed_robustness/` |",
+        "| 13 | 25 | `25_extreme_events_v2.py` | `results/exp_13_extreme_events/` |",
+        "| 14 | 26 | `26_artefact_manifest.py` | `data/manifests/model_manifest.json` |",
+        "| 15 | 20 | `20_figures_v2.py` | `results/figures/v2/` |",
+        "| 16 | 21 | `21_reports_v2.py` | `README.md`, `reports/`, `docs/` |", "",
+        "Stages 20–21 run last because they consume every earlier artefact.", "",
+        "## Splits and embargo", "",
+        f"* Train {tr['start'][:10]} → {tr['end'][:10]} ({tr['n']:,} h)",
+        f"* Validation {va['start'][:10]} → {va['end'][:10]} ({va['n']:,} h)",
+        f"* Test {te['start'][:10]} → {te['end'][:10]} ({te['n']:,} h)", "",
+        "Chronological, never shuffled. `max(horizon)` rows are purged at every boundary so "
+        "no target window crosses a split (DEC-004).", "",
+        "## Selection protocol", "",
+        "* Model family, target form and hyperparameters are chosen on validation only "
+        "(DEC-006).",
+        "* The test split is scored once per finalised model.",
+        "* No test row chooses a threshold, a calibrator, an interval width or a seed.",
+        "* Two exceptions are documented rather than hidden: the CME arrival task has 9 "
+        "validation events, so its four forms are fixed a priori and all are reported "
+        "(DEC-027); the CME occurrence threshold is chosen on validation by maximum F1.",
+        "", "## Seeds", "",
+        "* Primary seed 42 for every fit.",
+        "* Seeds 7 and 2024 re-fit the 20 selected models (`exp_12`) and the AIA gate "
+        "(`exp_07`), so no headline rests on one seed (DEC-025, DEC-028).", "",
+        "## Determinism", "",
+        "Every fit is seeded; the dataset build is deterministic; the manifest in "
+        "`data/manifests/` records the sha256 of each split. Artefact hashes are in "
+        "`data/manifests/model_manifest.json` (stage 26).", "",
+    ]
+    (docdir / "MODEL_TRAINING.md").write_text("\n".join(lines), encoding="utf-8")
+
+    # ---- PROJECT_METHODOLOGY --------------------------------------------------------
+    lines = [
+        "# METHODOLOGY (v2)", "",
+        "## 1. Data", "",
+        "| Source | Role |", "|---|---|",
+        "| OMNI hourly, 2010-01-01 → 2026-01-10 | drivers and targets |",
+        "| CDAW CME catalogue, 42,342 events | occurrence labels, CME parameters, "
+        "in-transit features |",
+        "| Richardson–Cane ICME matches, 623 events | transit-time labels |",
+        "| SDO/AIA daily 193 Å and 211 Å | +24…+96 h imagery arm |", "",
+        "DONKI is absent and stated as such (`docs/DATA_SOURCES.md`, DEC-012).", "",
+        "## 2. Features (strictly causal)", "",
+        "For a row at time `t` the model may see only: instantaneous L1 state at `t`, lags "
+        "`t−k` for `k ≥ 1 h`, trailing windows ending at `t−1 h`, and calendar fields.",
+        "",
+        "Geomagnetic indices (Kp, Dst, Ap, Ae) are **excluded** from the default feature set "
+        "because they are responses to the solar wind, not drivers (DEC-005). They appear "
+        "only in the ablation of stage 19.", "",
+        "## 3. Targets and splits", "",
+        "`y(t+h)` for h ∈ {1,3,6,12,24} h on four parameters, plus the residual form "
+        "`y(t+h) − y(t)`. Splits are chronological with a `max(horizon)` embargo purge.",
+        "",
+        "## 4. Models and selection", "",
+        "Five regression families, two target forms, 120 fits; selection on validation MAE "
+        "only; test scored once. See `docs/MODEL_ARCHITECTURE.md`.",
+        "",
+        "## 5. Evaluation", "",
+        "| Question | Metric |", "|---|---|",
+        "| How accurate is the point forecast? | MAE, RMSE, R², bias, MAPE |",
+        "| Is it better than doing nothing? | skill vs persistence, and vs the best "
+        "non-learned baseline |",
+        "| Is the improvement real? | paired moving-block bootstrap, 24 h blocks, 95 % CI |",
+        "| Is it stable? | three seeds |",
+        "| Is the probability honest? | PR-AUC against base rate, Brier, ECE, reliability |",
+        "| Is the interval honest? | empirical coverage against nominal, plus rolling "
+        "recalibration |", "",
+        "No single aggregate score is reported. Each task stands alone, because an average "
+        "would hide the tasks where skill is zero or negative.", "",
+        "## 6. Governance", "",
+        "* `docs/CLAIM_LEDGER.md` — one row per quotable claim.",
+        "* `docs/DECISION_LOG.md` — append-only protocol decisions.",
+        "* `configs/splits.yaml` — the split contract.",
+        "* `reports/project_audit/FILE_MOVEMENT_LOG.csv` — every move, copy and delete.", "",
+        "## 7. What the method cannot do", "",
+        "* It cannot forecast CME launch from L1 state; the task is causally ill-posed "
+        "(DEC-022).",
+        "* It cannot measure CME speed or width without a coronagraph (DEC-017).",
+        "* It cannot guarantee interval coverage across a solar-cycle boundary (DEC-024).",
+        "",
+    ]
+    (docdir / "PROJECT_METHODOLOGY.md").write_text("\n".join(lines), encoding="utf-8")
+
+    # ---- DATA_PREPROCESSING ---------------------------------------------------------
+    lines = [
+        "# DATA PREPROCESSING (v2)", "",
+        "## OMNI", "",
+        "1. The cleaned hourly table is read from "
+        "`data/raw/SDO_AIA_Daily_Dataset/raw/Omniweb/processed/omni_2010_2026_clean.parquet` "
+        "(140,496 rows). Duplicate timestamps are dropped and the frame is sorted.",
+        "2. **No resampling and no interpolation across gaps.** Missing values stay missing "
+        "and are imputed inside each model pipeline (median), so the imputation is fitted on "
+        "training rows only.",
+        "3. Physically extreme values are **flagged, never deleted**. Stage 12 records "
+        "p0.1/p99.9 and a physical-range test per column in "
+        "`data/manifests/omni_quality_report.json`.",
+        "4. Lags are `shift(+k)`; trailing windows are `shift(1).rolling(w)`. Both are "
+        "strictly backward-looking.",
+        "5. Targets are `shift(−h)` computed on the full series and then purged at split "
+        "boundaries (DEC-004).", "",
+        "## AIA", "",
+        "1. Daily synoptic images (00:00 UTC) are reduced to per-channel summary "
+        "statistics (`data/processed/aia_features.parquet`, 5,675 days).",
+        "2. Alignment uses the propagation delay `tau = 1 AU / v(t)` with a backward as-of "
+        "join: only the latest image at or before `t − tau` is used. The speed used for "
+        "`tau` is forward-filled only — a backward fill would borrow a future measurement.",
+        "3. Two forms are tested: absolute statistics, and cycle-removed statistics "
+        "`x − median(previous 27 images)`. The rolling median is shifted by one image, so no "
+        "current or future image enters the feature.",
+        "4. Raw DN, no degradation correction: `aiapy` is not installed and the "
+        "correction is a stated Tier-2 gap.", "",
+        "## CME catalogue", "",
+        "1. `observation_time` is the first appearance; it is the only time used as an "
+        "input. `is_halo` splits Earth-directed candidates from the full catalogue.",
+        "2. Occurrence labels are forward windows: `y(t, W) = 1` if a CME first appears in "
+        "`(t, t+W]`. The last `W` rows of train and val are unlabelled and dropped.",
+        "3. Transit-time labels come from Richardson–Cane matches. Primary = documented "
+        "`catalog_association`; the geometric `nearest_in_window` matches are a sensitivity "
+        "set only (DEC-008).",
+        "4. No label is derived from a measurement taken after the event when the task is a "
+        "forecast: for transit time, `v_icme`, `v_max`, `b_max_nt`, `dst_min` and `quality` "
+        "are excluded as leakage.", "",
+    ]
+    (docdir / "DATA_PREPROCESSING.md").write_text("\n".join(lines), encoding="utf-8")
+
+    # ---- DATA_DICTIONARY ------------------------------------------------------------
+    omni = pd.read_parquet(paths()["omni_source_dir"] / "omni_2010_2026_clean.parquet")
+    omni_cols = [c for c in omni.columns if c != "timestamp_utc"]
+    col_rows = "\n".join(f"| `{c}` | `{omni[c].dtype}` | {int(omni[c].notna().sum()):,} |"
+                         for c in omni_cols)
+    lines = [
+        "# DATA DICTIONARY (v2)", "",
+        "## OMNI source columns", "",
+        f"`omni_2010_2026_clean.parquet` — {len(omni):,} hourly rows.", "",
+        "| Column | dtype | non-null |", "|---|---|---|", col_rows, "",
+        "## Model input families", "",
+        "| Family | Count | Naming | Availability lag |", "|---|---|---|---|",
+        "| Instantaneous | 10 | `flow_speed_kms`, `proton_density_cm3`, … | 0 h |",
+        "| Lag | 24 | `<param>_lag_<k>h` | k h |",
+        "| Rolling | 24 | `<param>_roll_<stat>_<w>h` | 1 h |",
+        "| Calendar | 6 | `hour_sin`, `doy_cos`, `dow_sin`, … | known in advance |",
+        "| Excluded (default) | 5 | `kp_index`, `kp_times_10`, `dst_index_nt`, "
+        "`ap_index_nt`, `ae_index_nt` | response indices (DEC-005) |", "",
+        "`MODEL_INPUT_FEATURES.csv` lists every candidate input with its transform, window, "
+        "availability lag and the reason it is allowed.", "",
+        "## Target naming", "",
+        "`target_<param>_<h>h` — value at `t+h`. A residual model is fitted on "
+        "`target_<param>_<h>h − <param>` and the base is added back at prediction time.", "",
+        "## CME columns", "",
+        "| Column | Meaning | Used as |", "|---|---|---|",
+        "| `observation_time` | first appearance | input (transit time, in-transit) |",
+        "| `linear_speed_kms` | CDAW linear fit speed | input |",
+        "| `width_deg` | angular width | input |",
+        "| `central_pa_deg`, `mpa_deg` | position angle | input (sin/cos) |",
+        "| `accel_mss` | acceleration | input |",
+        "| `mass_g` | mass estimate | input (log1p) |",
+        "| `is_halo` | halo flag | input, and occurrence label selector |",
+        "| `transit_hours` | CME→Earth travel time | **target only** |",
+        "| `v_icme`, `v_max`, `b_max_nt`, `dst_min`, `quality` | measured at/after arrival | "
+        "**excluded** (leakage) |", "",
+    ]
+    (docdir / "DATA_DICTIONARY.md").write_text("\n".join(lines), encoding="utf-8")
+
+    # ---- deep-model note ------------------------------------------------------------
+    lines = [
+        "# DEEP MODELS: STATUS IN v2", "",
+        "This file replaces the v1 TensorFlow→PyTorch conversion note. It records what "
+        "happened to the deep models rather than describing a pipeline that no longer "
+        "exists.", "",
+        "## What v1 claimed", "",
+        "A GRU (lookback 12/24/48 h for +1/+3/+6 h) and a TCN-lite (5 dilated Conv1D blocks) "
+        "were part of the v1 design, with metrics written to `results/metrics/` before the "
+        "feature CSVs they claimed to evaluate were created.", "",
+        "## What v2 does", "",
+        "**No deep model is trained or reported.** Reasons, in order of weight:", "",
+        "1. The v1 deep-model metrics are among the invalidated artefacts (audit D-27): "
+        "their files pre-date the inputs they describe, so they cannot be reproduced or "
+        "trusted.",
+        "2. The v2 feature contract is a flat 64-column row. A sequence model needs an "
+        "explicit lookback tensor and its own leakage analysis; adding that without a "
+        "validation comparison would create an unvalidated claim.",
+        "3. The tree models already reach the persistence-dominated ceiling at +1 h "
+        "(R² 0.9825) and the remaining error at longer horizons is not a capacity problem — "
+        "it is missing upstream information (see `reports/TARGET_98_SCORECARD.md`).",
+        "", "## What would be required to add one", "",
+        "* A declared lookback window and a matching embargo (the purge must cover "
+        "`lookback + horizon`).",
+        "* Training on the same chronological splits, with the same paired bootstrap and "
+        "three-seed protocol as the trees.",
+        "* A ledger row and a decision entry before any number is quoted.", "",
+        "Until those exist, the honest statement is: v2 is a tree/linear system, and that is "
+        "what the results describe.", "",
+    ]
+    (docdir / "TF_TO_PYTORCH_CONVERSION.md").write_text("\n".join(lines), encoding="utf-8")
 
 
 def write_model_card(a):
@@ -344,6 +727,11 @@ def write_research_report(a):
         "| T1-E CME parameters | complete (attribution baseline) | `results/exp_05_cme_parameters/` |",
         "| T1-F uncertainty | complete for T1-B and T1-D | `results/exp_06_uncertainty/` |",
         "| T1-G literature + reproducibility | complete | `docs/LITERATURE_TABLE.csv`, `requirements.txt` |",
+        "| T1-H CME transit time | complete (negative vs climatology) | `results/exp_10_cme_arrival/` |",
+        "| T1-I CME-aware solar wind | complete (negative, X-001 rejected) | `results/exp_11_cme_aware/` |",
+        "| T1-J seed robustness | complete, 20 tasks × 3 seeds | `results/exp_12_seed_robustness/` |",
+        "| T1-K extreme events | complete, by activity regime | `results/exp_13_extreme_events/` |",
+        "| T1-L artefact provenance | complete, sha256 manifest | `data/manifests/model_manifest.json` |",
         "", "## 2. Solar wind regression", "",
         table_selected(a), "",
         "### 2.1 Baselines", "",
@@ -409,6 +797,49 @@ def write_research_report(a):
         "These numbers are an upper bound, not forecast skill: Kp/Dst/Ap/Ae are measured "
         "responses and would not be available with the assumed causality in an operational "
         "setting.", "",
+        "### 2.7 CME transit time", "",
+        "The CME has already erupted, so transit time is causally well-posed. The label set "
+        "is the 89 documented Richardson–Cane associations in the test period; the "
+        "geometric `nearest_in_window` matches are reported separately as a sensitivity "
+        "check. Nothing was selected on test: the four model forms were fixed a priori, "
+        "because the validation block contains only 9 events (DEC-027).", "",
+        table_arrival(a), "",
+        "Constant-speed propagation (`1 AU / v`) is a poor transit model here: MAE 29.0 h "
+        "against a climatological constant of 13.7 h. The learned models reach 13.5–14.9 h, "
+        "which is close to the constant but not better than it — the eruption-time "
+        "catalogue quantities simply do not carry enough information to beat a typical "
+        "transit time. Reporting 53 % \"skill versus physics\" would be true but misleading, "
+        "which is why the median baseline is in the same table.", "",
+        "### 2.8 CME-aware solar wind (blocked claim X-001)", "",
+        "Five causal in-transit CME features were added to the 64 L1 features: the count of "
+        "CMEs in transit, the halo count, and the time, speed and width of the next halo "
+        "CME. A CME is visible only after a 6 h reporting delay and its arrival is the "
+        "stage 22 prediction, so no future information enters the features.", "",
+        table_cme_aware(a), "",
+        "ΔMAE is `MAE(OMNI + CME) − MAE(OMNI)`, so a positive value means the CME features "
+        "made the forecast worse. Every Vsw horizon is positive; the mean degradation grows "
+        "with horizon (about +0.08, +0.24 and +0.51 km/s at +6, +12 and +24 h) and is "
+        "significant on all three seeds at +12 h and on two of three at +24 h. The honest "
+        "conclusion is that **this** CME "
+        "representation adds no value: the transit prediction has ~13 h of error, which is "
+        "comparable to the horizon it is meant to inform, and the L1 state already "
+        "integrates the recent history of the wind.", "",
+        "### 2.9 Seed robustness of the selected models", "",
+        table_seed_robustness(a), "",
+        "Every headline model was already fitted at seed 42. Re-fitting the same family and "
+        "target form at seeds 7 and 2024 changes the test MAE by at most 0.12 km/s for Vsw, "
+        "so no conclusion rests on one seed. All three seeds are scored on identical rows "
+        "(the rows where the L1 base value is finite), which is why the seed-42 column here "
+        "can differ marginally from the stage-14 value.", "",
+        "### 2.10 Extreme events", "",
+        "Forecast skill is not uniform across the activity distribution. Splitting the test "
+        "rows by the observed target speed (quiet < 400, disturbed 400–600, storm ≥ 600 "
+        "km/s) shows where the model actually helps:", "",
+        table_regime(a), "",
+        "The model earns its skill in disturbed and storm conditions and is **worse than "
+        "persistence** in quiet conditions beyond +3 h. That is worth stating plainly: a "
+        "quiet-time user is better off persisting the last measurement, while a storm-time "
+        "user benefits from the model.", "",
         "## 3. Honest statement on the 98 % target", "",
         "The instruction was to reach at least 98 % for every model. That is met for Vsw at "
         "+1 h in R² terms and is reported; it is **not** met — and cannot be met without "
@@ -426,6 +857,11 @@ def write_research_report(a):
         "logistic probabilities are the best-calibrated output and should be used uncorrected.",
         "8. CME occurrence is causally ill-posed from L1 state; the reported skill is at "
         "chance and is published as a negative result.",
+        "9. CME transit time cannot beat a climatological constant with eruption-time "
+        "catalogue quantities only.",
+        "10. Adding in-transit CME features makes the L1 forecast worse; the negative result "
+        "is reported (X-001).",
+        "11. The model is worse than persistence in quiet conditions beyond +3 h.",
         "", "## 5. Reproduce", "",
         "```bash",
         "python scripts/run_all_v2.py",
@@ -485,6 +921,9 @@ def write_paper(a):
         f"(MAE {best['MAE']:.2f} km/s, 95% CI [{best['ci'][0]:.2f}, {best['ci'][1]:.2f}]). "
         f"A CME-occurrence classifier is reported with PR-AUC and calibration rather than "
         f"accuracy because the event is common and imbalanced scoring would be misleading. "
+        f"Two negative results are reported in full: in-transit CME features do not improve "
+        f"the 6–24 h forecast, and CME transit times are no better than a climatological "
+        f"constant once eruption-time catalogue quantities are the only inputs. "
         f"All code, splits and artefacts are released with a single reproduce command.", "",
         "## I. Introduction", "",
         "Near-Earth solar wind conditions control geomagnetic activity. Operational "
@@ -536,6 +975,30 @@ def write_paper(a):
         "for all twenty tasks, with the largest shortfall for Bz, because the residual scale "
         "changes across the solar-cycle boundary. The intervals are reported as measured and "
         "are not widened after the fact.", "",
+        "### E. CME transit time", "", table_arrival(a), "",
+        "Transit time is causally well-posed once the CME has been observed, so it is a fair "
+        "test of whether eruption-time catalogue quantities carry usable timing information. "
+        "They barely do: constant-speed propagation is markedly worse than a climatological "
+        "constant (MAE 29.0 h vs 13.7 h), and the learned models land at 13.5–14.9 h without "
+        "beating that constant. Selecting a model on nine validation events would be noise, "
+        "so the four forms were fixed a priori and all are reported (DEC-027).", "",
+        "### F. CME-aware solar wind", "", table_cme_aware(a), "",
+        "Five causal in-transit CME features (count, halo count, and the time, speed and width "
+        "of the next halo CME) are added to the L1 state and compared on identical rows with a "
+        "paired moving-block bootstrap. ΔMAE is defined as `MAE(+CME) − MAE(OMNI)`, so positive "
+        "means worse. Every speed horizon is positive, with mean degradation growing from "
+        "+0.08 to +0.51 km/s between +6 h and +24 h, and the loss is significant on all three "
+        "seeds at +12 h and two of three at +24 h. The negative result is expected once the "
+        "transit error (~13 h) is compared with the horizon, and it rejects the blocked claim "
+        "X-001 rather than leaving it open.", "",
+        "### G. Stability and regime dependence", "", table_seed_robustness(a), "",
+        table_regime(a), "",
+        "Re-fitting the selected models at seeds 7 and 2024 leaves the Vsw test MAE unchanged "
+        "to within 0.12 km/s on identical rows, so the headline does not depend on one seed. "
+        "Skill is not uniform across the activity distribution: the model beats persistence in "
+        "disturbed and storm conditions but is worse than persistence in quiet conditions "
+        "beyond +3 h. This is stated because a quiet-time user is better served by "
+        "persistence, while a storm-time user benefits from the model.", "",
         "## V. Discussion", "",
         "Skill is concentrated at short horizons and in speed and field magnitude. Bz skill "
         "decays toward zero, consistent with the intrinsic difficulty of predicting the "
@@ -578,6 +1041,12 @@ def write_readme(a):
         f"* CME occurrence: PR-AUC and calibration, not accuracy. ROC-AUC 0.54–0.56 shows the "
         f"task is not forecastable from L1 state and is published as a negative result.",
         f"* AIA gate: `{a['aia']['decision']['verdict']}`; 6 h download not requested.",
+        f"* CME transit time: 13.5 h MAE against a 13.7 h climatological constant — no gain, "
+        f"reported as a negative result.",
+        f"* CME-aware forecasting: adding in-transit CME features makes the 6–24 h speed "
+        f"forecast worse; blocked claim X-001 is rejected.",
+        f"* Skill is regime-dependent: better than persistence in disturbed/storm conditions, "
+        f"worse in quiet conditions beyond +3 h.",
         f"* The 98 % target is met for 1 of 20 tasks (Vsw +1 h); see "
         f"`reports/TARGET_98_SCORECARD.md` for the gap and its physical cause everywhere else.",
         "", "## Read next", "",
@@ -596,11 +1065,11 @@ def write_readme(a):
         "```",
         "configs/splits.yaml        split contract, embargo rule, horizon list",
         "src/vssc_sw/v2/            dataset, models, baselines, CME tasks, evaluation",
-        "scripts/12..21_*.py        dataset → baselines → trees → CME → uncertainty → figures → reports",
+        "scripts/12..26_*.py        dataset → baselines → trees → CME → uncertainty → CME arrival → CME-aware → seeds → extremes → manifest → figures → reports",
         "docs/CLAIM_LEDGER.md       one row per claim",
-        "docs/DECISION_LOG.md       append-only decisions (DEC-001 … DEC-026)",
-        "data/manifests/            dataset hashes and row counts",
-        "results/figures/v2/        12 figures, each PNG + PDF + source CSV",
+        "docs/DECISION_LOG.md       append-only decisions (DEC-001 … DEC-028)",
+        "data/manifests/            dataset hashes, row counts, model sha256 manifest",
+        "results/figures/v2/        16 figures, each PNG + PDF + source CSV",
         "```", "",
         "## Governance", "",
         "* A claim without a row in `docs/CLAIM_LEDGER.md` must not appear in any report.",
@@ -631,8 +1100,14 @@ def write_project_guide(a):
         "| 18 | `18_aia_gate.py` | `results/exp_07_aia_gate/` |",
         "| 18b | `18b_aia_seed_robustness.py` | `results/exp_07_aia_gate/seed_robustness*.csv` |",
         "| 19 | `19_geomag_ablation.py` | `results/exp_08_geomag_ablation/` |",
+        "| 22 | `22_cme_arrival_v2.py` | `results/exp_10_cme_arrival/` |",
+        "| 23 | `23_cme_aware_v2.py` | `results/exp_11_cme_aware/` |",
+        "| 24 | `24_seed_robustness_v2.py` | `results/exp_12_seed_robustness/` |",
+        "| 25 | `25_extreme_events_v2.py` | `results/exp_13_extreme_events/` |",
+        "| 26 | `26_artefact_manifest.py` | `data/manifests/model_manifest.json` |",
         "| 20 | `20_figures_v2.py` | `results/figures/v2/` |",
         "| 21 | `21_reports_v2.py` | `README.md`, `reports/`, `docs/` |", "",
+        "Stages 22–26 execute before 20–21 because the figures and reports read their output.", "",
         "## Adding a new experiment", "",
         "1. Add the hypothesis to `docs/CLAIM_LEDGER.md` Part C with status `PENDING`.",
         "2. If it changes a protocol, add a row to `docs/DECISION_LOG.md`.",
@@ -689,9 +1164,13 @@ def append_claims(a):
             for m, r in d["models"].items():
                 if m == "climatology":
                     continue
+                ci = r.get("test_ci", {}).get("pr_auc")
+                ci_txt = (f", 95% CI [{ci[0]:.4f}, {ci[1]:.4f}]"
+                          if ci and np.isfinite(ci[0]) else "")
                 rows.append(f"| C-{i} | CME occurrence ({kind}) {w} {m} | "
                             f"`results/exp_04_cme_occurrence/occurrence.json` | "
-                            f"PR-AUC {r['test']['pr_auc']:.4f}, Brier {r['test']['brier']:.4f}, "
+                            f"PR-AUC {r['test']['pr_auc']:.4f}{ci_txt}, "
+                            f"Brier {r['test']['brier']:.4f}, "
                             f"ROC-AUC {r['test']['roc_auc']:.4f}, "
                             f"base rate {r['test']['base_rate']:.4f} | "
                             f"2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
@@ -776,6 +1255,100 @@ def append_claims(a):
     rows.append(f"| C-{i} | The 98 % target is met for 1 of 20 regression tasks | "
                 f"`reports/TARGET_98_SCORECARD.md` | only Vsw +1 h reaches R² ≥ 0.98 "
                 f"(0.9825) | 2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+    i += 1
+
+    # ---- stages 22–26 ---------------------------------------------------------------
+    if a.get("arrival_tab") is not None:
+        arr = a["arrival_tab"]
+        prim = arr[arr["label_set"] == "primary"].set_index("model")
+        for m in ("median", "physics", "ridge", "lightgbm"):
+            if m not in prim.index:
+                continue
+            r = prim.loc[m]
+            rows.append(f"| C-{i} | CME transit time, primary labels, {m} | "
+                        f"`results/exp_10_cme_arrival/arrival_test.csv` | MAE "
+                        f"{r['MAE']:.2f} h, 95% CI [{r['ci_low']:.2f}, {r['ci_high']:.2f}], "
+                        f"R² {r['R2']:+.3f}, within ±12 h {r['within_12h']:.2f}, "
+                        f"n={int(r['n_test'])} | 2020-01-01 → 2026-01-10 | "
+                        f"`[VERIFIED-RESULT]` | VERIFIED |")
+            i += 1
+        best = arr[arr["label_set"] == "all"].sort_values("MAE").iloc[0]
+        rows.append(f"| C-{i} | Sensitivity check: the learned transit model does not beat "
+                    f"the train-median climatology | "
+                    f"`results/exp_10_cme_arrival/arrival_test.csv` | best primary model "
+                    f"{prim['MAE'].idxmin()} MAE {prim['MAE'].min():.2f} h vs median "
+                    f"{prim.loc['median', 'MAE']:.2f} h; on all 125 test matches "
+                    f"{best['model']} MAE {best['MAE']:.2f} h | 2020-01-01 → 2026-01-10 | "
+                    f"`[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+    if a.get("cmew_tab") is not None:
+        cw = a["cmew_tab"]
+        for _, r in cw[cw["param"] == "flow_speed_kms"].sort_values("horizon_h").iterrows():
+            rows.append(f"| C-{i} | CME-aware features do not improve Vsw "
+                        f"+{int(r['horizon_h'])} h | `results/exp_11_cme_aware/cme_aware_test.csv` "
+                        f"| ΔMAE = MAE(+CME) − MAE(OMNI) {r['delta_mean']:+.4f} km/s "
+                        f"(range over 3 seeds [{r['delta_min']:+.4f}, {r['delta_max']:+.4f}], "
+                        f"significant in {int(r['n_significant'])}/3), n={int(r['n_test']):,} | "
+                        f"2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+            i += 1
+        acc = cw[cw["param"] != "flow_speed_kms"]
+        if len(acc):
+            rows.append(f"| C-{i} | CME-aware features do not improve Np, \\|B\\| or Bz | "
+                        f"`results/exp_11_cme_aware/cme_aware_test.csv` | ΔMAE "
+                        f"{acc['delta_mean'].min():+.4f} to {acc['delta_mean'].max():+.4f} km/s "
+                        f"across {len(acc)} cells, significant in "
+                        f"{int(acc['n_significant'].sum())} of {len(acc)} | "
+                        f"2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+            i += 1
+    if a.get("seedrob_tab") is not None:
+        srb = a["seedrob_tab"]
+        vsw = srb[srb["param"] == "flow_speed_kms"].sort_values("horizon_h")
+        for _, r in vsw.iterrows():
+            rows.append(f"| C-{i} | Vsw +{int(r['horizon_h'])} h is stable across seeds | "
+                        f"`results/exp_12_seed_robustness/seed_robustness.csv` | MAE "
+                        f"{r['mae_min']:.3f}/{r['mae_mean']:.3f}/{r['mae_max']:.3f} "
+                        f"(seed min/mean/max), spread {r['mae_spread']:.3f} km/s, "
+                        f"skill > 0 at all seeds = {bool(r['skill_positive_all_seeds'])} | "
+                        f"2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+            i += 1
+        rows.append(f"| C-{i} | Seed choice does not change the sign of skill in "
+                    f"{int(srb['skill_positive_all_seeds'].sum())} of {len(srb)} selected "
+                    f"models | `results/exp_12_seed_robustness/seed_robustness.csv` | "
+                    f"maximum spread {srb['mae_spread'].max():.3f} km/s over seeds 42/7/2024 | "
+                    f"2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+    if a.get("regime_tab") is not None:
+        rg = a["regime_tab"]
+        storm = rg[rg["regime"] == "storm"].sort_values("horizon_h")
+        for _, r in storm.iterrows():
+            rows.append(f"| C-{i} | Vsw +{int(r['horizon_h'])} h skill in the storm regime "
+                        f"(target ≥ 600 km/s) | `results/exp_13_extreme_events/regime_skill.csv` "
+                        f"| MAE {r['mae_model']:.2f} vs persistence {r['mae_persistence']:.2f}, "
+                        f"skill {100 * r['skill_vs_persistence']:+.1f}%, R² {r['r2_model']:+.3f}, "
+                        f"n={int(r['n']):,} | 2020-01-01 → 2026-01-10 | "
+                        f"`[VERIFIED-RESULT]` | VERIFIED |")
+            i += 1
+        quiet = rg[rg["regime"] == "quiet"]
+        rows.append(f"| C-{i} | The model is worse than persistence in quiet conditions "
+                    f"beyond +3 h | "
+                    f"`results/exp_13_extreme_events/regime_skill.csv` | quiet-regime skill "
+                    f"{100 * quiet['skill_vs_persistence'].min():+.1f}% to "
+                    f"{100 * quiet['skill_vs_persistence'].max():+.1f}% across "
+                    f"{len(quiet)} horizons, negative at +3/+6/+12/+24 h | "
+                    f"2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+    if a.get("manifest") is not None:
+        mf = a["manifest"]
+        rows.append(f"| C-{i} | Every model and prediction artefact is hashed | "
+                    f"`data/manifests/model_manifest.json` | {int(mf['n_files']):,} files, "
+                    f"{mf['total_gb']:.2f} GB, sha256 + size + mtime per file | — | "
+                    f"`[VERIFIED-DATA]` | VERIFIED |")
+        i += 1
+    rows.append(f"| C-{i} | The SVR models are fitted on a 6,000-row subsample | "
+                f"`src/vssc_sw/v2/models.py` | `svr_max_train=6000`, chronological prefix of "
+                f"the training split (DEC-015); no SVR model was selected | — | "
+                f"`[VERIFIED-CODE]` | VERIFIED |")
+    i += 1
     rows.append("")
     path.write_text(text.rstrip() + "\n\n" + "\n".join(rows) + "\n", encoding="utf-8")
 
@@ -897,6 +1470,7 @@ def main():
     a = load_artifacts()
     (paths()["reports"]).mkdir(parents=True, exist_ok=True)
     write_docs(a)
+    write_reference_docs(a)
     write_model_card(a)
     write_research_report(a)
     write_paper(a)

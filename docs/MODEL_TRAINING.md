@@ -1,27 +1,54 @@
-# Model Training
+# MODEL TRAINING (v2)
 
 ## Orchestration
-`python scripts/09_run_all.py` executes:
-1. `01_prepare_omni` — validate/clean splits; MAJ-3 fix; CRIT-1 target-distinctness evidence.
-2. `02_train_omni` — Dataset A trees per horizon + persistence + ensemble; asserts horizons differ.
-3. `02b_train_deep` — GRU + TCN per horizon (CPU).
-4. `04_extract_aia` — full FITS feature extraction (parallel, resumable).
-5. `05_train_abc` — Datasets B/C + τ=0 ablation + common-test comparison.
-6. `06_train_cme` — CME transit-time models.
-7. `07_uncertainty_importance` — conformal intervals + permutation/SHAP importance.
-8. `03_verify_omni` — independent recomputation of every metric from predictions.
-9. `08_figures` — all PNG (300 dpi) + PDF figures.
 
-## Reproducibility controls
-- Global seed 42 (numpy / sklearn / xgboost / lightgbm / pytorch).
-  Deep models use PyTorch since 2026-11-03 (see `TF_TO_PYTORCH_CONVERSION.md`).
-- All hyperparameters in `config/paths.yaml` (no hidden defaults in code paths that matter).
-- Scalers fit on training split only; saved models include the full fitted estimator (joblib / torch checkpoint with embedded scaler params).
-- Prediction parquets persisted for val and test for every model so metrics are recomputable without reloading models.
+```bash
+python scripts/run_all_v2.py
+```
 
-## Runtime notes (this machine: Ryzen 7 6800HS, 16 GB, RTX 3050 4 GB)
-- Tree stage ≈ 4 min total; AIA extraction ≈ tens of minutes (I/O bound, 4 workers); deep stage ≈ tens of minutes on CPU (TensorFlow on native Windows is CPU-only; GPU would require WSL2/DirectML — documented, not required).
-- Jobs > 10 min run detached with logs in `results/logs/`.
+Each stage is a separate process; a failure leaves earlier artefacts intact. `--only 14` or `--from 15` runs a subset. `--from` resumes at that stage **in execution order** (so `--from 20` regenerates only the figures and reports, and a resume after a failed 24 still reaches them) and accepts labels (`--from 18b`). `--dry-run` prints the plan and runs nothing.
 
-## Failure/restart policy
-Every stage is idempotent: outputs are rewritten wholly; AIA extraction resumes from the existing parquet. `run_all_summary.json` records per-stage return codes and durations.
+| Order | Stage | Script | Output |
+|---|---|---|---|
+| 1 | 12 | `12_build_dataset_v2.py` | `data/processed/v2/`, manifest, `MODEL_INPUT_FEATURES.csv` |
+| 2 | 13 | `13_baselines_v2.py` | `results/exp_02_baselines/` |
+| 3 | 14 | `14_train_trees_v2.py` | `results/exp_03_trees/`, `models/v2/trees/` |
+| 4 | 15 | `15_cme_occurrence.py` | `results/exp_04_cme_occurrence/` |
+| 5 | 16 | `16_cme_parameters.py` | `results/exp_05_cme_parameters/` |
+| 6 | 17 | `17_uncertainty_v2.py` | `results/exp_06_uncertainty/` |
+| 7 | 18 | `18_aia_gate.py` | `results/exp_07_aia_gate/` |
+| 8 | 18b | `18b_aia_seed_robustness.py` | `seed_robustness*.csv` |
+| 9 | 19 | `19_geomag_ablation.py` | `results/exp_08_geomag_ablation/` |
+| 10 | 22 | `22_cme_arrival_v2.py` | `results/exp_10_cme_arrival/` |
+| 11 | 23 | `23_cme_aware_v2.py` | `results/exp_11_cme_aware/` |
+| 12 | 24 | `24_seed_robustness_v2.py` | `results/exp_12_seed_robustness/` |
+| 13 | 25 | `25_extreme_events_v2.py` | `results/exp_13_extreme_events/` |
+| 14 | 26 | `26_artefact_manifest.py` | `data/manifests/model_manifest.json` |
+| 15 | 20 | `20_figures_v2.py` | `results/figures/v2/` |
+| 16 | 21 | `21_reports_v2.py` | `README.md`, `reports/`, `docs/` |
+
+Stages 20–21 run last because they consume every earlier artefact.
+
+## Splits and embargo
+
+* Train 2010-01-01 → 2016-12-31 (61,368 h)
+* Validation 2017-01-01 → 2019-12-31 (26,280 h)
+* Test 2020-01-01 → 2026-01-10 (52,848 h)
+
+Chronological, never shuffled. `max(horizon)` rows are purged at every boundary so no target window crosses a split (DEC-004).
+
+## Selection protocol
+
+* Model family, target form and hyperparameters are chosen on validation only (DEC-006).
+* The test split is scored once per finalised model.
+* No test row chooses a threshold, a calibrator, an interval width or a seed.
+* Two exceptions are documented rather than hidden: the CME arrival task has 9 validation events, so its four forms are fixed a priori and all are reported (DEC-027); the CME occurrence threshold is chosen on validation by maximum F1.
+
+## Seeds
+
+* Primary seed 42 for every fit.
+* Seeds 7 and 2024 re-fit the 20 selected models (`exp_12`) and the AIA gate (`exp_07`), so no headline rests on one seed (DEC-025, DEC-028).
+
+## Determinism
+
+Every fit is seeded; the dataset build is deterministic; the manifest in `data/manifests/` records the sha256 of each split. Artefact hashes are in `data/manifests/model_manifest.json` (stage 26).

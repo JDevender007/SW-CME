@@ -1,30 +1,23 @@
-# Data Preprocessing
+# DATA PREPROCESSING (v2)
 
-## OMNI (inherited + fixes)
-1. Raw OMNIWeb `.lst` → cleaned hourly CSV/Parquet by the legacy cleaning stage (verified here: 140,496 rows, 0 duplicate timestamps, NaN rates ≤ 6.2 %/column).
-2. Lag/rolling/time feature construction with all-horizons-aligned dropna (legacy `create_lag_features.py`, inputs read-only).
-3. **This project's fixes on load** (`src/vssc_sw/data/omni.py`):
-   - MAJ-3: drop the duplicated `proton_temperature_k` column (CSV header listed twice; 59 → 58 columns).
-   - Targets kept strictly as `shift(-h)` future values; stage 01 asserts 1 h/3 h/6 h targets are not identical (CRIT-1 guard).
-   - Cleaned frames persisted as `data/processed/omni_lag_clean_{train,val,test}.parquet`.
+## OMNI
 
-## AIA FITS
-1. Validate filename ↔ date/channel (`AIAYYYYMMDD_HHMM_0WLL.fits`).
-2. Open with astropy, **extension 1** (compressed image; primary HDU is header-only), `memmap=False` (BZERO/BSCALE).
-3. Cast to float64 DN; compute 10 global stats + 4×4 block means; record `QUALITY` and `DATE-OBS`.
-4. Failures logged and skipped (resumable extraction); long-form then pivoted to one-row-per-date wide table.
+1. The cleaned hourly table is read from `data/raw/SDO_AIA_Daily_Dataset/raw/Omniweb/processed/omni_2010_2026_clean.parquet` (140,496 rows). Duplicate timestamps are dropped and the frame is sorted.
+2. **No resampling and no interpolation across gaps.** Missing values stay missing and are imputed inside each model pipeline (median), so the imputation is fitted on training rows only.
+3. Physically extreme values are **flagged, never deleted**. Stage 12 records p0.1/p99.9 and a physical-range test per column in `data/manifests/omni_quality_report.json`.
+4. Lags are `shift(+k)`; trailing windows are `shift(1).rolling(w)`. Both are strictly backward-looking.
+5. Targets are `shift(−h)` computed on the full series and then purged at split boundaries (DEC-004).
 
-## Alignment (OMNI ↔ AIA)
-1. τ(t) = 1 AU / max(v_sw(t), 50 km/s) in days; naive ablation uses τ = 0.
-2. Backward as-of merge to the latest image at or before t − τ, tolerance 7 days.
-3. Rows without a matched image are excluded from B/C training (flagged `aia_matched`).
+## AIA
 
-## CME
-1. Scope: quality ≥ 2, arrival years 2010–2025.
-2. Features limited to **eruption-time observables** (speeds, width, PA, acceleration, halo flag, log mass, observation-time cyclical parts). No arrival-time information enters the feature set.
-3. Drop rows with NaN features/target; chronological 70/15/15 by arrival time.
+1. Daily synoptic images (00:00 UTC) are reduced to per-channel summary statistics (`data/processed/aia_features.parquet`, 5,675 days).
+2. Alignment uses the propagation delay `tau = 1 AU / v(t)` with a backward as-of join: only the latest image at or before `t − tau` is used. The speed used for `tau` is forward-filled only — a backward fill would borrow a future measurement.
+3. Two forms are tested: absolute statistics, and cycle-removed statistics `x − median(previous 27 images)`. The rolling median is shifted by one image, so no current or future image enters the feature.
+4. Raw DN, no degradation correction: `aiapy` is not installed and the correction is a stated Tier-2 gap.
 
-## What is never done
-- No modification of raw FITS, `.lst`, CDAW HTML, or legacy CSVs.
-- No random shuffling across time; no target-derived features; no centered rolling windows.
-- No oversampling of storms; class imbalance is handled only by stratified reporting.
+## CME catalogue
+
+1. `observation_time` is the first appearance; it is the only time used as an input. `is_halo` splits Earth-directed candidates from the full catalogue.
+2. Occurrence labels are forward windows: `y(t, W) = 1` if a CME first appears in `(t, t+W]`. The last `W` rows of train and val are unlabelled and dropped.
+3. Transit-time labels come from Richardson–Cane matches. Primary = documented `catalog_association`; the geometric `nearest_in_window` matches are a sensitivity set only (DEC-008).
+4. No label is derived from a measurement taken after the event when the task is a forecast: for transit time, `v_icme`, `v_max`, `b_max_nt`, `dst_min` and `quality` are excluded as leakage.

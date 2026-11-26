@@ -13,6 +13,11 @@ Generated from artefacts on disk. Dataset: 64 causal features, horizons 1/3/6/12
 | T1-E CME parameters | complete (attribution baseline) | `results/exp_05_cme_parameters/` |
 | T1-F uncertainty | complete for T1-B and T1-D | `results/exp_06_uncertainty/` |
 | T1-G literature + reproducibility | complete | `docs/LITERATURE_TABLE.csv`, `requirements.txt` |
+| T1-H CME transit time | complete (negative vs climatology) | `results/exp_10_cme_arrival/` |
+| T1-I CME-aware solar wind | complete (negative, X-001 rejected) | `results/exp_11_cme_aware/` |
+| T1-J seed robustness | complete, 20 tasks × 3 seeds | `results/exp_12_seed_robustness/` |
+| T1-K extreme events | complete, by activity regime | `results/exp_13_extreme_events/` |
+| T1-L artefact provenance | complete, sha256 manifest | `data/manifests/model_manifest.json` |
 
 ## 2. Solar wind regression
 
@@ -68,31 +73,31 @@ The 27-day recurrence baseline is consistently worse than persistence at every h
 
 ### 2.2 CME occurrence
 
-| Label | Window | Model | PR-AUC | ROC-AUC | Brier | Base rate | Precision | Recall | F1 |
-|---|---|---|---|---|---|---|---|---|---|
-| halo | 6h | lightgbm | 0.1314 | 0.5365 | 0.1057 | 0.1175 | 0.1204 | 0.9000 | 0.2125 |
-| halo | 6h | logistic | 0.1361 | 0.5378 | 0.1036 | 0.1175 | 0.1173 | 0.9754 | 0.2094 |
-| halo | 12h | lightgbm | 0.2451 | 0.5435 | 0.1729 | 0.2145 | 0.2228 | 0.8513 | 0.3532 |
-| halo | 12h | logistic | 0.2532 | 0.5442 | 0.1678 | 0.2145 | 0.2170 | 0.8589 | 0.3465 |
-| halo | 24h | lightgbm | 0.3997 | 0.5543 | 0.2383 | 0.3602 | 0.3805 | 0.8050 | 0.5167 |
-| halo | 24h | logistic | 0.4219 | 0.5601 | 0.2280 | 0.3602 | 0.4789 | 0.1641 | 0.2444 |
-| any | 6h | lightgbm | 0.6596 | 0.5523 | 0.2442 | 0.6290 | 0.6290 | 0.9984 | 0.7718 |
-| any | 6h | logistic | 0.6853 | 0.5742 | 0.2403 | 0.6290 | 0.6290 | 0.9992 | 0.7720 |
-| any | 12h | lightgbm | 0.8658 | 0.5876 | 0.1463 | 0.8318 | 0.8319 | 0.9995 | 0.9080 |
-| any | 12h | logistic | 0.8820 | 0.6254 | 0.1430 | 0.8318 | 0.8318 | 1.0000 | 0.9082 |
-| any | 24h | lightgbm | 0.9632 | 0.6226 | 0.0535 | 0.9468 | 0.9468 | 0.9980 | 0.9717 |
-| any | 24h | logistic | 0.9750 | 0.7061 | 0.0506 | 0.9468 | 0.9468 | 1.0000 | 0.9727 |
+| Label | Window | Model | PR-AUC | PR-AUC 95% CI | ROC-AUC | Brier | Base rate | Precision | Recall | F1 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| halo | 6h | lightgbm | 0.1314 | [0.121, 0.143] | 0.5365 | 0.1057 | 0.1175 | 0.1204 | 0.9000 | 0.2125 |
+| halo | 6h | logistic | 0.1361 | [0.126, 0.147] | 0.5378 | 0.1036 | 0.1175 | 0.1173 | 0.9754 | 0.2094 |
+| halo | 12h | lightgbm | 0.2451 | [0.225, 0.265] | 0.5435 | 0.1729 | 0.2145 | 0.2228 | 0.8513 | 0.3532 |
+| halo | 12h | logistic | 0.2532 | [0.237, 0.272] | 0.5442 | 0.1678 | 0.2145 | 0.2170 | 0.8589 | 0.3465 |
+| halo | 24h | lightgbm | 0.3997 | [0.378, 0.424] | 0.5543 | 0.2383 | 0.3602 | 0.3805 | 0.8050 | 0.5167 |
+| halo | 24h | logistic | 0.4219 | [0.399, 0.450] | 0.5601 | 0.2280 | 0.3602 | 0.4789 | 0.1641 | 0.2444 |
+| any | 6h | lightgbm | 0.6596 | [0.645, 0.674] | 0.5523 | 0.2442 | 0.6290 | 0.6290 | 0.9984 | 0.7718 |
+| any | 6h | logistic | 0.6853 | [0.672, 0.698] | 0.5742 | 0.2403 | 0.6290 | 0.6290 | 0.9992 | 0.7720 |
+| any | 12h | lightgbm | 0.8658 | [0.854, 0.876] | 0.5876 | 0.1463 | 0.8318 | 0.8319 | 0.9995 | 0.9080 |
+| any | 12h | logistic | 0.8820 | [0.870, 0.891] | 0.6254 | 0.1430 | 0.8318 | 0.8318 | 1.0000 | 0.9082 |
+| any | 24h | lightgbm | 0.9632 | [0.956, 0.970] | 0.6226 | 0.0535 | 0.9468 | 0.9468 | 0.9980 | 0.9717 |
+| any | 24h | logistic | 0.9750 | [0.970, 0.980] | 0.7061 | 0.0506 | 0.9468 | 0.9468 | 1.0000 | 0.9727 |
 
 Base rates are high (a CME is detected somewhere on the limb most days), so a classifier that always predicts "yes" reaches high accuracy while carrying no information. That is why accuracy is not reported as a headline metric.
 
 ### 2.3 CME parameters
 
-| Target | Selected | Val MAE | Test MAE | Test R² | n |
-|---|---|---|---|---|---|
-| y_speed | ridge | 108.7843 | 163.9855 | -0.0488 | 9,747 |
-| y_width | median | 21.6816 | 33.5016 | -0.2457 | 9,747 |
-| y_pa_sin | ridge | 0.8515 | 0.7677 | -0.0252 | 9,747 |
-| y_pa_cos | median | 0.3516 | 0.4952 | -0.0288 | 9,747 |
+| Target | Selected | Val MAE | Test MAE | Test MAE 95% CI | Test R² | n |
+|---|---|---|---|---|---|---|
+| y_speed | ridge | 108.7843 | 163.9855 | n/a | -0.0488 | 9,747 |
+| y_width | median | 21.6816 | 33.5016 | n/a | -0.2457 | 9,747 |
+| y_pa_sin | ridge | 0.8515 | 0.7677 | n/a | -0.0252 | 9,747 |
+| y_pa_cos | median | 0.3516 | 0.4952 | n/a | -0.0288 | 9,747 |
 
 ### 2.4 Uncertainty
 
@@ -206,6 +211,100 @@ Both the +72 h and +96 h gains, and the +24 h degradation, are significant at al
 
 These numbers are an upper bound, not forecast skill: Kp/Dst/Ap/Ae are measured responses and would not be available with the assumed causality in an operational setting.
 
+### 2.7 CME transit time
+
+The CME has already erupted, so transit time is causally well-posed. The label set is the 89 documented Richardson–Cane associations in the test period; the geometric `nearest_in_window` matches are reported separately as a sensitivity check. Nothing was selected on test: the four model forms were fixed a priori, because the validation block contains only 9 events (DEC-027).
+
+| Label set | Model | Test MAE (h) | 95% CI | R² | Within ±12 h | Skill vs physics | n |
+|---|---|---|---|---|---|---|---|
+| primary | median | 13.74 | [11.40, 16.13] | -0.066 | 0.55 | +52.6% | 89 |
+| primary | physics | 29.01 | [23.49, 35.02] | -4.745 | 0.35 | +0.0% | 89 |
+| primary | ridge | 14.92 | [12.53, 17.65] | -0.258 | 0.53 | +48.6% | 89 |
+| primary | lightgbm | 13.47 | [11.37, 15.72] | +0.011 | 0.56 | +53.6% | 89 |
+| all | median | 28.08 | [25.39, 30.90] | -0.408 | 0.14 | +47.8% | 125 |
+| all | physics | 54.04 | [42.62, 66.28] | -8.766 | 0.27 | +0.0% | 125 |
+| all | ridge | 23.00 | [20.00, 26.22] | -0.190 | 0.36 | +57.3% | 125 |
+| all | lightgbm | 20.80 | [17.79, 24.22] | -0.062 | 0.42 | +61.5% | 125 |
+
+Constant-speed propagation (`1 AU / v`) is a poor transit model here: MAE 29.0 h against a climatological constant of 13.7 h. The learned models reach 13.5–14.9 h, which is close to the constant but not better than it — the eruption-time catalogue quantities simply do not carry enough information to beat a typical transit time. Reporting 53 % "skill versus physics" would be true but misleading, which is why the median baseline is in the same table.
+
+### 2.8 CME-aware solar wind (blocked claim X-001)
+
+Five causal in-transit CME features were added to the 64 L1 features: the count of CMEs in transit, the halo count, and the time, speed and width of the next halo CME. A CME is visible only after a 6 h reporting delay and its arrival is the stage 22 prediction, so no future information enters the features.
+
+| Parameter | Horizon | ΔMAE mean | Range over seeds | Significant seeds | Hours with halo CME | n |
+|---|---|---|---|---|---|---|
+| Vsw | +6 h | +0.0840 | [+0.0336, +0.1480] | 1/3 | 99.8% | 51,793 |
+| Vsw | +12 h | +0.2447 | [+0.2232, +0.2767] | 3/3 | 99.8% | 51,624 |
+| Vsw | +24 h | +0.5054 | [+0.0926, +0.7817] | 2/3 | 99.8% | 51,477 |
+| Np | +6 h | -0.0014 | [-0.0014, -0.0014] | 0/1 | 99.8% | 51,748 |
+| Np | +12 h | +0.0033 | [+0.0033, +0.0033] | 0/1 | 99.8% | 51,573 |
+| Np | +24 h | -0.0038 | [-0.0038, -0.0038] | 0/1 | 99.8% | 51,423 |
+| \|B\| | +6 h | +0.0047 | [+0.0047, +0.0047] | 0/1 | 99.8% | 52,329 |
+| \|B\| | +12 h | -0.0095 | [-0.0095, -0.0095] | 0/1 | 99.8% | 52,233 |
+| \|B\| | +24 h | -0.0073 | [-0.0073, -0.0073] | 0/1 | 99.8% | 52,145 |
+| Bz | +6 h | +0.0033 | [+0.0033, +0.0033] | 0/1 | 99.8% | 52,329 |
+| Bz | +12 h | -0.0030 | [-0.0030, -0.0030] | 0/1 | 99.8% | 52,233 |
+| Bz | +24 h | +0.0013 | [+0.0013, +0.0013] | 0/1 | 99.8% | 52,145 |
+
+ΔMAE is `MAE(OMNI + CME) − MAE(OMNI)`, so a positive value means the CME features made the forecast worse. Every Vsw horizon is positive; the mean degradation grows with horizon (about +0.08, +0.24 and +0.51 km/s at +6, +12 and +24 h) and is significant on all three seeds at +12 h and on two of three at +24 h. The honest conclusion is that **this** CME representation adds no value: the transit prediction has ~13 h of error, which is comparable to the horizon it is meant to inform, and the L1 state already integrates the recent history of the wind.
+
+### 2.9 Seed robustness of the selected models
+
+| Task | Model | MAE min | MAE mean | MAE max | Spread | Skill > 0 at all seeds |
+|---|---|---|---|---|---|---|
+| Vsw +1 h | lightgbm_res | 8.394 | 8.398 | 8.401 | 0.007 | yes |
+| Vsw +3 h | lightgbm_res | 14.878 | 14.895 | 14.914 | 0.036 | yes |
+| Vsw +6 h | lightgbm_res | 21.433 | 21.460 | 21.474 | 0.041 | yes |
+| Vsw +12 h | lightgbm_res | 31.613 | 31.639 | 31.663 | 0.050 | yes |
+| Vsw +24 h | random_forest_res | 46.727 | 46.781 | 46.844 | 0.117 | yes |
+| Np +1 h | lightgbm_res | 0.860 | 0.861 | 0.862 | 0.002 | yes |
+| Np +3 h | lightgbm_res | 1.550 | 1.551 | 1.554 | 0.004 | yes |
+| Np +6 h | lightgbm_res | 2.013 | 2.014 | 2.015 | 0.002 | yes |
+| Np +12 h | lightgbm | 2.430 | 2.436 | 2.445 | 0.015 | yes |
+| Np +24 h | lightgbm_res | 2.720 | 2.721 | 2.721 | 0.001 | yes |
+| \|B\| +1 h | xgboost_res | 0.479 | 0.480 | 0.480 | 0.001 | yes |
+| \|B\| +3 h | lightgbm_res | 0.884 | 0.885 | 0.886 | 0.003 | yes |
+| \|B\| +6 h | xgboost_res | 1.226 | 1.229 | 1.231 | 0.005 | yes |
+| \|B\| +12 h | xgboost_res | 1.644 | 1.644 | 1.644 | 0.001 | yes |
+| \|B\| +24 h | xgboost_res | 2.012 | 2.014 | 2.018 | 0.006 | yes |
+| Bz +1 h | random_forest_res | 1.456 | 1.457 | 1.457 | 0.001 | yes |
+| Bz +3 h | lightgbm_res | 1.981 | 1.982 | 1.984 | 0.003 | yes |
+| Bz +6 h | random_forest | 2.144 | 2.145 | 2.147 | 0.003 | yes |
+| Bz +12 h | random_forest | 2.240 | 2.242 | 2.242 | 0.002 | yes |
+| Bz +24 h | random_forest_res | 2.271 | 2.271 | 2.272 | 0.001 | yes |
+
+Every headline model was already fitted at seed 42. Re-fitting the same family and target form at seeds 7 and 2024 changes the test MAE by at most 0.12 km/s for Vsw, so no conclusion rests on one seed. All three seeds are scored on identical rows (the rows where the L1 base value is finite), which is why the seed-42 column here can differ marginally from the stage-14 value.
+
+### 2.10 Extreme events
+
+Forecast skill is not uniform across the activity distribution. Splitting the test rows by the observed target speed (quiet < 400, disturbed 400–600, storm ≥ 600 km/s) shows where the model actually helps:
+
+| Horizon | Regime | n | MAE model | MAE persistence | Skill | R² |
+|---|---|---|---|---|---|---|
+| +1 h | quiet | 24,878 | 5.80 | 5.81 | +0.1% | +0.926 |
+| +1 h | disturbed | 24,190 | 10.19 | 10.58 | +3.7% | +0.926 |
+| +1 h | storm | 2,950 | 15.64 | 16.22 | +3.6% | +0.876 |
+| +1 h | all | 52,018 | 8.40 | 8.62 | +2.5% | +0.983 |
+| +3 h | quiet | 24,836 | 10.71 | 10.45 | -2.5% | +0.778 |
+| +3 h | disturbed | 24,127 | 17.57 | 18.88 | +6.9% | +0.784 |
+| +3 h | storm | 2,947 | 28.25 | 31.00 | +8.9% | +0.543 |
+| +3 h | all | 51,910 | 14.89 | 15.53 | +4.1% | +0.946 |
+| +6 h | quiet | 24,788 | 15.74 | 14.85 | -6.0% | +0.546 |
+| +6 h | disturbed | 24,068 | 24.71 | 27.94 | +11.6% | +0.595 |
+| +6 h | storm | 2,937 | 43.31 | 48.58 | +10.8% | -0.082 |
+| +6 h | all | 51,793 | 21.47 | 22.85 | +6.0% | +0.892 |
+| +12 h | quiet | 24,689 | 24.07 | 21.71 | -10.9% | -0.024 |
+| +12 h | disturbed | 24,003 | 34.55 | 42.49 | +18.7% | +0.246 |
+| +12 h | storm | 2,932 | 71.02 | 79.60 | +10.8% | -1.422 |
+| +12 h | all | 51,624 | 31.61 | 34.66 | +8.8% | +0.780 |
+| +24 h | quiet | 24,561 | 38.32 | 32.95 | -16.3% | -1.365 |
+| +24 h | disturbed | 23,994 | 46.55 | 62.82 | +25.9% | -0.310 |
+| +24 h | storm | 2,922 | 118.90 | 127.79 | +7.0% | -4.288 |
+| +24 h | all | 51,477 | 46.73 | 52.26 | +10.6% | +0.559 |
+
+The model earns its skill in disturbed and storm conditions and is **worse than persistence** in quiet conditions beyond +3 h. That is worth stating plainly: a quiet-time user is better off persisting the last measurement, while a storm-time user benefits from the model.
+
 ## 3. Honest statement on the 98 % target
 
 The instruction was to reach at least 98 % for every model. That is met for Vsw at +1 h in R² terms and is reported; it is **not** met — and cannot be met without leakage — for Np, |B|, Bz at longer horizons, CME occurrence, or CME parameters. Every table above reports the achieved value, its CI, and the physical reason. No number was adjusted to approach the target.
@@ -220,6 +319,9 @@ The instruction was to reach at least 98 % for every model. That is met for Vsw 
 6. Conformal intervals under-cover on the test period for all twenty tasks.
 7. Probability calibration does not transfer from the validation minimum; the raw logistic probabilities are the best-calibrated output and should be used uncorrected.
 8. CME occurrence is causally ill-posed from L1 state; the reported skill is at chance and is published as a negative result.
+9. CME transit time cannot beat a climatological constant with eruption-time catalogue quantities only.
+10. Adding in-transit CME features makes the L1 forecast worse; the negative result is reported (X-001).
+11. The model is worse than persistence in quiet conditions beyond +3 h.
 
 ## 5. Reproduce
 

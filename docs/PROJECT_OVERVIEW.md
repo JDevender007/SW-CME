@@ -22,6 +22,10 @@ audit (see `reports/project_audit/PROJECT_AUDIT.md`).
    operational nowcast (no coronagraph imagery is held).
 5. Quantify uncertainty (split-conformal), test calibration transfer across the solar cycle,
    and ablate the excluded geomagnetic indices.
+6. Predict CME transit time from eruption-time catalogue quantities and pre-event L1 state,
+   and test whether in-transit CME knowledge improves the L1 forecast (claim X-001).
+7. Report seed robustness, activity-regime dependence, and a hash manifest for every model
+   and prediction artefact.
 
 ## Data
 
@@ -62,6 +66,19 @@ Raw data lives read-only in `data/raw/` (provenance in `reports/project_audit/FI
   minimum is actively harmful, while a training-period out-of-fold map recovers most of the
   loss. Neither failure is patched by widening intervals until they look right (DEC-024,
   DEC-026).
+- **CME transit time is not predictable from eruption-time catalogue quantities alone.**
+  Constant-speed propagation (`1 AU / v`) gives MAE 29.0 h, worse than a climatological
+  constant of 13.7 h; the learned models reach 13.5–14.9 h without beating that constant.
+  With 9 validation events nothing is selected on validation: four forms are fixed a priori
+  and all are reported (DEC-027).
+- **Knowing that a CME is in transit does not improve the L1 forecast (claim X-001 rejected).**
+  Five causal in-transit features make the Vsw test MAE worse at every horizon
+  (+0.08/+0.24/+0.51 km/s at +6/+12/+24 h), significant on all three seeds at +12 h.
+- **Skill is regime-dependent.** Against persistence the model gains +3.6 % to +10.8 % in
+  storm conditions (target ≥ 600 km/s) but *loses* up to 16 % in quiet conditions beyond
+  +3 h. A quiet-time user is better served by persistence.
+- **Seed choice does not move the headline.** Re-fitting the selected models at seeds 7 and
+  2024 changes Vsw test MAE by at most 0.12 km/s; the sign of skill is unchanged.
 - **The 98 % target is met for 1 of 20 regression tasks.** Only Vsw at +1 h reaches R² ≥ 0.98.
   `reports/TARGET_98_SCORECARD.md` states the gap and its physical cause for every other task;
   reaching 0.98 on Bz at +24 h would require leakage (DEC-010).
@@ -70,14 +87,15 @@ Raw data lives read-only in `data/raw/` (provenance in `reports/project_audit/FI
 
 ```
 VSSC_SOLAR_WIND_CME_FORECASTING/
-├── configs/                # splits.yaml (split contract), paths.yaml
+├── config/                 # paths.yaml — filesystem locations only
+├── configs/                # splits.yaml — dates, embargo, horizons, label policy
 ├── src/vssc_sw/            # canonical package; v2/ holds the validated pipeline
-├── scripts/                # 12..21 v2 stages, plus run_all_v2.py
+├── scripts/                # 12..26 v2 stages, plus run_all_v2.py
 ├── tests/                  # pytest: leakage, embargo, causality, manifest contracts
-├── data/                   # raw (read-only), processed/v2, manifests
+├── data/                   # raw (read-only), processed/v2, manifests (incl. model sha256)
 ├── models/v2/              # trained artefacts
-├── results/exp_01..exp_08/ # one directory per experiment
-├── results/figures/v2/     # 12 figures, each PNG + PDF + source CSV
+├── results/exp_01..exp_13/ # one directory per experiment
+├── results/figures/v2/     # 16 figures, each PNG + PDF + source CSV
 ├── reports/                # RESEARCH_REPORT, PAPER_DRAFT, TARGET_98_SCORECARD, audit
 └── docs/                   # governance, model card, data sources, troubleshooting
 ```
@@ -85,9 +103,10 @@ VSSC_SOLAR_WIND_CME_FORECASTING/
 ## Reproduce everything
 
 ```powershell
-cd "E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING"
-python scripts\run_all_v2.py        # stages 12..21 in order
-python -m pytest tests -q          # contract suite (18 tests)
+python scripts\run_all_v2.py        # stages 12..26, figures and reports last
+python -m pytest tests -q          # contract suite
 ```
 
-Individual stages: `python scripts\run_all_v2.py --only 14` or `--from 15`.
+Individual stages: `python scripts\run_all_v2.py --only 14` (labels, so `--only 18b`
+works) or `--from 15`, which resumes in execution order (`--from 20` = figures and
+reports only). `--dry-run` prints the plan without running anything.

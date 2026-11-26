@@ -1,9 +1,13 @@
 """Single reproduce command for the ISW-CME v2 pipeline.
 
-    python scripts/run_all_v2.py            # full run
-    python scripts/run_all_v2.py --from 14  # resume at stage 14
+    python scripts/run_all_v2.py             # full run
+    python scripts/run_all_v2.py --from 14   # resume at stage 14
+    python scripts/run_all_v2.py --only 18b  # one stage (labels, not numbers)
 
 Each stage is a separate process so a failure leaves the earlier artefacts intact.
+
+Stages 22–26 run **before** 20–21: the figures and the reports consume their output.
+Only 20–21 have to come last.
 """
 from __future__ import annotations
 
@@ -14,8 +18,9 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-# (order, log label, script). The order is numeric so that --from works; 18.5 is the
-# seed-robustness re-test of the AIA gate and runs between 18 and 19.
+# (stage number, log label, script) **in execution order**. `--from` resumes at that
+# stage in this order (so `--from 20` runs only the figures and reports, and resuming
+# after a failed 24 still regenerates them); `--only` matches the label (`--only 18b`).
 STAGES = [
     (12, "12", "12_build_dataset_v2.py"),
     (13, "13", "13_baselines_v2.py"),
@@ -26,23 +31,55 @@ STAGES = [
     (18, "18", "18_aia_gate.py"),
     (18.5, "18b", "18b_aia_seed_robustness.py"),
     (19, "19", "19_geomag_ablation.py"),
+    (22, "22", "22_cme_arrival_v2.py"),
+    (23, "23", "23_cme_aware_v2.py"),
+    (24, "24", "24_seed_robustness_v2.py"),
+    (25, "25", "25_extreme_events_v2.py"),
+    (26, "26", "26_artefact_manifest.py"),
     (20, "20", "20_figures_v2.py"),
     (21, "21", "21_reports_v2.py"),
 ]
 
 
+def _start_index(start: str):
+    """Index in STAGES of the first stage to run; `len(STAGES)` means 'past the end'."""
+    s = str(start).strip()
+    for i, (num, label, _) in enumerate(STAGES):
+        if label == s or f"{num:g}" == s:
+            return i
+    try:
+        v = float(s)
+    except ValueError:
+        return None
+    return len(STAGES) if v > max(n for n, _, _ in STAGES) else None
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--from", dest="start", type=int, default=12)
-    ap.add_argument("--only", type=int, nargs="*", default=None)
+    ap.add_argument("--from", dest="start", default="12",
+                    help="resume at this stage in execution order (number or label)")
+    ap.add_argument("--only", nargs="*", default=None,
+                    help="stage labels, e.g. --only 18b 20 21")
+    ap.add_argument("--dry-run", action="store_true",
+                    help="print the stage plan in execution order, run nothing")
     args = ap.parse_args()
+
+    i0 = _start_index(args.start)
+    if i0 is None:
+        ap.error(f"--from {args.start} is not a stage; valid stages: "
+                 + ", ".join(l for _, l, _ in STAGES))
 
     log_dir = ROOT / "results" / "logs"
     log_dir.mkdir(parents=True, exist_ok=True)
-    todo = [s for s in STAGES if int(s[0]) >= args.start
-            and (args.only is None or int(s[0]) in args.only)]
+    only = set(args.only) if args.only else None
+    todo = [s for s in STAGES[i0:]
+            if only is None or s[1] in only or f"{s[0]:g}" in only]
     if not todo:
         print("nothing to do")
+        return 0
+    if args.dry_run:
+        for _, label, script in todo:
+            print(f"[plan] {label:>3}  scripts/{script}")
         return 0
     for order, label, script in todo:
         t0 = time.time()

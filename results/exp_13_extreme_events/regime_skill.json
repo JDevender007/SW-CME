@@ -1,0 +1,13 @@
+{
+  "n_storm_rows_total": 14688,
+  "storm_skill_min": 0.03566427205143341,
+  "storm_skill_max": 0.10841286018550078,
+  "n_cells_positive_in_storm": 5,
+  "n_cells": 5,
+  "max_abs_persistence_diff_vs_stage13": 1.4210854715202004e-14,
+  "regime_thresholds_kms": {
+    "quiet": "<400",
+    "disturbed": "400-600",
+    "storm": ">=600"
+  }
+}

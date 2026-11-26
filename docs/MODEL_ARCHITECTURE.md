@@ -1,21 +1,36 @@
-# Model Architecture
+# MODEL ARCHITECTURE (v2)
 
-## Solar-wind speed models (Datasets A/B/C)
+This document supersedes the v1 architecture note. The v1 design (Dataset A/B/C with 54/52/106 features, GRU and TCN deep models, inverse-MAE ensembles) is **not** what v2 runs; the deep models were removed because they were never validated and their reported metrics came from the invalidated v1 artefacts. What exists now is described below.
+
+## Solar-wind regression (20 tasks)
+
+* Inputs: **64 causal features** — 10 instantaneous L1 state variables, 4 parameters × 6 lags (1/3/6/12/24/48 h), 4 parameters × 3 trailing windows (6/12/24 h) × 2 statistics (mean, std), and 6 calendar encodings.
+* Targets: Vsw, Np, |B|, Bz at +1/+3/+6/+12/+24 h.
+* Two target forms are always fitted: the level `y(t+h)` and the residual `y(t+h) − y(t)`. The residual form dominates selection because it starts from persistence instead of re-learning it (DEC-021).
+* Families:
+
 | Family | Specification |
 |---|---|
-| Random Forest | 200 trees, `random_state=42`, `n_jobs=-1` (legacy sensitivity check with their exact params: `max_depth=15, min_samples_leaf=2` — reproduced MAE 8.50 ≈ persistence) |
-| XGBoost | 500 trees, lr 0.05, depth 6, subsample 0.8, colsample 0.8, `tree_method=hist` |
-| LightGBM | 500 trees, lr 0.05, num_leaves 31 |
-| GRU | Input (lookback × F) → GRU(64) → Dense(1); lookback 12/24/48 h for 1/3/6 h |
-| TCN-lite | 5 × Conv1D(32, k=3, dilation 1→16, same padding) + BN + ReLU → GlobalMaxPool → Dense(1) |
-| Ensemble | Per-horizon inverse-val-MAE weights over RF + XGB |
+| Ridge | median impute → standardise → `Ridge(alpha=1.0)` |
+| SVR | RBF kernel, `C=10`, `epsilon=0.01`, standardised target, **6,000-row training subsample** (DEC-015) |
+| Random Forest | 200 trees, `min_samples_leaf=2`, `n_jobs=-1` |
+| XGBoost | 500 trees, lr 0.05, depth 6, subsample 0.8, colsample 0.8, `hist` |
+| LightGBM | 600 trees, lr 0.05, 31 leaves, subsample 0.8, colsample 0.8 |
 
-Dataset A: 54 OMNI features. Dataset B: 52 AIA features. Dataset C: 106 (A + B). One independent model per horizon, each trained on its own target.
+* Fits: 3 tree families × 2 target forms × 4 parameters × 5 horizons = **120 fits**, of which **20** were selected on validation: `lightgbm` × 1, `lightgbm_res` × 10, `random_forest` × 2, `random_forest_res` × 3, `xgboost_res` × 4.
+* No deep sequence model is trained. A GRU/TCN would need a lookback tensor that the current feature contract does not define, and adding one without a validation comparison would be an unvalidated claim.
 
-## CME arrival models
-RF/XGB as above on 13 eruption-time features → transit hours. Median-transit baseline for reference. **Architecturally and operationally separate from the v_sw models** (different data, target, split, and metrics).
+## CME tasks
 
-## Deep-model training details
-- Features standardized (train-fit scaler); **targets standardized too** (legacy TCN diverged with raw-scale targets: bias ≈ −99 km/s).
-- Adam 1e-3, MSE loss, batch 64, max 40 epochs, early stopping patience 8 on val loss, best weights restored, seeds fixed.
-- Metrics computed on sequence-aligned rows (first `lookback` rows of each split excluded).
+| Task | Inputs | Models |
+|---|---|---|
+| Occurrence (6/12/24 h) | the same 64 L1 features | logistic regression, LightGBM classifier (400 trees, 31 leaves) |
+| Parameters (speed, width, PA sin/cos) | pre-event 6 h L1 state + previous-day AIA summary + calendar | train median, ridge, LightGBM (400 trees, 31 leaves) |
+| Transit time | eruption-time catalogue quantities + pre-event L1 + calendar | median, constant-speed physics (`1 AU / v`), ridge, LightGBM (300 trees, 15 leaves) |
+| CME-aware solar wind | 64 L1 features + 5 in-transit CME features | LightGBM (600 trees, 31 leaves), paired against the L1-only arm |
+
+## Uncertainty and calibration
+
+* Split-conformal intervals at 90 % and 80 %, quantile from validation residuals.
+* Rolling recalibration: quantile from the first half of test, coverage on the second.
+* Isotonic calibration of occurrence probabilities, fitted twice (validation and chronological out-of-fold training) — never on test (DEC-026).

@@ -4,7 +4,7 @@
 
 ## Abstract
 
-We benchmark direct multi-horizon forecasts of solar wind speed, proton density, field magnitude and Bz at +1 to +24 h on 140,496 hourly OMNI records (2010–2026) under a strictly chronological split with a per-horizon embargo. Against persistence, the selected gradient-boosted model improves +1 h speed MAE by 2.5% (MAE 8.40 km/s, 95% CI [8.23, 8.57]). A CME-occurrence classifier is reported with PR-AUC and calibration rather than accuracy because the event is common and imbalanced scoring would be misleading. All code, splits and artefacts are released with a single reproduce command.
+We benchmark direct multi-horizon forecasts of solar wind speed, proton density, field magnitude and Bz at +1 to +24 h on 140,496 hourly OMNI records (2010–2026) under a strictly chronological split with a per-horizon embargo. Against persistence, the selected gradient-boosted model improves +1 h speed MAE by 2.5% (MAE 8.40 km/s, 95% CI [8.23, 8.57]). A CME-occurrence classifier is reported with PR-AUC and calibration rather than accuracy because the event is common and imbalanced scoring would be misleading. Two negative results are reported in full: in-transit CME features do not improve the 6–24 h forecast, and CME transit times are no better than a climatological constant once eruption-time catalogue quantities are the only inputs. All code, splits and artefacts are released with a single reproduce command.
 
 ## I. Introduction
 
@@ -51,31 +51,31 @@ Two target forms are fitted for every task: the level `y(t+h)` and the residual 
 
 ### B. CME occurrence
 
-| Label | Window | Model | PR-AUC | ROC-AUC | Brier | Base rate | Precision | Recall | F1 |
-|---|---|---|---|---|---|---|---|---|---|
-| halo | 6h | lightgbm | 0.1314 | 0.5365 | 0.1057 | 0.1175 | 0.1204 | 0.9000 | 0.2125 |
-| halo | 6h | logistic | 0.1361 | 0.5378 | 0.1036 | 0.1175 | 0.1173 | 0.9754 | 0.2094 |
-| halo | 12h | lightgbm | 0.2451 | 0.5435 | 0.1729 | 0.2145 | 0.2228 | 0.8513 | 0.3532 |
-| halo | 12h | logistic | 0.2532 | 0.5442 | 0.1678 | 0.2145 | 0.2170 | 0.8589 | 0.3465 |
-| halo | 24h | lightgbm | 0.3997 | 0.5543 | 0.2383 | 0.3602 | 0.3805 | 0.8050 | 0.5167 |
-| halo | 24h | logistic | 0.4219 | 0.5601 | 0.2280 | 0.3602 | 0.4789 | 0.1641 | 0.2444 |
-| any | 6h | lightgbm | 0.6596 | 0.5523 | 0.2442 | 0.6290 | 0.6290 | 0.9984 | 0.7718 |
-| any | 6h | logistic | 0.6853 | 0.5742 | 0.2403 | 0.6290 | 0.6290 | 0.9992 | 0.7720 |
-| any | 12h | lightgbm | 0.8658 | 0.5876 | 0.1463 | 0.8318 | 0.8319 | 0.9995 | 0.9080 |
-| any | 12h | logistic | 0.8820 | 0.6254 | 0.1430 | 0.8318 | 0.8318 | 1.0000 | 0.9082 |
-| any | 24h | lightgbm | 0.9632 | 0.6226 | 0.0535 | 0.9468 | 0.9468 | 0.9980 | 0.9717 |
-| any | 24h | logistic | 0.9750 | 0.7061 | 0.0506 | 0.9468 | 0.9468 | 1.0000 | 0.9727 |
+| Label | Window | Model | PR-AUC | PR-AUC 95% CI | ROC-AUC | Brier | Base rate | Precision | Recall | F1 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| halo | 6h | lightgbm | 0.1314 | [0.121, 0.143] | 0.5365 | 0.1057 | 0.1175 | 0.1204 | 0.9000 | 0.2125 |
+| halo | 6h | logistic | 0.1361 | [0.126, 0.147] | 0.5378 | 0.1036 | 0.1175 | 0.1173 | 0.9754 | 0.2094 |
+| halo | 12h | lightgbm | 0.2451 | [0.225, 0.265] | 0.5435 | 0.1729 | 0.2145 | 0.2228 | 0.8513 | 0.3532 |
+| halo | 12h | logistic | 0.2532 | [0.237, 0.272] | 0.5442 | 0.1678 | 0.2145 | 0.2170 | 0.8589 | 0.3465 |
+| halo | 24h | lightgbm | 0.3997 | [0.378, 0.424] | 0.5543 | 0.2383 | 0.3602 | 0.3805 | 0.8050 | 0.5167 |
+| halo | 24h | logistic | 0.4219 | [0.399, 0.450] | 0.5601 | 0.2280 | 0.3602 | 0.4789 | 0.1641 | 0.2444 |
+| any | 6h | lightgbm | 0.6596 | [0.645, 0.674] | 0.5523 | 0.2442 | 0.6290 | 0.6290 | 0.9984 | 0.7718 |
+| any | 6h | logistic | 0.6853 | [0.672, 0.698] | 0.5742 | 0.2403 | 0.6290 | 0.6290 | 0.9992 | 0.7720 |
+| any | 12h | lightgbm | 0.8658 | [0.854, 0.876] | 0.5876 | 0.1463 | 0.8318 | 0.8319 | 0.9995 | 0.9080 |
+| any | 12h | logistic | 0.8820 | [0.870, 0.891] | 0.6254 | 0.1430 | 0.8318 | 0.8318 | 1.0000 | 0.9082 |
+| any | 24h | lightgbm | 0.9632 | [0.956, 0.970] | 0.6226 | 0.0535 | 0.9468 | 0.9468 | 0.9980 | 0.9717 |
+| any | 24h | logistic | 0.9750 | [0.970, 0.980] | 0.7061 | 0.0506 | 0.9468 | 0.9468 | 1.0000 | 0.9727 |
 
 The occurrence task is reported for completeness but is **causally ill-posed from L1 data alone**: a CME is launched at the Sun before any L1 signature exists, so the in-situ state at time *t* cannot contain information about a launch whose ejecta arrive later. The measured ROC-AUC (0.560 for the 24 h halo task, chance = 0.5) confirms this. The classifier therefore performs at the climatological base rate, and the `any` label shows the same effect more starkly because its base rate is 0.63–0.95. This is a negative result about the input data, not a tuning failure, and predicting launches requires disc coronagraph imagery rather than L1 plasma.
 
 ### C. CME parameters
 
-| Target | Selected | Val MAE | Test MAE | Test R² | n |
-|---|---|---|---|---|---|
-| y_speed | ridge | 108.7843 | 163.9855 | -0.0488 | 9,747 |
-| y_width | median | 21.6816 | 33.5016 | -0.2457 | 9,747 |
-| y_pa_sin | ridge | 0.8515 | 0.7677 | -0.0252 | 9,747 |
-| y_pa_cos | median | 0.3516 | 0.4952 | -0.0288 | 9,747 |
+| Target | Selected | Val MAE | Test MAE | Test MAE 95% CI | Test R² | n |
+|---|---|---|---|---|---|---|
+| y_speed | ridge | 108.7843 | 163.9855 | n/a | -0.0488 | 9,747 |
+| y_width | median | 21.6816 | 33.5016 | n/a | -0.2457 | 9,747 |
+| y_pa_sin | ridge | 0.8515 | 0.7677 | n/a | -0.0252 | 9,747 |
+| y_pa_cos | median | 0.3516 | 0.4952 | n/a | -0.0288 | 9,747 |
 
 These regressions are an **attribution baseline**, not an operational nowcast: no coronagraph imagery is held, so the quantity that actually determines CME speed and width is absent from the input. Negative test R² is the honest outcome and shows that pre-event L1 state carries no usable information about CME geometry.
 
@@ -105,6 +105,90 @@ These regressions are an **attribution baseline**, not an operational nowcast: n
 | Bz | +24 h | 0.90 | 0.791 | +0.109 | 6.703 | yes |
 
 Split-conformal intervals fitted on the validation block under-cover the test period for all twenty tasks, with the largest shortfall for Bz, because the residual scale changes across the solar-cycle boundary. The intervals are reported as measured and are not widened after the fact.
+
+### E. CME transit time
+
+| Label set | Model | Test MAE (h) | 95% CI | R² | Within ±12 h | Skill vs physics | n |
+|---|---|---|---|---|---|---|---|
+| primary | median | 13.74 | [11.40, 16.13] | -0.066 | 0.55 | +52.6% | 89 |
+| primary | physics | 29.01 | [23.49, 35.02] | -4.745 | 0.35 | +0.0% | 89 |
+| primary | ridge | 14.92 | [12.53, 17.65] | -0.258 | 0.53 | +48.6% | 89 |
+| primary | lightgbm | 13.47 | [11.37, 15.72] | +0.011 | 0.56 | +53.6% | 89 |
+| all | median | 28.08 | [25.39, 30.90] | -0.408 | 0.14 | +47.8% | 125 |
+| all | physics | 54.04 | [42.62, 66.28] | -8.766 | 0.27 | +0.0% | 125 |
+| all | ridge | 23.00 | [20.00, 26.22] | -0.190 | 0.36 | +57.3% | 125 |
+| all | lightgbm | 20.80 | [17.79, 24.22] | -0.062 | 0.42 | +61.5% | 125 |
+
+Transit time is causally well-posed once the CME has been observed, so it is a fair test of whether eruption-time catalogue quantities carry usable timing information. They barely do: constant-speed propagation is markedly worse than a climatological constant (MAE 29.0 h vs 13.7 h), and the learned models land at 13.5–14.9 h without beating that constant. Selecting a model on nine validation events would be noise, so the four forms were fixed a priori and all are reported (DEC-027).
+
+### F. CME-aware solar wind
+
+| Parameter | Horizon | ΔMAE mean | Range over seeds | Significant seeds | Hours with halo CME | n |
+|---|---|---|---|---|---|---|
+| Vsw | +6 h | +0.0840 | [+0.0336, +0.1480] | 1/3 | 99.8% | 51,793 |
+| Vsw | +12 h | +0.2447 | [+0.2232, +0.2767] | 3/3 | 99.8% | 51,624 |
+| Vsw | +24 h | +0.5054 | [+0.0926, +0.7817] | 2/3 | 99.8% | 51,477 |
+| Np | +6 h | -0.0014 | [-0.0014, -0.0014] | 0/1 | 99.8% | 51,748 |
+| Np | +12 h | +0.0033 | [+0.0033, +0.0033] | 0/1 | 99.8% | 51,573 |
+| Np | +24 h | -0.0038 | [-0.0038, -0.0038] | 0/1 | 99.8% | 51,423 |
+| \|B\| | +6 h | +0.0047 | [+0.0047, +0.0047] | 0/1 | 99.8% | 52,329 |
+| \|B\| | +12 h | -0.0095 | [-0.0095, -0.0095] | 0/1 | 99.8% | 52,233 |
+| \|B\| | +24 h | -0.0073 | [-0.0073, -0.0073] | 0/1 | 99.8% | 52,145 |
+| Bz | +6 h | +0.0033 | [+0.0033, +0.0033] | 0/1 | 99.8% | 52,329 |
+| Bz | +12 h | -0.0030 | [-0.0030, -0.0030] | 0/1 | 99.8% | 52,233 |
+| Bz | +24 h | +0.0013 | [+0.0013, +0.0013] | 0/1 | 99.8% | 52,145 |
+
+Five causal in-transit CME features (count, halo count, and the time, speed and width of the next halo CME) are added to the L1 state and compared on identical rows with a paired moving-block bootstrap. ΔMAE is defined as `MAE(+CME) − MAE(OMNI)`, so positive means worse. Every speed horizon is positive, with mean degradation growing from +0.08 to +0.51 km/s between +6 h and +24 h, and the loss is significant on all three seeds at +12 h and two of three at +24 h. The negative result is expected once the transit error (~13 h) is compared with the horizon, and it rejects the blocked claim X-001 rather than leaving it open.
+
+### G. Stability and regime dependence
+
+| Task | Model | MAE min | MAE mean | MAE max | Spread | Skill > 0 at all seeds |
+|---|---|---|---|---|---|---|
+| Vsw +1 h | lightgbm_res | 8.394 | 8.398 | 8.401 | 0.007 | yes |
+| Vsw +3 h | lightgbm_res | 14.878 | 14.895 | 14.914 | 0.036 | yes |
+| Vsw +6 h | lightgbm_res | 21.433 | 21.460 | 21.474 | 0.041 | yes |
+| Vsw +12 h | lightgbm_res | 31.613 | 31.639 | 31.663 | 0.050 | yes |
+| Vsw +24 h | random_forest_res | 46.727 | 46.781 | 46.844 | 0.117 | yes |
+| Np +1 h | lightgbm_res | 0.860 | 0.861 | 0.862 | 0.002 | yes |
+| Np +3 h | lightgbm_res | 1.550 | 1.551 | 1.554 | 0.004 | yes |
+| Np +6 h | lightgbm_res | 2.013 | 2.014 | 2.015 | 0.002 | yes |
+| Np +12 h | lightgbm | 2.430 | 2.436 | 2.445 | 0.015 | yes |
+| Np +24 h | lightgbm_res | 2.720 | 2.721 | 2.721 | 0.001 | yes |
+| \|B\| +1 h | xgboost_res | 0.479 | 0.480 | 0.480 | 0.001 | yes |
+| \|B\| +3 h | lightgbm_res | 0.884 | 0.885 | 0.886 | 0.003 | yes |
+| \|B\| +6 h | xgboost_res | 1.226 | 1.229 | 1.231 | 0.005 | yes |
+| \|B\| +12 h | xgboost_res | 1.644 | 1.644 | 1.644 | 0.001 | yes |
+| \|B\| +24 h | xgboost_res | 2.012 | 2.014 | 2.018 | 0.006 | yes |
+| Bz +1 h | random_forest_res | 1.456 | 1.457 | 1.457 | 0.001 | yes |
+| Bz +3 h | lightgbm_res | 1.981 | 1.982 | 1.984 | 0.003 | yes |
+| Bz +6 h | random_forest | 2.144 | 2.145 | 2.147 | 0.003 | yes |
+| Bz +12 h | random_forest | 2.240 | 2.242 | 2.242 | 0.002 | yes |
+| Bz +24 h | random_forest_res | 2.271 | 2.271 | 2.272 | 0.001 | yes |
+
+| Horizon | Regime | n | MAE model | MAE persistence | Skill | R² |
+|---|---|---|---|---|---|---|
+| +1 h | quiet | 24,878 | 5.80 | 5.81 | +0.1% | +0.926 |
+| +1 h | disturbed | 24,190 | 10.19 | 10.58 | +3.7% | +0.926 |
+| +1 h | storm | 2,950 | 15.64 | 16.22 | +3.6% | +0.876 |
+| +1 h | all | 52,018 | 8.40 | 8.62 | +2.5% | +0.983 |
+| +3 h | quiet | 24,836 | 10.71 | 10.45 | -2.5% | +0.778 |
+| +3 h | disturbed | 24,127 | 17.57 | 18.88 | +6.9% | +0.784 |
+| +3 h | storm | 2,947 | 28.25 | 31.00 | +8.9% | +0.543 |
+| +3 h | all | 51,910 | 14.89 | 15.53 | +4.1% | +0.946 |
+| +6 h | quiet | 24,788 | 15.74 | 14.85 | -6.0% | +0.546 |
+| +6 h | disturbed | 24,068 | 24.71 | 27.94 | +11.6% | +0.595 |
+| +6 h | storm | 2,937 | 43.31 | 48.58 | +10.8% | -0.082 |
+| +6 h | all | 51,793 | 21.47 | 22.85 | +6.0% | +0.892 |
+| +12 h | quiet | 24,689 | 24.07 | 21.71 | -10.9% | -0.024 |
+| +12 h | disturbed | 24,003 | 34.55 | 42.49 | +18.7% | +0.246 |
+| +12 h | storm | 2,932 | 71.02 | 79.60 | +10.8% | -1.422 |
+| +12 h | all | 51,624 | 31.61 | 34.66 | +8.8% | +0.780 |
+| +24 h | quiet | 24,561 | 38.32 | 32.95 | -16.3% | -1.365 |
+| +24 h | disturbed | 23,994 | 46.55 | 62.82 | +25.9% | -0.310 |
+| +24 h | storm | 2,922 | 118.90 | 127.79 | +7.0% | -4.288 |
+| +24 h | all | 51,477 | 46.73 | 52.26 | +10.6% | +0.559 |
+
+Re-fitting the selected models at seeds 7 and 2024 leaves the Vsw test MAE unchanged to within 0.12 km/s on identical rows, so the headline does not depend on one seed. Skill is not uniform across the activity distribution: the model beats persistence in disturbed and storm conditions but is worse than persistence in quiet conditions beyond +3 h. This is stated because a quiet-time user is better served by persistence, while a storm-time user benefits from the model.
 
 ## V. Discussion
 
