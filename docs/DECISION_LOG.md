@@ -40,6 +40,8 @@ Append-only. Never overwrite a decision; supersede it with a new row and keep th
 
 | DEC-033 | 2026-11-26 | The dataset manifests (`source`, per-split `path`) are stored project-relative as well, and a test enforces it | The model/prediction manifest was already relative (DEC-030) but the dataset manifest still embedded `E:\…` strings, so the provenance chain broke at the first link. Only the four path strings in each file changed; every other field was compared before the rewrite, and the two copies stay byte-identical | Store absolute paths in provenance | `src/vssc_sw/v2/dataset.py`, `tests/test_v2_new_tasks.py` |
 
+| DEC-034 | 2026-11-26 | `docs/CLAIM_LEDGER.md` Part D is machine-verified: stage 27 re-renders it from the artefacts and fails the run on any row-level difference | The ledger only has value if it cannot go stale. A model re-run that leaves the committed table quoting the old MAE is exactly the failure the ledger exists to prevent, and no amount of prose review catches it reliably. Part D is now a derived artefact, and a test asserts the committed file equals the rebuild | Spot-check the table manually | `scripts/27_verify_claims.py`, `tests/test_v2_new_tasks.py` |
+
 ## Corrections queue (documentation defects and their resolution)
 
 | Item | Defect | Fix | Status |

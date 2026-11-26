@@ -145,6 +145,8 @@ number of halo CMEs in transit, and the time, speed and width of the next halo C
   flags (extreme values are flagged, never deleted).
 * `data/manifests/model_manifest.json` — sha256, size and mtime of every model and released
   prediction file (DEC-030), because binaries are excluded from version control.
+* `results/exp_14_claim_verification/claim_verification.json` — the stage-27 rebuild/diff of
+  the claim ledger: rows checked, matched, drifted, missing (DEC-034).
 
 Figure paths in `results/exp_09_figures/figure_index.json` are project-relative too, so the
 release can be moved to another drive or machine without rewriting any provenance record.

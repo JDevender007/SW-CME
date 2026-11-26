@@ -26,8 +26,9 @@ Each stage is a separate process; a failure leaves earlier artefacts intact. `--
 | 14 | 26 | `26_artefact_manifest.py` | `data/manifests/model_manifest.json` |
 | 15 | 20 | `20_figures_v2.py` | `results/figures/v2/` |
 | 16 | 21 | `21_reports_v2.py` | `README.md`, `reports/`, `docs/` |
+| 17 | 27 | `27_verify_claims.py` | `results/exp_14_claim_verification/` |
 
-Stages 20–21 run last because they consume every earlier artefact.
+Stages 20–21 run last because they consume every earlier artefact; stage 27 then re-renders the ledger's Part D from the artefacts and fails if the committed file differs, so a stale claim cannot survive a full run.
 
 ## Splits and embargo
 

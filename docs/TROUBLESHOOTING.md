@@ -28,6 +28,12 @@ It reads every `results/exp_XX/` artefact. Run stages 12–26 first, or run the 
 you need and accept that the reports will be incomplete (each missing block is printed
 as "_stage NN has not been run_" rather than invented).
 
+## Stage 27 reports a drifted claim
+`scripts/27_verify_claims.py` rebuilds `docs/CLAIM_LEDGER.md` Part D from `results/` and
+diffs it against the committed file. A `DRIFT C-1xx` line means a model or prediction was
+re-run after the ledger was last written: re-run `scripts/21_reports_v2.py`, then stage 27.
+Never edit Part D by hand — it is generated, and the verifier will flag the edit.
+
 ## Windows `python -c "..."` with quotes fails
 Multi-line `python -c` breaks in this shell. Write a temporary `.py` file and run it.
 

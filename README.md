@@ -34,9 +34,9 @@ Each stage writes its own log to `results/logs/` and its artefacts to `results/e
 ```
 configs/splits.yaml        split contract, embargo rule, horizon list
 src/vssc_sw/v2/            dataset, models, baselines, CME tasks, evaluation
-scripts/12..26_*.py        dataset → baselines → trees → CME → uncertainty → CME arrival → CME-aware → seeds → extremes → manifest → figures → reports
-docs/CLAIM_LEDGER.md       one row per claim
-docs/DECISION_LOG.md       append-only decisions (DEC-001 … DEC-028)
+scripts/12..27_*.py        dataset → baselines → trees → CME → uncertainty → CME arrival → CME-aware → seeds → extremes → manifest → figures → reports → verify
+docs/CLAIM_LEDGER.md       one row per claim, machine-checked by stage 27
+docs/DECISION_LOG.md       append-only decisions (DEC-001 … DEC-034)
 data/manifests/            dataset hashes, row counts, model sha256 manifest
 results/figures/v2/        16 figures, each PNG + PDF + source CSV
 ```

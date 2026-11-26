@@ -103,9 +103,12 @@ VSSC_SOLAR_WIND_CME_FORECASTING/
 ## Reproduce everything
 
 ```powershell
-python scripts\run_all_v2.py        # stages 12..26, figures and reports last
+python scripts\run_all_v2.py        # stages 12..27, figures and reports last
 python -m pytest tests -q          # contract suite
 ```
+
+The last stage re-renders the claim ledger from the artefacts and fails if the file has
+drifted, so "the ledger says X" is checked against `results/` on every full run.
 
 Individual stages: `python scripts\run_all_v2.py --only 14` (labels, so `--only 18b`
 works) or `--from 15`, which resumes in execution order (`--from 20` = figures and

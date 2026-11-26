@@ -7,6 +7,7 @@ covered by the claim ledger).
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -132,26 +133,30 @@ def test_dataset_manifest_is_portable():
             assert (ROOT / rec["path"]).exists(), rec["path"]
 
 
-def _run_all_module():
+def _script_module(name: str):
     import importlib.util
-    p = ROOT / "scripts" / "run_all_v2.py"
-    spec = importlib.util.spec_from_file_location("run_all_v2", p)
+
+    p = ROOT / "scripts" / name
+    spec = importlib.util.spec_from_file_location(p.stem, p)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
 
 
+def _run_all_module():
+    return _script_module("run_all_v2.py")
+
+
 def test_orchestrator_resume_follows_execution_order():
     m = _run_all_module()
     labels = [lab for _, lab, _ in m.STAGES]
-
     # `--from 20` is a figures-and-reports-only resume, not "22..26 then 20,21"
     i20 = m._start_index("20")
-    assert labels[i20:] == ["20", "21"]
+    assert labels[i20:-1] == ["20", "21"]
 
     # resuming after a failed stage 24 must still reach the figures and reports
     i24 = m._start_index("24")
-    assert labels[i24:] == ["24", "25", "26", "20", "21"]
+    assert labels[i24:] == ["24", "25", "26", "20", "21", "27"]
 
     # labels and numbers resolve to the same place
     assert m._start_index("18b") == m._start_index("18.5")
@@ -160,3 +165,40 @@ def test_orchestrator_resume_follows_execution_order():
     # past the end is a no-op; an unknown stage in the middle is an error
     assert m._start_index("30") == len(m.STAGES)
     assert m._start_index("21.5") is None
+
+
+def test_claim_ledger_matches_the_artefacts():
+    """The committed Part D must be exactly what stage 21 would render right now."""
+    r = _script_module("21_reports_v2.py")
+    v = _script_module("27_verify_claims.py")
+    a = r.load_artifacts()
+    expected = [ln.rstrip() for ln in r.build_claim_rows(a)]
+
+    text = (ROOT / "docs" / "CLAIM_LEDGER.md").read_text(encoding="utf-8")
+    rest = text.split(r.CLAIM_MARKER, 1)[1]
+    rest = rest[2:] if rest.startswith("\r\n") else rest[1:]
+    actual = [r.CLAIM_MARKER] + [ln.rstrip() for ln in rest.splitlines()]
+
+    cmp = v.compare_rows(expected, actual)
+    assert cmp["n_claim_rows"] >= 70
+    assert not cmp["drifted_ids"], f"stale claims: {cmp['drifted_ids'][:5]}"
+    assert not cmp["missing_ids"] and not cmp["extra_ids"]
+    assert cmp["prose_header_matches"] and cmp["ids_contiguous"]
+
+
+def test_claim_verifier_detects_a_changed_number():
+    r = _script_module("21_reports_v2.py")
+    v = _script_module("27_verify_claims.py")
+    a = r.load_artifacts()
+    expected = [ln.rstrip() for ln in r.build_claim_rows(a)]
+
+    doctored = list(expected)
+    target = next(i for i, ln in enumerate(doctored) if ln.startswith("| C-"))
+    cid = doctored[target].split("|")[1].strip()
+    changed = re.sub(r"MAE ([\d.]+)", "MAE 99.999", doctored[target], count=1)
+    assert changed != doctored[target]
+    doctored[target] = changed
+
+    cmp = v.compare_rows(expected, doctored)
+    assert cmp["drifted_ids"] == [cid]
+    assert cmp["n_matched"] == cmp["n_claim_rows"] - 1

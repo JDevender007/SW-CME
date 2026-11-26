@@ -38,6 +38,7 @@ STAGES = [
     (26, "26", "26_artefact_manifest.py"),
     (20, "20", "20_figures_v2.py"),
     (21, "21", "21_reports_v2.py"),
+    (27, "27", "27_verify_claims.py"),
 ]
 
 
