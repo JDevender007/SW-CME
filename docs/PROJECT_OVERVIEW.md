@@ -26,6 +26,9 @@ audit (see `reports/project_audit/PROJECT_AUDIT.md`).
    and test whether in-transit CME knowledge improves the L1 forecast (claim X-001).
 7. Report seed robustness, activity-regime dependence, and a hash manifest for every model
    and prediction artefact.
+8. Attribute the solar wind skill to feature families (leave-one-family-out ablation) and
+   quantify how decisive the validation-only model choice was, as a caveat rather than a
+   re-selection.
 
 ## Data
 
@@ -79,6 +82,17 @@ Raw data lives read-only in `data/raw/` (provenance in `reports/project_audit/FI
   +3 h. A quiet-time user is better served by persistence.
 - **Seed choice does not move the headline.** Re-fitting the selected models at seeds 7 and
   2024 changes Vsw test MAE by at most 0.12 km/s; the sign of skill is unchanged.
+- **The skill sits in the instantaneous measurements.** A leave-one-family-out ablation over
+  five horizons and three seeds (DEC-035) shows the instantaneous block carries it
+  (+0.29 to +1.23 km/s when removed, significant at all three seeds at every horizon),
+  while the lag/rolling block never clears the pre-registered all-seed gate. Calendar
+  features are *harmful* on test at +6/+12/+24 h but do not confirm on validation, so no
+  calendar-free feature set is adopted — that would be tuning on test.
+- **The validation-based model choice is decisive in only half the tasks, and that is
+  reported (DEC-036).** Re-ranking the six candidates on the rows they all share makes the
+  choice decisive in 10 of 20 tasks; the largest effect is 1.87 % of the selected model's
+  MAE and at most 0.170× its margin over persistence, so **no task** could have flipped from
+  "beats persistence" to "loses to persistence". Nothing is re-selected.
 - **The 98 % target is met for 1 of 20 regression tasks.** Only Vsw at +1 h reaches R² ≥ 0.98.
   `reports/TARGET_98_SCORECARD.md` states the gap and its physical cause for every other task;
   reaching 0.98 on Bz at +24 h would require leakage (DEC-010).
@@ -90,12 +104,12 @@ VSSC_SOLAR_WIND_CME_FORECASTING/
 ├── config/                 # paths.yaml — filesystem locations only
 ├── configs/                # splits.yaml — dates, embargo, horizons, label policy
 ├── src/vssc_sw/            # canonical package; v2/ holds the validated pipeline
-├── scripts/                # 12..28 v2 stages, plus run_all_v2.py
+├── scripts/                # 12..29 v2 stages, plus run_all_v2.py
 ├── tests/                  # pytest: leakage, embargo, causality, manifest contracts
 ├── data/                   # raw (read-only), processed/v2, manifests (incl. model sha256)
 ├── models/v2/              # trained artefacts
-├── results/exp_01..exp_15/ # one directory per experiment
-├── results/figures/v2/     # 17 figures, each PNG + PDF + source CSV
+├── results/exp_01..exp_16/ # one directory per experiment
+├── results/figures/v2/     # 18 figures, each PNG + PDF + source CSV
 ├── reports/                # RESEARCH_REPORT, PAPER_DRAFT, TARGET_98_SCORECARD, audit
 └── docs/                   # governance, model card, data sources, troubleshooting
 ```
@@ -103,7 +117,7 @@ VSSC_SOLAR_WIND_CME_FORECASTING/
 ## Reproduce everything
 
 ```powershell
-python scripts\run_all_v2.py        # stages 12..28, figures and reports last
+python scripts\run_all_v2.py        # stages 12..29, figures and reports last
 python -m pytest tests -q          # contract suite
 ```
 

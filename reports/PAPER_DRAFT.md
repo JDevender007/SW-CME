@@ -217,6 +217,33 @@ Re-fitting the selected models at seeds 7 and 2024 leaves the Vsw test MAE uncha
 
 Removing one feature family at a time and re-fitting the same learner isolates the contribution of each block, which a descriptive importance ranking cannot do because correlated inputs split their credit arbitrarily. Only the instantaneous block passes the pre-registered all-seed gate, at every horizon, with the cost of removing it rising from 0.29 km/s at +1 h to 1.23 km/s at +12 h. Neither lag nor rolling clears the gate at any horizon (best: rolling at +24 h, 2 of 3 seeds), and at +1 h both sit within ±0.02 km/s of zero, because the instantaneous state already encodes that history. The calendar block is harmful at +6/+12/+24 h on test (up to 1.49 km/s at +24 h) but does not clear the validation gate, so a calendar-free feature set is not adopted — acting on the test numbers would be tuning on test (DEC-035).
 
+### I. Was the model choice decisive
+
+| Task | Selected | Runner-up | dMAE | 95 % CI | Verdict | Test rank |
+|---|---|---|---|---|---|---|
+| \|B\| +1 h | xgboost_res | lightgbm_res | -0.001 | [-0.003, +0.000] | not decisive | 3/6 |
+| \|B\| +3 h | lightgbm_res | xgboost_res | +0.003 | [-0.001, +0.006] | not decisive | 2/6 |
+| \|B\| +6 h | xgboost_res | lightgbm_res | -0.008 | [-0.012, -0.003] | decisive | 3/6 |
+| \|B\| +12 h | xgboost_res | random_forest_res | -0.031 | [-0.043, -0.019] | decisive | 5/6 |
+| \|B\| +24 h | xgboost_res | random_forest_res | -0.038 | [-0.053, -0.023] | decisive | 5/6 |
+| Bz +1 h | random_forest_res | xgboost_res | +0.000 | [-0.003, +0.004] | not decisive | 2/6 |
+| Bz +3 h | lightgbm_res | random_forest | -0.003 | [-0.011, +0.004] | not decisive | 3/6 |
+| Bz +6 h | random_forest | lightgbm | +0.020 | [+0.012, +0.027] | decisive | 1/6 |
+| Bz +12 h | random_forest | random_forest_res | +0.011 | [+0.003, +0.019] | decisive | 1/6 |
+| Bz +24 h | random_forest_res | random_forest | +0.002 | [-0.006, +0.010] | not decisive | 1/6 |
+| Vsw +1 h | lightgbm_res | random_forest_res | +0.005 | [-0.016, +0.031] | not decisive | 1/6 |
+| Vsw +3 h | lightgbm_res | xgboost_res | +0.088 | [+0.036, +0.147] | decisive | 1/6 |
+| Vsw +6 h | lightgbm_res | xgboost_res | +0.061 | [-0.026, +0.151] | not decisive | 1/6 |
+| Vsw +12 h | lightgbm_res | random_forest_res | +0.158 | [-0.056, +0.356] | not decisive | 1/6 |
+| Vsw +24 h | random_forest_res | lightgbm | +0.077 | [-0.394, +0.461] | not decisive | 1/6 |
+| Np +1 h | lightgbm_res | random_forest_res | -0.000 | [-0.005, +0.005] | not decisive | 2/6 |
+| Np +3 h | lightgbm_res | xgboost_res | +0.013 | [+0.004, +0.020] | decisive | 1/6 |
+| Np +6 h | lightgbm_res | random_forest_res | +0.015 | [+0.002, +0.029] | decisive | 1/6 |
+| Np +12 h | lightgbm | xgboost | +0.035 | [+0.019, +0.049] | decisive | 2/6 |
+| Np +24 h | lightgbm_res | lightgbm | -0.019 | [-0.034, -0.004] | decisive | 2/6 |
+
+Selection on validation MAE is the correct protocol, but it does not by itself show that the choice mattered. Re-ranking the six candidates on their shared rows and comparing the selected model with the strongest alternative on the test split shows the choice is decisive in 10 of 20 tasks; in the other ten the interval spans zero. The largest effect is 1.87 % of the selected model's MAE, and against the margin each model already holds over persistence the worst case is 0.170× — so no task would flip from "beats persistence" to "loses to persistence", and the runner-up beats persistence in all twenty. Recomputing the validation ranking on shared rows changes the winner in one task (Vsw +24 h), where the stage-14 choice is still test-best; that is recorded as COR-05 rather than corrected by re-running the stage. Nothing here re-selects a model (DEC-036).
+
 ## V. Discussion
 
 Skill is concentrated at short horizons and in speed and field magnitude. Bz skill decays toward zero, consistent with the intrinsic difficulty of predicting the transverse field [6]. The 27-day recurrence baseline underperforms persistence, which cautions against recurrence-based claims for L1 conditions.

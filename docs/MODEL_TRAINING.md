@@ -25,9 +25,10 @@ Each stage is a separate process; a failure leaves earlier artefacts intact. `--
 | 13 | 25 | `25_extreme_events_v2.py` | `results/exp_13_extreme_events/` |
 | 14 | 26 | `26_artefact_manifest.py` | `data/manifests/model_manifest.json` |
 | 15 | 28 | `28_feature_ablation_v2.py` | `results/exp_15_feature_ablation/` |
-| 16 | 20 | `20_figures_v2.py` | `results/figures/v2/` |
-| 17 | 21 | `21_reports_v2.py` | `README.md`, `reports/`, `docs/` |
-| 18 | 27 | `27_verify_claims.py` | `results/exp_14_claim_verification/` |
+| 16 | 29 | `29_selection_sensitivity_v2.py` | `results/exp_16_selection_sensitivity/` |
+| 17 | 20 | `20_figures_v2.py` | `results/figures/v2/` |
+| 18 | 21 | `21_reports_v2.py` | `README.md`, `reports/`, `docs/` |
+| 19 | 27 | `27_verify_claims.py` | `results/exp_14_claim_verification/` |
 
 Stages 20-21 run last because they consume every earlier artefact; stage 27 then re-renders the ledger's Part D from the artefacts and fails if the committed file differs, so a stale claim cannot survive a full run.
 

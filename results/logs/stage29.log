@@ -1,0 +1,30 @@
+======================================================================
+STAGE 29 - model-choice sensitivity
+======================================================================
+[select] 20 tasks, 6 candidates each, exactly one selected model per task
+[select] b_field_mag_avg_nt + 1h  sel xgboost_res      vs lightgbm_res      dMAE -0.001 [-0.003, +0.000]  NOT-decisive  (val rank 1/6, test rank 3/6)
+[select] b_field_mag_avg_nt + 3h  sel lightgbm_res     vs xgboost_res       dMAE +0.003 [-0.001, +0.006]  NOT-decisive  (val rank 1/6, test rank 2/6)
+[select] b_field_mag_avg_nt + 6h  sel xgboost_res      vs lightgbm_res      dMAE -0.008 [-0.012, -0.003]  decisive   (val rank 1/6, test rank 3/6)
+[select] b_field_mag_avg_nt +12h  sel xgboost_res      vs random_forest_res  dMAE -0.031 [-0.043, -0.019]  decisive   (val rank 1/6, test rank 5/6)
+[select] b_field_mag_avg_nt +24h  sel xgboost_res      vs random_forest_res  dMAE -0.038 [-0.053, -0.023]  decisive   (val rank 1/6, test rank 5/6)
+[select] bz_gsm_nt          + 1h  sel random_forest_res vs xgboost_res       dMAE +0.000 [-0.003, +0.004]  NOT-decisive  (val rank 1/6, test rank 2/6)
+[select] bz_gsm_nt          + 3h  sel lightgbm_res     vs random_forest     dMAE -0.003 [-0.011, +0.004]  NOT-decisive  (val rank 1/6, test rank 3/6)
+[select] bz_gsm_nt          + 6h  sel random_forest    vs lightgbm          dMAE +0.020 [+0.012, +0.027]  decisive   (val rank 1/6, test rank 1/6)
+[select] bz_gsm_nt          +12h  sel random_forest    vs random_forest_res  dMAE +0.011 [+0.003, +0.019]  decisive   (val rank 1/6, test rank 1/6)
+[select] bz_gsm_nt          +24h  sel random_forest_res vs random_forest     dMAE +0.002 [-0.006, +0.010]  NOT-decisive  (val rank 1/6, test rank 1/6)
+[select] flow_speed_kms     + 1h  sel lightgbm_res     vs random_forest_res  dMAE +0.005 [-0.016, +0.031]  NOT-decisive  (val rank 1/6, test rank 1/6)
+[select] flow_speed_kms     + 3h  sel lightgbm_res     vs xgboost_res       dMAE +0.088 [+0.036, +0.147]  decisive   (val rank 1/6, test rank 1/6)
+[select] flow_speed_kms     + 6h  sel lightgbm_res     vs xgboost_res       dMAE +0.061 [-0.026, +0.151]  NOT-decisive  (val rank 1/6, test rank 1/6)
+[select] flow_speed_kms     +12h  sel lightgbm_res     vs random_forest_res  dMAE +0.158 [-0.056, +0.356]  NOT-decisive  (val rank 1/6, test rank 1/6)
+[select] flow_speed_kms     +24h  sel random_forest_res vs lightgbm          dMAE +0.077 [-0.394, +0.461]  NOT-decisive  (val rank 2/6, test rank 1/6)
+[select]   NOTE: fair-row validation ranking would have chosen lightgbm instead of random_forest_res at +24 h (flow_speed_kms)
+[select] proton_density_cm3 + 1h  sel lightgbm_res     vs random_forest_res  dMAE -0.000 [-0.005, +0.005]  NOT-decisive  (val rank 1/6, test rank 2/6)
+[select] proton_density_cm3 + 3h  sel lightgbm_res     vs xgboost_res       dMAE +0.013 [+0.004, +0.020]  decisive   (val rank 1/6, test rank 1/6)
+[select] proton_density_cm3 + 6h  sel lightgbm_res     vs random_forest_res  dMAE +0.015 [+0.002, +0.029]  decisive   (val rank 1/6, test rank 1/6)
+[select] proton_density_cm3 +12h  sel lightgbm         vs xgboost           dMAE +0.035 [+0.019, +0.049]  decisive   (val rank 1/6, test rank 2/6)
+[select] proton_density_cm3 +24h  sel lightgbm_res     vs lightgbm          dMAE -0.019 [-0.034, -0.004]  decisive   (val rank 1/6, test rank 2/6)
+[select] decisive 10/20, selection was test-best on shared rows in 10/20, mean |dMAE| 0.029
+[select] fair-row ranking changed the validation winner in 1 of 20 tasks
+[select] worst cost of the choice -0.038 (b_field_mag_avg_nt +24 h), largest benefit +0.158
+[select] selection effect vs the margin over persistence: worst 0.170x of the margin, flips the beats-persistence conclusion in 0 of 20 tasks
+STAGE 29 OK

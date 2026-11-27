@@ -1,0 +1,26 @@
+{
+  "n_tasks": 20,
+  "n_decisive": 10,
+  "n_not_decisive": 10,
+  "n_selected_is_test_best_common": 10,
+  "n_val_ranking_changed_by_fair_rows": 1,
+  "n_selected_beats_runner_up_on_test": 13,
+  "n_paired": 20,
+  "n_runner_up_beats_persistence": 20,
+  "n_selection_flips_beats_persistence": 0,
+  "max_selection_effect_vs_margin": 0.17011336590235182,
+  "max_selection_effect_pct_of_persistence": 1.681510403389986,
+  "mean_abs_delta_mae": 0.029342940288509995,
+  "median_abs_delta_mae": 0.013907099891269642,
+  "max_cost_of_selection": -0.03760921909918193,
+  "max_benefit_of_selection": 0.15790264869028411,
+  "worst_task": {
+    "param": "b_field_mag_avg_nt",
+    "horizon_h": 24
+  },
+  "protocol": "selected on validation MAE only (DEC-006); this table diagnoses how decisive that choice was on test and never re-selects anything",
+  "pairing": "all candidate MAEs and the dMAE are computed on the rows the compared models share, because residual-target models drop rows without a finite base",
+  "verdict_rule": "decisive = 95% moving-block bootstrap CI of dMAE excludes zero",
+  "n_boot": 400,
+  "block_hours": 24
+}

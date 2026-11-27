@@ -1,4 +1,4 @@
-"""Contract tests for the stage 22–28 additions plus pipeline hygiene.
+"""Contract tests for the stage 22–29 additions plus pipeline hygiene.
 
 These are cheap by design: they check the causal, arithmetic and provenance properties
 that the new modules rely on, not the fitted numbers (those live in `results/` and are
@@ -156,7 +156,7 @@ def test_orchestrator_resume_follows_execution_order():
 
     # resuming after a failed stage 24 must still reach the figures and reports
     i24 = m._start_index("24")
-    assert labels[i24:] == ["24", "25", "26", "28", "20", "21", "27"]
+    assert labels[i24:] == ["24", "25", "26", "28", "29", "20", "21", "27"]
 
     # labels and numbers resolve to the same place
     assert m._start_index("18b") == m._start_index("18.5")
@@ -247,4 +247,95 @@ def test_feature_ablation_artefact_is_complete_and_self_consistent():
     # dMAE is defined against the full set on the same rows
     for (h, seed), g in d.groupby(["horizon_h", "seed"]):
         assert g["mae_full_test"].nunique() == 1, (h, seed)
+
+
+# ---------------------------------------------------------------------------------------
+# Stage 29: model-choice sensitivity
+# ---------------------------------------------------------------------------------------
+
+def _selection_module():
+    from vssc_sw.v2 import selection as S
+    return S
+
+
+def test_selection_common_frame_keeps_only_rows_every_model_has():
+    S = _selection_module()
+    # three candidates, one of which is missing the last timestamp: the join must drop
+    # that row for every model, because a paired dMAE over unequal rows is not paired
+    ts = pd.date_range("2020-01-01", periods=4, freq="D", tz="UTC")
+    frames = {
+        "a": pd.DataFrame({"timestamp": ts, "y_true": [1.0, 2.0, 3.0, 4.0],
+                           "y_pred": [1.1, 2.1, 3.1, 4.1]}),
+        "b": pd.DataFrame({"timestamp": ts, "y_true": [1.0, 2.0, 3.0, 4.0],
+                           "y_pred": [1.2, 2.2, 3.2, 4.2]}),
+        "c": pd.DataFrame({"timestamp": ts[:3], "y_true": [1.0, 2.0, 3.0],
+                           "y_pred": [1.3, 2.3, 3.3]}),
+    }
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        d = Path(td)
+        for m, f in frames.items():
+            f.to_parquet(d / f"{m}_p_1h_test.parquet", index=False)
+        out = S.common_frame(d, ["a", "b", "c"], "p", 1, "test")
+        assert len(out) == 3            # the fourth row is dropped for all three
+        assert list(out["timestamp"]) == list(ts[:3])
+        # every candidate is a column, and the shared y_true is not duplicated
+        assert set(out.columns) == {"timestamp", "y_true", "a", "b", "c"}
+        maes = S.common_maes(d, ["a", "b", "c"], "p", 1, "test")
+        assert maes["n"] == 3
+        # a is the closest on the shared rows, so it ranks first
+        assert S.rank_on(maes, ["a", "b", "c"])["a"] == 1
+        # a model that has no file at all makes the whole frame unavailable
+        assert S.common_frame(d, ["a", "b", "absent"], "p", 1, "test") is None
+
+
+def test_selection_artefact_is_complete_and_decisive_rule_is_consistent():
+    S = _selection_module()
+    tab = pd.read_csv(ROOT / "results" / "exp_16_selection_sensitivity"
+                      / "selection_sensitivity.csv")
+    summary = json.loads((ROOT / "results" / "exp_16_selection_sensitivity"
+                          / "selection_sensitivity.json").read_text(encoding="utf-8"))
+
+    # all 20 tasks, six candidates each, exactly one selected model per task
+    assert len(tab) == 20
+    assert (tab["n_candidates"] == 6).all()
+    assert tab["selected_model"].notna().all()
+    assert set(tab["param"]) == set(pd.read_csv(
+        ROOT / "results" / "exp_03_trees" / "tree_models.csv")["param"])
+
+    # the runner-up is a different model from the one selected
+    assert (tab["runner_up_model"] != tab["selected_model"]).all()
+
+    # decisive <=> the 95 % CI of dMAE excludes zero, exactly as documented
+    excludes_zero = ~((tab["ci_low"] <= 0) & (tab["ci_high"] >= 0))
+    assert (tab["decisive"].astype(bool) == excludes_zero).all()
+    assert (tab["ci_low"] <= tab["delta_mae"]).all()
+    assert (tab["delta_mae"] <= tab["ci_high"]).all()
+
+    # the summary is a summary of the table, not an independent number
+    assert summary["n_tasks"] == len(tab)
+    assert summary["n_decisive"] == int(tab["decisive"].astype(bool).sum())
+    assert summary["n_not_decisive"] == len(tab) - summary["n_decisive"]
+    assert summary["n_selected_is_test_best_common"] == int(
+        tab["selected_is_test_best_common"].astype(bool).sum())
+    assert summary["n_val_ranking_changed_by_fair_rows"] == int(
+        tab["val_ranking_changed_by_fair_rows"].astype(bool).sum())
+    assert summary["mean_abs_delta_mae"] == pytest.approx(
+        tab["delta_mae"].abs().mean())
+
+    # pairing: every comparison ran on rows both models actually predict. The pair is a
+    # two-way intersection and the all-candidate frame a six-way one, so the pair can
+    # only be a superset of it — never smaller.
+    assert (tab["n_common_pair"] > 0).all()
+    assert (tab["n_common_pair"] >= tab["n_common_all_test"]).all()
+    assert (tab["mae_selected_common"] > 0).all() and (tab["mae_runnerup_common"] > 0).all()
+
+    # the headline conclusion this stage was built to test: no selection could have
+    # turned "beats persistence" into "loses to persistence"
+    assert summary["n_selection_flips_beats_persistence"] == 0
+    assert summary["n_runner_up_beats_persistence"] == len(tab)
+    assert (tab["selection_flips_beats_persistence"].astype(bool) == False).all()  # noqa: E712
+    # and the selection effect is small relative to the margin it is measured against
+    assert summary["max_selection_effect_vs_margin"] < 1.0
+    assert summary["max_selection_effect_pct_of_persistence"] < 5.0
 

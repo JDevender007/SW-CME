@@ -307,7 +307,7 @@ The model earns its skill in disturbed and storm conditions and is **worse than 
 
 ### 2.11 Which feature family carries the skill
 
-The gain ranking of stage 17 is descriptive: correlated inputs split their credit arbitrarily. To attribute the skill, one family at a time is removed and everything else is re-fitted with the same learner (LightGBM, residual target, seeds 42/7/2024, DEC-035). dMAE is paired on the same rows; positive means the removed family was carrying skill.
+Artefact: `results/exp_15_feature_ablation/`. The gain ranking of stage 17 is descriptive: correlated inputs split their credit arbitrarily. To attribute the skill, one family at a time is removed and everything else is re-fitted with the same learner (LightGBM, residual target, seeds 42/7/2024, DEC-035). dMAE is paired on the same rows; positive means the removed family was carrying skill.
 
 | Horizon | Family removed | dMAE test | seed range | significant | dMAE val |
 |---|---|---|---|---|---|
@@ -333,6 +333,40 @@ The gain ranking of stage 17 is descriptive: correlated inputs split their credi
 | +24 h | rolling | +0.405 | [+0.196, +0.612] | 2/3 | -0.135 |
 
 Only the instantaneous block passes the pre-registered all-seed gate, at every horizon: the forecast is driven by the current L1 state, which is exactly what a persistence-anchored model should do. Neither the lag nor the rolling block clears the gate at any horizon (the best cell is rolling at +24 h, 2 of 3 seeds, +0.41 km/s), and at +1 h both are within ±0.02 km/s of zero — not because the history is useless, but because the instantaneous state already encodes it and the extra columns only add variance. The calendar block is actively harmful at +6/+12/+24 h on test (removing it gains up to 1.5 km/s at +24 h). The validation split shows the same sign but weaker significance (0/3, 1/3 and 2/3 seeds at +6/+12/+24 h), so a calendar-free feature set is **not** adopted: it does not clear the validation gate, and switching on the strength of the test numbers would be tuning on test.
+
+### 2.12 Was the validation-based model choice decisive
+
+Artefact: `results/exp_16_selection_sensitivity/`. 
+Selecting on validation only (DEC-006) is the right protocol, but it does not say whether the choice *mattered*. Stage 29 (DEC-036) therefore re-ranks the six candidates of stage 14 by validation MAE on the rows all six share — residual-target models drop rows without a finite base, so stage 14's own `val_MAE` column is measured on a slightly different row set for each candidate — takes the strongest alternative, and compares the two on the test split with a paired moving-block bootstrap. Nothing is re-selected: this is a caveat attached to the selection claim.
+
+| Task | Selected | Runner-up | dMAE | 95 % CI | Verdict | Test rank |
+|---|---|---|---|---|---|---|
+| \|B\| +1 h | xgboost_res | lightgbm_res | -0.001 | [-0.003, +0.000] | not decisive | 3/6 |
+| \|B\| +3 h | lightgbm_res | xgboost_res | +0.003 | [-0.001, +0.006] | not decisive | 2/6 |
+| \|B\| +6 h | xgboost_res | lightgbm_res | -0.008 | [-0.012, -0.003] | decisive | 3/6 |
+| \|B\| +12 h | xgboost_res | random_forest_res | -0.031 | [-0.043, -0.019] | decisive | 5/6 |
+| \|B\| +24 h | xgboost_res | random_forest_res | -0.038 | [-0.053, -0.023] | decisive | 5/6 |
+| Bz +1 h | random_forest_res | xgboost_res | +0.000 | [-0.003, +0.004] | not decisive | 2/6 |
+| Bz +3 h | lightgbm_res | random_forest | -0.003 | [-0.011, +0.004] | not decisive | 3/6 |
+| Bz +6 h | random_forest | lightgbm | +0.020 | [+0.012, +0.027] | decisive | 1/6 |
+| Bz +12 h | random_forest | random_forest_res | +0.011 | [+0.003, +0.019] | decisive | 1/6 |
+| Bz +24 h | random_forest_res | random_forest | +0.002 | [-0.006, +0.010] | not decisive | 1/6 |
+| Vsw +1 h | lightgbm_res | random_forest_res | +0.005 | [-0.016, +0.031] | not decisive | 1/6 |
+| Vsw +3 h | lightgbm_res | xgboost_res | +0.088 | [+0.036, +0.147] | decisive | 1/6 |
+| Vsw +6 h | lightgbm_res | xgboost_res | +0.061 | [-0.026, +0.151] | not decisive | 1/6 |
+| Vsw +12 h | lightgbm_res | random_forest_res | +0.158 | [-0.056, +0.356] | not decisive | 1/6 |
+| Vsw +24 h | random_forest_res | lightgbm | +0.077 | [-0.394, +0.461] | not decisive | 1/6 |
+| Np +1 h | lightgbm_res | random_forest_res | -0.000 | [-0.005, +0.005] | not decisive | 2/6 |
+| Np +3 h | lightgbm_res | xgboost_res | +0.013 | [+0.004, +0.020] | decisive | 1/6 |
+| Np +6 h | lightgbm_res | random_forest_res | +0.015 | [+0.002, +0.029] | decisive | 1/6 |
+| Np +12 h | lightgbm | xgboost | +0.035 | [+0.019, +0.049] | decisive | 2/6 |
+| Np +24 h | lightgbm_res | lightgbm | -0.019 | [-0.034, -0.004] | decisive | 2/6 |
+
+The choice is **decisive in 10 of 20 tasks**; in the other ten the 95 % interval spans zero, meaning the headline would have been statistically indistinguishable had the validation tie gone the other way. That is not a flaw in the protocol — it is what honest model comparison looks like — but it must be stated rather than left implied. Among the ten decisive cells the selected model was right in six and wrong in four (it is test-best on shared rows in 10 of 20 tasks overall, and beats its runner-up by point estimate in 13 of 20).
+
+The magnitude is small. The largest absolute effect is 0.158 km/s in Vsw +12 h and the largest relative effect is 1.87 % of the selected model's MAE (|B| +12 h). Expressed against the margin by which each model already beats persistence, the worst case is **0.170× the margin**, so in **0 of 20 tasks** could the choice have turned "beats persistence" into "loses to persistence" — the runner-up beats persistence in all 20 tasks as well. The model-choice risk is therefore an order of magnitude smaller than the skill being claimed.
+
+One methodological wrinkle is worth recording rather than burying: recomputing every candidate's validation MAE on the shared rows changes the validation winner in **1 of 20 tasks** (Vsw +24 h, where `lightgbm` would have pipped the `random_forest_res` that stage 14 selected). In that same task the stage-14 choice is still the test-best model, so no published number moves; the discrepancy is logged as COR-05 with the measurement rather than silently corrected by re-running stage 14 and churning every downstream artefact for a nil impact.
 
 ## 3. Honest statement on the 98 % target
 

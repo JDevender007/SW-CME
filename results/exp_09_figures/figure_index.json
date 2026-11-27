@@ -100,5 +100,11 @@
     "png": "results/figures/v2/fig17_feature_ablation.png",
     "pdf": "results/figures/v2/fig17_feature_ablation.pdf",
     "data": "results/figures/v2/fig17_feature_ablation_data.csv"
+  },
+  {
+    "name": "fig18_selection_sensitivity",
+    "png": "results/figures/v2/fig18_selection_sensitivity.png",
+    "pdf": "results/figures/v2/fig18_selection_sensitivity.pdf",
+    "data": "results/figures/v2/fig18_selection_sensitivity_data.csv"
   }
 ]

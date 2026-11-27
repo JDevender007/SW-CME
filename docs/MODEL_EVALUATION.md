@@ -154,6 +154,23 @@ number of halo CMEs in transit, and the time, speed and width of the next halo C
   useless". Calendar features are harmful on test at the long horizons but do not clear
   the validation gate, so no calendar-free feature set is adopted.
 
+## 11c. Model-choice sensitivity
+
+* `results/exp_16_selection_sensitivity/` — re-ranks the six stage-14 candidates by
+  validation MAE **on the rows all six cover**, takes the strongest alternative, and
+  compares the two on the test split with a paired moving-block bootstrap (DEC-036).
+* A task is *decisive* only if the 95 % CI of `dMAE = MAE(runner-up) − MAE(selected)`
+  excludes zero. Measured: **10 of 20** tasks decisive, mean `|dMAE|` 0.029, largest
+  effect 1.87 % of the selected model's MAE, selected model test-best on shared rows in
+  10 of 20 and better than its runner-up by point estimate in 13 of 20.
+* Against the margin each model already holds over persistence the worst case is
+  **0.170× the margin**, so **0 of 20** tasks could have flipped from "beats persistence"
+  to "loses to persistence"; the runner-up also beats persistence in all 20.
+* This never re-selects anything — it is a caveat attached to DEC-006. Recomputing the
+  validation ranking on shared rows changes the winner in 1 of 20 tasks (Vsw +24 h), where
+  the stage-14 choice is still test-best; that is recorded as COR-05 rather than corrected
+  by re-running stage 14 and churning every downstream artefact for a nil impact.
+
 ## 12. Artefact provenance
 
 * `data/manifests/dataset_manifest_core.json` — row counts, split boundaries and hashes of

@@ -54,6 +54,9 @@ def load_artifacts():
     a["regime_tab"] = _maybe_csv(r / "exp_13_extreme_events" / "regime_skill.csv")
     a["ablation"] = _maybe_json(r / "exp_15_feature_ablation" / "feature_ablation.json")
     a["ablation_tab"] = _maybe_csv(r / "exp_15_feature_ablation" / "feature_ablation.csv")
+    a["selinfo"] = _maybe_json(r / "exp_16_selection_sensitivity" / "selection_sensitivity.json")
+    a["sel_tab"] = _maybe_csv(r / "exp_16_selection_sensitivity"
+                              / "selection_sensitivity.csv")
     a["manifest"] = _maybe_json(paths()["project_root"] / "data" / "manifests"
                                 / "model_manifest.json")
     return a
@@ -338,6 +341,24 @@ def table_feature_ablation(a) -> str:
     return md_table(pd.DataFrame(rows))
 
 
+def table_selection(a) -> str:
+    if a.get("sel_tab") is None:
+        return "_stage 29 has not been run_"
+    d = a["sel_tab"]
+    rows = []
+    for _, r in d.sort_values(["param", "horizon_h"]).iterrows():
+        rows.append({
+            "Task": f"{P_LABEL[r['param']]} +{int(r['horizon_h'])} h",
+            "Selected": r["selected_model"],
+            "Runner-up": r["runner_up_model"],
+            "dMAE": f"{r['delta_mae']:+.3f}",
+            "95 % CI": f"[{r['ci_low']:+.3f}, {r['ci_high']:+.3f}]",
+            "Verdict": "decisive" if r["decisive"] else "not decisive",
+            "Test rank": f"{int(r['selected_test_rank_common'])}/{int(r['n_candidates'])}",
+        })
+    return md_table(pd.DataFrame(rows))
+
+
 def table_seed_robustness(a) -> str:
     if a.get("seedrob_tab") is None:
         return "_stage 24 has not been run_"
@@ -483,9 +504,10 @@ def write_reference_docs(a):
         "| 13 | 25 | `25_extreme_events_v2.py` | `results/exp_13_extreme_events/` |",
         "| 14 | 26 | `26_artefact_manifest.py` | `data/manifests/model_manifest.json` |",
         "| 15 | 28 | `28_feature_ablation_v2.py` | `results/exp_15_feature_ablation/` |",
-        "| 16 | 20 | `20_figures_v2.py` | `results/figures/v2/` |",
-        "| 17 | 21 | `21_reports_v2.py` | `README.md`, `reports/`, `docs/` |",
-        "| 18 | 27 | `27_verify_claims.py` | `results/exp_14_claim_verification/` |", "",
+        "| 16 | 29 | `29_selection_sensitivity_v2.py` | `results/exp_16_selection_sensitivity/` |",
+        "| 17 | 20 | `20_figures_v2.py` | `results/figures/v2/` |",
+        "| 18 | 21 | `21_reports_v2.py` | `README.md`, `reports/`, `docs/` |",
+        "| 19 | 27 | `27_verify_claims.py` | `results/exp_14_claim_verification/` |", "",
         "Stages 20-21 run last because they consume every earlier artefact; stage 27 then "
         "re-renders the ledger's Part D from the artefacts and fails if the committed file "
         "differs, so a stale claim cannot survive a full run.", "",
@@ -870,7 +892,8 @@ def write_research_report(a):
         "quiet-time user is better off persisting the last measurement, while a storm-time "
         "user benefits from the model.", "",
         "### 2.11 Which feature family carries the skill", "",
-        "The gain ranking of stage 17 is descriptive: correlated inputs split their credit "
+        "Artefact: `results/exp_15_feature_ablation/`. The gain ranking of stage 17 is "
+        "descriptive: correlated inputs split their credit "
         "arbitrarily. To attribute the skill, one family at a time is removed and everything "
         "else is re-fitted with the same learner (LightGBM, residual target, seeds "
         "42/7/2024, DEC-035). dMAE is paired on the same rows; positive means the removed "
@@ -888,6 +911,38 @@ def write_research_report(a):
         "seeds at +6/+12/+24 h), so a calendar-free feature set is **not** adopted: it does "
         "not clear the validation gate, and switching on the strength of the test numbers "
         "would be tuning on test.", "",
+        "### 2.12 Was the validation-based model choice decisive", "",
+        "Artefact: `results/exp_16_selection_sensitivity/`. ",
+        "Selecting on validation only (DEC-006) is the right protocol, but it does not say "
+        "whether the choice *mattered*. Stage 29 (DEC-036) therefore re-ranks the six "
+        "candidates of "
+        "stage 14 by validation MAE on the rows all six share — residual-target models drop "
+        "rows without a finite base, so stage 14's own `val_MAE` column is measured on a "
+        "slightly different row set for each candidate — takes the strongest alternative, "
+        "and compares the two on the test split with a paired moving-block bootstrap. "
+        "Nothing is re-selected: this is a caveat attached to the selection claim.", "",
+        table_selection(a), "",
+        "The choice is **decisive in 10 of 20 tasks**; in the other ten the 95 % interval "
+        "spans zero, meaning the headline would have been statistically indistinguishable "
+        "had the validation tie gone the other way. That is not a flaw in the protocol — it "
+        "is what honest model comparison looks like — but it must be stated rather than "
+        "left implied. Among the ten decisive cells the selected model was right in six "
+        "and wrong in four (it is test-best on shared rows in 10 of "
+        "20 tasks overall, and beats its runner-up by point estimate in 13 of 20).", "",
+        "The magnitude is small. The largest absolute effect is 0.158 km/s in Vsw +12 h and "
+        "the largest relative effect is 1.87 % of the selected model's MAE (|B| +12 h). "
+        "Expressed against the margin by which each model already beats persistence, the "
+        "worst case is **0.170× the margin**, so in **0 of 20 tasks** could the choice have "
+        "turned \"beats persistence\" into \"loses to persistence\" — the runner-up beats "
+        "persistence in all 20 tasks as well. The model-choice risk is therefore an order "
+        "of magnitude smaller than the skill being claimed.", "",
+        "One methodological wrinkle is worth recording rather than burying: recomputing "
+        "every candidate's validation MAE on the shared rows changes the validation winner "
+        "in **1 of 20 tasks** (Vsw +24 h, where `lightgbm` would have pipped the "
+        "`random_forest_res` that stage 14 selected). In that same task the stage-14 choice "
+        "is still the test-best model, so no published number moves; the discrepancy is "
+        "logged as COR-05 with the measurement rather than silently corrected by re-running "
+        "stage 14 and churning every downstream artefact for a nil impact.", "",
         "## 3. Honest statement on the 98 % target", "",
         "The instruction was to reach at least 98 % for every model. That is met for Vsw at "
         "+1 h in R² terms and is reported; it is **not** met — and cannot be met without "
@@ -1059,6 +1114,18 @@ def write_paper(a):
         "1.49 km/s at +24 h) but does not clear the validation gate, so a calendar-free "
         "feature set is not adopted — acting on the test numbers would be tuning on test "
         "(DEC-035).", "",
+        "### I. Was the model choice decisive", "", table_selection(a), "",
+        "Selection on validation MAE is the correct protocol, but it does not by itself "
+        "show that the choice mattered. Re-ranking the six candidates on their shared rows "
+        "and comparing the selected model with the strongest alternative on the test split "
+        "shows the choice is decisive in 10 of 20 tasks; in the other ten the interval "
+        "spans zero. The largest effect is 1.87 % of the selected model's MAE, and against "
+        "the margin each model already holds over persistence the worst case is 0.170× — "
+        "so no task would flip from \"beats persistence\" to \"loses to persistence\", and "
+        "the runner-up beats persistence in all twenty. Recomputing the validation ranking "
+        "on shared rows changes the winner in one task (Vsw +24 h), where the stage-14 "
+        "choice is still test-best; that is recorded as COR-05 rather than corrected by "
+        "re-running the stage. Nothing here re-selects a model (DEC-036).", "",
         "## V. Discussion", "",
         "Skill is concentrated at short horizons and in speed and field magnitude. Bz skill "
         "decays toward zero, consistent with the intrinsic difficulty of predicting the "
@@ -1134,11 +1201,11 @@ def write_readme(a):
         "```",
         "configs/splits.yaml        split contract, embargo rule, horizon list",
         "src/vssc_sw/v2/            dataset, models, baselines, CME tasks, evaluation",
-        "scripts/12..28_*.py        dataset → baselines → trees → CME → uncertainty → CME arrival → CME-aware → seeds → extremes → manifest → ablation → figures → reports → verify",
+        "scripts/12..29_*.py        dataset → baselines → trees → CME → uncertainty → CME arrival → CME-aware → seeds → extremes → manifest → ablation → selection → figures → reports → verify",
         "docs/CLAIM_LEDGER.md       one row per claim, machine-checked by stage 27",
         f"docs/DECISION_LOG.md       append-only decisions (DEC-001 … {_max_decision_id()})",
         "data/manifests/            dataset hashes, row counts, model sha256 manifest",
-        "results/figures/v2/        17 figures, each PNG + PDF + source CSV",
+        "results/figures/v2/        18 figures, each PNG + PDF + source CSV",
         "```", "",
         "## Governance", "",
         "* A claim without a row in `docs/CLAIM_LEDGER.md` must not appear in any report.",
@@ -1175,10 +1242,11 @@ def write_project_guide(a):
         "| 25 | `25_extreme_events_v2.py` | `results/exp_13_extreme_events/` |",
         "| 26 | `26_artefact_manifest.py` | `data/manifests/model_manifest.json` |",
         "| 28 | `28_feature_ablation_v2.py` | `results/exp_15_feature_ablation/` |",
+        "| 29 | `29_selection_sensitivity_v2.py` | `results/exp_16_selection_sensitivity/` |",
         "| 20 | `20_figures_v2.py` | `results/figures/v2/` |",
         "| 21 | `21_reports_v2.py` | `README.md`, `reports/`, `docs/` |",
         "| 27 | `27_verify_claims.py` | `results/exp_14_claim_verification/` |", "",
-        "Stages 22-28 execute before 20-21 because the figures and reports read their output; "
+        "Stages 22-29 execute before 20-21 because the figures and reports read their output; "
         "stage 27 runs last and fails if the ledger no longer matches the artefacts.", "",
         "## Adding a new experiment", "",
         "1. Add the hypothesis to `docs/CLAIM_LEDGER.md` Part C with status `PENDING`.",
@@ -1442,6 +1510,37 @@ def build_claim_rows(a):
                     f"{sum(r['significant_all_seeds'] for r in a['ablation']['seeds_significant_test'])} "
                     f"of {len(a['ablation']['seeds_significant_test'])} "
                     f"horizon x family cells have a positive dMAE significant at all 3 seeds | "
+                    f"2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+    if a.get("sel_tab") is not None:
+        st = a["sel_tab"]
+        sj = a.get("selinfo") or {}
+        rows.append(f"| C-{i} | The validation-based model choice is decisive in only "
+                    f"half the tasks | "
+                    f"`results/exp_16_selection_sensitivity/selection_sensitivity.csv` | "
+                    f"{int(sj.get('n_decisive', 0))} of {int(sj.get('n_tasks', len(st)))} "
+                    f"tasks have a 95 % CI for dMAE that excludes zero; "
+                    f"mean \\|dMAE\\| {sj.get('mean_abs_delta_mae', float('nan')):.3f} | "
+                    f"2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+        rows.append(f"| C-{i} | No model choice would have flipped the beats-persistence "
+                    f"conclusion | "
+                    f"`results/exp_16_selection_sensitivity/selection_sensitivity.json` | "
+                    f"largest selection effect = {sj.get('max_selection_effect_vs_margin', float('nan')):.3f}"
+                    f"× the margin over persistence ({sj.get('max_selection_effect_pct_of_persistence', float('nan')):.2f} % of "
+                    f"persistence MAE); 0 of {int(sj.get('n_tasks', len(st)))} tasks flip; "
+                    f"the runner-up also beats persistence in "
+                    f"{int(sj.get('n_runner_up_beats_persistence', 0))} of "
+                    f"{int(sj.get('n_tasks', len(st)))} | "
+                    f"2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+        rows.append(f"| C-{i} | Ranking candidates on shared rows instead of each "
+                    f"model's own rows changes the validation winner in one task | "
+                    f"`results/exp_16_selection_sensitivity/selection_sensitivity.csv` | "
+                    f"{int(sj.get('n_val_ranking_changed_by_fair_rows', 0))} of "
+                    f"{int(sj.get('n_tasks', len(st)))} tasks "
+                    f"(Vsw +24 h: `lightgbm` would have won on shared rows); the "
+                    f"stage-14 choice is still test-best there, so no headline changes | "
                     f"2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
         i += 1
     if a.get("manifest") is not None:

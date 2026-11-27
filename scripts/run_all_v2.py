@@ -6,7 +6,7 @@
 
 Each stage is a separate process so a failure leaves the earlier artefacts intact.
 
-Stages 22–28 run **before** 20–21: the figures and the reports consume their output.
+Stages 22–29 run **before** 20–21: the figures and the reports consume their output.
 Only 20–21 and the stage-27 ledger check have to come last.
 """
 from __future__ import annotations
@@ -37,6 +37,7 @@ STAGES = [
     (25, "25", "25_extreme_events_v2.py"),
     (26, "26", "26_artefact_manifest.py"),
     (28, "28", "28_feature_ablation_v2.py"),
+    (29, "29", "29_selection_sensitivity_v2.py"),
     (20, "20", "20_figures_v2.py"),
     (21, "21", "21_reports_v2.py"),
     (27, "27", "27_verify_claims.py"),

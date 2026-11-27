@@ -488,6 +488,45 @@ def fig_feature_ablation(figdir: Path) -> dict:
     return save(fig, figdir, "fig17_feature_ablation", data)
 
 
+def fig_selection_sensitivity(figdir: Path) -> dict:
+    f = paths()["results"] / "exp_16_selection_sensitivity" / "selection_sensitivity.csv"
+    if not f.exists():
+        return {}
+    d = pd.read_csv(f)
+    # relative penalty of the runner-up, so km/s, nT and cm-3 are comparable on one axis
+    d = d.copy()
+    d["rel"] = 100.0 * d["delta_mae"] / d["mae_selected_common"]
+    d["rel_lo"] = 100.0 * d["ci_low"] / d["mae_selected_common"]
+    d["rel_hi"] = 100.0 * d["ci_high"] / d["mae_selected_common"]
+    d["label"] = (d["param"].map(P_LABEL).fillna(d["param"]) + " +"
+                  + d["horizon_h"].astype(int).astype(str) + " h")
+    flag = d["val_ranking_changed_by_fair_rows"].astype(str).str.lower().eq("true")
+    d.loc[flag, "label"] += " *"
+    d = d.sort_values("rel")
+
+    decisive = d["decisive"].astype(str).str.lower().eq("true")
+    y = np.arange(len(d))
+    colours = [PALETTE[0] if v else "#bbbbbb" for v in decisive]
+    fig, ax = plt.subplots(figsize=(7.2, 5.8))
+    ax.barh(y, d["rel"], color=colours, height=0.68)
+    ax.errorbar(d["rel"], y, xerr=[d["rel"] - d["rel_lo"], d["rel_hi"] - d["rel"]],
+                fmt="none", ecolor="#333333", capsize=1.6, lw=0.7)
+    ax.axvline(0, color="#333333", lw=1.0)
+    ax.set_yticks(y)
+    ax.set_yticklabels(d["label"], fontsize=7)
+    ax.set_xlabel("runner-up vs selected test MAE on shared rows (%)")
+    ax.set_title("How decisive was the validation-based model choice?")
+    fig.subplots_adjust(left=0.21, right=0.97, top=0.92, bottom=0.13)
+    fig.text(0.5, 0.015,
+             "positive = the selected model was right; blue = the 95 % CI excludes 0; "
+             "* = the fair-row ranking would have picked a different model",
+             ha="center", va="bottom", fontsize=6, color="#555555")
+    cols = ["param", "horizon_h", "selected_model", "runner_up_model", "delta_mae",
+            "ci_low", "ci_high", "decisive", "mae_selected_common",
+            "selected_test_rank_common", "val_ranking_changed_by_fair_rows", "rel"]
+    return save(fig, figdir, "fig18_selection_sensitivity", d[cols])
+
+
 def main():
     P = paths()
     figdir = P["figures"] / "v2"
@@ -510,7 +549,8 @@ def main():
                lambda: fig_cme_aware(figdir),
                lambda: fig_regime_skill(figdir),
                lambda: fig_seed_robustness(figdir),
-               lambda: fig_feature_ablation(figdir)):
+               lambda: fig_feature_ablation(figdir),
+               lambda: fig_selection_sensitivity(figdir)):
         try:
             rec = fn()
             if rec:
