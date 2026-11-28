@@ -38,6 +38,11 @@ def paths() -> dict:
         "omni_source_dir": dataset / p["omni_source_dir"],
         "aia_193": dataset / p["aia_193"],
         "aia_211": dataset / p["aia_211"],
+        # 6-hourly corpus (DEC-037): separate directories on purpose, so
+        # vssc_sw.data.aia._discover() -- which rglobs only aia_193/aia_211 --
+        # cannot pick these up and mix four observations per date into the daily set.
+        "aia_193_6h": dataset / p["aia_193_6h"],
+        "aia_211_6h": dataset / p["aia_211_6h"],
         "cme_dir": _resolve(p["cme_dir"]),
         "processed": _resolve(p["processed"]),
         "models": _resolve(p["models"]),

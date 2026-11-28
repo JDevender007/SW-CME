@@ -26,6 +26,15 @@
 
 Stages 22-29 execute before 20-21 because the figures and reports read their output; stage 27 runs last and fails if the ledger no longer matches the artefacts.
 
+## Data acquisition (not pipeline stages)
+
+| What | Command | Output |
+|---|---|---|
+| 6-hourly AIA corpus (DEC-037) | `python scripts/download_aia_6h.py --end 2026-01-10` (resumable) | `data/raw/SDO_AIA_Daily_Dataset/raw/SWP_{193,211}_6h/`, `download_manifest_6h.csv` |
+| Download status interface | `python scripts/download_status.py` (or `--watch`, `--json`) | terminal: % complete, items, bytes, rate, elapsed, ETA |
+
+The status view is read-only (manifest + log + file sizes), safe to run while the download is in flight, and reports project-relative paths only. The 6 h files live in their own directories so the daily extractor (`vssc_sw.data.aia._discover()`) never sees them.
+
 ## Adding a new experiment
 
 1. Add the hypothesis to `docs/CLAIM_LEDGER.md` Part C with status `PENDING`.

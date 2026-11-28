@@ -167,6 +167,105 @@ def test_orchestrator_resume_follows_execution_order():
     assert m._start_index("21.5") is None
 
 
+def test_six_hour_paths_are_configured_and_separate_from_daily():
+    """DEC-037: the 6 h corpus must never be discoverable by the daily extractor."""
+    from vssc_sw.config import paths, load_config
+
+    P = paths()
+    cfg = load_config()
+    assert cfg["paths"]["aia_193_6h"] == "raw/SWP_193_6h"
+    assert cfg["paths"]["aia_211_6h"] == "raw/SWP_211_6h"
+    for key, daily in (("aia_193_6h", "aia_193"), ("aia_211_6h", "aia_211")):
+        assert P[key] != P[daily]
+        assert P[key].parent == P[daily].parent     # same raw/ corpus, own subtree
+        assert P["dataset_root"] in P[key].parents  # resolved from config, not hardcoded
+
+    # _discover() rglobs only the daily keys; no 6 h file may ever appear in it
+    from vssc_sw.data.aia import _discover
+
+    six_roots = (str(P["aia_193_6h"]), str(P["aia_211_6h"]))
+    leaked = [f for f in _discover() if any(f.startswith(s) for s in six_roots)]
+    assert not leaked, f"6 h files leaking into the daily discovery: {leaked[:3]}"
+
+
+def test_six_hour_downloader_contract():
+    """DEC-037: URL, layout and manifest contract of scripts/download_aia_6h.py."""
+    import csv as _csv
+    import tempfile
+    from datetime import date
+
+    m = _script_module("download_aia_6h.py")
+
+    assert m.SLOTS == (0, 6, 12, 18)
+    assert m.CHANNELS == ("0193", "0211")
+
+    # deterministic archive URL, same shape as the daily manifest's own URLs
+    assert m.url_for(date(2015, 6, 1), 6, "0193") == (
+        "https://jsoc1.stanford.edu/data/aia/synoptic/2015/06/01/H0600/"
+        "AIA20150601_0600_0193.fits")
+
+    # layout mirrors the daily tree: raw/SWP_193_6h/193/YYYY/M/D/<file>, unpadded M/D
+    from vssc_sw.config import paths
+
+    P = paths()
+    p = m.local_path(P["dataset_root"], date(2015, 6, 1), 6, "0193")
+    assert p.name == "AIA20150601_0600_0193.fits"
+    assert p.parent.name == "1" and p.parent.parent.name == "6"
+    assert P["aia_193_6h"] in p.parents
+    assert P["aia_193"] not in p.parents
+
+    # one tool must be able to read both manifests: identical columns
+    with open(P["dataset_root"] / "download_manifest_daily.csv",
+              newline="", encoding="utf-8") as f:
+        assert m.MANIFEST_COLUMNS == next(_csv.reader(f))
+
+    # every (date, slot, channel) is one job with a globally unique filename
+    jobs = m.build_jobs(date(2015, 1, 1), date(2015, 1, 2))
+    assert len(jobs) == 2 * len(m.SLOTS) * len(m.CHANNELS)
+    names = {m.filename_for(d, h, c) for d, h, c in jobs}
+    assert len(names) == len(jobs)
+
+    # content check used on every downloaded byte: FITS magic, nothing else assumed
+    with tempfile.TemporaryDirectory() as td:
+        bad = Path(td) / "bad.fits"
+        bad.write_bytes(b"definitely not a FITS file")
+        good = Path(td) / "good.fits"
+        good.write_bytes(b"SIMPLE  =" + b" " * 71)
+        assert not m.fits_magic_ok(bad)
+        assert m.fits_magic_ok(good)
+
+
+def test_download_status_interface_reconciles():
+    """The status view must add up and stay portable (DEC-037)."""
+    m = _script_module("download_status.py")
+    s = m.collect()
+
+    assert s["status"] in {"not_started", "running", "complete"}
+    assert s["health"] in {"ok", "stale", "n/a"}
+    assert s["total"] > 0
+
+    c = s["counts"]
+    assert set(c) == {"verified", "missing", "failed"}
+    assert sum(c.values()) == s["resolved"]
+    assert s["resolved"] + s["pending"] == s["total"]
+    assert 0.0 <= s["progress"] <= 1.0
+    assert 0.0 <= s["bytes_progress"] <= 1.0 or s["bytes_done"] > s["bytes_estimate"]
+    assert s["bytes_estimate"] > 0
+
+    if s["session_start"] is not None:
+        assert s["elapsed_s"] >= 0
+    if s["eta_s"] is not None:
+        assert s["eta_s"] >= 0
+        assert s["finish_at"] is not None
+
+    # both views must render, agree, and carry project-relative paths only
+    text = m.render(s)
+    assert "progress" in text and f"{100 * s['progress']:.1f}%" in text
+    blob = json.dumps(s, default=str)
+    assert not re.search(r"[A-Za-z]:\\", blob), "absolute path leaked into --json"
+    assert not re.search(r"[A-Za-z]:\\", text), "absolute path leaked into render()"
+
+
 def test_claim_ledger_matches_the_artefacts():
     """The committed Part D must be exactly what stage 21 would render right now."""
     r = _script_module("21_reports_v2.py")
