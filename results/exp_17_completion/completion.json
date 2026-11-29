@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-11-29T10:22:54Z",
+  "generated_utc": "2026-11-29T11:34:46Z",
   "verdict": "PASS",
   "n_attestations": 15,
   "n_checks": 11,
@@ -14,11 +14,11 @@
     {
       "id": "A-001",
       "section": "Governance",
-      "statement": "append-only decision log holds 38 decisions (DEC-001 to DEC-038)",
+      "statement": "append-only decision log holds 39 decisions (DEC-001 to DEC-039)",
       "value": {
-        "n_decisions": 38,
+        "n_decisions": 39,
         "first": "DEC-001",
-        "last": "DEC-038"
+        "last": "DEC-039"
       },
       "label": "VERIFIED-DATA",
       "source": "docs/DECISION_LOG.md"
@@ -26,10 +26,10 @@
     {
       "id": "A-002",
       "section": "Governance",
-      "statement": "6 of 6 recorded corrections are RESOLVED",
+      "statement": "7 of 7 recorded corrections are RESOLVED",
       "value": {
-        "n_corrections": 6,
-        "n_resolved": 6
+        "n_corrections": 7,
+        "n_resolved": 7
       },
       "label": "VERIFIED-DATA",
       "source": "docs/DECISION_LOG.md"
@@ -153,15 +153,15 @@
     {
       "id": "A-009",
       "section": "Data",
-      "statement": "6-hourly AIA corpus (DEC-037): 29830 verified, 421 missing, 92 failed of 30343 attempted rows, 33.7 GB -- acquisition in progress",
+      "statement": "6-hourly AIA corpus (DEC-037): 35545 verified, 456 missing, 92 failed of 36093 attempted rows, 40.0 GB -- acquisition in progress",
       "value": {
-        "verified": 29830,
-        "missing": 421,
+        "verified": 35545,
+        "missing": 456,
         "failed": 92,
-        "rows": 30343,
-        "bytes": 33694727040,
+        "rows": 36093,
+        "bytes": 39963913920,
         "expected_total": 45776,
-        "pending": 15433,
+        "pending": 9683,
         "state": "in progress"
       },
       "label": "VERIFIED-DATA",
@@ -230,13 +230,13 @@
     {
       "id": "A-015",
       "section": "Results",
-      "statement": "test suite: 44 passed, 0 failed, 0 errors",
+      "statement": "test suite: 45 passed, 0 failed, 0 errors",
       "value": {
-        "passed": 44,
+        "passed": 45,
         "failed": 0,
         "errors": 0,
         "returncode": 0,
-        "seconds": 27.3
+        "seconds": 34.6
       },
       "label": "VERIFIED-RESULT",
       "source": "results/exp_17_completion/pytest_output.txt"
@@ -247,7 +247,7 @@
       "id": "K-01",
       "name": "corrections queue fully resolved",
       "ok": true,
-      "detail": "6/6 RESOLVED",
+      "detail": "7/7 RESOLVED",
       "source": "docs/DECISION_LOG.md"
     },
     {
@@ -317,16 +317,16 @@
       "id": "K-11",
       "name": "test suite passes",
       "ok": true,
-      "detail": "44 passed, 0 failed, 0 errors",
+      "detail": "45 passed, 0 failed, 0 errors",
       "source": "results/exp_17_completion/pytest_output.txt"
     }
   ],
   "gaps": [
     {
       "id": "G-01",
-      "statement": "DONKI API data not acquired: NASA_API_KEY is not set (DEC-012 records the decision, DEMO_KEY was never used)",
-      "label": "NOT-AVAILABLE",
-      "source": "docs/DECISION_LOG.md#DEC-012; environment"
+      "statement": "NASA DONKI CME catalogue acquired (98/98 chunks, 9,003 records, DEC-039) but the CDAW cross-check experiment it was bought for has not been run or pre-registered",
+      "label": "VERIFIED-DATA",
+      "source": "data/raw/donki/download_manifest_donki.csv; docs/DECISION_LOG.md#DEC-039"
     },
     {
       "id": "G-02",
@@ -354,10 +354,10 @@
     }
   ],
   "pytest": {
-    "passed": 44,
+    "passed": 45,
     "failed": 0,
     "errors": 0,
     "returncode": 0,
-    "seconds": 27.3
+    "seconds": 34.6
   }
 }

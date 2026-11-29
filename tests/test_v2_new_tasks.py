@@ -278,6 +278,94 @@ def test_six_hour_downloader_contract():
         assert m.fits_magic_ok(good)
 
 
+def test_donki_downloader_contract():
+    """DEC-012 -> DEC-039: chunking, key handling and manifest of download_donki.py."""
+    import csv as _csv
+    import tempfile
+    from datetime import date, timedelta
+
+    m = _script_module("download_donki.py")
+
+    # --- chunking: inclusive windows, never over the API's 60-day ceiling ------
+    spans = m.chunk_ranges(date(2010, 1, 1), date(2026, 1, 10))
+    assert spans[0] == (date(2010, 1, 1), date(2010, 3, 1))
+    assert spans[-1][1] == date(2026, 1, 10)
+    for i, (s, e) in enumerate(spans):
+        assert (e - s).days + 1 <= 60, f"chunk {i} exceeds the 60-day limit"
+        if i:                       # contiguous and non-overlapping
+            assert s == spans[i - 1][1] + timedelta(days=1)
+    # the union must cover every day of the window exactly once
+    total = sum((e - s).days + 1 for s, e in spans)
+    assert total == (date(2026, 1, 10) - date(2010, 1, 1)).days + 1
+
+    # --- key handling: stored URLs are keyless, the key rides only at request --
+    keyless = m.url_for(date(2015, 6, 1), date(2015, 7, 30))
+    assert keyless == ("https://api.nasa.gov/DONKI/CME"
+                       "?startDate=2015-06-01&endDate=2015-07-30")
+    assert "api_key" not in keyless
+    assert "api_key" in m.authenticated(keyless, "SECRET-KEY")
+    assert m.authenticated(keyless, "SECRET-KEY").endswith("&api_key=SECRET-KEY")
+    assert m.scrub("boom SECRET-KEY while fetching", "SECRET-KEY") == (
+        "boom *** while fetching")
+
+    # --- payload validation: a list, every activityID inside the window -------
+    ok, err = m.validate_records([{"activityID": "2015-06-15-CME-001"}],
+                                 date(2015, 6, 1), date(2015, 7, 30))
+    assert err == "" and len(ok) == 1
+    _, err = m.validate_records([{"activityID": "2015-08-02-CME-001"}],
+                                date(2015, 6, 1), date(2015, 7, 30))
+    assert "outside window" in err
+    _, err = m.validate_records({"not": "a list"},
+                                date(2015, 6, 1), date(2015, 7, 30))
+    assert "expected a JSON list" in err
+
+    # --- layout: one JSON per chunk under donki_dir, portable relative paths ---
+    from vssc_sw.config import paths
+
+    P = paths()
+    p = m.local_path(P["donki_dir"], date(2015, 6, 1), date(2015, 7, 30))
+    assert p.name == "2015-06-01_2015-07-30.json"
+    assert p.parent.name == "CME"
+    assert P["donki_dir"] in p.parents
+    assert not m.rel(p).startswith(("E:", "C:", "/")), m.rel(p)
+    assert m.MANIFEST_COLUMNS == ["chunk_id", "endpoint", "start", "end", "url",
+                                  "file", "records", "bytes", "status", "error",
+                                  "timestamp"]
+
+    # --- resume rule: only `verified` with the file at the recorded size ------
+    with tempfile.TemporaryDirectory() as td:
+        dest = Path(td) / "chunk.json"
+        dest.write_bytes(b"x" * 10)
+        row = {"status": "verified", "bytes": "10"}
+        assert m.already_verified(row, dest)
+        assert not m.already_verified({"status": "failed", "bytes": "10"}, dest)
+        assert not m.already_verified({"status": "verified", "bytes": "99"}, dest)
+        assert not m.already_verified(None, dest)
+
+    # --- the artefact on disk must obey the same no-key contract --------------
+    mf = P["donki_dir"] / m.MANIFEST_NAME
+    if not mf.exists():
+        pytest.skip("DONKI manifest not generated")
+    with open(mf, newline="", encoding="utf-8") as f:
+        rows = list(_csv.DictReader(f))
+    assert rows, "empty DONKI manifest"
+    assert {r["status"] for r in rows} <= {"verified", "failed"}
+    for r in rows:
+        assert "api_key" not in r["url"], "key leaked into the manifest URL"
+        assert r["url"].startswith("https://api.nasa.gov/DONKI/CME?")
+        assert r["file"].startswith("data/raw/donki/")
+        assert ":" not in r["file"][:2], f"drive letter in {r['file']}"
+    # the whole directory must be free of the key value
+    from vssc_sw.config import nasa_api_key
+
+    k = nasa_api_key()
+    if k:
+        for f in list(P["donki_dir"].rglob("*.csv")) + \
+                list(P["donki_dir"].rglob("*.log")):
+            assert k not in f.read_text(encoding="utf-8", errors="ignore"), (
+                f"API key present in {f.name}")
+
+
 def test_download_status_interface_reconciles():
     """The status view must add up and stay portable (DEC-037)."""
     m = _script_module("download_status.py")

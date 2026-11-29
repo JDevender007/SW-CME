@@ -9,15 +9,15 @@ artefact it was read from.
 Two different lists are produced:
 
 * ``checks`` -- required assertions; stage 30 exits non-zero if any fails.
-* ``gaps``   -- what is deliberately not available (DEC-012 DONKI, optional
-  dependencies, pre-v2 deep models, unconsumed 6 h corpus). A gap is stated
-  with an evidence label; it is never a failure of the pipeline.
+* ``gaps``   -- what is deliberately not available (the CDAW cross-check that
+  the DEC-039 DONKI acquisition was bought for, optional dependencies,
+  pre-v2 deep models, unconsumed 6 h corpus). A gap is stated with an
+  evidence label; it is never a failure of the pipeline.
 """
 from __future__ import annotations
 
 import csv
 import json
-import os
 import re
 from datetime import datetime, timezone
 from pathlib import Path
@@ -327,16 +327,35 @@ def collect(pytest_result: dict | None = None) -> dict:
               "pytest_output.txt not present", rel(pytest_out))
 
     # ------------------------------------------------------------------------- gaps
-    if os.environ.get("NASA_API_KEY"):
+    # G-01 tracks the DONKI acquisition (DEC-012 -> DEC-039). The gap is
+    # re-evaluated from the manifest on every run so the report cannot claim
+    # "absent" after the pull has happened, nor "present" before it has.
+    _dmf = paths()["donki_dir"] / "download_manifest_donki.csv"
+    _drows = []
+    if _dmf.exists():
+        with open(_dmf, newline="", encoding="utf-8") as _f:
+            _drows = [r for r in csv.DictReader(_f) if r.get("chunk_id")]
+    _dver = [r for r in _drows if r.get("status") == "verified"]
+    _drec = sum(int(r.get("records") or 0) for r in _dver)
+    if len(_dver) == len(_drows) and _drows:
         gap("G-01",
-            "DONKI acquisition is recorded as not executed in DEC-012; "
-            "NASA_API_KEY is set but no DONKI pull has been run",
-            "NOT-AVAILABLE", f"{rel(dl_path)}#DEC-012")
+            f"NASA DONKI CME catalogue acquired ({len(_dver)}/{len(_drows)} "
+            f"chunks, {_drec:,} records, DEC-039) but the CDAW cross-check "
+            f"experiment it was bought for has not been run or pre-registered",
+            "VERIFIED-DATA", f"{rel(_dmf)}; {rel(dl_path)}#DEC-039")
+    elif _drows:
+        gap("G-01",
+            f"NASA DONKI acquisition incomplete: {len(_dver)}/{len(_drows)} "
+            f"chunks verified; the CDAW cross-check has not been run "
+            f"(DEC-012 -> DEC-039)",
+            "NOT-AVAILABLE", f"{rel(_dmf)}")
     else:
+        # no manifest at all means no pull has been run, whatever the
+        # environment holds; the key alone is not evidence of acquisition
         gap("G-01",
-            "DONKI API data not acquired: NASA_API_KEY is not set "
+            "DONKI API data not acquired: no download manifest exists "
             "(DEC-012 records the decision, DEMO_KEY was never used)",
-            "NOT-AVAILABLE", f"{rel(dl_path)}#DEC-012; environment")
+            "NOT-AVAILABLE", f"{rel(dl_path)}#DEC-012")
 
     import importlib.util as _ilu
     absent = [m for m in ("aiapy", "statsmodels") if _ilu.find_spec(m) is None]

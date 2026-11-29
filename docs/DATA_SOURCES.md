@@ -9,11 +9,16 @@ Every dataset used by the v2 pipeline, with its provenance and the preprocessing
 | Richardson–Cane ICME matches | `data/raw/cme/matched_events.parquet` | 1996-05-27 → 2026-07-03 | event | 623 | Arrival labels (Tier 2) | `[VERIFIED-DATA]` |
 | SDO/AIA daily synoptic FITS | `data/raw/SDO_AIA_Daily_Dataset/raw/SWP_193`, `SWP_211` | 2010-05-13 → 2025-12-31 | 24 h | 11,300 | Tier-2 imagery | `[VERIFIED-DATA]` |
 | AIA summary statistics | `data/processed/aia_features.parquet` | 2010-05-13 → 2025-12-31 | 24 h | 5,675 days | Tier-2 features | `[VERIFIED-DATA]` |
-| DONKI | — | — | — | — | Cross-check of CDAW | `[NOT-AVAILABLE]` |
+| SDO/AIA 6 h synoptic FITS (DEC-037) | `data/raw/SDO_AIA_Daily_Dataset/raw/SWP_193_6h`, `SWP_211_6h` | 2010-05-13 → 2022-08-18 | 6 h | 35,295 verified / 39.7 GB (456 archive-gap, 92 failed — see manifest) | Higher-cadence Tier-2 imagery (acquisition only, no reported result) | `[VERIFIED-DATA]` |
+| DONKI CME catalogue | `data/raw/donki/CME` | 2010-01-01 → 2026-01-10 | event | 9,003 records / 98 chunks | Cross-check of CDAW | `VERIFIED-DATA` |
 
-### Why DONKI is absent
+### DONKI acquisition (DEC-012 → DEC-039)
 
-The NASA CME API requires an explicit start and end date per request and enforces a quota of 30 requests per hour and 50 per day on the public `DEMO_KEY`. Covering 2010–2026 at the maximum window per request needs roughly 200 requests, which cannot be completed inside one quota period. The acquisition is recorded as blocked in DEC-012 rather than attempted with an unreliable partial year range, so the CDAW catalogue is used alone. This is a stated limitation of the occurrence labels.
+Acquired with a registered NASA API key under DEC-012's pre-approved escalation, executed as DEC-039. The window 2010-01-01 → 2026-01-10 is fetched in 98 chunks of at most 60 inclusive days (the API's hard limit), stored as one JSON file per chunk under `data/raw/donki/CME/` with a manifest at `data/raw/donki/download_manifest_donki.csv`.
+
+Result: **98/98 chunks verified**, **9,003 CME records** totalling **21.5 MB**.
+
+The key is read from the `NASA_API_KEY` environment variable only and is never written to any file: DONKI carries it as an `api_key` query parameter, so the manifest stores keyless URLs and every recorded error string is scrubbed. Acquisition only — no reported result consumes DONKI yet; the CDAW cross-check would be a separate, pre-registered experiment.
 
 ## OMNI preprocessing already applied upstream
 

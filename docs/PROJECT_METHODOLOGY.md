@@ -9,7 +9,7 @@
 | Richardson–Cane ICME matches, 623 events | transit-time labels |
 | SDO/AIA daily 193 Å and 211 Å | +24…+96 h imagery arm |
 
-DONKI is absent and stated as such (`docs/DATA_SOURCES.md`, DEC-012).
+NASA DONKI CME catalogue acquired under DEC-039 (9,003 records); the CDAW cross-check itself is not yet run (see `docs/DATA_SOURCES.md`).
 
 ## 2. Features (strictly causal)
 

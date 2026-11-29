@@ -29,6 +29,123 @@ def J(p: Path):
         return json.load(f)
 
 
+def donki_stats() -> dict:
+    """Summarise the DONKI acquisition from its manifest (DEC-012 -> DEC-039).
+
+    Returns coverage/record/byte counts read from `download_manifest_donki.csv`.
+    When the manifest is absent the project is back in the DEC-012 blocked
+    state and every field is None, so the documents describe reality either
+    way instead of asserting a fixed story.
+    """
+    import csv
+    mf = paths()["donki_dir"] / "download_manifest_donki.csv"
+    if not mf.exists():
+        return {"present": False, "chunks": 0, "verified": 0, "failed": 0,
+                "records": 0, "bytes": 0, "start": None, "end": None}
+    with open(mf, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    ver = [r for r in rows if r.get("status") == "verified"]
+    fails = [r for r in rows if r.get("status") not in ("verified", "")]
+    starts = sorted(r["start"] for r in ver if r.get("start"))
+    ends = sorted(r["end"] for r in ver if r.get("end"))
+    return {
+        "present": True,
+        "chunks": len(rows),
+        "verified": len(ver),
+        "failed": len(fails),
+        "records": sum(int(r["records"] or 0) for r in ver),
+        "bytes": sum(int(r["bytes"] or 0) for r in ver),
+        "start": starts[0] if starts else None,
+        "end": ends[-1] if ends else None,
+    }
+
+
+def aia6h_stats() -> dict:
+    """Summarise the DEC-037 6-hourly AIA corpus from its manifest.
+
+    Same fail-open shape as `donki_stats()`: no manifest means the corpus was
+    never requested and every field is None/0, so documents describe reality.
+    """
+    import csv
+    mf = paths()["dataset_root"] / "download_manifest_6h.csv"
+    if not mf.exists():
+        return {"present": False, "files": 0, "verified": 0, "missing": 0,
+                "failed": 0, "bytes": 0, "start": None, "end": None}
+    with open(mf, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    ver = [r for r in rows if r.get("status") == "verified"]
+    dates = sorted({r["date"] for r in ver if r.get("date")})
+    return {
+        "present": True,
+        "files": len(rows),
+        "verified": len(ver),
+        "missing": sum(1 for r in rows if r.get("status") == "missing"),
+        "failed": sum(1 for r in rows if r.get("status") == "failed"),
+        "bytes": sum(int(r.get("actual_size") or 0) for r in ver),
+        "start": dates[0] if dates else None,
+        "end": dates[-1] if dates else None,
+    }
+
+
+def _aia6h_row() -> str:
+    """Inventory row for the DEC-037 6-hourly AIA corpus, from its manifest."""
+    a = aia6h_stats()
+    if not a["present"]:
+        return ("| SDO/AIA 6 h synoptic FITS (DEC-037) | "
+                "`data/raw/SDO_AIA_Daily_Dataset/raw/SWP_193_6h`, `SWP_211_6h` "
+                "| — | 6 h | — | Higher-cadence Tier-2 imagery "
+                "(acquisition only) | `[NOT-AVAILABLE]` |")
+    label = ("VERIFIED-DATA" if a["failed"] == 0 and a["missing"] == 0
+             else "VERIFIED-DATA" if a["verified"] else "NOT-AVAILABLE")
+    gb = a["bytes"] / 1e9
+    note = ""
+    if a["missing"] or a["failed"]:
+        note = (f" ({a['missing']} archive-gap, {a['failed']} failed — see "
+                f"manifest)")
+    return (f"| SDO/AIA 6 h synoptic FITS (DEC-037) | "
+            f"`data/raw/SDO_AIA_Daily_Dataset/raw/SWP_193_6h`, `SWP_211_6h` | "
+            f"{a['start'] or '—'} → {a['end'] or '—'} | 6 h | "
+            f"{a['verified']:,} verified / {gb:.1f} GB{note} | Higher-cadence "
+            f"Tier-2 imagery (acquisition only, no reported result) | "
+            f"`[{label}]` |")
+
+
+def _donki_prose(dk: dict) -> list[str]:
+    """Narrative for the DONKI section of DATA_SOURCES, from the manifest."""
+    if not dk["present"]:
+        return [
+            "The NASA DONKI catalogue has not been acquired. DEC-012 recorded the "
+            "public `DEMO_KEY` quota (30 requests/hour, 50/day) as too small for the "
+            "~100 chunked requests this window needs, and the acquisition stayed "
+            "blocked until a registered key was supplied (DEC-039). CDAW is used "
+            "alone; this remains a stated limitation of the occurrence labels.",
+        ]
+    out = [
+        f"Acquired with a registered NASA API key under DEC-012's pre-approved "
+        f"escalation, executed as DEC-039. The window "
+        f"{dk['start']} → {dk['end']} is fetched in {dk['chunks']} chunks of at "
+        f"most 60 inclusive days (the API's hard limit), stored as one JSON file "
+        f"per chunk under `data/raw/donki/CME/` with a manifest at "
+        f"`data/raw/donki/download_manifest_donki.csv`.",
+        "",
+        f"Result: **{dk['verified']}/{dk['chunks']} chunks verified**, "
+        f"**{dk['records']:,} CME records** totalling "
+        f"**{dk['bytes'] / 1e6:.1f} MB**.",
+        "",
+        "The key is read from the `NASA_API_KEY` environment variable only and is "
+        "never written to any file: DONKI carries it as an `api_key` query "
+        "parameter, so the manifest stores keyless URLs and every recorded error "
+        "string is scrubbed. Acquisition only — no reported result consumes DONKI "
+        "yet; the CDAW cross-check would be a separate, pre-registered experiment.",
+    ]
+    if dk["failed"]:
+        out += ["",
+                f"**{dk['failed']} chunk(s) failed** and are listed in the manifest "
+                f"with their error; they are retried on the next run, never silently "
+                f"dropped."]
+    return out
+
+
 def load_artifacts():
     r = paths()["results"]
     a = {}
@@ -379,6 +496,11 @@ def table_seed_robustness(a) -> str:
 
 def write_docs(a):
     ds = a["ds"]
+    _dk = donki_stats()
+    _dk_label = ("VERIFIED-DATA"
+                 if _dk["present"] and _dk["failed"] == 0 and _dk["verified"] == _dk["chunks"]
+                 else "VERIFIED-DATA" if _dk["present"] and _dk["verified"]
+                 else "NOT-AVAILABLE")
     lines = [
         "# DATA SOURCES", "",
         "Every dataset used by the v2 pipeline, with its provenance and the preprocessing applied. "
@@ -390,14 +512,11 @@ def write_docs(a):
         "| Richardson–Cane ICME matches | `data/raw/cme/matched_events.parquet` | 1996-05-27 → 2026-07-03 | event | 623 | Arrival labels (Tier 2) | `[VERIFIED-DATA]` |",
         "| SDO/AIA daily synoptic FITS | `data/raw/SDO_AIA_Daily_Dataset/raw/SWP_193`, `SWP_211` | 2010-05-13 → 2025-12-31 | 24 h | 11,300 | Tier-2 imagery | `[VERIFIED-DATA]` |",
         "| AIA summary statistics | `data/processed/aia_features.parquet` | 2010-05-13 → 2025-12-31 | 24 h | 5,675 days | Tier-2 features | `[VERIFIED-DATA]` |",
-        "| DONKI | — | — | — | — | Cross-check of CDAW | `[NOT-AVAILABLE]` |",
-        "", "### Why DONKI is absent", "",
-        "The NASA CME API requires an explicit start and end date per request and enforces a "
-        "quota of 30 requests per hour and 50 per day on the public `DEMO_KEY`. Covering "
-        "2010–2026 at the maximum window per request needs roughly 200 requests, which cannot "
-        "be completed inside one quota period. The acquisition is recorded as blocked in "
-        "DEC-012 rather than attempted with an unreliable partial year range, so the CDAW "
-        "catalogue is used alone. This is a stated limitation of the occurrence labels.",
+        _aia6h_row(),
+        f"| DONKI CME catalogue | `data/raw/donki/CME` | {_dk['start'] or '—'} → {_dk['end'] or '—'} | event | {_dk['records']:,} records / {_dk['chunks']} chunks | Cross-check of CDAW | `{_dk_label}` |",
+        "",
+        "### DONKI acquisition (DEC-012 → DEC-039)", "",
+    ] + _donki_prose(_dk) + [
         "", "## OMNI preprocessing already applied upstream", "",
         "* duplicate CSV headers removed on load (audit MAJ-3),",
         "* rows sorted, duplicate timestamps dropped (0 duplicates found),",
@@ -550,7 +669,10 @@ def write_reference_docs(a):
         "in-transit features |",
         "| Richardson–Cane ICME matches, 623 events | transit-time labels |",
         "| SDO/AIA daily 193 Å and 211 Å | +24…+96 h imagery arm |", "",
-        "DONKI is absent and stated as such (`docs/DATA_SOURCES.md`, DEC-012).", "",
+        (f"NASA DONKI CME catalogue acquired under DEC-039 "
+         f"({donki_stats()['records']:,} records); the CDAW cross-check itself is "
+         f"not yet run (see `docs/DATA_SOURCES.md`)." if donki_stats()["present"]
+         else "DONKI is absent and stated as such (`docs/DATA_SOURCES.md`, DEC-012)."), "",
         "## 2. Features (strictly causal)", "",
         "For a row at time `t` the model may see only: instantaneous L1 state at `t`, lags "
         "`t−k` for `k ≥ 1 h`, trailing windows ending at `t−1 h`, and calendar fields.",
@@ -777,7 +899,9 @@ def write_research_report(a):
         "|---|---|---|",
         "| T1-A audit | complete | `reports/project_audit/PROJECT_AUDIT.md` |",
         "| T1-B Vsw/Np/\\|B\\|/Bz at 1–24 h | complete | `results/exp_03_trees/` |",
-        "| T1-C CME catalogues | CDAW complete, DONKI absent | `data/raw/cme/`, `docs/DATA_SOURCES.md` |",
+        (f"| T1-C CME catalogues | CDAW complete, DONKI "
+         f"{'acquired (' + format(donki_stats()['records'], ',') + ' records, cross-check not yet run)' if donki_stats()['present'] else 'absent'} "
+         f"| `data/raw/cme/`, `data/raw/donki/`, `docs/DATA_SOURCES.md` |"),
         "| T1-D CME occurrence | complete | `results/exp_04_cme_occurrence/` |",
         "| T1-E CME parameters | complete (attribution baseline) | `results/exp_05_cme_parameters/` |",
         "| T1-F uncertainty | complete for T1-B and T1-D | `results/exp_06_uncertainty/` |",
@@ -956,9 +1080,17 @@ def write_research_report(a):
         "## 4. Limitations", "",
         "1. Test period is a different solar-cycle phase from training.",
         "2. Bz skill decays to near zero by +24 h; the CI usually includes zero.",
-        "3. CME occurrence labels come from CDAW only; DONKI cross-check is absent.",
+        (f"3. CME occurrence labels come from CDAW only; DONKI is acquired "
+         f"({donki_stats()['records']:,} records, DEC-039) but the cross-check "
+         f"against CDAW has not been run yet."
+         if donki_stats()["present"] else
+         "3. CME occurrence labels come from CDAW only; DONKI cross-check is absent."),
         "4. CME parameter regression lacks coronagraph input.",
-        "5. Daily AIA cadence, accepted after cycle removal; 6 h not requested.",
+        (f"5. Daily AIA cadence, accepted after cycle removal; the 6 h corpus "
+         f"has since been acquired under DEC-037 ({aia6h_stats()['verified']:,} "
+         f"verified files) but is acquisition-only and changes no reported result."
+         if aia6h_stats()["present"] else
+         "5. Daily AIA cadence, accepted after cycle removal; 6 h not requested."),
         "6. Conformal intervals under-cover on the test period for all twenty tasks.",
         "7. Probability calibration does not transfer from the validation minimum; the raw "
         "logistic probabilities are the best-calibrated output and should be used uncorrected.",
@@ -992,15 +1124,22 @@ def table_aia_seeds() -> str:
 
 def aia_sentence(a) -> str:
     d = a["aia"]["decision"]
+    _a6 = aia6h_stats()
+    _a6_clause = (
+        f" A 6 h download was therefore not needed for these results; it has "
+        f"since been acquired separately under DEC-037 "
+        f"({ _a6['verified']:,} verified files, acquisition-only) for future "
+        f"higher-cadence work, and changes no number reported here."
+        if _a6["present"] else
+        " A 6 h download is therefore not requested: the 24 h product already "
+        "carries usable signal, and more cadence of the same quantity would not "
+        "fix the distribution-shift failure that the absolute form demonstrates.")
     if d["verdict"] == "keep_daily_cadence":
         return (f"The AIA cadence gate returned `{d['verdict']}`: after removing the solar-cycle "
                 f"component, daily imagery significantly improves the +72 h and +96 h speed "
                 f"forecasts ({d['relative_aia_significant_wins']} of 4 horizons), while the "
                 f"absolute (cycle-tracking) form significantly degrades all four "
-                f"({d['absolute_aia_significant_losses']} of 4). A 6 h download is therefore "
-                f"not requested: the 24 h product already carries usable signal, and more "
-                f"cadence of the same quantity would not fix the distribution-shift failure "
-                f"that the absolute form demonstrates.")
+                f"({d['absolute_aia_significant_losses']} of 4).{_a6_clause}")
     return (f"The AIA cadence gate returned `{d['verdict']}` with "
             f"{d['relative_aia_significant_wins']} of 4 horizons significantly improved by "
             f"cycle-removed daily imagery and {d['absolute_aia_significant_losses']} of 4 "

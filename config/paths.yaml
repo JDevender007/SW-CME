@@ -14,6 +14,7 @@ paths:
   aia_193_6h: "raw/SWP_193_6h"              # under roots.dataset — 6-hourly (H0000/H0600/H1200/H1800), DEC-037; separate tree so daily _discover() never sees it
   aia_211_6h: "raw/SWP_211_6h"              # under roots.dataset — same, DEC-037
   cme_dir: "data/raw/cme"                    # under project root (copied CDAW inputs)
+  donki_dir: "data/raw/donki"                # under project root — NASA DONKI API JSON (DEC-012/DEC-039); never contains the API key
   processed: "data/processed"                # under project root (new derived data)
   models: "models"
   results: "results"
