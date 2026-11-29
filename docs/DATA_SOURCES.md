@@ -9,7 +9,7 @@ Every dataset used by the v2 pipeline, with its provenance and the preprocessing
 | Richardson–Cane ICME matches | `data/raw/cme/matched_events.parquet` | 1996-05-27 → 2026-07-03 | event | 623 | Arrival labels (Tier 2) | `[VERIFIED-DATA]` |
 | SDO/AIA daily synoptic FITS | `data/raw/SDO_AIA_Daily_Dataset/raw/SWP_193`, `SWP_211` | 2010-05-13 → 2025-12-31 | 24 h | 11,300 | Tier-2 imagery | `[VERIFIED-DATA]` |
 | AIA summary statistics | `data/processed/aia_features.parquet` | 2010-05-13 → 2025-12-31 | 24 h | 5,675 days | Tier-2 features | `[VERIFIED-DATA]` |
-| SDO/AIA 6 h synoptic FITS (DEC-037) | `data/raw/SDO_AIA_Daily_Dataset/raw/SWP_193_6h`, `SWP_211_6h` | 2010-05-13 → 2022-08-18 | 6 h | 35,295 verified / 39.7 GB (456 archive-gap, 92 failed — see manifest) | Higher-cadence Tier-2 imagery (acquisition only, no reported result) | `[VERIFIED-DATA]` |
+| SDO/AIA 6 h synoptic FITS (DEC-037) | `data/raw/SDO_AIA_Daily_Dataset/raw/SWP_193_6h`, `SWP_211_6h` | 2010-05-13 → 2022-09-18 | 6 h | 35,545 verified / 40.0 GB (456 archive-gap, 92 failed — see manifest) | Higher-cadence Tier-2 imagery (acquisition only, no reported result) | `[VERIFIED-DATA]` |
 | DONKI CME catalogue | `data/raw/donki/CME` | 2010-01-01 → 2026-01-10 | event | 9,003 records / 98 chunks | Cross-check of CDAW | `VERIFIED-DATA` |
 
 ### DONKI acquisition (DEC-012 → DEC-039)

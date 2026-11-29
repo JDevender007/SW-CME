@@ -360,9 +360,21 @@ def collect(pytest_result: dict | None = None) -> dict:
     import importlib.util as _ilu
     absent = [m for m in ("aiapy", "statsmodels") if _ilu.find_spec(m) is None]
     if absent:
+        # Wording matters here: no test or stage imports these two, so nothing
+        # is being "skipped". `aiapy` would be required for AIA degradation
+        # correction (a documented preprocessing limitation, stage 21);
+        # `statsmodels` is not imported at all because the project computes its
+        # own bootstrap and significance statistics.
+        _why = {
+            "aiapy": "needed for AIA degradation correction, not imported by "
+                     "any current check",
+            "statsmodels": "not imported by any code; statistics are "
+                           "implemented in-project",
+        }
+        detail = ", ".join(
+            "%s (%s)" % (m, _why.get(m, "not imported")) for m in absent)
         gap("G-02",
-            f"optional Tier-2 dependencies not installed ({', '.join(absent)}); "
-            f"the checks that need them are skipped, not silently passed",
+            "optional Tier-2 dependencies not installed: " + detail,
             "NOT-AVAILABLE", "environment (importlib.util.find_spec)")
 
     models_src = read_text(root / "src" / "vssc_sw" / "v2" / "models.py")

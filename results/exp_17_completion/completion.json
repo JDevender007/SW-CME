@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-11-29T11:34:46Z",
+  "generated_utc": "2026-11-29T11:42:16Z",
   "verdict": "PASS",
   "n_attestations": 15,
   "n_checks": 11,
@@ -236,7 +236,7 @@
         "failed": 0,
         "errors": 0,
         "returncode": 0,
-        "seconds": 34.6
+        "seconds": 33.9
       },
       "label": "VERIFIED-RESULT",
       "source": "results/exp_17_completion/pytest_output.txt"
@@ -330,7 +330,7 @@
     },
     {
       "id": "G-02",
-      "statement": "optional Tier-2 dependencies not installed (aiapy, statsmodels); the checks that need them are skipped, not silently passed",
+      "statement": "optional Tier-2 dependencies not installed: aiapy (needed for AIA degradation correction, not imported by any current check), statsmodels (not imported by any code; statistics are implemented in-project)",
       "label": "NOT-AVAILABLE",
       "source": "environment (importlib.util.find_spec)"
     },
@@ -358,6 +358,6 @@
     "failed": 0,
     "errors": 0,
     "returncode": 0,
-    "seconds": 34.6
+    "seconds": 33.9
   }
 }

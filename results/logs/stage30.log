@@ -2,7 +2,7 @@
 STAGE 30 - completion report (machine-verified attestations)
 ======================================================================
 [tests] python -m pytest tests -q
-[tests] 44 passed, 0 failed, 0 errors in 27.3s (pytest exit 0)
+[tests] 45 passed, 0 failed, 0 errors in 34.5s (pytest exit 0)
 [attest] 15 attestations, 11 checks (11 passed), 5 documented gaps
 [attest] wrote results/exp_17_completion/completion.json and reports/PROJECT_COMPLETION_REPORT.md
 STAGE 30 OK

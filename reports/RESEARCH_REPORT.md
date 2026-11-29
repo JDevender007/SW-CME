@@ -378,7 +378,7 @@ The instruction was to reach at least 98 % for every model. That is met for Vsw 
 2. Bz skill decays to near zero by +24 h; the CI usually includes zero.
 3. CME occurrence labels come from CDAW only; DONKI is acquired (9,003 records, DEC-039) but the cross-check against CDAW has not been run yet.
 4. CME parameter regression lacks coronagraph input.
-5. Daily AIA cadence, accepted after cycle removal; the 6 h corpus has since been acquired under DEC-037 (35,295 verified files) but is acquisition-only and changes no reported result.
+5. Daily AIA cadence, accepted after cycle removal; the 6 h corpus has since been acquired under DEC-037 (35,545 verified files) but is acquisition-only and changes no reported result.
 6. Conformal intervals under-cover on the test period for all twenty tasks.
 7. Probability calibration does not transfer from the validation minimum; the raw logistic probabilities are the best-calibrated output and should be used uncorrected.
 8. CME occurrence is causally ill-posed from L1 state; the reported skill is at chance and is published as a negative result.
