@@ -23,14 +23,16 @@
 | 20 | `20_figures_v2.py` | `results/figures/v2/` |
 | 21 | `21_reports_v2.py` | `README.md`, `reports/`, `docs/` |
 | 27 | `27_verify_claims.py` | `results/exp_14_claim_verification/` |
+| 30 | `30_completion_report_v2.py` | `results/exp_17_completion/`, `reports/PROJECT_COMPLETION_REPORT.md` |
 
-Stages 22-29 execute before 20-21 because the figures and reports read their output; stage 27 runs last and fails if the ledger no longer matches the artefacts.
+Stages 22-29 execute before 20-21 because the figures and reports read their output; stage 27 then fails if the ledger no longer matches the artefacts, and stage 30 re-derives the completion report from the artefacts and fails if any required check or the test suite is red.
 
 ## Data acquisition (not pipeline stages)
 
 | What | Command | Output |
 |---|---|---|
 | 6-hourly AIA corpus (DEC-037) | `python scripts/download_aia_6h.py --end 2026-01-10` (resumable) | `data/raw/SDO_AIA_Daily_Dataset/raw/SWP_{193,211}_6h/`, `download_manifest_6h.csv` |
+| Throttling supervisor | `python scripts/resume_aia_6h.py` (probe, then resume only when bodies flow) | `logs/download_6h_supervisor.log` |
 | Download status interface | `python scripts/download_status.py` (or `--watch`, `--json`) | terminal: % complete, items, bytes, rate, elapsed, ETA |
 
 The status view is read-only (manifest + log + file sizes), safe to run while the download is in flight, and reports project-relative paths only. The 6 h files live in their own directories so the daily extractor (`vssc_sw.data.aia._discover()`) never sees them.

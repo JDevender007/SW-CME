@@ -7,7 +7,7 @@ Leakage-controlled research pipeline for near-Earth solar wind forecasting and C
 * Vsw +1 h: MAE **8.401 km/s**, R² 0.9825, +2.5% vs persistence, 95% CI [8.230, 8.566].
 * Horizons: 1, 3, 6, 12, 24 h for four parameters (Vsw, Np, |B|, Bz); all 20 tasks beat persistence.
 * CME occurrence: PR-AUC and calibration, not accuracy. ROC-AUC 0.54–0.56 shows the task is not forecastable from L1 state and is published as a negative result.
-* AIA gate: `keep_daily_cadence`; 6 h download not requested.
+* AIA gate: `keep_daily_cadence`; the 6-hourly corpus is acquired separately under DEC-037 (acquisition only, no reported result changes).
 * CME transit time: 13.5 h MAE against a 13.7 h climatological constant — no gain, reported as a negative result.
 * CME-aware forecasting: adding in-transit CME features makes the 6–24 h speed forecast worse; blocked claim X-001 is rejected.
 * Skill is regime-dependent: better than persistence in disturbed/storm conditions, worse in quiet conditions beyond +3 h.
@@ -18,6 +18,7 @@ Leakage-controlled research pipeline for near-Earth solar wind forecasting and C
 * `reports/RESEARCH_REPORT.md` — full results with CIs.
 * `reports/PAPER_DRAFT.md` — paper-shaped write-up.
 * `reports/TARGET_98_SCORECARD.md` — the 98 % question, task by task.
+* `reports/PROJECT_COMPLETION_REPORT.md` — stage-30 completion attestation with its evidence.
 * `docs/CLAIM_LEDGER.md` — one row per claim; nothing may be quoted without one.
 * `docs/MODEL_CARD.md` — intended use and known limitations.
 
@@ -34,9 +35,9 @@ Each stage writes its own log to `results/logs/` and its artefacts to `results/e
 ```
 configs/splits.yaml        split contract, embargo rule, horizon list
 src/vssc_sw/v2/            dataset, models, baselines, CME tasks, evaluation
-scripts/12..29_*.py        dataset → baselines → trees → CME → uncertainty → CME arrival → CME-aware → seeds → extremes → manifest → ablation → selection → figures → reports → verify
+scripts/12..30_*.py        dataset → baselines → trees → CME → uncertainty → CME arrival → CME-aware → seeds → extremes → manifest → ablation → selection → figures → reports → verify → completion
 docs/CLAIM_LEDGER.md       one row per claim, machine-checked by stage 27
-docs/DECISION_LOG.md       append-only decisions (DEC-001 … DEC-036)
+docs/DECISION_LOG.md       append-only decisions (DEC-001 … DEC-038)
 data/manifests/            dataset hashes, row counts, model sha256 manifest
 results/figures/v2/        18 figures, each PNG + PDF + source CSV
 ```

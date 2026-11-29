@@ -507,10 +507,14 @@ def write_reference_docs(a):
         "| 16 | 29 | `29_selection_sensitivity_v2.py` | `results/exp_16_selection_sensitivity/` |",
         "| 17 | 20 | `20_figures_v2.py` | `results/figures/v2/` |",
         "| 18 | 21 | `21_reports_v2.py` | `README.md`, `reports/`, `docs/` |",
-        "| 19 | 27 | `27_verify_claims.py` | `results/exp_14_claim_verification/` |", "",
+        "| 19 | 27 | `27_verify_claims.py` | `results/exp_14_claim_verification/` |",
+        "| 20 | 30 | `30_completion_report_v2.py` | `results/exp_17_completion/`, "
+        "`reports/PROJECT_COMPLETION_REPORT.md` |", "",
         "Stages 20-21 run last because they consume every earlier artefact; stage 27 then "
         "re-renders the ledger's Part D from the artefacts and fails if the committed file "
-        "differs, so a stale claim cannot survive a full run.", "",
+        "differs, so a stale claim cannot survive a full run. Stage 30 runs after 27 and "
+        "re-derives the completion report from the artefacts on disk, failing the run if "
+        "any required check or the test suite is red.", "",
         "## Splits and embargo", "",
         f"* Train {tr['start'][:10]} → {tr['end'][:10]} ({tr['n']:,} h)",
         f"* Validation {va['start'][:10]} → {va['end'][:10]} ({va['n']:,} h)",
@@ -1176,7 +1180,9 @@ def write_readme(a):
         f"beat persistence.",
         f"* CME occurrence: PR-AUC and calibration, not accuracy. ROC-AUC 0.54–0.56 shows the "
         f"task is not forecastable from L1 state and is published as a negative result.",
-        f"* AIA gate: `{a['aia']['decision']['verdict']}`; 6 h download not requested.",
+        f"* AIA gate: `{a['aia']['decision']['verdict']}`; the 6-hourly corpus is "
+        f"acquired separately under DEC-037 (acquisition only, no reported result "
+        f"changes).",
         f"* CME transit time: 13.5 h MAE against a 13.7 h climatological constant — no gain, "
         f"reported as a negative result.",
         f"* CME-aware forecasting: adding in-transit CME features makes the 6–24 h speed "
@@ -1189,6 +1195,8 @@ def write_readme(a):
         "* `reports/RESEARCH_REPORT.md` — full results with CIs.",
         "* `reports/PAPER_DRAFT.md` — paper-shaped write-up.",
         "* `reports/TARGET_98_SCORECARD.md` — the 98 % question, task by task.",
+        "* `reports/PROJECT_COMPLETION_REPORT.md` — stage-30 completion attestation "
+        "with its evidence.",
         "* `docs/CLAIM_LEDGER.md` — one row per claim; nothing may be quoted without one.",
         "* `docs/MODEL_CARD.md` — intended use and known limitations.",
         "", "## Reproduce", "",
@@ -1201,7 +1209,7 @@ def write_readme(a):
         "```",
         "configs/splits.yaml        split contract, embargo rule, horizon list",
         "src/vssc_sw/v2/            dataset, models, baselines, CME tasks, evaluation",
-        "scripts/12..29_*.py        dataset → baselines → trees → CME → uncertainty → CME arrival → CME-aware → seeds → extremes → manifest → ablation → selection → figures → reports → verify",
+        "scripts/12..30_*.py        dataset → baselines → trees → CME → uncertainty → CME arrival → CME-aware → seeds → extremes → manifest → ablation → selection → figures → reports → verify → completion",
         "docs/CLAIM_LEDGER.md       one row per claim, machine-checked by stage 27",
         f"docs/DECISION_LOG.md       append-only decisions (DEC-001 … {_max_decision_id()})",
         "data/manifests/            dataset hashes, row counts, model sha256 manifest",
@@ -1245,9 +1253,30 @@ def write_project_guide(a):
         "| 29 | `29_selection_sensitivity_v2.py` | `results/exp_16_selection_sensitivity/` |",
         "| 20 | `20_figures_v2.py` | `results/figures/v2/` |",
         "| 21 | `21_reports_v2.py` | `README.md`, `reports/`, `docs/` |",
-        "| 27 | `27_verify_claims.py` | `results/exp_14_claim_verification/` |", "",
+        "| 27 | `27_verify_claims.py` | `results/exp_14_claim_verification/` |",
+        "| 30 | `30_completion_report_v2.py` | `results/exp_17_completion/`, "
+        "`reports/PROJECT_COMPLETION_REPORT.md` |", "",
         "Stages 22-29 execute before 20-21 because the figures and reports read their output; "
-        "stage 27 runs last and fails if the ledger no longer matches the artefacts.", "",
+        "stage 27 then fails if the ledger no longer matches the artefacts, and stage 30 "
+        "re-derives the completion report from the artefacts and fails if any required "
+        "check or the test suite is red.", "",
+
+        "## Data acquisition (not pipeline stages)", "",
+        "| What | Command | Output |",
+        "|---|---|---|",
+        "| 6-hourly AIA corpus (DEC-037) | `python scripts/download_aia_6h.py "
+        "--end 2026-01-10` (resumable) | `data/raw/SDO_AIA_Daily_Dataset/raw/"
+        "SWP_{193,211}_6h/`, `download_manifest_6h.csv` |",
+        "| Throttling supervisor | `python scripts/resume_aia_6h.py` (probe, then "
+        "resume only when bodies flow) | `logs/download_6h_supervisor.log` |",
+        "| Download status interface | `python scripts/download_status.py` (or "
+        "`--watch`, `--json`) | terminal: % complete, items, bytes, rate, elapsed, ETA |",
+        "",
+        "The status view is read-only (manifest + log + file sizes), safe to run while "
+        "the download is in flight, and reports project-relative paths only. The 6 h files "
+        "live in their own directories so the daily extractor "
+        "(`vssc_sw.data.aia._discover()`) never sees them.", "",
+
         "## Adding a new experiment", "",
         "1. Add the hypothesis to `docs/CLAIM_LEDGER.md` Part C with status `PENDING`.",
         "2. If it changes a protocol, add a row to `docs/DECISION_LOG.md`.",

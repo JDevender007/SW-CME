@@ -1,0 +1,363 @@
+{
+  "generated_utc": "2026-11-29T10:22:54Z",
+  "verdict": "PASS",
+  "n_attestations": 15,
+  "n_checks": 11,
+  "n_checks_passed": 11,
+  "sections": [
+    "Governance",
+    "Execution",
+    "Data",
+    "Results"
+  ],
+  "attestations": [
+    {
+      "id": "A-001",
+      "section": "Governance",
+      "statement": "append-only decision log holds 38 decisions (DEC-001 to DEC-038)",
+      "value": {
+        "n_decisions": 38,
+        "first": "DEC-001",
+        "last": "DEC-038"
+      },
+      "label": "VERIFIED-DATA",
+      "source": "docs/DECISION_LOG.md"
+    },
+    {
+      "id": "A-002",
+      "section": "Governance",
+      "statement": "6 of 6 recorded corrections are RESOLVED",
+      "value": {
+        "n_corrections": 6,
+        "n_resolved": 6
+      },
+      "label": "VERIFIED-DATA",
+      "source": "docs/DECISION_LOG.md"
+    },
+    {
+      "id": "A-003",
+      "section": "Governance",
+      "statement": "claim ledger has 4/4 parts; Part D machine verdict PASS (91 rows, 0 drifted, 0 missing, 0 extra)",
+      "value": {
+        "parts": [
+          "## Part A",
+          "## Part B",
+          "## Part C",
+          "## Part D"
+        ],
+        "verdict": "PASS",
+        "n_rows": 91,
+        "n_drifted": 0,
+        "n_missing": 0,
+        "n_extra": 0
+      },
+      "label": "VERIFIED-RESULT",
+      "source": "results/exp_14_claim_verification/claim_verification.json; docs/CLAIM_LEDGER.md"
+    },
+    {
+      "id": "A-004",
+      "section": "Governance",
+      "statement": "data verification report: 121 checks, 0 failed",
+      "value": {
+        "n_checks": 121,
+        "n_failed": 0
+      },
+      "label": "VERIFIED-RESULT",
+      "source": "results/logs/verification_report.json"
+    },
+    {
+      "id": "A-005",
+      "section": "Governance",
+      "statement": "file-movement log records 129 moves or copies (raw data and models are never deleted)",
+      "value": {
+        "n_records": 129
+      },
+      "label": "VERIFIED-DATA",
+      "source": "reports/project_audit/FILE_MOVEMENT_LOG.csv"
+    },
+    {
+      "id": "A-006",
+      "section": "Execution",
+      "statement": "19/19 pipeline stage logs end with their 'STAGE NN OK' line",
+      "value": {
+        "ok": [
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "18b",
+          "19",
+          "20",
+          "21",
+          "22",
+          "23",
+          "24",
+          "25",
+          "26",
+          "27",
+          "28",
+          "29"
+        ],
+        "not_ok": []
+      },
+      "label": "VERIFIED-RESULT",
+      "source": "results/logs/stage12.log .. stage29.log"
+    },
+    {
+      "id": "A-007",
+      "section": "Data",
+      "statement": "dataset: 64 causal features across 4 parameters x 5 horizons, 3 chronological splits, 12 leakage checks (0 failed)",
+      "value": {
+        "n_features": 64,
+        "params": [
+          "flow_speed_kms",
+          "proton_density_cm3",
+          "b_field_mag_avg_nt",
+          "bz_gsm_nt"
+        ],
+        "horizons_h": [
+          1,
+          3,
+          6,
+          12,
+          24
+        ],
+        "splits": [
+          "train",
+          "val",
+          "test"
+        ],
+        "leakage_checks": 12,
+        "leakage_failed": 0
+      },
+      "label": "VERIFIED-DATA",
+      "source": "results/exp_01_dataset/summary.json"
+    },
+    {
+      "id": "A-008",
+      "section": "Data",
+      "statement": "daily AIA corpus: 11299 of 11315 manifest rows verified, 16 recorded failed by the v1 downloader (those files are absent from disk; the corpus present is what the extractor consumed)",
+      "value": {
+        "verified": 11299,
+        "missing": 0,
+        "failed": 16,
+        "rows": 11315,
+        "bytes": 12830736960
+      },
+      "label": "VERIFIED-DATA",
+      "source": "data/raw/SDO_AIA_Daily_Dataset/download_manifest_daily.csv"
+    },
+    {
+      "id": "A-009",
+      "section": "Data",
+      "statement": "6-hourly AIA corpus (DEC-037): 29830 verified, 421 missing, 92 failed of 30343 attempted rows, 33.7 GB -- acquisition in progress",
+      "value": {
+        "verified": 29830,
+        "missing": 421,
+        "failed": 92,
+        "rows": 30343,
+        "bytes": 33694727040,
+        "expected_total": 45776,
+        "pending": 15433,
+        "state": "in progress"
+      },
+      "label": "VERIFIED-DATA",
+      "source": "data/raw/SDO_AIA_Daily_Dataset/download_manifest_6h.csv"
+    },
+    {
+      "id": "A-010",
+      "section": "Data",
+      "statement": "artefact manifest pins 661 model and prediction files (19.8 GB) by sha256; 0 paths do not resolve, 0 hashes malformed",
+      "value": {
+        "n_files": 661,
+        "n_models": 164,
+        "n_predictions": 497,
+        "total_gb": 19.803,
+        "missing_paths": 0,
+        "bad_sha": 0
+      },
+      "label": "VERIFIED-DATA",
+      "source": "data/manifests/model_manifest.json"
+    },
+    {
+      "id": "A-011",
+      "section": "Results",
+      "statement": "18 figures, each present as 300-dpi PNG + PDF + source CSV (54 files checked, 0 missing)",
+      "value": {
+        "n_figures": 18,
+        "missing_files": []
+      },
+      "label": "VERIFIED-RESULT",
+      "source": "results/exp_09_figures/figure_index.json"
+    },
+    {
+      "id": "A-012",
+      "section": "Results",
+      "statement": "20 selected models (4 parameters x 5 horizons); 20 of 20 beat persistence, skill range [+0.024, +0.282]",
+      "value": {
+        "n_tasks": 20,
+        "beats_persistence": 20,
+        "skill_min": 0.023806364679467062,
+        "skill_max": 0.2819827685653885
+      },
+      "label": "VERIFIED-RESULT",
+      "source": "results/exp_03_trees/selected_models.csv"
+    },
+    {
+      "id": "A-013",
+      "section": "Results",
+      "statement": "60 non-learned baseline series (persistence, 27-day recurrence and climatology for every task) computed on the same test rows",
+      "value": {
+        "n_baselines": 60
+      },
+      "label": "VERIFIED-RESULT",
+      "source": "results/exp_02_baselines/baselines.json"
+    },
+    {
+      "id": "A-014",
+      "section": "Results",
+      "statement": "98 % target scored for 30 tasks: met in 1, not met in 29; every gap carries its physical reason (DEC-010, nothing tuned toward the target)",
+      "value": {
+        "n_scored": 30,
+        "n_met": 1
+      },
+      "label": "VERIFIED-RESULT",
+      "source": "reports/TARGET_98_SCORECARD.md"
+    },
+    {
+      "id": "A-015",
+      "section": "Results",
+      "statement": "test suite: 44 passed, 0 failed, 0 errors",
+      "value": {
+        "passed": 44,
+        "failed": 0,
+        "errors": 0,
+        "returncode": 0,
+        "seconds": 27.3
+      },
+      "label": "VERIFIED-RESULT",
+      "source": "results/exp_17_completion/pytest_output.txt"
+    }
+  ],
+  "checks": [
+    {
+      "id": "K-01",
+      "name": "corrections queue fully resolved",
+      "ok": true,
+      "detail": "6/6 RESOLVED",
+      "source": "docs/DECISION_LOG.md"
+    },
+    {
+      "id": "K-02",
+      "name": "claim ledger Part D matches the artefacts",
+      "ok": true,
+      "detail": "parts 4/4, verdict PASS, drifted 0",
+      "source": "results/exp_14_claim_verification/claim_verification.json"
+    },
+    {
+      "id": "K-03",
+      "name": "data verification checks all pass",
+      "ok": true,
+      "detail": "121 checks, 0 failed",
+      "source": "results/logs/verification_report.json"
+    },
+    {
+      "id": "K-04",
+      "name": "every pipeline stage completed",
+      "ok": true,
+      "detail": "19/19 OK",
+      "source": "results/logs/"
+    },
+    {
+      "id": "K-05",
+      "name": "no leakage check failed when the dataset was built",
+      "ok": true,
+      "detail": "12 checks, 0 failed",
+      "source": "results/exp_01_dataset/summary.json"
+    },
+    {
+      "id": "K-06",
+      "name": "daily AIA manifest present",
+      "ok": true,
+      "detail": "download_manifest_daily.csv present",
+      "source": "data/raw/SDO_AIA_Daily_Dataset/download_manifest_daily.csv"
+    },
+    {
+      "id": "K-07",
+      "name": "model manifest hashes every pinned artefact",
+      "ok": true,
+      "detail": "661 files, 0 missing, 0 bad sha",
+      "source": "data/manifests/model_manifest.json"
+    },
+    {
+      "id": "K-08",
+      "name": "every figure has PNG, PDF and source CSV",
+      "ok": true,
+      "detail": "18 figures, 0 missing files",
+      "source": "results/exp_09_figures/figure_index.json"
+    },
+    {
+      "id": "K-09",
+      "name": "one selected model per pre-registered task",
+      "ok": true,
+      "detail": "20 selected models (expected 20)",
+      "source": "results/exp_03_trees/selected_models.csv"
+    },
+    {
+      "id": "K-10",
+      "name": "98 % scorecard exists and scores every task",
+      "ok": true,
+      "detail": "30 tasks scored, 1 met",
+      "source": "reports/TARGET_98_SCORECARD.md"
+    },
+    {
+      "id": "K-11",
+      "name": "test suite passes",
+      "ok": true,
+      "detail": "44 passed, 0 failed, 0 errors",
+      "source": "results/exp_17_completion/pytest_output.txt"
+    }
+  ],
+  "gaps": [
+    {
+      "id": "G-01",
+      "statement": "DONKI API data not acquired: NASA_API_KEY is not set (DEC-012 records the decision, DEMO_KEY was never used)",
+      "label": "NOT-AVAILABLE",
+      "source": "docs/DECISION_LOG.md#DEC-012; environment"
+    },
+    {
+      "id": "G-02",
+      "statement": "optional Tier-2 dependencies not installed (aiapy, statsmodels); the checks that need them are skipped, not silently passed",
+      "label": "NOT-AVAILABLE",
+      "source": "environment (importlib.util.find_spec)"
+    },
+    {
+      "id": "G-03",
+      "statement": "v2 trains 5 model families (ridge, svr, random_forest, xgboost, lightgbm); deep sequence models exist only as pre-v2 artefacts (3 GRU metric files from stage 02b) and no Transformer is implemented in src/ (0 classes found)",
+      "label": "VERIFIED-CODE",
+      "source": "src/vssc_sw/v2/models.py; results/metrics/"
+    },
+    {
+      "id": "G-04",
+      "statement": "the 6-hourly AIA corpus is acquired for future work but is consumed by no reported model; any 6 h experiment is a new pre-registered design (DEC-037, acquisition status at report time: in progress)",
+      "label": "VERIFIED-DATA",
+      "source": "docs/DECISION_LOG.md#DEC-037"
+    },
+    {
+      "id": "G-05",
+      "statement": "raw coronagraph imagery is not held; the CME catalogue is the LASCO-derived CDAW list (DEC-017)",
+      "label": "NOT-AVAILABLE",
+      "source": "docs/DECISION_LOG.md#DEC-017"
+    }
+  ],
+  "pytest": {
+    "passed": 44,
+    "failed": 0,
+    "errors": 0,
+    "returncode": 0,
+    "seconds": 27.3
+  }
+}

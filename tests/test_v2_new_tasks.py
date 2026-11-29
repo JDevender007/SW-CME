@@ -150,21 +150,64 @@ def _run_all_module():
 def test_orchestrator_resume_follows_execution_order():
     m = _run_all_module()
     labels = [lab for _, lab, _ in m.STAGES]
-    # `--from 20` is a figures-and-reports-only resume, not "22..26 then 20,21"
+    # `--from 20` is a regenerate-the-outputs resume: figures, reports, ledger
+    # check, completion report
     i20 = m._start_index("20")
-    assert labels[i20:-1] == ["20", "21"]
+    assert labels[i20:] == ["20", "21", "27", "30"]
 
     # resuming after a failed stage 24 must still reach the figures and reports
     i24 = m._start_index("24")
-    assert labels[i24:] == ["24", "25", "26", "28", "29", "20", "21", "27"]
+    assert labels[i24:] == ["24", "25", "26", "28", "29", "20", "21", "27", "30"]
 
     # labels and numbers resolve to the same place
     assert m._start_index("18b") == m._start_index("18.5")
     assert labels[m._start_index("18b")] == "18b"
 
-    # past the end is a no-op; an unknown stage in the middle is an error
-    assert m._start_index("30") == len(m.STAGES)
+    # stage 30 is last; past the end is a no-op; an unknown stage is an error
+    assert labels[m._start_index("30")] == "30"
+    assert m._start_index("30") == len(m.STAGES) - 1
+    assert m._start_index("31") == len(m.STAGES)
     assert m._start_index("21.5") is None
+
+
+def test_completion_report_rows_are_all_sourced():
+    """Stage 30 attestations must be recomputed from artefacts (DEC-038)."""
+    from vssc_sw.v2 import completion as C
+
+    rep = C.collect()
+
+    # verdict is a pure function of the checks, never asserted independently
+    assert rep["verdict"] in {"PASS", "FAIL"}
+    assert rep["verdict"] == ("PASS" if all(c["ok"] for c in rep["checks"])
+                              else "FAIL")
+    assert rep["n_checks"] == len(rep["checks"]) == 11
+    assert rep["n_attestations"] == len(rep["attestations"]) >= 10
+
+    att_ids = [a["id"] for a in rep["attestations"]]
+    chk_ids = [c["id"] for c in rep["checks"]]
+    assert len(att_ids) == len(set(att_ids))
+    assert len(chk_ids) == len(set(chk_ids))
+
+    allowed = {"Governance", "Execution", "Data", "Results"}
+    assert allowed == {a["section"] for a in rep["attestations"]}
+
+    # every row names an evidence label and a project-relative source
+    for row in rep["attestations"] + rep["gaps"]:
+        assert row["label"] in C.LABELS
+        assert row["statement"] and row["source"]
+        assert not re.search(r"[A-Za-z]:\\", row["source"])
+    for c in rep["checks"]:
+        assert c["source"] and not re.search(r"[A-Za-z]:\\", c["source"])
+
+    # documented gaps are stated, never silently dropped
+    gap_ids = {g["id"] for g in rep["gaps"]}
+    assert {"G-01", "G-03", "G-04", "G-05"} <= gap_ids
+
+    # the markdown is a rendering of the same JSON: same verdict, no drive letters
+    md = C.render(rep)
+    assert "PROJECT COMPLETION REPORT" in md
+    assert f"**Verdict: {rep['verdict']}**" in md
+    assert not re.search(r"[A-Za-z]:\\", md)
 
 
 def test_six_hour_paths_are_configured_and_separate_from_daily():
