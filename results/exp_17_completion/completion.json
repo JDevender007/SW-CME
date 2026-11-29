@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-11-29T11:42:16Z",
+  "generated_utc": "2026-11-29T12:21:57Z",
   "verdict": "PASS",
   "n_attestations": 15,
   "n_checks": 11,
@@ -230,13 +230,13 @@
     {
       "id": "A-015",
       "section": "Results",
-      "statement": "test suite: 45 passed, 0 failed, 0 errors",
+      "statement": "test suite: 47 passed, 0 failed, 0 errors",
       "value": {
-        "passed": 45,
+        "passed": 47,
         "failed": 0,
         "errors": 0,
         "returncode": 0,
-        "seconds": 33.9
+        "seconds": 55.5
       },
       "label": "VERIFIED-RESULT",
       "source": "results/exp_17_completion/pytest_output.txt"
@@ -317,7 +317,7 @@
       "id": "K-11",
       "name": "test suite passes",
       "ok": true,
-      "detail": "45 passed, 0 failed, 0 errors",
+      "detail": "47 passed, 0 failed, 0 errors",
       "source": "results/exp_17_completion/pytest_output.txt"
     }
   ],
@@ -354,10 +354,10 @@
     }
   ],
   "pytest": {
-    "passed": 45,
+    "passed": 47,
     "failed": 0,
     "errors": 0,
     "returncode": 0,
-    "seconds": 33.9
+    "seconds": 55.5
   }
 }

@@ -165,14 +165,34 @@ def load_manifest(path: Path) -> dict[str, dict]:
 
 
 def save_manifest(path: Path, rows: dict[str, dict]) -> None:
-    """Atomic rewrite: readers never see a half-written manifest."""
+    """Atomic rewrite: readers never see a half-written manifest.
+
+    On Windows `os.replace` fails with PermissionError while any other
+    process holds the destination open for reading -- and this project's own
+    status CLI, report generators and ad-hoc polls read exactly this file.
+    A single such collision aborted the progress loop on 2026-11-29 at
+    17:00:41 (the run kept downloading but stopped recording), so the replace
+    is retried with a backoff instead of propagating.
+    """
     tmp = path.with_name(path.name + ".tmp")
     with open(tmp, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=MANIFEST_COLUMNS)
         w.writeheader()
         for name in sorted(rows):
             w.writerow({k: rows[name].get(k, "") for k in MANIFEST_COLUMNS})
-    os.replace(tmp, path)
+    last = ""
+    for attempt in range(1, 11):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError as e:      # reader holds the file open
+            last = f"{type(e).__name__}: {e}"
+            time.sleep(0.5 * attempt)
+    # Leave the temp file in place (it is a complete manifest) rather than
+    # lose the rows; the caller's exception handling records the failure.
+    raise PermissionError(
+        f"could not publish {path.name} after 10 attempts ({last}); "
+        f"complete manifest left at {tmp.name}")
 
 
 def daily_range(dataset_root: Path) -> tuple[date, date]:
@@ -207,10 +227,33 @@ def build_jobs(start: date, end: date) -> list[tuple[date, int, str]]:
 
 
 def already_verified(row: dict | None, dest: Path) -> bool:
-    if not row or row.get("status") != "verified":
-        return False
+    """True when this file needs no download.
+
+    Two reasons, in order of strength:
+
+    1. The manifest records it ``verified`` and the file on disk still matches
+       the recorded byte count -- content unchanged since verification.
+    2. No manifest row at all, but the file exists at its final path.
+       ``fetch_one`` calls ``os.replace(tmp, dest)`` only *after* the
+       content-length check and the FITS magic check both pass, so a ``.fits``
+       at its final path was verified by construction. This branch exists for
+       rows a failed flush never recorded (see the PermissionError retry in
+       ``save_manifest``): without it a resume re-downloads every file that
+       landed while the manifest was stuck.
+
+    A row that says ``failed`` or ``missing`` is trusted as-is even if a file
+    happens to be present, so genuinely bad entries are retried rather than
+    waved through.
+    """
     try:
-        return dest.exists() and dest.stat().st_size == int(row["actual_size"])
+        if not dest.exists():
+            return False
+        if row:
+            if row.get("status") != "verified":
+                return False
+            return dest.stat().st_size == int(row["actual_size"])
+        # no row: fall back to the file being a non-trivial, well-formed FITS
+        return dest.stat().st_size > 4096 and fits_magic_ok(dest)
     except (OSError, ValueError):
         return False
 
@@ -287,12 +330,39 @@ def run(args: argparse.Namespace) -> int:
     rows = load_manifest(manifest_path)
     pending = []
     n_skip = 0
+    n_recovered = 0
     for d, h, ch in jobs:
         fn = filename_for(d, h, ch)
-        if already_verified(rows.get(fn), local_path(dataset_root, d, h, ch)):
+        dest = local_path(dataset_root, d, h, ch)
+        if already_verified(rows.get(fn), dest):
             n_skip += 1
+            if fn not in rows:
+                # Verified on disk but never recorded: a flush died while
+                # another process held the manifest (2026-11-29 17:00:41).
+                # Record it now, otherwise the run would skip the file yet
+                # leave the manifest short by exactly those rows, and every
+                # downstream count (status CLI, completion attestation) would
+                # under-report a corpus that is actually on disk.
+                try:
+                    size = dest.stat().st_size
+                except OSError:
+                    continue
+                rows[fn] = {
+                    "filename": fn, "channel": ch, "date": d.isoformat(),
+                    "url": url_for(d, h, ch),
+                    "expected_size": size, "actual_size": size,
+                    "status": "verified", "error": "",
+                    "timestamp": datetime.now(timezone.utc)
+                    .isoformat(timespec="microseconds")
+                    .replace("+00:00", "Z"),
+                }
+                n_recovered += 1
         else:
             pending.append((d, h, ch))
+    if n_recovered:
+        # publish immediately so the recovery survives even if nothing is
+        # pending and this run returns below without another flush
+        save_manifest(manifest_path, rows)
     if args.limit:
         pending = pending[: args.limit]
 
@@ -301,6 +371,9 @@ def run(args: argparse.Namespace) -> int:
     _log(f"[6h] range {start} .. {end}: {len(jobs)} files, {n_skip} already verified, "
          f"{len(pending)} to fetch; estimate {est / 1e9:.1f} GB, free {free / 1e9:.1f} GB",
          log_file)
+    if n_recovered:
+        _log(f"[6h] recovered {n_recovered} on-disk file(s) missing from the "
+             f"manifest", log_file)
     if free < est + 5 * (1 << 30):
         _log("[6h] ABORT: not enough free space for the estimated corpus", log_file)
         return 1

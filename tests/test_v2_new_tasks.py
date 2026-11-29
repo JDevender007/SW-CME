@@ -366,6 +366,89 @@ def test_donki_downloader_contract():
                 f"API key present in {f.name}")
 
 
+def test_six_hour_manifest_flush_survives_reader_lock():
+    """DEC-037: a concurrent reader must not abort the run's progress loop.
+
+    Regression for 2026-11-29 17:00:41 -- `os.replace` raised PermissionError
+    because another process held the manifest open, the exception escaped the
+    progress loop, and the run kept downloading while recording nothing.
+    """
+    import tempfile
+
+    m = _script_module("download_aia_6h.py")
+
+    rows = {"a.fits": {"filename": "a.fits", "channel": "0193",
+                       "date": "2015-06-01", "url": "u",
+                       "expected_size": "10", "actual_size": "10",
+                       "status": "verified", "error": "",
+                       "timestamp": "2026-11-29T00:00:00Z"}}
+
+    with tempfile.TemporaryDirectory() as td:
+        dest = Path(td) / m.MANIFEST_NAME
+
+        # two readers block the first replace, the third succeeds: no raise
+        real_replace, calls = m.os.replace, {"n": 0}
+
+        def flaky(src, dst):
+            calls["n"] += 1
+            if calls["n"] <= 2:
+                raise PermissionError(13, "file in use", str(dst))
+            return real_replace(src, dst)
+
+        m.os.replace = flaky
+        try:
+            m.save_manifest(dest, rows)          # must not raise
+        finally:
+            m.os.replace = real_replace
+        assert calls["n"] == 3, "replace was not retried"
+        assert dest.exists()
+        assert "api_key" not in dest.read_text(encoding="utf-8")
+
+        # it gives up cleanly rather than looping forever
+        def always_locked(src, dst):
+            raise PermissionError(13, "file in use", str(dst))
+
+        m.os.replace = always_locked
+        try:
+            with pytest.raises(PermissionError, match="after 10 attempts"):
+                m.save_manifest(dest, rows)
+        finally:
+            m.os.replace = real_replace
+        # the complete manifest is left behind for the next attempt to publish
+        assert dest.with_name(m.MANIFEST_NAME + ".tmp").exists()
+
+
+def test_six_hour_resume_accepts_unrecorded_but_verified_files():
+    """A file that landed while the manifest was stuck must not be re-fetched."""
+    import tempfile
+
+    m = _script_module("download_aia_6h.py")
+
+    with tempfile.TemporaryDirectory() as td:
+        dest = Path(td) / "AIA20150601_0000_0193.fits"
+        assert not m.already_verified(None, dest)          # absent: fetch it
+
+        dest.write_bytes(b"SIMPLE  =" + b" " * 71 + b"\0" * 8192)
+        assert m.fits_magic_ok(dest)
+        # on disk, verified by construction (os.replace runs post-checks),
+        # but no manifest row: the bug would have re-downloaded this
+        assert m.already_verified(None, dest)
+
+        # a manifest row still wins, in both directions
+        assert not m.already_verified({"status": "failed"}, dest)
+        assert not m.already_verified({"status": "missing"}, dest)
+        assert not m.already_verified({"status": "verified", "actual_size": "99"},
+                                      dest)
+        assert m.already_verified(
+            {"status": "verified", "actual_size": str(dest.stat().st_size)},
+            dest)
+
+        # a truncated file at the final path is not waved through
+        tiny = Path(td) / "tiny.fits"
+        tiny.write_bytes(b"SIMPLE  =" + b" " * 71)
+        assert not m.already_verified(None, tiny)
+
+
 def test_download_status_interface_reconciles():
     """The status view must add up and stay portable (DEC-037)."""
     m = _script_module("download_status.py")
