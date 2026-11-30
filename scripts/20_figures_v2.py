@@ -15,6 +15,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 from vssc_sw.config import paths  # noqa: E402
 from vssc_sw.v2.dataset import HORIZONS_T1, PARAMS, load_omni  # noqa: E402
+from vssc_sw.v2.deep import SEEDS as DEEP_SEEDS  # noqa: E402
 from vssc_sw.v2.plots import PALETTE, annotate_n, save  # noqa: E402
 
 P_LABEL = {p: m["label"] for p, m in PARAMS.items()}
@@ -651,7 +652,19 @@ def fig_deep_comparison(figdir: Path) -> dict:
     ax.set_ylabel("MAE(multimodal) − MAE(base)")
     ax.set_title("(b) cycle-removed AIA added (3 seeds each)", fontsize=9)
     ax.legend(fontsize=6, frameon=False)
-    fig.suptitle("Pre-registered deep stage (DEC-040): the trees keep the lead",
+    # the title states what the table says: wins are counted, never assumed.
+    # The gate is the all-seed one from DEC-040(e), so all three seeds of a task
+    # must have a CI excluding 0 in favour of deep.
+    d_all = tab[tab["comparison"] == "deep_vs_tree"]
+    wins = 0
+    for _, g in d_all.groupby(["param", "horizon_h"]):
+        wins += int(len(g) == len(DEEP_SEEDS)
+                    and bool((g["significant"].astype(bool)
+                              & (g["ci_high"] < 0)).all()))
+    verdict = ("the deep models take the lead in every task" if wins == len(t)
+               else "the trees keep the lead" if wins == 0
+               else f"the deep models win {wins} of {len(t)} tasks")
+    fig.suptitle(f"Pre-registered deep stage (DEC-040): {verdict}",
                  fontsize=10)
     fig.subplots_adjust(left=0.12, right=0.98, top=0.90, bottom=0.10, wspace=0.24)
     return save(fig, figdir, "fig20_deep", tab)

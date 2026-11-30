@@ -18,7 +18,7 @@ This document supersedes the v1 architecture note. The v1 design (Dataset A/B/C 
 | LightGBM | 600 trees, lr 0.05, 31 leaves, subsample 0.8, colsample 0.8 |
 
 * Fits: 3 tree families × 2 target forms × 4 parameters × 5 horizons = **120 fits**, of which **20** were selected on validation: `lightgbm` × 1, `lightgbm_res` × 10, `random_forest` × 2, `random_forest_res` × 3, `xgboost_res` × 4.
-* No deep sequence model is trained. A GRU/TCN would need a lookback tensor that the current feature contract does not define, and adding one without a validation comparison would be an unvalidated claim.
+* A deep stage (DEC-040) runs alongside these fits with its own 24-hour lookback tensor (`src/vssc_sw/v2/deep.py`); until it writes `results/exp_19_deep/deep_summary.json`, no deep number is quoted here.
 
 ## CME tasks
 

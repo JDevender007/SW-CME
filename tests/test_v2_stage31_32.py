@@ -362,6 +362,74 @@ def test_stage_32_inverts_the_scaler_before_any_metric():
     assert "E.metrics(sub[split][\"y\"], p)" in body
 
 
+def test_deep_claims_and_figure_titles_are_written_from_the_counts():
+    """No sentence may assert an outcome that the artefact does not state.
+
+    Both the ledger rows and the figure title used to hardcode "the trees
+    keep the lead" / "do not beat", which would have been a fabricated claim
+    the moment the deep models won.
+    """
+    rep = (ROOT / "scripts" / "21_reports_v2.py").read_text(encoding="utf-8")
+    assert "if win == 0" in rep and "if win == n" in rep
+    assert "if mmw == 0" in rep and "if mmw == nh" in rep
+    fig = (ROOT / "scripts" / "20_figures_v2.py").read_text(encoding="utf-8")
+    assert "the trees keep the lead" in fig
+    assert "wins == 0" in fig and "wins == len(t)" in fig
+    # the counts they are derived from are the stage-32 summary's own gates
+    assert "deep_beats_tree" in rep and "multimodal_better" in rep
+
+
+def test_fig20_renders_from_a_decoy_table_not_the_real_results(tmp_path,
+                                                                monkeypatch):
+    """fig20 must execute end-to-end (PNG+PDF+CSV) before the real run exists.
+
+    The synthetic table lives in ``tmp_path`` and is never written into
+    ``results/``: planting a decoy artefact where stage 32 writes its real one
+    would be indistinguishable from fabricated data.
+    """
+    import importlib.util as iu
+
+    spec = iu.spec_from_file_location("figs_mod",
+                                      ROOT / "scripts" / "20_figures_v2.py")
+    m = iu.module_from_spec(spec)
+    spec.loader.exec_module(m)
+
+    (tmp_path / "exp_19_deep").mkdir()
+    rows = []
+    for p in m.PARAMS:
+        for h in m.HORIZONS_T1:
+            for seed in (42, 7, 2024):
+                rows.append(dict(comparison="deep_vs_tree", param=p,
+                                 horizon_h=h, arch="tcn", tree_model="xgboost",
+                                 seed=seed, n_test=100, mae_deep=1.0,
+                                 mae_tree=1.1, mae_persistence=2.0,
+                                 skill_vs_persistence=0.5, delta_mae=-0.1,
+                                 ci_low=-0.2, ci_high=0.0, significant=True))
+    for h in m.HORIZONS_T1:
+        for seed in (42, 7, 2024):
+            rows.append(dict(comparison="multimodal_vs_base",
+                             param="flow_speed_kms", horizon_h=h, arch="tcn",
+                             tree_model="", seed=seed, n_test=100, mae_deep=1.0,
+                             mae_tree=1.1, mae_persistence=float("nan"),
+                             skill_vs_persistence=float("nan"),
+                             delta_mae=-0.1, ci_low=-0.2, ci_high=0.0,
+                             significant=False))
+    pd.DataFrame(rows).to_csv(tmp_path / "exp_19_deep" / "deep_comparisons.csv",
+                              index=False)
+
+    monkeypatch.setattr(m, "paths",
+                        lambda: {"results": tmp_path, "figures": tmp_path})
+    out = m.fig_deep_comparison(tmp_path / "figs")
+    assert out["name"] == "fig20_deep"
+    assert Path(out["png"]).exists() and Path(out["png"]).suffix == ".png"
+    assert Path(out["pdf"]).exists() and Path(out["pdf"]).suffix == ".pdf"
+    assert Path(out["data"]).exists() and Path(out["data"]).suffix == ".csv"
+    # the decoy never lands anywhere stage 32 or the real stage 20 read
+    assert "results/exp_19_deep" not in str(out["png"])
+    import matplotlib.pyplot as plt
+    plt.close("all")
+
+
 def test_deep_artifacts_respect_the_chronological_split():
     if not (RES32 / "deep_summary.json").exists():
         pytest.skip("stage 32 not run")

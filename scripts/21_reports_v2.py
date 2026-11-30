@@ -649,9 +649,17 @@ def write_reference_docs(a):
         "| LightGBM | 600 trees, lr 0.05, 31 leaves, subsample 0.8, colsample 0.8 |", "",
         f"* Fits: 3 tree families × 2 target forms × 4 parameters × 5 horizons = **120 fits**, "
         f"of which **{n_sel}** were selected on validation: {fam_txt}.",
-        "* No deep sequence model is trained. A GRU/TCN would need a lookback tensor that "
-        "the current feature contract does not define, and adding one without a validation "
-        "comparison would be an unvalidated claim.", "",
+        (f"* The deep stage (DEC-040) is reported separately from these fits: "
+           f"{dstat['deep_beats_tree']} of {dstat['tasks']} tasks pass the all-seed "
+           f"gate against the selected trees above (`results/exp_19_deep/`)."
+           if dstat["present"] else
+           "* A deep stage (DEC-040) runs alongside these fits with its own "
+           "24-hour lookback tensor (`src/vssc_sw/v2/deep.py`); until it writes "
+           "`results/exp_19_deep/deep_summary.json`, no deep number is quoted here."
+           if dstat["implemented"] else
+           "* No deep sequence model is trained. A GRU/TCN would need a lookback tensor "
+           "that the current feature contract does not define, and adding one without a "
+           "validation comparison would be an unvalidated claim."), "",
         "## CME tasks", "",
         "| Task | Inputs | Models |", "|---|---|---|",
         "| Occurrence (6/12/24 h) | the same 64 L1 features | logistic regression, "
@@ -1927,19 +1935,34 @@ def build_claim_rows(a):
     if a.get("deep") is not None:
         d = a["deep"]
         dc = d["counts"]
-        rows.append(f"| C-{i} | Deep sequence models do not beat the selected trees "
-                    f"under the pre-registered gate | "
+        win, n = int(dc["deep_beats_tree"]), int(dc["tasks"])
+        mmw, nh = int(dc["multimodal_better"]), 5
+        # the statement is written FROM the counts, never assumed: a run in
+        # which the deep models win must not be reported as a loss (or vice
+        # versa) -- see the 98 %-target / fabrication rules in DEC-001.
+        head1 = ("Deep sequence models beat the selected trees in every task "
+                 "under the pre-registered gate" if win == n else
+                 "Deep sequence models do not beat the selected trees under "
+                 "the pre-registered gate" if win == 0 else
+                 f"Deep sequence models beat the selected trees in {win} of {n} "
+                 "tasks under the pre-registered gate")
+        rows.append(f"| C-{i} | {head1} | "
                     f"`results/exp_19_deep/deep_summary.json` | "
-                    f"{dc['deep_beats_tree']} of {dc['tasks']} tasks show a 95 % "
+                    f"{win} of {n} tasks show a 95 % "
                     f"paired-block-bootstrap CI excluding 0 in favour of deep at "
                     f"all three seeds (DEC-040(e)); lookback 24 h, GRU/LSTM/TCN/"
                     f"Transformer | 2020-01-01 → 2026-01-10 | "
                     f"`[VERIFIED-RESULT]` | VERIFIED |")
         i += 1
-        rows.append(f"| C-{i} | Adding cycle-removed AIA features to the deep models "
-                    f"is not a significant gain | "
+        head2 = ("Adding cycle-removed AIA features to the deep models is a "
+                 "significant gain at every horizon" if mmw == nh else
+                 "Adding cycle-removed AIA features to the deep models is not a "
+                 "significant gain" if mmw == 0 else
+                 f"Adding cycle-removed AIA features to the deep models is a "
+                 f"significant gain at {mmw} of {nh} horizons only")
+        rows.append(f"| C-{i} | {head2} | "
                     f"`results/exp_19_deep/deep_summary.json` | "
-                    f"{dc['multimodal_better']} of 5 Vsw horizons pass the same "
+                    f"{mmw} of {nh} Vsw horizons pass the same "
                     f"all-seed gate for multimodal vs base (DEC-040(e)) | "
                     f"2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
         i += 1
