@@ -9,7 +9,7 @@
 | Richardson–Cane ICME matches, 623 events | transit-time labels |
 | SDO/AIA daily 193 Å and 211 Å | +24…+96 h imagery arm |
 
-NASA DONKI CME catalogue acquired under DEC-039 (9,003 records); the CDAW cross-check itself is not yet run (see `docs/DATA_SOURCES.md`).
+NASA DONKI CME catalogue acquired under DEC-039 (9,003 records) and cross-checked against CDAW under DEC-041 (8,129 matched pairs within ±6 h, Jaccard 0.324; see `results/exp_18_cdaw_donki/`)
 
 ## 2. Features (strictly causal)
 

@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-11-29T12:21:57Z",
+  "generated_utc": "2026-11-30T06:15:36Z",
   "verdict": "PASS",
   "n_attestations": 15,
   "n_checks": 11,
@@ -14,11 +14,11 @@
     {
       "id": "A-001",
       "section": "Governance",
-      "statement": "append-only decision log holds 39 decisions (DEC-001 to DEC-039)",
+      "statement": "append-only decision log holds 41 decisions (DEC-001 to DEC-041)",
       "value": {
-        "n_decisions": 39,
+        "n_decisions": 41,
         "first": "DEC-001",
-        "last": "DEC-039"
+        "last": "DEC-041"
       },
       "label": "VERIFIED-DATA",
       "source": "docs/DECISION_LOG.md"
@@ -26,10 +26,10 @@
     {
       "id": "A-002",
       "section": "Governance",
-      "statement": "7 of 7 recorded corrections are RESOLVED",
+      "statement": "8 of 8 recorded corrections are RESOLVED",
       "value": {
-        "n_corrections": 7,
-        "n_resolved": 7
+        "n_corrections": 8,
+        "n_resolved": 8
       },
       "label": "VERIFIED-DATA",
       "source": "docs/DECISION_LOG.md"
@@ -37,7 +37,7 @@
     {
       "id": "A-003",
       "section": "Governance",
-      "statement": "claim ledger has 4/4 parts; Part D machine verdict PASS (91 rows, 0 drifted, 0 missing, 0 extra)",
+      "statement": "claim ledger has 4/4 parts; Part D machine verdict PASS (95 rows, 0 drifted, 0 missing, 0 extra)",
       "value": {
         "parts": [
           "## Part A",
@@ -46,7 +46,7 @@
           "## Part D"
         ],
         "verdict": "PASS",
-        "n_rows": 91,
+        "n_rows": 95,
         "n_drifted": 0,
         "n_missing": 0,
         "n_extra": 0
@@ -153,15 +153,15 @@
     {
       "id": "A-009",
       "section": "Data",
-      "statement": "6-hourly AIA corpus (DEC-037): 35545 verified, 456 missing, 92 failed of 36093 attempted rows, 40.0 GB -- acquisition in progress",
+      "statement": "6-hourly AIA corpus (DEC-037): 41899 verified, 383 missing, 573 failed of 42855 attempted rows, 47.5 GB -- acquisition in progress",
       "value": {
-        "verified": 35545,
-        "missing": 456,
-        "failed": 92,
-        "rows": 36093,
-        "bytes": 39963913920,
+        "verified": 41899,
+        "missing": 383,
+        "failed": 573,
+        "rows": 42855,
+        "bytes": 47487689280,
         "expected_total": 45776,
-        "pending": 9683,
+        "pending": 2921,
         "state": "in progress"
       },
       "label": "VERIFIED-DATA",
@@ -185,9 +185,9 @@
     {
       "id": "A-011",
       "section": "Results",
-      "statement": "18 figures, each present as 300-dpi PNG + PDF + source CSV (54 files checked, 0 missing)",
+      "statement": "19 figures, each present as 300-dpi PNG + PDF + source CSV (57 files checked, 0 missing)",
       "value": {
-        "n_figures": 18,
+        "n_figures": 19,
         "missing_files": []
       },
       "label": "VERIFIED-RESULT",
@@ -230,13 +230,13 @@
     {
       "id": "A-015",
       "section": "Results",
-      "statement": "test suite: 47 passed, 0 failed, 0 errors",
+      "statement": "test suite: 61 passed, 0 failed, 0 errors",
       "value": {
-        "passed": 47,
+        "passed": 61,
         "failed": 0,
         "errors": 0,
         "returncode": 0,
-        "seconds": 55.5
+        "seconds": 66.5
       },
       "label": "VERIFIED-RESULT",
       "source": "results/exp_17_completion/pytest_output.txt"
@@ -247,7 +247,7 @@
       "id": "K-01",
       "name": "corrections queue fully resolved",
       "ok": true,
-      "detail": "7/7 RESOLVED",
+      "detail": "8/8 RESOLVED",
       "source": "docs/DECISION_LOG.md"
     },
     {
@@ -296,7 +296,7 @@
       "id": "K-08",
       "name": "every figure has PNG, PDF and source CSV",
       "ok": true,
-      "detail": "18 figures, 0 missing files",
+      "detail": "19 figures, 0 missing files",
       "source": "results/exp_09_figures/figure_index.json"
     },
     {
@@ -317,16 +317,16 @@
       "id": "K-11",
       "name": "test suite passes",
       "ok": true,
-      "detail": "47 passed, 0 failed, 0 errors",
+      "detail": "61 passed, 0 failed, 0 errors",
       "source": "results/exp_17_completion/pytest_output.txt"
     }
   ],
   "gaps": [
     {
       "id": "G-01",
-      "statement": "NASA DONKI CME catalogue acquired (98/98 chunks, 9,003 records, DEC-039) but the CDAW cross-check experiment it was bought for has not been run or pre-registered",
-      "label": "VERIFIED-DATA",
-      "source": "data/raw/donki/download_manifest_donki.csv; docs/DECISION_LOG.md#DEC-039"
+      "statement": "NASA DONKI CME catalogue acquired (98/98 chunks, 9,003 records, DEC-039) and cross-checked against CDAW under DEC-041: 8,129 pairs matched within \u00b16 h, Jaccard 0.324, neither catalogue treated as ground truth",
+      "label": "VERIFIED-RESULT",
+      "source": "results/exp_18_cdaw_donki/crosscheck.json; docs/DECISION_LOG.md#DEC-041"
     },
     {
       "id": "G-02",
@@ -336,9 +336,9 @@
     },
     {
       "id": "G-03",
-      "statement": "v2 trains 5 model families (ridge, svr, random_forest, xgboost, lightgbm); deep sequence models exist only as pre-v2 artefacts (3 GRU metric files from stage 02b) and no Transformer is implemented in src/ (0 classes found)",
+      "statement": "v2 trains 5 tree/linear families (ridge, svr, random_forest, xgboost, lightgbm) and the pre-registered deep stage (DEC-040: GRU/LSTM/TCN/Transformer, lookback 24 h) is implemented in src/vssc_sw/v2/deep.py, but stage 32 has not written results/exp_19_deep/deep_summary.json yet -- so no deep number may be quoted. The 3 pre-v2 GRU metric files remain invalidated (audit D-27, never compared)",
       "label": "VERIFIED-CODE",
-      "source": "src/vssc_sw/v2/models.py; results/metrics/"
+      "source": "src/vssc_sw/v2/deep.py; docs/DECISION_LOG.md#DEC-040"
     },
     {
       "id": "G-04",
@@ -354,10 +354,10 @@
     }
   ],
   "pytest": {
-    "passed": 47,
+    "passed": 61,
     "failed": 0,
     "errors": 0,
     "returncode": 0,
-    "seconds": 55.5
+    "seconds": 66.5
   }
 }

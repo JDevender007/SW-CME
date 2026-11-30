@@ -6,18 +6,12 @@ This file replaces the v1 TensorFlow→PyTorch conversion note. It records what 
 
 A GRU (lookback 12/24/48 h for +1/+3/+6 h) and a TCN-lite (5 dilated Conv1D blocks) were part of the v1 design, with metrics written to `results/metrics/` before the feature CSVs they claimed to evaluate were created.
 
-## What v2 does
+## What v2 does (DEC-040: implemented, stage 32 not finished)
 
-**No deep model is trained or reported.** Reasons, in order of weight:
+The pre-registered deep stage is implemented (`src/vssc_sw/v2/deep.py`, `scripts/32_deep_models_v2.py`) but has not yet written `results/exp_19_deep/deep_summary.json`. **No deep number exists, so none is quoted anywhere**; until the stage finishes, the results v2 reports are those of the tree/linear system.
 
-1. The v1 deep-model metrics are among the invalidated artefacts (audit D-27): their files pre-date the inputs they describe, so they cannot be reproduced or trusted.
-2. The v2 feature contract is a flat 64-column row. A sequence model needs an explicit lookback tensor and its own leakage analysis; adding that without a validation comparison would create an unvalidated claim.
-3. The tree models already reach the persistence-dominated ceiling at +1 h (R² 0.9825) and the remaining error at longer horizons is not a capacity problem — it is missing upstream information (see `reports/TARGET_98_SCORECARD.md`).
+1. The v1 deep-model metrics stay invalidated (audit D-27): their files pre-date the inputs they describe, and DEC-040 forbids comparing them.
+2. Everything a deep model needs is already fixed rather than improvised: a declared 24-hour lookback window with a matching embargo, the same chronological splits, paired bootstrap and three-seed protocol as the trees, and a decision entry written **before** any implementation code.
 
-## What would be required to add one
 
-* A declared lookback window and a matching embargo (the purge must cover `lookback + horizon`).
-* Training on the same chronological splits, with the same paired bootstrap and three-seed protocol as the trees.
-* A ledger row and a decision entry before any number is quoted.
-
-Until those exist, the honest statement is: v2 is a tree/linear system, and that is what the results describe.
+The three requirements under "What would be required to add one" are met by DEC-040 — this document quotes no deep result until stage 32 does.

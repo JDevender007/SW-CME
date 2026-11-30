@@ -527,6 +527,136 @@ def fig_selection_sensitivity(figdir: Path) -> dict:
     return save(fig, figdir, "fig18_selection_sensitivity", d[cols])
 
 
+def fig_cdaw_donki(figdir: Path) -> dict:
+    """DEC-041 cross-check: coverage per year, speed agreement, timing offset."""
+    root = paths()["results"] / "exp_18_cdaw_donki"
+    cj = root / "crosscheck.json"
+    if not cj.exists():
+        return {}
+    x = _load_json(cj)
+    cov = pd.read_csv(root / "annual_coverage.csv")
+    m = pd.read_csv(root / "matched_pairs.csv")
+    if m.empty:
+        return {}
+    tol = float(x["design"]["primary_tolerance_h"])
+    dt = np.abs(m["dt_h"].to_numpy(dtype=float))
+    sp = x["speed"]
+
+    fig, axes = plt.subplots(1, 3, figsize=(10.6, 3.3))
+    ax = axes[0]
+    ax.plot(cov["year"], cov["cdaw"], color=PALETTE[0], lw=1.2, label="CDAW")
+    ax.plot(cov["year"], cov["donki"], color=PALETTE[1], lw=1.2, label="DONKI")
+    ax.plot(cov["year"], cov["matched"], color=PALETTE[4], lw=1.2,
+            label=f"matched (±{tol:g} h)")
+    ax.set_xlabel("Year"); ax.set_ylabel("CME records / year")
+    ax.set_title("(a) catalogue coverage", fontsize=9)
+    ax.legend(fontsize=6, frameon=False)
+
+    ax = axes[1]
+    hi = float(np.nanpercentile(np.r_[m["cdaw_speed"], m["donki_speed"]], 99.0))
+    ax.scatter(m["cdaw_speed"], m["donki_speed"], s=4, alpha=0.3,
+               color=PALETTE[0], lw=0)
+    ax.plot([0, hi], [0, hi], color="#333333", lw=0.8, ls="--")
+    ax.set_xlim(0, hi); ax.set_ylim(0, hi)
+    ax.set_xlabel("CDAW linear speed (km/s)")
+    ax.set_ylabel("DONKI speed (km/s)")
+    ax.set_title("(b) matched speeds", fontsize=9)
+    ax.text(0.03, 0.97, f"median |Δv| {sp['median_abs_diff_kms']:.0f} km/s\n"
+            f"ρ {sp['spearman_rho']:.2f}, {100 * sp['frac_within_20pct']:.0f} % "
+            f"within ±20 %", transform=ax.transAxes, va="top", ha="left",
+            fontsize=6, color="#444444",
+            bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#cccccc", lw=0.5))
+
+    ax = axes[2]
+    d = np.sort(dt)
+    ax.plot(d, np.arange(1, len(d) + 1) / len(d), color=PALETTE[2], lw=1.3)
+    ax.axvline(tol, color="#333333", lw=0.8, ls="--")
+    ax.set_xlabel("|observation − start| (h)"); ax.set_ylabel("ECDF")
+    ax.set_title("(c) matching offset", fontsize=9)
+    ax.text(0.55, 0.06, f"median {x['dt_hours']['median']:.2f} h\n"
+            f"p90 {x['dt_hours']['p90']:.2f} h", transform=ax.transAxes,
+            fontsize=6, color="#444444")
+    fig.suptitle("CDAW ↔ DONKI cross-check: two catalogues of the same phenomenon",
+                 fontsize=10)
+    fig.subplots_adjust(left=0.06, right=0.985, top=0.86, bottom=0.16, wspace=0.32)
+
+    # exact plotted points, long format: every panel's data is in one tidy table
+    rows = [{"panel": "a", "series": s, "x": r["year"], "y": r[s]}
+            for _, r in cov.iterrows()
+            for s in ("cdaw", "donki", "matched")]
+    rows += [{"panel": "b", "series": "speed", "x": r["cdaw_speed"],
+              "y": r["donki_speed"]} for _, r in m.iterrows()]
+    d_sorted = np.sort(dt)
+    rows += [{"panel": "c", "series": "dt_cdf", "x": v,
+              "y": (i + 1) / len(d_sorted)}
+             for i, v in enumerate(d_sorted)]
+    return save(fig, figdir, "fig19_cdaw_donki", pd.DataFrame(rows))
+
+
+def fig_deep_comparison(figdir: Path) -> dict:
+    """DEC-040: deep vs selected tree per task, and the multimodal ablation."""
+    root = paths()["results"] / "exp_19_deep"
+    cj = root / "deep_comparisons.csv"
+    if not cj.exists():
+        return {}
+    tab = pd.read_csv(cj)
+    if tab.empty:
+        return {}
+    t = tab[(tab["comparison"] == "deep_vs_tree") & (tab["seed"] == 42)].copy()
+    mm = tab[tab["comparison"] == "multimodal_vs_base"].copy()
+    t["label"] = [f"{P_LABEL[p]} +{int(h)} h"
+                  for p, h in zip(t["param"], t["horizon_h"])]
+    # short horizon first, then parameter order as in the selected table
+    order = {f"{p}+{h}": i for i, (p, h) in
+             enumerate((p, h) for p in P_LABEL for h in HORIZONS_T1)}
+    t["_k"] = [order.get(f"{p}+{int(h)}", 99) for p, h in
+               zip(t["param"], t["horizon_h"])]
+    t = t.sort_values("_k")
+    y = np.arange(len(t))
+    cols = [PALETTE[0] if c else "#bbbbbb" for c in t["significant"].astype(bool)]
+
+    fig, axes = plt.subplots(1, 2, figsize=(10.6, 5.4))
+    ax = axes[0]
+    ax.barh(y, t["delta_mae"], color=cols, height=0.68)
+    ax.errorbar(t["delta_mae"], y,
+                xerr=[np.maximum(t["delta_mae"] - t["ci_low"], 0.0),
+                      np.maximum(t["ci_high"] - t["delta_mae"], 0.0)],
+                fmt="none", ecolor="#333333", capsize=1.5, lw=0.7)
+    ax.axvline(0, color="#333333", lw=1.0)
+    ax.set_yticks(y); ax.set_yticklabels(t["label"], fontsize=7)
+    ax.invert_yaxis()
+    ax.set_xlabel("MAE(deep) − MAE(selected tree) — negative favours deep")
+    ax.set_title(f"(a) {len(t)} tasks, selected architecture, seed 42", fontsize=9)
+    n_sig = int(t["significant"].sum())
+    ax.text(0.02, 0.02, f"95 % paired block bootstrap excludes 0 in "
+            f"{n_sig}/{len(t)} tasks", transform=ax.transAxes, fontsize=6,
+            color="#444444",
+            bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#cccccc", lw=0.5))
+
+    ax = axes[1]
+    hs = sorted(mm["horizon_h"].unique())
+    for j, h in enumerate(hs):
+        sub = mm[mm["horizon_h"] == h]
+        ax.errorbar([j + (s - 1) * 0.22 for s in
+                     range(1, len(sub) + 1)],
+                    sub["delta_mae"],
+                    yerr=[sub["delta_mae"] - sub["ci_low"],
+                          sub["ci_high"] - sub["delta_mae"]],
+                    fmt="o", ms=4, lw=0.8, capsize=2,
+                    color=PALETTE[3] if sub["significant"].any() else "#bbbbbb",
+                    label="significant" if j == 0 else None)
+    ax.axhline(0, color="#333333", lw=1.0)
+    ax.set_xticks(range(len(hs)))
+    ax.set_xticklabels([f"+{int(h)} h" for h in hs])
+    ax.set_ylabel("MAE(multimodal) − MAE(base)")
+    ax.set_title("(b) cycle-removed AIA added (3 seeds each)", fontsize=9)
+    ax.legend(fontsize=6, frameon=False)
+    fig.suptitle("Pre-registered deep stage (DEC-040): the trees keep the lead",
+                 fontsize=10)
+    fig.subplots_adjust(left=0.12, right=0.98, top=0.90, bottom=0.10, wspace=0.24)
+    return save(fig, figdir, "fig20_deep", tab)
+
+
 def main():
     P = paths()
     figdir = P["figures"] / "v2"
@@ -550,7 +680,9 @@ def main():
                lambda: fig_regime_skill(figdir),
                lambda: fig_seed_robustness(figdir),
                lambda: fig_feature_ablation(figdir),
-               lambda: fig_selection_sensitivity(figdir)):
+               lambda: fig_selection_sensitivity(figdir),
+               lambda: fig_cdaw_donki(figdir),
+               lambda: fig_deep_comparison(figdir)):
         try:
             rec = fn()
             if rec:

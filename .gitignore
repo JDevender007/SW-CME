@@ -9,6 +9,8 @@ archive/
 *.joblib
 *.pkl
 *.h5
+*.pt
+*.pth
 
 # Keep the small, human-readable evidence
 !results/tables/

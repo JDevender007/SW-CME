@@ -9,7 +9,7 @@ Every dataset used by the v2 pipeline, with its provenance and the preprocessing
 | Richardson–Cane ICME matches | `data/raw/cme/matched_events.parquet` | 1996-05-27 → 2026-07-03 | event | 623 | Arrival labels (Tier 2) | `[VERIFIED-DATA]` |
 | SDO/AIA daily synoptic FITS | `data/raw/SDO_AIA_Daily_Dataset/raw/SWP_193`, `SWP_211` | 2010-05-13 → 2025-12-31 | 24 h | 11,300 | Tier-2 imagery | `[VERIFIED-DATA]` |
 | AIA summary statistics | `data/processed/aia_features.parquet` | 2010-05-13 → 2025-12-31 | 24 h | 5,675 days | Tier-2 features | `[VERIFIED-DATA]` |
-| SDO/AIA 6 h synoptic FITS (DEC-037) | `data/raw/SDO_AIA_Daily_Dataset/raw/SWP_193_6h`, `SWP_211_6h` | 2010-05-13 → 2022-09-18 | 6 h | 35,545 verified / 40.0 GB (456 archive-gap, 92 failed — see manifest) | Higher-cadence Tier-2 imagery (acquisition only, no reported result) | `[VERIFIED-DATA]` |
+| SDO/AIA 6 h synoptic FITS (DEC-037) | `data/raw/SDO_AIA_Daily_Dataset/raw/SWP_193_6h`, `SWP_211_6h` | 2010-05-13 → 2024-11-24 | 6 h | 41,899 verified / 47.5 GB (383 archive-gap, 573 failed — see manifest) | Higher-cadence Tier-2 imagery (acquisition only, no reported result) | `[VERIFIED-DATA]` |
 | DONKI CME catalogue | `data/raw/donki/CME` | 2010-01-01 → 2026-01-10 | event | 9,003 records / 98 chunks | Cross-check of CDAW | `VERIFIED-DATA` |
 
 ### DONKI acquisition (DEC-012 → DEC-039)
@@ -18,7 +18,9 @@ Acquired with a registered NASA API key under DEC-012's pre-approved escalation,
 
 Result: **98/98 chunks verified**, **9,003 CME records** totalling **21.5 MB**.
 
-The key is read from the `NASA_API_KEY` environment variable only and is never written to any file: DONKI carries it as an `api_key` query parameter, so the manifest stores keyless URLs and every recorded error string is scrubbed. Acquisition only — no reported result consumes DONKI yet; the CDAW cross-check would be a separate, pre-registered experiment.
+The key is read from the `NASA_API_KEY` environment variable only and is never written to any file: DONKI carries it as an `api_key` query parameter, so the manifest stores keyless URLs and every recorded error string is scrubbed. Acquisition only — the reported results consume DONKI only through the CDAW cross-check below.
+
+The cross-check itself (DEC-041, stage 31) matched **8,129** pairs within ±6 h against 24,191 CDAW and 9,003 DONKI records (Jaccard 0.324); speeds agree with median |Δv| 97.0 km/s (ρ 0.703) and the halo labels only beyond chance (κ 0.059). Neither catalogue is treated as ground truth.
 
 ## OMNI preprocessing already applied upstream
 

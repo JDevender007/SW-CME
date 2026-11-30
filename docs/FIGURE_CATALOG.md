@@ -22,5 +22,6 @@ All figures are 300 DPI PNG plus vector PDF; the exact plotted data are exported
 | `fig16_seed_robustness` | `fig16_seed_robustness.png` | `fig16_seed_robustness.pdf` | `fig16_seed_robustness_data.csv` |
 | `fig17_feature_ablation` | `fig17_feature_ablation.png` | `fig17_feature_ablation.pdf` | `fig17_feature_ablation_data.csv` |
 | `fig18_selection_sensitivity` | `fig18_selection_sensitivity.png` | `fig18_selection_sensitivity.pdf` | `fig18_selection_sensitivity_data.csv` |
+| `fig19_cdaw_donki` | `fig19_cdaw_donki.png` | `fig19_cdaw_donki.pdf` | `fig19_cdaw_donki_data.csv` |
 
 Regenerate with `python scripts/20_figures_v2.py`.

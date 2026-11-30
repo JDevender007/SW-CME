@@ -1,6 +1,6 @@
 # MODEL ARCHITECTURE (v2)
 
-This document supersedes the v1 architecture note. The v1 design (Dataset A/B/C with 54/52/106 features, GRU and TCN deep models, inverse-MAE ensembles) is **not** what v2 runs; the deep models were removed because they were never validated and their reported metrics came from the invalidated v1 artefacts. What exists now is described below.
+This document supersedes the v1 architecture note. The v1 design (Dataset A/B/C with 54/52/106 features, GRU and TCN deep models, inverse-MAE ensembles) is **not** what v2 runs; the v1 deep models were never validated and their reported metrics came from the invalidated v1 artefacts (audit D-27). No deep sequence model is trained in v2; a deep stage is pre-registered as DEC-040 and implemented (`src/vssc_sw/v2/deep.py`), but stage 32 has not written `results/exp_19_deep/deep_summary.json` yet, so no deep number is quoted. What exists now is described below.
 
 ## Solar-wind regression (20 tasks)
 

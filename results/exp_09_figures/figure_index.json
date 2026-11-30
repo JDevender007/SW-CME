@@ -106,5 +106,11 @@
     "png": "results/figures/v2/fig18_selection_sensitivity.png",
     "pdf": "results/figures/v2/fig18_selection_sensitivity.pdf",
     "data": "results/figures/v2/fig18_selection_sensitivity_data.csv"
+  },
+  {
+    "name": "fig19_cdaw_donki",
+    "png": "results/figures/v2/fig19_cdaw_donki.png",
+    "pdf": "results/figures/v2/fig19_cdaw_donki.pdf",
+    "data": "results/figures/v2/fig19_cdaw_donki_data.csv"
   }
 ]

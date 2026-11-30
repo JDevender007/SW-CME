@@ -39,6 +39,8 @@ STAGES = [
     (26, "26", "26_artefact_manifest.py"),
     (28, "28", "28_feature_ablation_v2.py"),
     (29, "29", "29_selection_sensitivity_v2.py"),
+    (31, "31", "31_cdaw_donki_crosscheck.py"),
+    (32, "32", "32_deep_models_v2.py"),
     (20, "20", "20_figures_v2.py"),
     (21, "21", "21_reports_v2.py"),
     (27, "27", "27_verify_claims.py"),

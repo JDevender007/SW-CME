@@ -156,17 +156,24 @@ def test_orchestrator_resume_follows_execution_order():
     assert labels[i20:] == ["20", "21", "27", "30"]
 
     # resuming after a failed stage 24 must still reach the figures and reports
+    # (stages 31/32 feed the figures, so they run before 20)
     i24 = m._start_index("24")
-    assert labels[i24:] == ["24", "25", "26", "28", "29", "20", "21", "27", "30"]
+    assert labels[i24:] == ["24", "25", "26", "28", "29", "31", "32",
+                            "20", "21", "27", "30"]
 
     # labels and numbers resolve to the same place
     assert m._start_index("18b") == m._start_index("18.5")
     assert labels[m._start_index("18b")] == "18b"
 
+    # the pre-registered stages are registered and resumeable
+    assert labels[m._start_index("31")] == "31"
+    assert labels[m._start_index("32")] == "32"
+    assert m._start_index("31") < m._start_index("20")
+
     # stage 30 is last; past the end is a no-op; an unknown stage is an error
     assert labels[m._start_index("30")] == "30"
     assert m._start_index("30") == len(m.STAGES) - 1
-    assert m._start_index("31") == len(m.STAGES)
+    assert m._start_index("33") == len(m.STAGES)
     assert m._start_index("21.5") is None
 
 

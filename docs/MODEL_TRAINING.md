@@ -26,10 +26,12 @@ Each stage is a separate process; a failure leaves earlier artefacts intact. `--
 | 14 | 26 | `26_artefact_manifest.py` | `data/manifests/model_manifest.json` |
 | 15 | 28 | `28_feature_ablation_v2.py` | `results/exp_15_feature_ablation/` |
 | 16 | 29 | `29_selection_sensitivity_v2.py` | `results/exp_16_selection_sensitivity/` |
-| 17 | 20 | `20_figures_v2.py` | `results/figures/v2/` |
-| 18 | 21 | `21_reports_v2.py` | `README.md`, `reports/`, `docs/` |
-| 19 | 27 | `27_verify_claims.py` | `results/exp_14_claim_verification/` |
-| 20 | 30 | `30_completion_report_v2.py` | `results/exp_17_completion/`, `reports/PROJECT_COMPLETION_REPORT.md` |
+| 17 | 31 | `31_cdaw_donki_crosscheck.py` | `results/exp_18_cdaw_donki/` |
+| 18 | 32 | `32_deep_models_v2.py` | `results/exp_19_deep/` |
+| 19 | 20 | `20_figures_v2.py` | `results/figures/v2/` |
+| 20 | 21 | `21_reports_v2.py` | `README.md`, `reports/`, `docs/` |
+| 21 | 27 | `27_verify_claims.py` | `results/exp_14_claim_verification/` |
+| 22 | 30 | `30_completion_report_v2.py` | `results/exp_17_completion/`, `reports/PROJECT_COMPLETION_REPORT.md` |
 
 Stages 20-21 run last because they consume every earlier artefact; stage 27 then re-renders the ledger's Part D from the artefacts and fails if the committed file differs, so a stale claim cannot survive a full run. Stage 30 runs after 27 and re-derives the completion report from the artefacts on disk, failing the run if any required check or the test suite is red.
 

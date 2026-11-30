@@ -8,7 +8,9 @@ Generated from artefacts on disk. Dataset: 64 causal features, horizons 1/3/6/12
 |---|---|---|
 | T1-A audit | complete | `reports/project_audit/PROJECT_AUDIT.md` |
 | T1-B Vsw/Np/\|B\|/Bz at 1–24 h | complete | `results/exp_03_trees/` |
-| T1-C CME catalogues | CDAW complete, DONKI acquired (9,003 records, cross-check not yet run) | `data/raw/cme/`, `data/raw/donki/`, `docs/DATA_SOURCES.md` |
+| T1-C CME catalogues | CDAW complete, DONKI acquired (9,003 records), cross-checked under DEC-041 (8,129 matched pairs) | `data/raw/cme/`, `data/raw/donki/`, `results/exp_18_cdaw_donki/` |
+| T1-M CDAW↔DONKI cross-check | complete (DEC-041) | `results/exp_18_cdaw_donki/` |
+| T1-N deep sequence models | pre-registered (DEC-040), stage 32 artefact pending | `results/exp_19_deep/` |
 | T1-D CME occurrence | complete | `results/exp_04_cme_occurrence/` |
 | T1-E CME parameters | complete (attribution baseline) | `results/exp_05_cme_parameters/` |
 | T1-F uncertainty | complete for T1-B and T1-D | `results/exp_06_uncertainty/` |
@@ -376,9 +378,9 @@ The instruction was to reach at least 98 % for every model. That is met for Vsw 
 
 1. Test period is a different solar-cycle phase from training.
 2. Bz skill decays to near zero by +24 h; the CI usually includes zero.
-3. CME occurrence labels come from CDAW only; DONKI is acquired (9,003 records, DEC-039) but the cross-check against CDAW has not been run yet.
+3. CME occurrence labels come from CDAW only. DONKI is acquired (9,003 records, DEC-039) and the cross-check (DEC-041) matched 8,129 pairs within ±6 h, but speeds agree only loosely (median |Δv| 97 km/s) and the halo labels agree barely beyond chance (κ 0.06), so CDAW remains the sole label source.
 4. CME parameter regression lacks coronagraph input.
-5. Daily AIA cadence, accepted after cycle removal; the 6 h corpus has since been acquired under DEC-037 (35,545 verified files) but is acquisition-only and changes no reported result.
+5. Daily AIA cadence, accepted after cycle removal; the 6 h corpus has since been acquired under DEC-037 (41,899 verified files) but is acquisition-only and changes no reported result.
 6. Conformal intervals under-cover on the test period for all twenty tasks.
 7. Probability calibration does not transfer from the validation minimum; the raw logistic probabilities are the best-calibrated output and should be used uncorrected.
 8. CME occurrence is causally ill-posed from L1 state; the reported skill is at chance and is published as a negative result.

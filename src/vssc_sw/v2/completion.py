@@ -9,10 +9,12 @@ artefact it was read from.
 Two different lists are produced:
 
 * ``checks`` -- required assertions; stage 30 exits non-zero if any fails.
-* ``gaps``   -- what is deliberately not available (the CDAW cross-check that
-  the DEC-039 DONKI acquisition was bought for, optional dependencies,
-  pre-v2 deep models, unconsumed 6 h corpus). A gap is stated with an
-  evidence label; it is never a failure of the pipeline.
+* ``gaps``   -- what is deliberately not available (optional dependencies,
+  pre-v2 deep models, the unconsumed 6 h corpus, and — until DEC-041 ran — the
+  CDAW cross-check the DEC-039 DONKI acquisition was bought for). A gap is
+  stated with an evidence label; it is never a failure of the pipeline. Each
+  gap is re-evaluated from its artefact on every run, so a gap closes in this
+  report exactly when the evidence closes in the project.
 """
 from __future__ import annotations
 
@@ -337,12 +339,30 @@ def collect(pytest_result: dict | None = None) -> dict:
             _drows = [r for r in csv.DictReader(_f) if r.get("chunk_id")]
     _dver = [r for r in _drows if r.get("status") == "verified"]
     _drec = sum(int(r.get("records") or 0) for r in _dver)
-    if len(_dver) == len(_drows) and _drows:
+    # the cross-check closes this gap only when its artefact exists (DEC-041)
+    _xc_path = P["results"] / "exp_18_cdaw_donki" / "crosscheck.json"
+    _xc = None
+    if _xc_path.exists():
+        try:
+            _xc = json.loads(read_text(_xc_path))
+        except (json.JSONDecodeError, OSError):
+            _xc = None
+    if _xc is not None and len(_dver) == len(_drows) and _drows:
+        _c = _xc["counts"]
+        gap("G-01",
+            f"NASA DONKI CME catalogue acquired ({len(_dver)}/{len(_drows)} "
+            f"chunks, {_drec:,} records, DEC-039) and cross-checked against CDAW "
+            f"under DEC-041: {_c['matched']:,} pairs matched within ±6 h, "
+            f"Jaccard {_c['jaccard']:.3f}, neither catalogue treated as ground "
+            f"truth",
+            "VERIFIED-RESULT",
+            f"{rel(_xc_path)}; {rel(dl_path)}#DEC-041")
+    elif len(_dver) == len(_drows) and _drows:
         gap("G-01",
             f"NASA DONKI CME catalogue acquired ({len(_dver)}/{len(_drows)} "
             f"chunks, {_drec:,} records, DEC-039) but the CDAW cross-check "
-            f"experiment it was bought for has not been run or pre-registered",
-            "VERIFIED-DATA", f"{rel(_dmf)}; {rel(dl_path)}#DEC-039")
+            f"it was bought for has not been run (DEC-041 pre-registered)",
+            "VERIFIED-DATA", f"{rel(_dmf)}; {rel(dl_path)}#DEC-041")
     elif _drows:
         gap("G-01",
             f"NASA DONKI acquisition incomplete: {len(_dver)}/{len(_drows)} "
@@ -379,17 +399,38 @@ def collect(pytest_result: dict | None = None) -> dict:
 
     models_src = read_text(root / "src" / "vssc_sw" / "v2" / "models.py")
     families = list(dict.fromkeys(re.findall(r'name == "(\w+)"', models_src)))
-    tf_files = [rel(p) for p in (root / "src").rglob("*.py")
-                if re.search(r"class\s+\w*[Tt]ransformer",
-                             read_text(p), flags=re.IGNORECASE)]
     gru_metrics = sorted((P["metrics"]).glob("gru_*_metrics.json"))
-    gap("G-03",
-        f"v2 trains {len(families)} model families ({', '.join(families)}); "
-        f"deep sequence models exist only as pre-v2 artefacts "
-        f"({len(gru_metrics)} GRU metric files from stage 02b) and no Transformer "
-        f"is implemented in src/ ({len(tf_files)} classes found)",
-        "VERIFIED-CODE",
-        "src/vssc_sw/v2/models.py; results/metrics/")
+    # the deep stage (DEC-040) closes the "no deep model in src/" half of this
+    # gap: `src/vssc_sw/v2/deep.py` implements the pre-registered architectures
+    _deep_path = P["results"] / "exp_19_deep" / "deep_summary.json"
+    _deep = None
+    if _deep_path.exists():
+        try:
+            _deep = json.loads(read_text(_deep_path))
+        except (json.JSONDecodeError, OSError):
+            _deep = None
+    if _deep is not None:
+        _dc = _deep["counts"]
+        gap("G-03",
+            f"v2 trains {len(families)} tree/linear families ({', '.join(families)}) "
+            f"plus a pre-registered deep stage (DEC-040: GRU/LSTM/TCN/Transformer, "
+            f"lookback 24 h); deep beats the selected tree in "
+            f"{_dc['deep_beats_tree']}/{_dc['tasks']} tasks under the all-seed gate, "
+            f"and the {len(gru_metrics)} pre-v2 GRU metric files remain invalidated "
+            f"(audit D-27, never compared)",
+            "VERIFIED-RESULT",
+            f"{rel(_deep_path)}; src/vssc_sw/v2/deep.py")
+    else:
+        gap("G-03",
+            f"v2 trains {len(families)} tree/linear families "
+            f"({', '.join(families)}) and the pre-registered deep stage "
+            f"(DEC-040: GRU/LSTM/TCN/Transformer, lookback 24 h) is implemented "
+            f"in src/vssc_sw/v2/deep.py, but stage 32 has not written "
+            f"{rel(_deep_path)} yet -- so no deep number may be quoted. The "
+            f"{len(gru_metrics)} pre-v2 GRU metric files remain invalidated "
+            f"(audit D-27, never compared)",
+            "VERIFIED-CODE",
+            "src/vssc_sw/v2/deep.py; docs/DECISION_LOG.md#DEC-040")
 
     s6_state = next((a["value"]["state"] for a in atts
                      if a["statement"].startswith("6-hourly")), None)

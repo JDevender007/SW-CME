@@ -1,0 +1,74 @@
+{
+  "design": {
+    "decision": "DEC-041",
+    "window_start": "2010-01-01",
+    "window_end": "2026-01-10",
+    "primary_tolerance_h": 6.0,
+    "halo_thresholds_deg": [
+      60.0,
+      90.0
+    ]
+  },
+  "counts": {
+    "cdaw": 24191,
+    "donki": 9003,
+    "matched": 8129,
+    "cdaw_only": 16062,
+    "donki_only": 874,
+    "jaccard": 0.3243167763814083
+  },
+  "dt_hours": {
+    "median": 0.1986111111111111,
+    "p90": 1.6983888888888887,
+    "max": 5.998611111111111
+  },
+  "speed": {
+    "n": 8060,
+    "median_abs_diff_kms": 97.0,
+    "median_rel_diff": 0.22481920815774414,
+    "spearman_rho": 0.7033389826580946,
+    "frac_within_20pct": 0.4595533498759305,
+    "median_cdaw_speed": 415.0,
+    "median_donki_speed": 475.0
+  },
+  "halo": {
+    "half_angle_60": {
+      "n": 8064,
+      "tp": 81,
+      "fp": 4,
+      "fn": 1903,
+      "tn": 6076,
+      "agreement": 0.7635168650793651,
+      "kappa": 0.059281821598596816
+    },
+    "half_angle_90": {
+      "n": 8064,
+      "tp": 2,
+      "fp": 0,
+      "fn": 1982,
+      "tn": 6080,
+      "agreement": 0.7542162698412699,
+      "kappa": 0.0015193193449336755
+    }
+  },
+  "sensitivity": [
+    {
+      "tol_h": 1.0,
+      "matched": 6797,
+      "cdaw_coverage": 0.2809722624116407,
+      "donki_coverage": 0.7549705653670998
+    },
+    {
+      "tol_h": 6.0,
+      "matched": 8129,
+      "cdaw_coverage": 0.33603406225455745,
+      "donki_coverage": 0.9029212484727314
+    },
+    {
+      "tol_h": 12.0,
+      "matched": 8455,
+      "cdaw_coverage": 0.3495101484022984,
+      "donki_coverage": 0.9391314006442297
+    }
+  ]
+}

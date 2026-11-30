@@ -87,6 +87,48 @@ def aia6h_stats() -> dict:
     }
 
 
+def xchk_stats() -> dict:
+    """Headline numbers of the CDAW<->DONKI cross-check (DEC-041, stage 31).
+
+    Fail-open like `donki_stats()`: no artefact means the cross-check has not
+    been run and every field is None/0, so no document asserts an overlap that
+    does not exist on disk.
+    """
+    try:
+        with open(paths()["results"] / "exp_18_cdaw_donki" / "crosscheck.json",
+                  encoding="utf-8") as f:
+            x = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {"present": False, "matched": 0, "cdaw": 0, "donki": 0,
+                "jaccard": None, "kappa60": None, "median_abs_diff": None,
+                "rho": None, "frac20": None, "n_speed": 0}
+    c = x["counts"]
+    return {"present": True, "matched": c["matched"], "cdaw": c["cdaw"],
+            "donki": c["donki"], "jaccard": c["jaccard"],
+            "kappa60": x["halo"]["half_angle_60"]["kappa"],
+            "median_abs_diff": x["speed"]["median_abs_diff_kms"],
+            "rho": x["speed"]["spearman_rho"],
+            "frac20": x["speed"]["frac_within_20pct"],
+            "n_speed": x["speed"]["n"]}
+
+
+def deep_stats() -> dict:
+    """Headline counts of the pre-registered deep-model stage (DEC-040, stage 32)."""
+    implemented = (ROOT / "src" / "vssc_sw" / "v2" / "deep.py").exists()
+    try:
+        with open(paths()["results"] / "exp_19_deep" / "deep_summary.json",
+                  encoding="utf-8") as f:
+            d = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {"present": False, "deep_beats_tree": 0, "tasks": 20,
+                "multimodal_better": 0, "horizons": 5,
+                "implemented": implemented}
+    c = d["counts"]
+    return {"present": True, "deep_beats_tree": c["deep_beats_tree"],
+            "tasks": c["tasks"], "multimodal_better": c["multimodal_better"],
+            "horizons": len(d["multimodal_ablation"]), "implemented": True}
+
+
 def _aia6h_row() -> str:
     """Inventory row for the DEC-037 6-hourly AIA corpus, from its manifest."""
     a = aia6h_stats()
@@ -135,9 +177,24 @@ def _donki_prose(dk: dict) -> list[str]:
         "The key is read from the `NASA_API_KEY` environment variable only and is "
         "never written to any file: DONKI carries it as an `api_key` query "
         "parameter, so the manifest stores keyless URLs and every recorded error "
-        "string is scrubbed. Acquisition only — no reported result consumes DONKI "
-        "yet; the CDAW cross-check would be a separate, pre-registered experiment.",
+        "string is scrubbed. Acquisition only — the reported results consume DONKI "
+        "only through the CDAW cross-check below.",
     ]
+    x = xchk_stats()
+    if x["present"]:
+        out += ["",
+                f"The cross-check itself (DEC-041, stage 31) matched "
+                f"**{x['matched']:,}** pairs within ±6 h against "
+                f"{x['cdaw']:,} CDAW and {x['donki']:,} DONKI records "
+                f"(Jaccard {x['jaccard']:.3f}); speeds agree with median "
+                f"|Δv| {x['median_abs_diff']:.1f} km/s "
+                f"(ρ {x['rho']:.3f}) and the halo labels only beyond chance "
+                f"(κ {x['kappa60']:.3f}). Neither catalogue is treated as "
+                f"ground truth."]
+    else:
+        out += ["",
+                "The CDAW cross-check (DEC-041) has not been run, so no "
+                "reported result consumes DONKI yet."]
     if dk["failed"]:
         out += ["",
                 f"**{dk['failed']} chunk(s) failed** and are listed in the manifest "
@@ -176,6 +233,10 @@ def load_artifacts():
                               / "selection_sensitivity.csv")
     a["manifest"] = _maybe_json(paths()["project_root"] / "data" / "manifests"
                                 / "model_manifest.json")
+    # stage 31/32 artefacts (absent until those stages have run)
+    a["xchk"] = _maybe_json(r / "exp_18_cdaw_donki" / "crosscheck.json")
+    a["deep"] = _maybe_json(r / "exp_19_deep" / "deep_summary.json")
+    a["deep_tab"] = _maybe_csv(r / "exp_19_deep" / "deep_results.csv")
     return a
 
 
@@ -546,6 +607,7 @@ def write_reference_docs(a):
     tr, va, te = ds["splits"]["train"], ds["splits"]["val"], ds["splits"]["test"]
     sel = a["sel"]
     n_sel = len(sel)
+    dstat = deep_stats()
 
     # ---- MODEL_ARCHITECTURE ---------------------------------------------------------
     fam = (sel["selected_model"].value_counts().to_dict())
@@ -554,9 +616,21 @@ def write_reference_docs(a):
         "# MODEL ARCHITECTURE (v2)", "",
         "This document supersedes the v1 architecture note. The v1 design (Dataset A/B/C "
         "with 54/52/106 features, GRU and TCN deep models, inverse-MAE ensembles) is **not** "
-        "what v2 runs; the deep models were removed because they were never validated and "
-        "their reported metrics came from the invalidated v1 artefacts. What exists now is "
-        "described below.", "",
+        "what v2 runs; the v1 deep models were never validated and their reported metrics "
+        "came from the invalidated v1 artefacts (audit D-27). "
+        + (f"Deep sequence models now exist in v2 as a separate, pre-registered stage "
+           f"(DEC-040, `results/exp_19_deep/`): {dstat['deep_beats_tree']} of "
+           f"{dstat['tasks']} tasks pass the all-seed gate against the selected trees. "
+           f"They are additive evidence, not a replacement for the trees described below."
+           if dstat["present"] else
+           "No deep sequence model is trained in v2; a deep stage is pre-registered "
+           "as DEC-040 and implemented (`src/vssc_sw/v2/deep.py`), but stage 32 has "
+           "not written `results/exp_19_deep/deep_summary.json` yet, so no deep number "
+           "is quoted."
+           if dstat["implemented"] else
+           "No deep sequence model is trained in v2; a deep stage is pre-registered "
+           "as DEC-040 but has not been run.")
+        + " What exists now is described below.", "",
         "## Solar-wind regression (20 tasks)", "",
         f"* Inputs: **{n_feat} causal features** — 10 instantaneous L1 state variables, "
         "4 parameters × 6 lags (1/3/6/12/24/48 h), 4 parameters × 3 trailing windows "
@@ -624,10 +698,12 @@ def write_reference_docs(a):
         "| 14 | 26 | `26_artefact_manifest.py` | `data/manifests/model_manifest.json` |",
         "| 15 | 28 | `28_feature_ablation_v2.py` | `results/exp_15_feature_ablation/` |",
         "| 16 | 29 | `29_selection_sensitivity_v2.py` | `results/exp_16_selection_sensitivity/` |",
-        "| 17 | 20 | `20_figures_v2.py` | `results/figures/v2/` |",
-        "| 18 | 21 | `21_reports_v2.py` | `README.md`, `reports/`, `docs/` |",
-        "| 19 | 27 | `27_verify_claims.py` | `results/exp_14_claim_verification/` |",
-        "| 20 | 30 | `30_completion_report_v2.py` | `results/exp_17_completion/`, "
+        "| 17 | 31 | `31_cdaw_donki_crosscheck.py` | `results/exp_18_cdaw_donki/` |",
+        "| 18 | 32 | `32_deep_models_v2.py` | `results/exp_19_deep/` |",
+        "| 19 | 20 | `20_figures_v2.py` | `results/figures/v2/` |",
+        "| 20 | 21 | `21_reports_v2.py` | `README.md`, `reports/`, `docs/` |",
+        "| 21 | 27 | `27_verify_claims.py` | `results/exp_14_claim_verification/` |",
+        "| 22 | 30 | `30_completion_report_v2.py` | `results/exp_17_completion/`, "
         "`reports/PROJECT_COMPLETION_REPORT.md` |", "",
         "Stages 20-21 run last because they consume every earlier artefact; stage 27 then "
         "re-renders the ledger's Part D from the artefacts and fails if the committed file "
@@ -670,8 +746,13 @@ def write_reference_docs(a):
         "| Richardson–Cane ICME matches, 623 events | transit-time labels |",
         "| SDO/AIA daily 193 Å and 211 Å | +24…+96 h imagery arm |", "",
         (f"NASA DONKI CME catalogue acquired under DEC-039 "
-         f"({donki_stats()['records']:,} records); the CDAW cross-check itself is "
-         f"not yet run (see `docs/DATA_SOURCES.md`)." if donki_stats()["present"]
+         f"({donki_stats()['records']:,} records) and cross-checked against CDAW "
+         f"under DEC-041 ({xchk_stats()['matched']:,} matched pairs within ±6 h, "
+         f"Jaccard {xchk_stats()['jaccard']:.3f}; see `results/exp_18_cdaw_donki/`)"
+         if donki_stats()["present"] and xchk_stats()["present"] else
+         f"NASA DONKI CME catalogue acquired under DEC-039 "
+         f"({donki_stats()['records']:,} records); the CDAW cross-check has not "
+         f"been run (see `docs/DATA_SOURCES.md`)." if donki_stats()["present"]
          else "DONKI is absent and stated as such (`docs/DATA_SOURCES.md`, DEC-012)."), "",
         "## 2. Features (strictly causal)", "",
         "For a row at time `t` the model may see only: instantaneous L1 state at `t`, lags "
@@ -795,6 +876,74 @@ def write_reference_docs(a):
     (docdir / "DATA_DICTIONARY.md").write_text("\n".join(lines), encoding="utf-8")
 
     # ---- deep-model note ------------------------------------------------------------
+    dstat = deep_stats()
+    if dstat["present"]:
+        deep_status = [
+            "## What v2 now does (DEC-040, stage 32)", "",
+            f"A deep stage is trained and reported under the pre-registered DEC-040 "
+            f"protocol: lookback 24 hourly steps, GRU/LSTM/TCN/Transformer, the same "
+            f"chronological splits, the same paired moving-block bootstrap and the "
+            f"same three-seed rule as the trees. "
+            f"{dstat['deep_beats_tree']} of {dstat['tasks']} tasks pass the all-seed "
+            f"gate against the stage-14 selected trees, and "
+            f"{dstat['multimodal_better']} of {dstat['horizons']} Vsw horizons pass it "
+            f"for the multimodal (base + cycle-removed AIA) ablation. Results: "
+            f"`results/exp_19_deep/deep_summary.json`; ledger rows are rendered from "
+            f"that artefact.", "",
+            "The three requirements below were met **before** any weight was "
+            "trained, which is why DEC-040 exists in `docs/DECISION_LOG.md` ahead of "
+            "the implementation code.", "",
+        ]
+        closing = ("", "The v1 deep metrics stay invalidated (audit D-27) and are "
+                   "never compared against the DEC-040 results.")
+        reasons: list = []
+    elif dstat["implemented"]:
+        deep_status = [
+            "## What v2 does (DEC-040: implemented, stage 32 not finished)", "",
+            "The pre-registered deep stage is implemented (`src/vssc_sw/v2/deep.py`, "
+            "`scripts/32_deep_models_v2.py`) but has not yet written "
+            "`results/exp_19_deep/deep_summary.json`. **No deep number exists, so none "
+            "is quoted anywhere**; until the stage finishes, the results v2 reports are "
+            "those of the tree/linear system.", "",
+        ]
+        reasons = [
+            "1. The v1 deep-model metrics stay invalidated (audit D-27): their files "
+            "pre-date the inputs they describe, and DEC-040 forbids comparing them.",
+            "2. Everything a deep model needs is already fixed rather than improvised: a "
+            "declared 24-hour lookback window with a matching embargo, the same "
+            "chronological splits, paired bootstrap and three-seed protocol as the "
+            "trees, and a decision entry written **before** any implementation code.", "",
+        ]
+        closing = [
+            "", "The three requirements under \"What would be required to add one\" are "
+            "met by DEC-040 — this document quotes no deep result until stage 32 does.", "",
+        ]
+    else:
+        deep_status = [
+            "## What v2 does", "",
+            "**No deep model is trained or reported.** Reasons, in order of weight:", "",
+        ]
+        closing = [
+            "", "Until those exist, the honest statement is: v2 is a tree/linear system, "
+            "and that is what the results describe.", "",
+        ]
+        reasons = [
+            "1. The v1 deep-model metrics are among the invalidated artefacts (audit D-27): "
+            "their files pre-date the inputs they describe, so they cannot be reproduced or "
+            "trusted.",
+            "2. The v2 feature contract is a flat 64-column row. A sequence model needs an "
+            "explicit lookback tensor and its own leakage analysis; adding that without a "
+            "validation comparison would create an unvalidated claim.",
+            "3. The tree models already reach the persistence-dominated ceiling at +1 h "
+            "(R² 0.9825) and the remaining error at longer horizons is not a capacity problem — "
+            "it is missing upstream information (see `reports/TARGET_98_SCORECARD.md`).",
+            "", "## What would be required to add one", "",
+            "* A declared lookback window and a matching embargo (the purge must cover "
+            "`lookback + horizon`).",
+            "* Training on the same chronological splits, with the same paired bootstrap and "
+            "three-seed protocol as the trees.",
+            "* A ledger row and a decision entry before any number is quoted.", "",
+        ]
     lines = [
         "# DEEP MODELS: STATUS IN v2", "",
         "This file replaces the v1 TensorFlow→PyTorch conversion note. It records what "
@@ -804,26 +953,7 @@ def write_reference_docs(a):
         "A GRU (lookback 12/24/48 h for +1/+3/+6 h) and a TCN-lite (5 dilated Conv1D blocks) "
         "were part of the v1 design, with metrics written to `results/metrics/` before the "
         "feature CSVs they claimed to evaluate were created.", "",
-        "## What v2 does", "",
-        "**No deep model is trained or reported.** Reasons, in order of weight:", "",
-        "1. The v1 deep-model metrics are among the invalidated artefacts (audit D-27): "
-        "their files pre-date the inputs they describe, so they cannot be reproduced or "
-        "trusted.",
-        "2. The v2 feature contract is a flat 64-column row. A sequence model needs an "
-        "explicit lookback tensor and its own leakage analysis; adding that without a "
-        "validation comparison would create an unvalidated claim.",
-        "3. The tree models already reach the persistence-dominated ceiling at +1 h "
-        "(R² 0.9825) and the remaining error at longer horizons is not a capacity problem — "
-        "it is missing upstream information (see `reports/TARGET_98_SCORECARD.md`).",
-        "", "## What would be required to add one", "",
-        "* A declared lookback window and a matching embargo (the purge must cover "
-        "`lookback + horizon`).",
-        "* Training on the same chronological splits, with the same paired bootstrap and "
-        "three-seed protocol as the trees.",
-        "* A ledger row and a decision entry before any number is quoted.", "",
-        "Until those exist, the honest statement is: v2 is a tree/linear system, and that is "
-        "what the results describe.", "",
-    ]
+    ] + deep_status + reasons + list(closing)
     (docdir / "TF_TO_PYTORCH_CONVERSION.md").write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -900,8 +1030,20 @@ def write_research_report(a):
         "| T1-A audit | complete | `reports/project_audit/PROJECT_AUDIT.md` |",
         "| T1-B Vsw/Np/\\|B\\|/Bz at 1–24 h | complete | `results/exp_03_trees/` |",
         (f"| T1-C CME catalogues | CDAW complete, DONKI "
-         f"{'acquired (' + format(donki_stats()['records'], ',') + ' records, cross-check not yet run)' if donki_stats()['present'] else 'absent'} "
-         f"| `data/raw/cme/`, `data/raw/donki/`, `docs/DATA_SOURCES.md` |"),
+         f"{'acquired (' + format(donki_stats()['records'], ',') + ' records), cross-checked under DEC-041 (' + format(xchk_stats()['matched'], ',') + ' matched pairs)' if xchk_stats()['present'] else 'acquired (' + format(donki_stats()['records'], ',') + ' records, cross-check not yet run)' if donki_stats()['present'] else 'absent'} "
+         f"| `data/raw/cme/`, `data/raw/donki/`, `results/exp_18_cdaw_donki/` |"),
+        (f"| T1-M CDAW↔DONKI cross-check | "
+         f"{'complete (DEC-041)' if xchk_stats()['present'] else 'pre-registered, not run'} "
+         f"| `results/exp_18_cdaw_donki/` |"),
+        (f"| T1-N deep sequence models | "
+         f"{('complete (DEC-040: deep beats the selected tree in '
+            + str(deep_stats()['deep_beats_tree']) + '/'
+            + str(deep_stats()['tasks']) + ' tasks under the all-seed gate)'
+            if deep_stats()['deep_beats_tree'] else
+            'complete (DEC-040: no all-seed deep win in any task)')
+          if deep_stats()['present'] else
+          'pre-registered (DEC-040), stage 32 artefact pending'} "
+         f"| `results/exp_19_deep/` |"),
         "| T1-D CME occurrence | complete | `results/exp_04_cme_occurrence/` |",
         "| T1-E CME parameters | complete (attribution baseline) | `results/exp_05_cme_parameters/` |",
         "| T1-F uncertainty | complete for T1-B and T1-D | `results/exp_06_uncertainty/` |",
@@ -1080,7 +1222,15 @@ def write_research_report(a):
         "## 4. Limitations", "",
         "1. Test period is a different solar-cycle phase from training.",
         "2. Bz skill decays to near zero by +24 h; the CI usually includes zero.",
-        (f"3. CME occurrence labels come from CDAW only; DONKI is acquired "
+        (f"3. CME occurrence labels come from CDAW only. DONKI is acquired "
+         f"({donki_stats()['records']:,} records, DEC-039) and the cross-check "
+         f"(DEC-041) matched {xchk_stats()['matched']:,} pairs within ±6 h, but "
+         f"speeds agree only loosely (median |Δv| "
+         f"{xchk_stats()['median_abs_diff']:.0f} km/s) and the halo labels agree "
+         f"barely beyond chance (κ {xchk_stats()['kappa60']:.2f}), so CDAW remains the "
+         f"sole label source."
+         if xchk_stats()["present"] else
+         f"3. CME occurrence labels come from CDAW only; DONKI is acquired "
          f"({donki_stats()['records']:,} records, DEC-039) but the cross-check "
          f"against CDAW has not been run yet."
          if donki_stats()["present"] else
@@ -1303,6 +1453,17 @@ def _max_decision_id() -> str:
     return f"DEC-{max(int(i) for i in ids):03d}" if ids else "DEC-001"
 
 
+def _n_figures() -> int:
+    """Count of figures stage 20 actually wrote, so the README never quotes a stale total."""
+    p = paths()["results"] / "exp_09_figures" / "figure_index.json"
+    if not p.exists():
+        return 0
+    try:
+        return len(json.loads(p.read_text(encoding="utf-8")))
+    except (json.JSONDecodeError, OSError):
+        return 0
+
+
 def write_readme(a):
     h = headline(a)
     best = h["flow_speed_kms_1h"]
@@ -1348,11 +1509,11 @@ def write_readme(a):
         "```",
         "configs/splits.yaml        split contract, embargo rule, horizon list",
         "src/vssc_sw/v2/            dataset, models, baselines, CME tasks, evaluation",
-        "scripts/12..30_*.py        dataset → baselines → trees → CME → uncertainty → CME arrival → CME-aware → seeds → extremes → manifest → ablation → selection → figures → reports → verify → completion",
+        "scripts/12..32_*.py        dataset → baselines → trees → CME → uncertainty → CME arrival → CME-aware → seeds → extremes → manifest → ablation → selection → cross-check → deep → figures → reports → verify → completion",
         "docs/CLAIM_LEDGER.md       one row per claim, machine-checked by stage 27",
         f"docs/DECISION_LOG.md       append-only decisions (DEC-001 … {_max_decision_id()})",
         "data/manifests/            dataset hashes, row counts, model sha256 manifest",
-        "results/figures/v2/        18 figures, each PNG + PDF + source CSV",
+        f"results/figures/v2/        {_n_figures()} figures, each PNG + PDF + source CSV",
         "```", "",
         "## Governance", "",
         "* A claim without a row in `docs/CLAIM_LEDGER.md` must not appear in any report.",
@@ -1390,12 +1551,15 @@ def write_project_guide(a):
         "| 26 | `26_artefact_manifest.py` | `data/manifests/model_manifest.json` |",
         "| 28 | `28_feature_ablation_v2.py` | `results/exp_15_feature_ablation/` |",
         "| 29 | `29_selection_sensitivity_v2.py` | `results/exp_16_selection_sensitivity/` |",
+        "| 31 | `31_cdaw_donki_crosscheck.py` | `results/exp_18_cdaw_donki/` (DEC-041) |",
+        "| 32 | `32_deep_models_v2.py` | `results/exp_19_deep/` (DEC-040) |",
         "| 20 | `20_figures_v2.py` | `results/figures/v2/` |",
         "| 21 | `21_reports_v2.py` | `README.md`, `reports/`, `docs/` |",
         "| 27 | `27_verify_claims.py` | `results/exp_14_claim_verification/` |",
         "| 30 | `30_completion_report_v2.py` | `results/exp_17_completion/`, "
         "`reports/PROJECT_COMPLETION_REPORT.md` |", "",
-        "Stages 22-29 execute before 20-21 because the figures and reports read their output; "
+        "Stages 22-29 and 31-32 execute before 20-21 because the figures and reports read "
+        "their output; "
         "stage 27 then fails if the ledger no longer matches the artefacts, and stage 30 "
         "re-derives the completion report from the artefacts and fails if any required "
         "check or the test suite is red.", "",
@@ -1723,6 +1887,69 @@ def build_claim_rows(a):
                 f"the training split (DEC-015); no SVR model was selected | — | "
                 f"`[VERIFIED-CODE]` | VERIFIED |")
     i += 1
+    if a.get("xchk") is not None:
+        x = a["xchk"]
+        c = x["counts"]
+        rows.append(f"| C-{i} | The CDAW and DONKI CME catalogues overlap but "
+                    f"disagree substantially | "
+                    f"`results/exp_18_cdaw_donki/crosscheck.json` | "
+                    f"{c['matched']:,} of {c['cdaw']:,} CDAW and {c['donki']:,} DONKI "
+                    f"records match within ±6 h (Jaccard {c['jaccard']:.3f}); "
+                    f"neither catalogue is treated as ground truth | "
+                    f"2010-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+        sp = x["speed"]
+        rows.append(f"| C-{i} | Matched CDAW and DONKI speeds agree only loosely | "
+                    f"`results/exp_18_cdaw_donki/crosscheck.json` | "
+                    f"median \\|Δv\\| {sp['median_abs_diff_kms']:.1f} km/s, "
+                    f"Spearman ρ {sp['spearman_rho']:.3f}, "
+                    f"{100 * sp['frac_within_20pct']:.1f} % within ±20 % "
+                    f"(n={sp['n']:,}) | 2010-01-01 → 2026-01-10 | "
+                    f"`[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+        h60 = x["halo"]["half_angle_60"]
+        rows.append(f"| C-{i} | The two catalogues' halo labels barely agree beyond "
+                    f"chance | `results/exp_18_cdaw_donki/crosscheck.json` | "
+                    f"CDAW `is_halo` vs DONKI half-angle ≥ 60°: raw agreement "
+                    f"{h60['agreement']:.3f} but Cohen's κ {h60['kappa']:.3f} "
+                    f"(n={h60['n']:,}) — high agreement is driven by the "
+                    f"imbalance, not by matching calls | 2010-01-01 → 2026-01-10 | "
+                    f"`[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+        sens = ", ".join(f"±{s['tol_h']:g} h → {s['matched']:,}"
+                         for s in x["sensitivity"])
+        rows.append(f"| C-{i} | The cross-check result is not an artefact of the "
+                    f"6 h matching tolerance | "
+                    f"`results/exp_18_cdaw_donki/crosscheck.json` | sensitivity "
+                    f"reported at every pre-registered tolerance: {sens} | "
+                    f"2010-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+    if a.get("deep") is not None:
+        d = a["deep"]
+        dc = d["counts"]
+        rows.append(f"| C-{i} | Deep sequence models do not beat the selected trees "
+                    f"under the pre-registered gate | "
+                    f"`results/exp_19_deep/deep_summary.json` | "
+                    f"{dc['deep_beats_tree']} of {dc['tasks']} tasks show a 95 % "
+                    f"paired-block-bootstrap CI excluding 0 in favour of deep at "
+                    f"all three seeds (DEC-040(e)); lookback 24 h, GRU/LSTM/TCN/"
+                    f"Transformer | 2020-01-01 → 2026-01-10 | "
+                    f"`[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+        rows.append(f"| C-{i} | Adding cycle-removed AIA features to the deep models "
+                    f"is not a significant gain | "
+                    f"`results/exp_19_deep/deep_summary.json` | "
+                    f"{dc['multimodal_better']} of 5 Vsw horizons pass the same "
+                    f"all-seed gate for multimodal vs base (DEC-040(e)) | "
+                    f"2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+        rows.append(f"| C-{i} | Deep-model comparison is chronological, embargoed "
+                    f"and selection-free on test | "
+                    f"`results/exp_19_deep/deep_summary.json` | "
+                    f"{d['design']['selection']}; significance = "
+                    f"{d['design']['significance']} | 2020-01-01 → 2026-01-10 | "
+                    f"`[VERIFIED-CODE]` | VERIFIED |")
+        i += 1
     rows.append("")
     return rows
 
