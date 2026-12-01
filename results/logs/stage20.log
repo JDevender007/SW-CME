@@ -16,5 +16,7 @@
 [figure] fig16_seed_robustness
 [figure] fig17_feature_ablation
 [figure] fig18_selection_sensitivity
-[done] 18 figures
+[figure] fig19_cdaw_donki
+[figure] fig20_deep
+[done] 20 figures
 STAGE 20 OK

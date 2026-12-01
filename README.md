@@ -39,7 +39,7 @@ scripts/12..32_*.py        dataset → baselines → trees → CME → uncertain
 docs/CLAIM_LEDGER.md       one row per claim, machine-checked by stage 27
 docs/DECISION_LOG.md       append-only decisions (DEC-001 … DEC-041)
 data/manifests/            dataset hashes, row counts, model sha256 manifest
-results/figures/v2/        19 figures, each PNG + PDF + source CSV
+results/figures/v2/        20 figures, each PNG + PDF + source CSV
 ```
 
 ## Governance

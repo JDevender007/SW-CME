@@ -219,7 +219,14 @@ def compare_multimodal_vs_base(stage: Stage, mm_sel: dict) -> list[dict]:
 
 
 def claim_rule(rows: list[dict]) -> str:
-    """DEC-040(e): favourable CI excluding 0 at all three seeds, else no claim."""
+    """DEC-040(e): favourable CI excluding 0 at all three seeds, else no claim.
+
+    The gate is only evaluated on a complete seed set: ``all(...)`` over an
+    empty or truncated list is vacuously True, which would award a win to a
+    comparison that lost a seed.
+    """
+    if sorted(int(r["seed"]) for r in rows) != sorted(D.SEEDS):
+        return "incomplete_seeds"
     if all(r["ci_high"] < 0 for r in rows):
         return "deep_better"
     if all(r["ci_low"] > 0 for r in rows):
@@ -368,6 +375,8 @@ def main() -> int:
                                   for r in sub},
                 "claim": "deep_beats_tree" if c == "deep_better"
                          else ("tree_beats_deep" if c == "reference_better"
+                               else "incomplete_seeds"
+                               if c == "incomplete_seeds"
                                else "no_significant_difference")}
 
     def per_hz_claim(h):
@@ -383,6 +392,8 @@ def main() -> int:
                                   for r in sub},
                 "claim": "multimodal_better" if c == "deep_better"
                          else ("base_better" if c == "reference_better"
+                               else "incomplete_seeds"
+                               if c == "incomplete_seeds"
                                else "no_significant_difference")}
 
     summary = {

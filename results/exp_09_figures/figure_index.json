@@ -112,5 +112,11 @@
     "png": "results/figures/v2/fig19_cdaw_donki.png",
     "pdf": "results/figures/v2/fig19_cdaw_donki.pdf",
     "data": "results/figures/v2/fig19_cdaw_donki_data.csv"
+  },
+  {
+    "name": "fig20_deep",
+    "png": "results/figures/v2/fig20_deep.png",
+    "pdf": "results/figures/v2/fig20_deep.pdf",
+    "data": "results/figures/v2/fig20_deep_data.csv"
   }
 ]

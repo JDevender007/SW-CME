@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-11-30T07:23:16Z",
+  "generated_utc": "2026-12-01T11:28:54Z",
   "verdict": "PASS",
   "n_attestations": 15,
   "n_checks": 11,
@@ -37,7 +37,7 @@
     {
       "id": "A-003",
       "section": "Governance",
-      "statement": "claim ledger has 4/4 parts; Part D machine verdict PASS (95 rows, 0 drifted, 0 missing, 0 extra)",
+      "statement": "claim ledger has 4/4 parts; Part D machine verdict PASS (98 rows, 0 drifted, 0 missing, 0 extra)",
       "value": {
         "parts": [
           "## Part A",
@@ -46,7 +46,7 @@
           "## Part D"
         ],
         "verdict": "PASS",
-        "n_rows": 95,
+        "n_rows": 98,
         "n_drifted": 0,
         "n_missing": 0,
         "n_extra": 0
@@ -78,7 +78,7 @@
     {
       "id": "A-006",
       "section": "Execution",
-      "statement": "19/19 pipeline stage logs end with their 'STAGE NN OK' line",
+      "statement": "21/21 pipeline stage logs end with their 'STAGE NN OK' line",
       "value": {
         "ok": [
           "12",
@@ -99,7 +99,9 @@
           "26",
           "27",
           "28",
-          "29"
+          "29",
+          "31",
+          "32"
         ],
         "not_ok": []
       },
@@ -153,16 +155,16 @@
     {
       "id": "A-009",
       "section": "Data",
-      "statement": "6-hourly AIA corpus (DEC-037): 41899 verified, 383 missing, 573 failed of 42855 attempted rows, 47.5 GB -- acquisition in progress",
+      "statement": "6-hourly AIA corpus (DEC-037): 45263 verified, 513 missing, 0 failed of 45776 attempted rows, 51.4 GB -- acquisition complete",
       "value": {
-        "verified": 41899,
-        "missing": 383,
-        "failed": 573,
-        "rows": 42855,
-        "bytes": 47487689280,
+        "verified": 45263,
+        "missing": 513,
+        "failed": 0,
+        "rows": 45776,
+        "bytes": 51402260160,
         "expected_total": 45776,
-        "pending": 2921,
-        "state": "in progress"
+        "pending": 0,
+        "state": "complete"
       },
       "label": "VERIFIED-DATA",
       "source": "data/raw/SDO_AIA_Daily_Dataset/download_manifest_6h.csv"
@@ -185,9 +187,9 @@
     {
       "id": "A-011",
       "section": "Results",
-      "statement": "19 figures, each present as 300-dpi PNG + PDF + source CSV (57 files checked, 0 missing)",
+      "statement": "20 figures, each present as 300-dpi PNG + PDF + source CSV (60 files checked, 0 missing)",
       "value": {
-        "n_figures": 19,
+        "n_figures": 20,
         "missing_files": []
       },
       "label": "VERIFIED-RESULT",
@@ -230,13 +232,13 @@
     {
       "id": "A-015",
       "section": "Results",
-      "statement": "test suite: 63 passed, 0 failed, 0 errors",
+      "statement": "test suite: 65 passed, 0 failed, 0 errors",
       "value": {
-        "passed": 63,
+        "passed": 65,
         "failed": 0,
         "errors": 0,
         "returncode": 0,
-        "seconds": 102.0
+        "seconds": 85.2
       },
       "label": "VERIFIED-RESULT",
       "source": "results/exp_17_completion/pytest_output.txt"
@@ -268,7 +270,7 @@
       "id": "K-04",
       "name": "every pipeline stage completed",
       "ok": true,
-      "detail": "19/19 OK",
+      "detail": "21/21 OK",
       "source": "results/logs/"
     },
     {
@@ -296,7 +298,7 @@
       "id": "K-08",
       "name": "every figure has PNG, PDF and source CSV",
       "ok": true,
-      "detail": "19 figures, 0 missing files",
+      "detail": "20 figures, 0 missing files",
       "source": "results/exp_09_figures/figure_index.json"
     },
     {
@@ -317,7 +319,7 @@
       "id": "K-11",
       "name": "test suite passes",
       "ok": true,
-      "detail": "63 passed, 0 failed, 0 errors",
+      "detail": "65 passed, 0 failed, 0 errors",
       "source": "results/exp_17_completion/pytest_output.txt"
     }
   ],
@@ -336,13 +338,13 @@
     },
     {
       "id": "G-03",
-      "statement": "v2 trains 5 tree/linear families (ridge, svr, random_forest, xgboost, lightgbm) and the pre-registered deep stage (DEC-040: GRU/LSTM/TCN/Transformer, lookback 24 h) is implemented in src/vssc_sw/v2/deep.py, but stage 32 has not written results/exp_19_deep/deep_summary.json yet -- so no deep number may be quoted. The 3 pre-v2 GRU metric files remain invalidated (audit D-27, never compared)",
-      "label": "VERIFIED-CODE",
-      "source": "src/vssc_sw/v2/deep.py; docs/DECISION_LOG.md#DEC-040"
+      "statement": "v2 trains 5 tree/linear families (ridge, svr, random_forest, xgboost, lightgbm) plus a pre-registered deep stage (DEC-040: GRU/LSTM/TCN/Transformer, lookback 24 h); deep beats the selected tree in 3/20 tasks under the all-seed gate, and the 3 pre-v2 GRU metric files remain invalidated (audit D-27, never compared)",
+      "label": "VERIFIED-RESULT",
+      "source": "results/exp_19_deep/deep_summary.json; src/vssc_sw/v2/deep.py"
     },
     {
       "id": "G-04",
-      "statement": "the 6-hourly AIA corpus is acquired for future work but is consumed by no reported model; any 6 h experiment is a new pre-registered design (DEC-037, acquisition status at report time: in progress)",
+      "statement": "the 6-hourly AIA corpus is acquired for future work but is consumed by no reported model; any 6 h experiment is a new pre-registered design (DEC-037, acquisition status at report time: complete)",
       "label": "VERIFIED-DATA",
       "source": "docs/DECISION_LOG.md#DEC-037"
     },
@@ -354,10 +356,10 @@
     }
   ],
   "pytest": {
-    "passed": 63,
+    "passed": 65,
     "failed": 0,
     "errors": 0,
     "returncode": 0,
-    "seconds": 102.0
+    "seconds": 85.2
   }
 }

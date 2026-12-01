@@ -1,0 +1,11 @@
+======================================================================
+STAGE 31 - CDAW <-> DONKI catalogue cross-check (DEC-041)
+======================================================================
+[31] CDAW in window: 24,191   DONKI in window: 9,003
+[31] matched at +/-6 h: 8,129 (cdaw_only 16,062, donki_only 874)
+[31] speed: n=8,060 median |dv| 97.0 km/s, rho 0.703, within 20% 46.0%
+[31] halo half_angle_60: n=8,064 agreement 0.764 kappa 0.059
+[31] halo half_angle_90: n=8,064 agreement 0.754 kappa 0.002
+[31] jaccard 0.324; sensitivity: +/-1 h -> 6,797, +/-6 h -> 8,129, +/-12 h -> 8,455
+[31] wrote E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\results\exp_18_cdaw_donki
+STAGE 31 OK

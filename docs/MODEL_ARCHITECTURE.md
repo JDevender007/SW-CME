@@ -1,6 +1,6 @@
 # MODEL ARCHITECTURE (v2)
 
-This document supersedes the v1 architecture note. The v1 design (Dataset A/B/C with 54/52/106 features, GRU and TCN deep models, inverse-MAE ensembles) is **not** what v2 runs; the v1 deep models were never validated and their reported metrics came from the invalidated v1 artefacts (audit D-27). No deep sequence model is trained in v2; a deep stage is pre-registered as DEC-040 and implemented (`src/vssc_sw/v2/deep.py`), but stage 32 has not written `results/exp_19_deep/deep_summary.json` yet, so no deep number is quoted. What exists now is described below.
+This document supersedes the v1 architecture note. The v1 design (Dataset A/B/C with 54/52/106 features, GRU and TCN deep models, inverse-MAE ensembles) is **not** what v2 runs; the v1 deep models were never validated and their reported metrics came from the invalidated v1 artefacts (audit D-27). Deep sequence models now exist in v2 as a separate, pre-registered stage (DEC-040, `results/exp_19_deep/`): 3 of 20 tasks pass the all-seed gate against the selected trees. They are additive evidence, not a replacement for the trees described below. What exists now is described below.
 
 ## Solar-wind regression (20 tasks)
 
@@ -18,7 +18,7 @@ This document supersedes the v1 architecture note. The v1 design (Dataset A/B/C 
 | LightGBM | 600 trees, lr 0.05, 31 leaves, subsample 0.8, colsample 0.8 |
 
 * Fits: 3 tree families × 2 target forms × 4 parameters × 5 horizons = **120 fits**, of which **20** were selected on validation: `lightgbm` × 1, `lightgbm_res` × 10, `random_forest` × 2, `random_forest_res` × 3, `xgboost_res` × 4.
-* A deep stage (DEC-040) runs alongside these fits with its own 24-hour lookback tensor (`src/vssc_sw/v2/deep.py`); until it writes `results/exp_19_deep/deep_summary.json`, no deep number is quoted here.
+* The deep stage (DEC-040) is reported separately from these fits: 3 of 20 tasks pass the all-seed gate against the selected trees above (`results/exp_19_deep/`).
 
 ## CME tasks
 

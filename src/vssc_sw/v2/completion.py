@@ -39,7 +39,8 @@ LABELS = {
 
 # every pipeline stage except 30 itself (stage 30 attests them; it cannot attest itself)
 STAGE_LOGS = ["12", "13", "14", "15", "16", "17", "18", "18b", "19",
-              "20", "21", "22", "23", "24", "25", "26", "27", "28", "29"]
+              "20", "21", "22", "23", "24", "25", "26", "27", "28", "29",
+              "31", "32"]
 
 _SECTIONS = ("Governance", "Execution", "Data", "Results")
 

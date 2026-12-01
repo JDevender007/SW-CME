@@ -430,6 +430,35 @@ def test_fig20_renders_from_a_decoy_table_not_the_real_results(tmp_path,
     plt.close("all")
 
 
+def test_all_seed_gate_refuses_an_incomplete_seed_set():
+    """DEC-040(e) requires ALL three seeds; ``all([])`` is vacuously true.
+
+    A task that lost a seed must not be able to collect a win from the two
+    seeds that survived.
+    """
+    import importlib.util as iu
+
+    spec = iu.spec_from_file_location(
+        "stage32m", ROOT / "scripts" / "32_deep_models_v2.py")
+    m = iu.module_from_spec(spec)
+    spec.loader.exec_module(m)
+
+    def row(seed, lo, hi):
+        return {"seed": seed, "ci_low": lo, "ci_high": hi}
+
+    win = [row(s, -0.2, -0.1) for s in (42, 7, 2024)]
+    assert m.claim_rule(win) == "deep_better"
+    assert m.claim_rule(win[:1]) == "incomplete_seeds"
+    assert m.claim_rule(win[:2]) == "incomplete_seeds"
+    assert m.claim_rule([]) == "incomplete_seeds"
+    # a seed pointing the other way blocks the claim even at 3/3 rows
+    assert m.claim_rule(win[:2] + [row(2024, 0.0, 0.2)]) == "not_significant"
+    assert m.claim_rule([row(s, 0.1, 0.2) for s in (42, 7, 2024)]
+                        ) == "reference_better"
+    # a duplicated seed is not three seeds
+    assert m.claim_rule(win[:2] + [win[0]]) == "incomplete_seeds"
+
+
 def test_deep_artifacts_respect_the_chronological_split():
     if not (RES32 / "deep_summary.json").exists():
         pytest.skip("stage 32 not run")
