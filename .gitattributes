@@ -1,0 +1,17 @@
+# Deterministic line endings: LF in the index and in every working tree, so the
+# same bytes are checked out on Windows, Linux and macOS and a diff never
+# contains an EOL-only change. Frozen evidence needs no exception: it is
+# committed as LF already and is never added to again.
+* text=auto eol=lf
+
+# Binary payloads (gitignored by default; pinned here in case one is ever
+# tracked deliberately).
+*.png     binary
+*.pdf     binary
+*.parquet binary
+*.joblib  binary
+*.pkl     binary
+*.pt      binary
+*.pth     binary
+*.h5      binary
+*.fits    binary

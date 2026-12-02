@@ -47,6 +47,19 @@ frozen evidence (DEC-011) and are never edited. There is no enforced formatter:
 the codebase is not `ruff format`-ed, and adopting that would rewrite 77 files
 under the frozen-result commits - a separate decision if it is ever wanted.
 
+Coverage is measured but not gated:
+
+```
+python -m coverage run -m pytest tests -q
+python -m coverage report
+```
+
+On the full tree it reports 33 % of `src/vssc_sw` (2,639 statements, 1,705 of
+them not executed). That is the honest figure for a contract suite: most of the
+package is pipeline code exercised end to end by `run_all_v2.py` and attested by
+stage 30, not by unit tests. A percentage threshold here would reward tests
+written for the number rather than for an invariant, so none is set.
+
 Stage 30 runs the test suite inside the pipeline and fails the run if it is red.
 
 ## 3. The stage pipeline
@@ -85,8 +98,10 @@ A single stage can also be run directly: `python scripts/14_train_trees_v2.py`.
 * Keep the surrounding style: module docstrings that explain *why*, type hints,
   `from __future__ import annotations`, fixed seeds (`run.seed: 42`), and stages
   that read rather than rewrite.
+* Line endings: `.gitattributes` checks out LF in every working tree, on every
+  OS. Do not commit CRLF and do not set `core.autocrlf` per clone.
 * Do not commit binaries: `*.parquet`, `*.joblib`, `*.pkl`, `*.h5`, `*.pt`,
-  `*.pth`, `models/` and `data/raw/` are gitignored on purpose.
+  `*.pth`, `/models/` and `data/raw/` are gitignored on purpose.
 * Stages must be idempotent and resumable: they re-derive their own output
   directory and never delete data or models. Invalid output is quarantined, not
   removed (see `docs/RUNBOOK.md`).
@@ -165,6 +180,9 @@ far): append the next `COR-NN` row with the defect, the resolution and its statu
 
 ## 9. Pull-request checklist
 
+The checklist below is also `.github/PULL_REQUEST_TEMPLATE.md`, so a PR opens with
+it already in place.
+
 1. `python scripts/check_all.py` passes before and after your change (lint, types,
    and 66 tests).
 2. No new lint finding and no new type error: the gate above is the check, not a
@@ -193,6 +211,10 @@ far): append the next `COR-NN` row with the defect, the resolution and its statu
     put prose in files they do not write.
 
 ## 10. Where to report a problem
+
+Open an issue from the templates in `.github/ISSUE_TEMPLATE/` (bug report, or
+documentation/evidence defect); the templates ask for the stage label, the log
+path and the artefact that settles the question.
 
 * A documentation or methodology defect: append a `COR-NN` row to the Corrections
   queue in `docs/DECISION_LOG.md` (never edit existing rows).

@@ -143,6 +143,8 @@ and record the move in `reports/project_audit/FILE_MOVEMENT_LOG.csv`.
 
 ```
 python scripts/check_all.py               # lint + types + 66 tests
+python -m coverage run -m pytest tests -q  # coverage: informational, not gated
+python -m coverage report
 python scripts/27_verify_claims.py         # ledger Part D vs artefacts; exit != 0 on drift
 python scripts/30_completion_report_v2.py  # runs pytest, recomputes every attestation
 python scripts/preflight_32.py            # dry pre-flight of stage 32's inputs

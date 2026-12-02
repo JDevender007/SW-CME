@@ -37,6 +37,11 @@ __pycache__/
 .ipynb_checkpoints/
 .venv/
 venv/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
 
 # OS / editors
 Thumbs.db

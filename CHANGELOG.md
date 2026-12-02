@@ -16,6 +16,11 @@ commit in `git log` and/or a row in `docs/DECISION_LOG.md`.
   (`55782c7`, `e0c82e4`, `DEC-042`).
 * Contributor set: `CONTRIBUTING.md`, `CHANGELOG.md`, `SECURITY.md`,
   `docs/RUNBOOK.md` (`55782c7`).
+* Pull-request checklist as a template, and two issue templates (bug report,
+  documentation/evidence defect) that ask for the stage label, log path and
+  settling artefact (`.github/`).
+* `.gitattributes`: LF in the index and in every working tree, binary pins for
+  the artefact types; the index needed no renormalisation (it was already LF).
 
 ### Changed
 
@@ -24,6 +29,10 @@ commit in `git log` and/or a row in `docs/DECISION_LOG.md`.
   (38 errors before) (`55782c7`, `DEC-042`).
 * Minimum Python is 3.12, the floor of the pinned numpy and xgboost
   (`DEC-042`).
+* Suite coverage is measured and documented (33 % of `src/vssc_sw`, 2,639
+  statements) and deliberately **not** gated: the package is mostly pipeline
+  code exercised end to end, so a percentage threshold would only reward test
+  padding. `.gitignore` now covers `.coverage`, `htmlcov/` and the tool caches.
 
 ### Fixed
 
