@@ -34,6 +34,20 @@ diffs it against the committed file. A `DRIFT C-1xx` line means a model or predi
 re-run after the ledger was last written: re-run `scripts/21_reports_v2.py`, then stage 27.
 Never edit Part D by hand — it is generated, and the verifier will flag the edit.
 
+## `compare_results.py` reports DRIFT
+Two different problems look the same here, so read the field names it prints:
+
+* `train_seconds`, `generated_utc`, ... listed under *ignored* - not drift. Those cells
+  are run-time metadata and are never counted (DEC-044).
+* a real field (a metric, a count, a skill score) - the tree no longer matches the
+  revision you compared to. If you did not touch the code, the committed artefact was
+  probably written by an older revision: re-run that stage and commit its output, which
+  is what COR-11 found. If you did touch the code, the change altered a number - say so
+  in the claim ledger rather than re-running until it agrees.
+
+A `NaN -> number` difference means an artefact was written before a bug fix (that is
+exactly COR-11) or that a value became defined where it was previously undefined.
+
 ## Windows `python -c "..."` with quotes fails
 Multi-line `python -c` breaks in this shell. Write a temporary `.py` file and run it.
 
