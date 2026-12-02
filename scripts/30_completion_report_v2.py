@@ -91,14 +91,26 @@ def main() -> int:
     print("STAGE 30 - completion report (machine-verified attestations)", flush=True)
     print("=" * 70, flush=True)
 
-    pytest_res = run_tests(out_dir / "pytest_output.txt")
+    json_path = out_dir / "completion.json"
+    pytest_out = out_dir / "pytest_output.txt"
+
+    # Pass 1, governance only: the suite asserts that generated artefacts agree with
+    # their sources (tests/test_artefact_integrity.py checks A-001 against the
+    # decision log), so the artefact must already reflect the current sources or
+    # K-11 would fail on a bookkeeping change. The suite result in this pass is the
+    # previous run's raw output; pass 2 overwrites it with the run below.
+    if pytest_out.exists():
+        json_path.write_text(json.dumps(C.collect(), indent=2), encoding="utf-8")
+        print("[attest] refreshed governance attestations before running the suite",
+              flush=True)
+
+    pytest_res = run_tests(pytest_out)
     static_res = run_static_gates(out_dir / "static_gates.json",
                                   out_dir / "static_gates.txt")
     report = C.collect(pytest_result=pytest_res, static_result=static_res)
     report["pytest"] = pytest_res
     report["static"] = static_res
 
-    json_path = out_dir / "completion.json"
     json_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
     md_path = P["reports"] / "PROJECT_COMPLETION_REPORT.md"
     md_path.write_text(C.render(report), encoding="utf-8")

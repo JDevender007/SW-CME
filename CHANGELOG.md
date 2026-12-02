@@ -11,7 +11,7 @@ commit in `git log` and/or a row in `docs/DECISION_LOG.md`.
 
 ### Added
 
-* One-command quality gate `scripts/check_all.py` (lint + types + 76 tests) and
+* One-command quality gate `scripts/check_all.py` (lint + types + 77 tests) and
   GitHub Actions CI running the same three gates on Python 3.12 and 3.13
   (`55782c7`, `e0c82e4`, `DEC-042`).
 * Contributor set: `CONTRIBUTING.md`, `CHANGELOG.md`, `SECURITY.md`,
@@ -163,3 +163,7 @@ commit in `git log` and/or a row in `docs/DECISION_LOG.md`.
   and stay auditable with a README (`COR-08`).
 * Final state: `python scripts/run_all_v2.py` completes with every gate green
   (`31a17f3`, 2026-12-01).
+* `tests/test_artefact_integrity.py` also asserts that the completion report's
+  decision count (attestation A-001) matches `docs/DECISION_LOG.md`, and stage 30
+  refreshes its governance attestations before running the suite so that check
+  cannot deadlock the stage that regenerates the artefact.

@@ -118,7 +118,7 @@ VSSC_SOLAR_WIND_CME_FORECASTING/
 
 ```powershell
 python scripts\run_all_v2.py        # stages 12..32, figures and reports last
-python scripts\check_all.py         # lint + types + contract suite (76 tests)
+python scripts\check_all.py         # lint + types + contract suite (77 tests)
 python scripts\compare_results.py   # does the tree reproduce HEAD numerically?
 ```
 

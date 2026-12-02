@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-02T17:47:20Z",
+  "generated_utc": "2026-12-02T18:45:58Z",
   "verdict": "PASS",
   "n_attestations": 16,
   "n_checks": 12,
@@ -14,11 +14,11 @@
     {
       "id": "A-001",
       "section": "Governance",
-      "statement": "append-only decision log holds 44 decisions (DEC-001 to DEC-044)",
+      "statement": "append-only decision log holds 45 decisions (DEC-001 to DEC-045)",
       "value": {
-        "n_decisions": 44,
+        "n_decisions": 45,
         "first": "DEC-001",
-        "last": "DEC-044"
+        "last": "DEC-045"
       },
       "label": "VERIFIED-DATA",
       "source": "docs/DECISION_LOG.md"
@@ -232,13 +232,13 @@
     {
       "id": "A-015",
       "section": "Results",
-      "statement": "test suite: 76 passed, 0 failed, 0 errors",
+      "statement": "test suite: 77 passed, 0 failed, 0 errors",
       "value": {
-        "passed": 76,
+        "passed": 77,
         "failed": 0,
         "errors": 0,
         "returncode": 0,
-        "seconds": 127.7
+        "seconds": 70.8
       },
       "label": "VERIFIED-RESULT",
       "source": "results/exp_17_completion/pytest_output.txt"
@@ -250,11 +250,11 @@
       "value": {
         "ruff": {
           "returncode": 0,
-          "seconds": 2.3
+          "seconds": 1.3
         },
         "mypy": {
           "returncode": 0,
-          "seconds": 5.7
+          "seconds": 2.5
         }
       },
       "label": "VERIFIED-RESULT",
@@ -336,7 +336,7 @@
       "id": "K-11",
       "name": "test suite passes",
       "ok": true,
-      "detail": "76 passed, 0 failed, 0 errors",
+      "detail": "77 passed, 0 failed, 0 errors",
       "source": "results/exp_17_completion/pytest_output.txt"
     },
     {
@@ -380,20 +380,20 @@
     }
   ],
   "pytest": {
-    "passed": 76,
+    "passed": 77,
     "failed": 0,
     "errors": 0,
     "returncode": 0,
-    "seconds": 127.7
+    "seconds": 70.8
   },
   "static": {
     "ruff": {
       "returncode": 0,
-      "seconds": 2.3
+      "seconds": 1.3
     },
     "mypy": {
       "returncode": 0,
-      "seconds": 5.7
+      "seconds": 2.5
     },
     "ok": true
   }

@@ -133,3 +133,19 @@ def test_generated_decision_range_matches_the_log():
     assert (int(m.group(1)), int(m.group(2))) == (ids[0], ids[-1]), (
         f"README says DEC-{m.group(1)}..DEC-{m.group(2)}, log ends at DEC-{ids[-1]:03d}: "
         "re-run python scripts/21_reports_v2.py")
+
+def test_completion_report_attests_the_current_decision_count():
+    """Stage 30 records how many decisions the log holds (A-001). Adding a decision
+    without re-running stage 30 leaves a stale count in a machine-verified report,
+    so the gate says which command to run instead of shipping it (DEC-044)."""
+    path = ROOT / "results" / "exp_17_completion" / "completion.json"
+    if not path.exists():
+        pytest.skip(f"missing artefact {path.relative_to(ROOT)}")
+    rep = json.loads(path.read_text(encoding="utf-8"))
+    attested = [a for a in rep["attestations"] if a["id"] == "A-001"][0]["value"]
+    log = (ROOT / "docs" / "DECISION_LOG.md").read_text(encoding="utf-8")
+    ids = sorted({int(m) for m in re.findall(r"\bDEC-(\d{3})\b", log)})
+    assert attested["n_decisions"] == len(ids), (
+        f"completion.json attests {attested['n_decisions']} decisions, the log holds "
+        f"{len(ids)}: re-run python scripts/30_completion_report_v2.py")
+    assert attested["last"] == f"DEC-{ids[-1]:03d}"
