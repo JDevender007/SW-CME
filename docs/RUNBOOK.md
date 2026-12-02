@@ -8,7 +8,7 @@ valid as written: flags were read from each script's argument parser.
 ```
 python --version                       # 3.13 (floor 3.12)
 python -m pip install -r requirements.txt    # shared environment, no .venv
-python scripts/check_all.py            # lint + types + 65 tests, the gate
+python scripts/check_all.py            # lint + types + 66 tests, the gate
 python scripts/run_all_v2.py --dry-run       # print the stage plan
 python scripts/run_all_v2.py                 # full run
 ```
@@ -128,7 +128,7 @@ and record the move in `reports/project_audit/FILE_MOVEMENT_LOG.csv`.
 ## 9. Verifying integrity
 
 ```
-python scripts/check_all.py               # lint + types + 65 tests
+python scripts/check_all.py               # lint + types + 66 tests
 python scripts/27_verify_claims.py         # ledger Part D vs artefacts; exit != 0 on drift
 python scripts/30_completion_report_v2.py  # runs pytest, recomputes every attestation
 python scripts/preflight_32.py            # dry pre-flight of stage 32's inputs

@@ -120,6 +120,8 @@ def test_model_manifest_covers_models_and_predictions():
 
 
 def test_dataset_manifest_is_portable():
+    # the dataset itself is gitignored; a fresh checkout can still verify that
+    # the manifest stores relative paths, but cannot verify files it does not have
     for f in [ROOT / "data" / "manifests" / "dataset_manifest_core.json",
               ROOT / "data" / "processed" / "v2" / "manifest_core.json"]:
         if not f.exists():
@@ -128,9 +130,14 @@ def test_dataset_manifest_is_portable():
         paths = [d["source"]] + [rec["path"] for rec in d["splits"].values()]
         bad = [p for p in paths if len(p) > 1 and p[1] == ":"]
         assert not bad, f"{f.name} stores absolute paths: {bad}"
-        # the dataset itself must still be found from the relative path
-        for rec in d["splits"].values():
-            assert (ROOT / rec["path"]).exists(), rec["path"]
+        # the dataset must be found from the relative path -- when it is present
+        present = [rec["path"] for rec in d["splits"].values()
+                   if (ROOT / rec["path"]).exists()]
+        if not present:
+            continue
+        assert len(present) == len(d["splits"]), (
+            f"{f.name} references splits that are not on disk: "
+            f"{sorted({r['path'] for r in d['splits'].values()} - set(present))}")
 
 
 def _script_module(name: str):
@@ -265,8 +272,10 @@ def test_six_hour_downloader_contract():
     assert P["aia_193"] not in p.parents
 
     # one tool must be able to read both manifests: identical columns
-    with open(P["dataset_root"] / "download_manifest_daily.csv",
-              newline="", encoding="utf-8") as f:
+    daily_manifest = P["dataset_root"] / "download_manifest_daily.csv"
+    if not daily_manifest.exists():
+        pytest.skip("daily download manifest not present in this checkout")
+    with open(daily_manifest, newline="", encoding="utf-8") as f:
         assert m.MANIFEST_COLUMNS == next(_csv.reader(f))
 
     # every (date, slot, channel) is one job with a globally unique filename
@@ -459,6 +468,10 @@ def test_six_hour_resume_accepts_unrecorded_but_verified_files():
 def test_download_status_interface_reconciles():
     """The status view must add up and stay portable (DEC-037)."""
     m = _script_module("download_status.py")
+    from vssc_sw.config import paths
+
+    if not (paths()["dataset_root"] / "download_manifest_6h.csv").exists():
+        pytest.skip("6 h download manifest not present in this checkout")
     s = m.collect()
 
     assert s["status"] in {"not_started", "running", "complete"}

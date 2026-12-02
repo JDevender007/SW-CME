@@ -34,7 +34,7 @@ Runs every gate and exits 0 only if all pass:
 |---|---|---|
 | `lint` | `ruff check .` | `All checks passed!` |
 | `types` | `mypy src/vssc_sw` | `Success: no issues found` |
-| `tests` | `pytest tests -q` | `65 passed` |
+| `tests` | `pytest tests -q` | `66 passed` |
 
 `--only lint` (or `types`, `tests`) runs one gate; `--list` prints the commands.
 The same three commands run in `.github/workflows/ci.yml` on Python 3.12 and 3.13,
@@ -156,7 +156,7 @@ far): append the next `COR-NN` row with the defect, the resolution and its statu
 ## 9. Pull-request checklist
 
 1. `python scripts/check_all.py` passes before and after your change (lint, types,
-   and 65 tests).
+   and 66 tests).
 2. No new lint finding and no new type error: the gate above is the check, not a
    per-file eyeball.
 3. Every new or changed number has a row in `docs/CLAIM_LEDGER.md`, and Part D is

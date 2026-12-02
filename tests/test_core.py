@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -15,9 +16,27 @@ from vssc_sw.data.omni import load_splits, xy
 from vssc_sw.evaluation.metrics import compute_metrics, mae, rmse
 
 
+def _splits_or_skip():
+    """v1 splits live in gitignored data/; a fresh checkout has none to test."""
+    try:
+        return load_splits()
+    except FileNotFoundError as exc:
+        pytest.skip(f"v1 splits not present in this checkout: {exc}")
+
+
+def test_config_paths_resolve_inside_the_repo():
+    """Every configured path is absolute and inside the project (portable config)."""
+    P = paths()
+    for key in ("dataset_root", "aia_193", "aia_211", "omni_lag_dir", "cme_dir"):
+        p = Path(P[key])
+        assert p.is_absolute(), f"{key} is not absolute: {p}"
+        assert ROOT in p.parents, f"{key} resolves outside the project: {p}"
+
+
 def test_config_paths_exist():
     P = paths()
-    assert P["dataset_root"].exists()
+    if not P["dataset_root"].exists():
+        pytest.skip("corpus not present in this checkout (data/ is gitignored)")
     assert P["aia_193"].exists()
     assert P["aia_211"].exists()
     assert P["omni_lag_dir"].exists()
@@ -26,7 +45,7 @@ def test_config_paths_exist():
 
 def test_horizon_targets_differ_crit1():
     """CRIT-1 regression: 1h/3h/6h targets must not be identical arrays."""
-    splits = load_splits()
+    splits = _splits_or_skip()
     df = splits["train"]["df"]
     a, b, c = (df[f"target_speed_{h}h"].to_numpy() for h in (1, 3, 6))
     assert not np.array_equal(a, b), "1h and 3h targets identical (CRIT-1)"
@@ -34,7 +53,7 @@ def test_horizon_targets_differ_crit1():
 
 
 def test_split_chronological_no_leakage():
-    s = load_splits()
+    s = _splits_or_skip()
     assert s["train"]["end"] < s["val"]["start"]
     assert s["val"]["end"] < s["test"]["start"]
     tr = set(s["train"]["df"]["timestamp_utc"])
@@ -44,7 +63,7 @@ def test_split_chronological_no_leakage():
 
 
 def test_xy_uses_requested_horizon():
-    s = load_splits()
+    s = _splits_or_skip()
     X1, y1 = xy(s["test"]["df"], s["meta"]["feature_cols"], 1)
     X6, y6 = xy(s["test"]["df"], s["meta"]["feature_cols"], 6)
     assert not np.allclose(y1.to_numpy(), y6.to_numpy())
@@ -76,6 +95,8 @@ def test_tau_days_physics():
 def test_aia_sample_extraction():
     from vssc_sw.data.aia import _discover, extract_one
     files = _discover()
+    if not files:
+        pytest.skip("AIA corpus not present in this checkout (data/ is gitignored)")
     assert len(files) > 11000, f"expected >11000 FITS, found {len(files)}"
     row = extract_one(files[0])
     assert row is not None
@@ -85,6 +106,9 @@ def test_aia_sample_extraction():
 
 def test_duplicate_column_fix():
     from vssc_sw.data.omni import load_lag_split
-    df = load_lag_split("train")
+    try:
+        df = load_lag_split("train")
+    except FileNotFoundError as exc:
+        pytest.skip(f"v1 lag split not present in this checkout: {exc}")
     cols = list(df.columns)
     assert len(cols) == len(set(cols)), "duplicate columns remain after MAJ-3 fix"

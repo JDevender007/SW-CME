@@ -139,11 +139,13 @@ def collect() -> dict:
     # recent rate from the newest completion timestamps (not the whole session average)
     rate_items = rate_bytes = None
     newest = sorted(rows, key=lambda r: r.get("timestamp", ""))[-WINDOW:]
-    t0, t1 = (_parse_ts(newest[0].get("timestamp", "")),
-              _parse_ts(newest[-1].get("timestamp", "")))
-    if t0 and t1 and newest:
+    # an absent or empty manifest is a valid state (nothing downloaded yet), not
+    # an error: with no rows there is no rate, and every rate/ETA field stays None
+    t0 = _parse_ts(newest[0].get("timestamp", "")) if newest else None
+    t1 = _parse_ts(newest[-1].get("timestamp", "")) if newest else None
+    if t0 and t1 and len(newest) >= 2:
         span = (t1 - t0).total_seconds()
-        if span >= 5.0 and len(newest) >= 2:
+        if span >= 5.0:
             rate_items = (len(newest) - 1) / span
             b = sum(int(r.get("actual_size") or 0) for r in newest
                     if r.get("status") == "verified")
