@@ -91,6 +91,16 @@ A single stage can also be run directly: `python scripts/14_train_trees_v2.py`.
   directory and never delete data or models. Invalid output is quarantined, not
   removed (see `docs/RUNBOOK.md`).
 
+There are no commit hooks. `python scripts/check_all.py` is the gate, it is the
+same command CI runs, and it takes about 90 seconds, so run it before you push.
+(No pre-commit config is shipped: pre-commit 4.x cannot be installed on the
+pinned interpreter here - one of its dependencies fails to build - and shipping
+a hook file that has never run would be worse than shipping none.)
+
+torch is needed only by stage 32 and is deliberately not pinned in
+`requirements.txt` (the wheel follows the CUDA toolkit); see the
+"Optional: torch for the deep stage" note in `docs/RUNBOOK.md`.
+
 ## 5. Evidence labels
 
 Every claim carries one label from `docs/CLAIM_LEDGER.md`. How they are used here:
@@ -131,7 +141,7 @@ the design is recorded first, the code lands afterwards, and the later result
 cites the row.
 
 Documentation defects that are found after the fact go into the
-**Corrections queue** table at the bottom of the same file (COR-01 ... COR-08 so
+**Corrections queue** table at the bottom of the same file (COR-01 ... COR-10 so
 far): append the next `COR-NN` row with the defect, the resolution and its status.
 
 ## 8. Hard rules

@@ -19,6 +19,20 @@ a per-project `.venv` (`environment.yml` is the conda equivalent, `isw-cme`).
 neither the raw corpus nor the trained models: restore them from your archive
 before stage 12, which reads the OMNI/AIA corpus and the CDAW parquet.
 
+### Optional: torch for the deep stage
+
+Every stage except 32 runs without torch. `requirements.txt` does not pin it,
+because the wheel is chosen by CUDA toolkit; the version used for the reported
+results is torch 2.11.0+cu128:
+
+```
+python -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
+```
+
+Without torch the rest of the pipeline still runs: `src/vssc_sw/v2/deep.py`
+imports torch lazily, stage 32 raises an `ImportError` that names the stage, and
+the deep network test skips instead of failing.
+
 ## 2. The full pipeline
 
 ```

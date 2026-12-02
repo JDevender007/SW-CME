@@ -18,3 +18,9 @@ shap==0.52.0
 # sunpy==8.0.1
 # astropy==8.0.2
 # aiapy  (not installed; required only if raw AIA FITS are reprocessed)
+
+# Optional (deep stage only, stage 32 / DEC-040). Not pinned here because the
+# wheel is chosen by CUDA toolkit; the version used for the reported results is
+#   pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
+# Without torch the rest of the pipeline runs and the deep tests skip.
+# torch==2.11.0

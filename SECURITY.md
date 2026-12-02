@@ -32,10 +32,11 @@ handles exactly one credential, the NASA API key.
 
 ## What must stay out of version control
 
-`data/raw/`, `data/processed/`, `models/`, `results/predictions/`,
-`results/figures/`, and the binary suffixes `*.parquet *.joblib *.pkl *.h5 *.pt
-*.pth` are gitignored. Never force-add them, and never add a credential file to
-any directory of this repository.
+`data/raw/`, `data/processed/`, `/models/` (the trained-binary directory at the
+repository root, which never matches the source package `src/vssc_sw/models/`),
+`results/predictions/`, `results/figures/`, and the binary suffixes `*.parquet
+*.joblib *.pkl *.h5 *.pt *.pth` are gitignored. Never force-add them, and never
+add a credential file to any directory of this repository.
 
 ## Data licensing and provenance caveats
 
