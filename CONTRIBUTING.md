@@ -34,7 +34,7 @@ Runs every gate and exits 0 only if all pass:
 |---|---|---|
 | `lint` | `ruff check .` | `All checks passed!` |
 | `types` | `mypy src/vssc_sw` | `Success: no issues found` |
-| `tests` | `pytest tests -q` | `66 passed` |
+| `tests` | `pytest tests -q` | `75 passed` |
 
 `--only lint` (or `types`, `tests`) runs one gate; `--list` prints the commands.
 The same three commands run in `.github/workflows/ci.yml` on Python 3.12 and 3.13,
@@ -116,6 +116,29 @@ torch is needed only by stage 32 and is deliberately not pinned in
 `requirements.txt` (the wheel follows the CUDA toolkit); see the
 "Optional: torch for the deep stage" note in `docs/RUNBOOK.md`.
 
+### Reproducibility is checked, not asserted
+
+```
+python scripts/compare_results.py                   # working tree vs HEAD
+python scripts/compare_results.py --against 31a17f3 # vs an older revision
+python scripts/compare_results.py --path results/exp_03_trees
+```
+
+The tool parses both sides and compares every scientific number, so line
+endings, key order and float formatting cannot hide a change. Run-time metadata
+(`train_seconds`, `generated_utc`, ... in `src/vssc_sw/v2/repro.py`) is counted
+and printed but never credited as reproduction, because wall-clock time cannot
+reproduce by construction.
+
+The rule that follows (DEC-044): **a committed artefact must be regenerable at
+the commit that ships it.** If you change a writer, re-run its stage and commit
+the regenerated artefact in the same change - otherwise the tree ships evidence
+from an older revision, which is what COR-11 found in `results/exp_02_baselines/`.
+`tests/test_artefact_integrity.py` enforces the other half of the rule: a
+committed artefact must be strict JSON, so `NaN` and `Infinity` (Python
+extensions, not JSON) fail the suite instead of lurking in a file that calls
+itself `.json`.
+
 ## 5. Evidence labels
 
 Every claim carries one label from `docs/CLAIM_LEDGER.md`. How they are used here:
@@ -184,7 +207,7 @@ The checklist below is also `.github/PULL_REQUEST_TEMPLATE.md`, so a PR opens wi
 it already in place.
 
 1. `python scripts/check_all.py` passes before and after your change (lint, types,
-   and 66 tests).
+   and 75 tests).
 2. No new lint finding and no new type error: the gate above is the check, not a
    per-file eyeball.
 3. Every new or changed number has a row in `docs/CLAIM_LEDGER.md`, and Part D is

@@ -11,7 +11,7 @@ commit in `git log` and/or a row in `docs/DECISION_LOG.md`.
 
 ### Added
 
-* One-command quality gate `scripts/check_all.py` (lint + types + 66 tests) and
+* One-command quality gate `scripts/check_all.py` (lint + types + 75 tests) and
   GitHub Actions CI running the same three gates on Python 3.12 and 3.13
   (`55782c7`, `e0c82e4`, `DEC-042`).
 * Contributor set: `CONTRIBUTING.md`, `CHANGELOG.md`, `SECURITY.md`,
@@ -25,6 +25,13 @@ commit in `git log` and/or a row in `docs/DECISION_LOG.md`.
   `mypy src/vssc_sw` and records both in
   `results/exp_17_completion/static_gates.json` (`DEC-043`). The CI test job
   also prints the coverage table, informational only.
+* Reproducibility is a check, not a claim: `scripts/compare_results.py` (logic in
+  `src/vssc_sw/v2/repro.py`, `DEC-044`) parses the working tree and a git
+  revision and reports every cell that differs, counting run-time metadata
+  separately instead of crediting it as reproduction.
+* `tests/test_artefact_integrity.py`: committed artefacts must be strict JSON
+  (`NaN`/`Infinity` are Python extensions, not JSON), and `skill_score` must not
+  return `NaN` merely because the reference series has gaps (`COR-11`).
 
 ### Changed
 
@@ -50,6 +57,13 @@ commit in `git log` and/or a row in `docs/DECISION_LOG.md`.
 * `scripts/download_status.py` raised `IndexError` when the manifest was empty,
   and nine tests failed on a fresh clone because they assumed gitignored data;
   both were found by running the gate in a clean clone (`e0c82e4`, `COR-10`).
+* Stage 13's artefacts were still the ones written at `7dd12d9`, the first v2
+  commit: 180 baseline `NaN` skill values left behind by a `skill_score` that has
+  since been fixed, 40 per-model files missing the later `residual_target` field,
+  and two files that called themselves JSON but were rejected by a strict parser.
+  Re-running stage 13 at HEAD reproduced every metric bit-identically and
+  corrected only the skill column; stages 20/21/27/30 were regenerated downstream
+  (`COR-11`, `DEC-044`). No reported number, figure or ledger row moved.
 
 ## [2.0.0] - 2026-12-01
 

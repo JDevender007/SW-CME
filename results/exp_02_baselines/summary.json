@@ -8,7 +8,7 @@
         "R2": 0.983216608436349,
         "Bias": -0.004694070476252567,
         "MAPE": 1.818925786166347,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "val": {
         "n": 26272,
@@ -17,7 +17,7 @@
         "R2": 0.987166057047814,
         "Bias": 0.014273751522533495,
         "MAPE": 1.6454982470801103,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "test": {
         "n": 52018,
@@ -26,7 +26,7 @@
         "R2": 0.9809693949760709,
         "Bias": -0.00670921604060133,
         "MAPE": 1.9610708428159922,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       }
     },
     "recurrence27d_flow_speed_kms_1h": {
@@ -37,7 +37,7 @@
         "R2": -0.2282278833860334,
         "Bias": -1.4590698670532611,
         "MAPE": 18.289546079227215,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -8.633280162077757
       },
       "val": {
         "n": 26267,
@@ -46,7 +46,7 @@
         "R2": 0.10841329862277882,
         "Bias": 2.977652567860814,
         "MAPE": 15.713491165647007,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -8.195042060597038
       },
       "test": {
         "n": 51481,
@@ -55,7 +55,7 @@
         "R2": -0.22010513226888717,
         "Bias": -1.957615430935685,
         "MAPE": 18.34739719392677,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -8.054707930786845
       }
     },
     "climatology_flow_speed_kms_1h": {
@@ -66,7 +66,7 @@
         "R2": 0.017407548400678263,
         "Bias": -0.002072329100315707,
         "MAPE": 17.39716047016569,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -8.18998012932247
       },
       "val": {
         "n": 26273,
@@ -75,7 +75,7 @@
         "R2": -0.018672367356618036,
         "Bias": -5.447477955972073,
         "MAPE": 17.372680479747054,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -9.41765029950703
       },
       "test": {
         "n": 52142,
@@ -84,7 +84,7 @@
         "R2": -0.033702756520390675,
         "Bias": -8.197406895870623,
         "MAPE": 17.42335718703263,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -7.6795600855735415
       }
     },
     "persistence_flow_speed_kms_3h": {
@@ -95,7 +95,7 @@
         "R2": 0.9437305490385366,
         "Bias": -0.014246593205972486,
         "MAPE": 3.3717829138946014,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "val": {
         "n": 26268,
@@ -104,7 +104,7 @@
         "R2": 0.9522297006746349,
         "Bias": 0.042409014770823816,
         "MAPE": 3.2169218169979095,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "test": {
         "n": 51910,
@@ -113,7 +113,7 @@
         "R2": 0.9401215482201793,
         "Bias": -0.023309574263147757,
         "MAPE": 3.5290378939738276,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       }
     },
     "recurrence27d_flow_speed_kms_3h": {
@@ -124,7 +124,7 @@
         "R2": -0.2245883612863917,
         "Bias": -1.4572233479958483,
         "MAPE": 18.24397635935521,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -4.177192928885105
       },
       "val": {
         "n": 26265,
@@ -133,7 +133,7 @@
         "R2": 0.10630504128256624,
         "Bias": 2.996877974490767,
         "MAPE": 15.696023843172913,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -3.7009013759846914
       },
       "test": {
         "n": 51480,
@@ -142,7 +142,7 @@
         "R2": -0.22032105921733902,
         "Bias": -1.9844017094017095,
         "MAPE": 18.330040100412408,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -4.017336683101939
       }
     },
     "climatology_flow_speed_kms_3h": {
@@ -153,7 +153,7 @@
         "R2": 0.01726207052460138,
         "Bias": -0.006360404825481359,
         "MAPE": 17.397383527247882,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -3.9450898436728083
       },
       "val": {
         "n": 26271,
@@ -162,7 +162,7 @@
         "R2": -0.018555234831745038,
         "Bias": -5.43713606439419,
         "MAPE": 17.37095593790159,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -4.324066999687321
       },
       "test": {
         "n": 52140,
@@ -171,7 +171,7 @@
         "R2": -0.033800853887337556,
         "Bias": -8.20189668571445,
         "MAPE": 17.421632289265723,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -3.816024552594837
       }
     },
     "persistence_flow_speed_kms_6h": {
@@ -182,7 +182,7 @@
         "R2": 0.8796770399047125,
         "Bias": -0.025365153886280647,
         "MAPE": 4.990318545142655,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "val": {
         "n": 26262,
@@ -191,7 +191,7 @@
         "R2": 0.8898091002093671,
         "Bias": 0.08118193587693245,
         "MAPE": 4.907546053707136,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "test": {
         "n": 51793,
@@ -200,7 +200,7 @@
         "R2": 0.87350341626631,
         "Bias": -0.045701156526943794,
         "MAPE": 5.156080286466345,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       }
     },
     "recurrence27d_flow_speed_kms_6h": {
@@ -211,7 +211,7 @@
         "R2": -0.2210668058574039,
         "Bias": -1.4556642941874258,
         "MAPE": 18.189702692472977,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -2.4726676041707796
       },
       "val": {
         "n": 26262,
@@ -220,7 +220,7 @@
         "R2": 0.09809652498695576,
         "Bias": 3.0240651892468207,
         "MAPE": 15.723324873492029,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -2.076023319275614
       },
       "test": {
         "n": 51474,
@@ -229,7 +229,7 @@
         "R2": -0.22271703674811394,
         "Bias": -1.9954345883358588,
         "MAPE": 18.319441094014266,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -2.4137612750049997
       }
     },
     "climatology_flow_speed_kms_6h": {
@@ -240,7 +240,7 @@
         "R2": 0.01708200708743768,
         "Bias": -0.012771230676852659,
         "MAPE": 17.397392937326135,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -2.3197009677737626
       },
       "val": {
         "n": 26268,
@@ -249,7 +249,7 @@
         "R2": -0.018334718583833398,
         "Bias": -5.422811148066389,
         "MAPE": 17.36679633181881,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -2.468464666256976
       },
       "test": {
         "n": 52137,
@@ -258,7 +258,7 @@
         "R2": -0.03391530831027589,
         "Bias": -8.209388737200305,
         "MAPE": 17.419860314821253,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -2.273624048989645
       }
     },
     "persistence_flow_speed_kms_12h": {
@@ -269,7 +269,7 @@
         "R2": 0.7320591702609142,
         "Bias": -0.044458573804167074,
         "MAPE": 7.589998454511897,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "val": {
         "n": 26256,
@@ -278,7 +278,7 @@
         "R2": 0.7371806360412536,
         "Bias": 0.1344835466179159,
         "MAPE": 7.6087903763165405,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "test": {
         "n": 51624,
@@ -287,7 +287,7 @@
         "R2": 0.7253763668219049,
         "Bias": -0.10413761041376104,
         "MAPE": 7.763337954986557,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       }
     },
     "recurrence27d_flow_speed_kms_12h": {
@@ -298,7 +298,7 @@
         "R2": -0.22049209728509456,
         "Bias": -1.4526281100675564,
         "MAPE": 18.174751214428735,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -1.275811161181259
       },
       "val": {
         "n": 26256,
@@ -307,7 +307,7 @@
         "R2": 0.062083082094944286,
         "Bias": 3.06672760511883,
         "MAPE": 15.926973448706164,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.9999297925369464
       },
       "test": {
         "n": 51462,
@@ -316,7 +316,7 @@
         "R2": -0.2380565036902098,
         "Bias": -2.020558858963896,
         "MAPE": 18.379170670807618,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -1.262482166720206
       }
     },
     "climatology_flow_speed_kms_12h": {
@@ -327,7 +327,7 @@
         "R2": 0.016775302875878806,
         "Bias": -0.024599658018793265,
         "MAPE": 17.400073001581063,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -1.1684193567416066
       },
       "val": {
         "n": 26262,
@@ -336,7 +336,7 @@
         "R2": -0.017882890038138477,
         "Bias": -5.39764874993888,
         "MAPE": 17.3602183786033,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -1.2153556734378221
       },
       "test": {
         "n": 52131,
@@ -345,7 +345,7 @@
         "R2": -0.034274792435512236,
         "Bias": -8.221179942815533,
         "MAPE": 17.417848883508814,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -1.158228156372095
       }
     },
     "persistence_flow_speed_kms_24h": {
@@ -356,7 +356,7 @@
         "R2": 0.41847223728397076,
         "Bias": -0.05333789909663112,
         "MAPE": 11.660859457977658,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "val": {
         "n": 26244,
@@ -365,7 +365,7 @@
         "R2": 0.38581225263461527,
         "Bias": 0.19455875628715136,
         "MAPE": 12.007756618926239,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "test": {
         "n": 51477,
@@ -374,7 +374,7 @@
         "R2": 0.4231860701179475,
         "Bias": -0.24197214289877034,
         "MAPE": 11.677888627798781,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       }
     },
     "recurrence27d_flow_speed_kms_24h": {
@@ -385,7 +385,7 @@
         "R2": -0.255899552361204,
         "Bias": -1.4372754540360593,
         "MAPE": 18.50101891983784,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.5176542827860078
       },
       "val": {
         "n": 26244,
@@ -394,7 +394,7 @@
         "R2": -0.06808869486166169,
         "Bias": 3.116140832190215,
         "MAPE": 16.977552275852382,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.35997258808441
       },
       "test": {
         "n": 51454,
@@ -403,7 +403,7 @@
         "R2": -0.28266733356182483,
         "Bias": -2.148346095541649,
         "MAPE": 18.649704483299804,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.5350563546983924
       }
     },
     "climatology_flow_speed_kms_24h": {
@@ -414,7 +414,7 @@
         "R2": 0.01641800578988417,
         "Bias": -0.04750965367726348,
         "MAPE": 17.397604553084552,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.40933187401209903
       },
       "val": {
         "n": 26250,
@@ -423,7 +423,7 @@
         "R2": -0.01840422466856384,
         "Bias": -5.364096964819111,
         "MAPE": 17.35782352635848,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.4004218926059031
       },
       "test": {
         "n": 52119,
@@ -432,7 +432,7 @@
         "R2": -0.03484132247816252,
         "Bias": -8.242266816797525,
         "MAPE": 17.412398854075303,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.43175663783518226
       }
     },
     "persistence_proton_density_cm3_1h": {
@@ -443,7 +443,7 @@
         "R2": 0.849681665474975,
         "Bias": 0.0007992353706969001,
         "MAPE": 12.564643973168316,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "val": {
         "n": 26197,
@@ -452,7 +452,7 @@
         "R2": 0.8443588266638328,
         "Bias": 0.00024048555178073644,
         "MAPE": 12.171671583785624,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "test": {
         "n": 51984,
@@ -461,7 +461,7 @@
         "R2": 0.8476709062957111,
         "Bias": -0.0010772545398584179,
         "MAPE": 12.890370005265742,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       }
     },
     "recurrence27d_proton_density_cm3_1h": {
@@ -472,7 +472,7 @@
         "R2": -0.6744681507159251,
         "Bias": 0.0007729143913299168,
         "MAPE": 85.69633514442077,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -3.856819495280293
       },
       "val": {
         "n": 26145,
@@ -481,7 +481,7 @@
         "R2": -0.5880171939345127,
         "Bias": -0.0038515968636450627,
         "MAPE": 68.49184876885114,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -3.41922704541619
       },
       "test": {
         "n": 51427,
@@ -490,7 +490,7 @@
         "R2": -0.6908708146353637,
         "Bias": 0.02899644155793645,
         "MAPE": 90.28505192254168,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -3.735023602121757
       }
     },
     "climatology_proton_density_cm3_1h": {
@@ -501,7 +501,7 @@
         "R2": 0.00764843288374395,
         "Bias": -0.0001169490902175167,
         "MAPE": 83.11119504399291,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -2.981295337172642
       },
       "val": {
         "n": 26212,
@@ -510,7 +510,7 @@
         "R2": -0.015497072489351282,
         "Bias": -0.5646571103149108,
         "MAPE": 62.39572668127333,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -2.621760256974062
       },
       "test": {
         "n": 52115,
@@ -519,7 +519,7 @@
         "R2": -0.02009816441826251,
         "Bias": -0.3389898397107103,
         "MAPE": 83.18886333031436,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -2.8272336651715646
       }
     },
     "persistence_proton_density_cm3_3h": {
@@ -530,7 +530,7 @@
         "R2": 0.5467645667128722,
         "Bias": 0.0015878779875874854,
         "MAPE": 25.257746479352537,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "val": {
         "n": 26187,
@@ -539,7 +539,7 @@
         "R2": 0.48940827227533357,
         "Bias": -0.0006873639592164035,
         "MAPE": 24.153739575955054,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "test": {
         "n": 51871,
@@ -548,7 +548,7 @@
         "R2": 0.5316563652552881,
         "Bias": -0.003894276185151631,
         "MAPE": 25.612219687317793,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       }
     },
     "recurrence27d_proton_density_cm3_3h": {
@@ -559,7 +559,7 @@
         "R2": -0.6719086666606515,
         "Bias": -0.0023204624122055225,
         "MAPE": 85.83734092071217,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -1.5308779741594392
       },
       "val": {
         "n": 26143,
@@ -568,7 +568,7 @@
         "R2": -0.5825964829632206,
         "Bias": -0.00472019278583179,
         "MAPE": 68.67259213779262,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -1.2696878914476466
       },
       "test": {
         "n": 51426,
@@ -577,7 +577,7 @@
         "R2": -0.6969922805271189,
         "Bias": 0.03064403220161011,
         "MAPE": 90.47801586513576,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -1.490183252940826
       }
     },
     "climatology_proton_density_cm3_3h": {
@@ -588,7 +588,7 @@
         "R2": 0.006142704709772628,
         "Bias": -0.00019450585674118278,
         "MAPE": 83.11487425783862,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -1.0721168143977722
       },
       "val": {
         "n": 26210,
@@ -597,7 +597,7 @@
         "R2": -0.0153358255695899,
         "Bias": -0.5646412859944092,
         "MAPE": 62.39510424345354,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.8597959113420632
       },
       "test": {
         "n": 52113,
@@ -606,7 +606,7 @@
         "R2": -0.020051158151928927,
         "Bias": -0.33897612971431096,
         "MAPE": 83.1756251783921,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -1.0134065935974808
       }
     },
     "persistence_proton_density_cm3_6h": {
@@ -617,7 +617,7 @@
         "R2": 0.22697887571758557,
         "Bias": 0.0017325750562094927,
         "MAPE": 37.75969639328375,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "val": {
         "n": 26171,
@@ -626,7 +626,7 @@
         "R2": 0.11949391898270345,
         "Bias": -0.0014749149822322432,
         "MAPE": 35.69390192182601,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "test": {
         "n": 51748,
@@ -635,7 +635,7 @@
         "R2": 0.2213038866118905,
         "Bias": -0.008663136739584134,
         "MAPE": 37.70229273246894,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       }
     },
     "recurrence27d_proton_density_cm3_6h": {
@@ -646,7 +646,7 @@
         "R2": -0.6755777043453666,
         "Bias": -0.005304812474794989,
         "MAPE": 86.02156884118301,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.806732525442774
       },
       "val": {
         "n": 26140,
@@ -655,7 +655,7 @@
         "R2": -0.5887907224153115,
         "Bias": -0.004625095638867667,
         "MAPE": 69.09311369215871,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.6179686295511901
       },
       "test": {
         "n": 51420,
@@ -664,7 +664,7 @@
         "R2": -0.7016756662008243,
         "Bias": 0.03216841695838194,
         "MAPE": 90.2851931958037,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.7986493446936074
       }
     },
     "climatology_proton_density_cm3_6h": {
@@ -675,7 +675,7 @@
         "R2": 0.005332004355585562,
         "Bias": -0.00032383263562198004,
         "MAPE": 83.08250566235836,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.47867702848969307
       },
       "val": {
         "n": 26207,
@@ -684,7 +684,7 @@
         "R2": -0.014636030786602028,
         "Bias": -0.5649008663741025,
         "MAPE": 62.40446611031999,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.32186814648167084
       },
       "test": {
         "n": 52110,
@@ -693,7 +693,7 @@
         "R2": -0.019980124080033912,
         "Bias": -0.338911065657407,
         "MAPE": 83.21195597029998,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.4525981581644527
       }
     },
     "persistence_proton_density_cm3_12h": {
@@ -704,7 +704,7 @@
         "R2": -0.13016301681100173,
         "Bias": -0.0018866049392940593,
         "MAPE": 54.76060109782248,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "val": {
         "n": 26147,
@@ -713,7 +713,7 @@
         "R2": -0.2783843380013693,
         "Bias": -0.003916319271809387,
         "MAPE": 50.678606092657276,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "test": {
         "n": 51573,
@@ -722,7 +722,7 @@
         "R2": -0.13264259107736742,
         "Bias": -0.010253427180889231,
         "MAPE": 55.40024762855767,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       }
     },
     "recurrence27d_proton_density_cm3_12h": {
@@ -733,7 +733,7 @@
         "R2": -0.6567488406600734,
         "Bias": -0.011716859370798615,
         "MAPE": 86.52844115712489,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.3677900716887945
       },
       "val": {
         "n": 26134,
@@ -742,7 +742,7 @@
         "R2": -0.6417325879853404,
         "Bias": -0.005770260962730541,
         "MAPE": 69.83301443101571,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.24608115777876405
       },
       "test": {
         "n": 51408,
@@ -751,7 +751,7 @@
         "R2": -0.7169828370940703,
         "Bias": 0.02778361344537815,
         "MAPE": 91.68578790157261,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.3810091296416882
       }
     },
     "climatology_proton_density_cm3_12h": {
@@ -762,7 +762,7 @@
         "R2": 0.005213500096138968,
         "Bias": -0.0005605958134078012,
         "MAPE": 83.09468931274999,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.1194712651349501
       },
       "val": {
         "n": 26201,
@@ -771,7 +771,7 @@
         "R2": -0.014835164123484734,
         "Bias": -0.5653763412840997,
         "MAPE": 62.45209288605496,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.006809872700867192
       },
       "test": {
         "n": 52104,
@@ -780,7 +780,7 @@
         "R2": -0.019982427036079553,
         "Bias": -0.338885750298061,
         "MAPE": 83.23269820428388,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.1115071822163578
       }
     },
     "persistence_proton_density_cm3_24h": {
@@ -791,7 +791,7 @@
         "R2": -0.5357648212018371,
         "Bias": -0.00561216023364641,
         "MAPE": 76.09616855564062,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "val": {
         "n": 26122,
@@ -800,7 +800,7 @@
         "R2": -0.6353273077259711,
         "Bias": -0.009983921598652483,
         "MAPE": 68.56055537254744,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "test": {
         "n": 51423,
@@ -809,7 +809,7 @@
         "R2": -0.5598031958854011,
         "Bias": -0.0017229644322579456,
         "MAPE": 79.77310100793648,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       }
     },
     "recurrence27d_proton_density_cm3_24h": {
@@ -820,7 +820,7 @@
         "R2": -0.6676136438465088,
         "Bias": -0.024321734745335357,
         "MAPE": 89.20618138293877,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.11258710603595756
       },
       "val": {
         "n": 26122,
@@ -829,7 +829,7 @@
         "R2": -0.7229788689771619,
         "Bias": -0.013567108184671937,
         "MAPE": 73.40737627449957,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.0658885371219593
       },
       "test": {
         "n": 51400,
@@ -838,7 +838,7 @@
         "R2": -0.7559327562908051,
         "Bias": 0.018922178988326883,
         "MAPE": 94.40309097985235,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.1305132813230423
       }
     },
     "climatology_proton_density_cm3_24h": {
@@ -849,7 +849,7 @@
         "R2": 0.008138977639222666,
         "Bias": -0.00010641379049347318,
         "MAPE": 83.13054263926557,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.09689298290057613
       },
       "val": {
         "n": 26189,
@@ -858,7 +858,7 @@
         "R2": -0.015258664154128132,
         "Bias": -0.5661046373679203,
         "MAPE": 62.409551271931306,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.15980539525335236
       },
       "test": {
         "n": 52092,
@@ -867,7 +867,7 @@
         "R2": -0.019570652878373007,
         "Bias": -0.3378232917323458,
         "MAPE": 83.18070286093145,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.11075093726188145
       }
     },
     "persistence_b_field_mag_avg_nt_1h": {
@@ -878,7 +878,7 @@
         "R2": 0.9125117961462293,
         "Bias": -7.170211032347435e-05,
         "MAPE": 8.547724321201363,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "val": {
         "n": 26272,
@@ -887,7 +887,7 @@
         "R2": 0.8772379356754412,
         "Bias": -3.806333739342421e-06,
         "MAPE": 10.672427201966988,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "test": {
         "n": 52464,
@@ -896,7 +896,7 @@
         "R2": 0.9223908213808316,
         "Bias": -0.0003507166819152179,
         "MAPE": 8.535437500114023,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       }
     },
     "recurrence27d_b_field_mag_avg_nt_1h": {
@@ -907,7 +907,7 @@
         "R2": -0.735837710228872,
         "Bias": -0.0122370999884711,
         "MAPE": 47.87137351762604,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -4.270993656179565
       },
       "val": {
         "n": 26267,
@@ -916,7 +916,7 @@
         "R2": -0.6489150386225939,
         "Bias": 0.03006814634332053,
         "MAPE": 44.48594836542819,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -3.030490706145722
       },
       "test": {
         "n": 52157,
@@ -925,7 +925,7 @@
         "R2": -0.6121771414240817,
         "Bias": -0.028061429913530306,
         "MAPE": 46.07849120506717,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -4.260329035263679
       }
     },
     "climatology_b_field_mag_avg_nt_1h": {
@@ -936,7 +936,7 @@
         "R2": 0.0036492132497388807,
         "Bias": -4.152190114540842e-05,
         "MAPE": 40.52705970951092,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -3.18497448163947
       },
       "val": {
         "n": 26273,
@@ -945,7 +945,7 @@
         "R2": -0.16094986507153974,
         "Bias": 0.8612266160640908,
         "MAPE": 50.86559753394467,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -2.921311233457608
       },
       "test": {
         "n": 52502,
@@ -954,7 +954,7 @@
         "R2": -0.026393125597846234,
         "Bias": -0.4938062799865235,
         "MAPE": 37.898784016750554,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -3.277940696595607
       }
     },
     "persistence_b_field_mag_avg_nt_3h": {
@@ -965,7 +965,7 @@
         "R2": 0.7213193391533187,
         "Bias": -0.00022163192803480934,
         "MAPE": 15.468234342042015,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "val": {
         "n": 26268,
@@ -974,7 +974,7 @@
         "R2": 0.6269064340190921,
         "Bias": 0.0001827318410233004,
         "MAPE": 18.912765672058878,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "test": {
         "n": 52404,
@@ -983,7 +983,7 @@
         "R2": 0.7470536031752737,
         "Bias": -0.0011163269979390916,
         "MAPE": 15.67376650232601,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       }
     },
     "recurrence27d_b_field_mag_avg_nt_3h": {
@@ -994,7 +994,7 @@
         "R2": -0.7399455433649407,
         "Bias": -0.012128798484723707,
         "MAPE": 47.870066405380065,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -1.859059073409326
       },
       "val": {
         "n": 26265,
@@ -1003,7 +1003,7 @@
         "R2": -0.6641614831226277,
         "Bias": 0.030116124119550745,
         "MAPE": 44.69515243405188,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -1.2599918167651847
       },
       "test": {
         "n": 52155,
@@ -1012,7 +1012,7 @@
         "R2": -0.6147635926810997,
         "Bias": -0.028074010162017077,
         "MAPE": 46.08595396295802,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -1.8045757081795304
       }
     },
     "climatology_b_field_mag_avg_nt_3h": {
@@ -1023,7 +1023,7 @@
         "R2": 0.002632163269671528,
         "Bias": -0.00012303354117584062,
         "MAPE": 40.544412829609485,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -1.2667532865287914
       },
       "val": {
         "n": 26271,
@@ -1032,7 +1032,7 @@
         "R2": -0.1611866603387644,
         "Bias": 0.8613189572042204,
         "MAPE": 50.87512976144559,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -1.1881394400992384
       },
       "test": {
         "n": 52500,
@@ -1041,7 +1041,7 @@
         "R2": -0.02635725561583957,
         "Bias": -0.49388730862579805,
         "MAPE": 37.89304188926779,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -1.2771567465741542
       }
     },
     "persistence_b_field_mag_avg_nt_6h": {
@@ -1052,7 +1052,7 @@
         "R2": 0.4842996841109285,
         "Bias": -0.0007040417209908742,
         "MAPE": 21.391300400119082,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "val": {
         "n": 26262,
@@ -1061,7 +1061,7 @@
         "R2": 0.32796762779053124,
         "Bias": 0.00035412382910669614,
         "MAPE": 25.80033400162826,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "test": {
         "n": 52329,
@@ -1070,7 +1070,7 @@
         "R2": 0.5163435783317054,
         "Bias": -0.00019874257104091384,
         "MAPE": 21.7902639121559,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       }
     },
     "recurrence27d_b_field_mag_avg_nt_6h": {
@@ -1081,7 +1081,7 @@
         "R2": -0.7468214933761146,
         "Bias": -0.01205198313348267,
         "MAPE": 47.90690416607411,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -1.0509566664960657
       },
       "val": {
         "n": 26262,
@@ -1090,7 +1090,7 @@
         "R2": -0.6818875815108449,
         "Bias": 0.03018810448556851,
         "MAPE": 44.94579915160533,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.6617667148507618
       },
       "test": {
         "n": 52152,
@@ -1099,7 +1099,7 @@
         "R2": -0.620079743696532,
         "Bias": -0.028271207240374276,
         "MAPE": 46.13306726637976,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.9929806103386274
       }
     },
     "climatology_b_field_mag_avg_nt_6h": {
@@ -1110,7 +1110,7 @@
         "R2": 0.001734754600459909,
         "Bias": -0.00025006400448051837,
         "MAPE": 40.55549923945303,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.6184260740558232
       },
       "val": {
         "n": 26268,
@@ -1119,7 +1119,7 @@
         "R2": -0.16050851732982796,
         "Bias": 0.8614663605339666,
         "MAPE": 50.86683349041156,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.5963269051511608
       },
       "test": {
         "n": 52497,
@@ -1128,7 +1128,7 @@
         "R2": -0.026090446153349767,
         "Bias": -0.49394928685649253,
         "MAPE": 37.892091784104274,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.6130909488731138
       }
     },
     "persistence_b_field_mag_avg_nt_12h": {
@@ -1139,7 +1139,7 @@
         "R2": 0.09945655789852004,
         "Bias": -0.0018890373895752508,
         "MAPE": 29.69993602013442,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "val": {
         "n": 26256,
@@ -1148,7 +1148,7 @@
         "R2": -0.15236064474143562,
         "Bias": 4.5703839122486535e-05,
         "MAPE": 33.90532718736857,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "test": {
         "n": 52233,
@@ -1157,7 +1157,7 @@
         "R2": 0.10599564768011405,
         "Bias": -0.002356747649953096,
         "MAPE": 29.87924104742044,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       }
     },
     "recurrence27d_b_field_mag_avg_nt_12h": {
@@ -1168,7 +1168,7 @@
         "R2": -0.7482077976326262,
         "Bias": -0.011812670905676545,
         "MAPE": 47.88096285897017,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.4903633966208689
       },
       "val": {
         "n": 26256,
@@ -1177,7 +1177,7 @@
         "R2": -0.7501960551107256,
         "Bias": 0.030591102985984144,
         "MAPE": 45.86369141542247,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.2848040227044819
       },
       "test": {
         "n": 52146,
@@ -1186,7 +1186,7 @@
         "R2": -0.6280989890624822,
         "Bias": -0.02677482453112413,
         "MAPE": 46.390936503691144,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.4548521305326092
       }
     },
     "climatology_b_field_mag_avg_nt_12h": {
@@ -1197,7 +1197,7 @@
         "R2": 0.0013752019190574893,
         "Bias": -0.0005117208888635823,
         "MAPE": 40.541303608193665,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.17345183509655082
       },
       "val": {
         "n": 26262,
@@ -1206,7 +1206,7 @@
         "R2": -0.16003764823523703,
         "Bias": 0.8614284773695363,
         "MAPE": 50.86094583878628,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.20531012026244344
       },
       "test": {
         "n": 52491,
@@ -1215,7 +1215,7 @@
         "R2": -0.026000882325074803,
         "Bias": -0.494119890920918,
         "MAPE": 37.892085195714614,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.1688805600452834
       }
     },
     "persistence_b_field_mag_avg_nt_24h": {
@@ -1226,7 +1226,7 @@
         "R2": -0.43096884082379194,
         "Bias": -0.0021746927064653907,
         "MAPE": 40.022008237728315,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "val": {
         "n": 26244,
@@ -1235,7 +1235,7 @@
         "R2": -0.7202059322199477,
         "Bias": -0.0003315043438500192,
         "MAPE": 42.66700011644263,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "test": {
         "n": 52145,
@@ -1244,7 +1244,7 @@
         "R2": -0.4373570642433193,
         "Bias": -0.003430817911592668,
         "MAPE": 40.36847833313483,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       }
     },
     "recurrence27d_b_field_mag_avg_nt_24h": {
@@ -1255,7 +1255,7 @@
         "R2": -0.7510277231254696,
         "Bias": -0.011034039608528027,
         "MAPE": 48.21853432215381,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.14299405717838098
       },
       "val": {
         "n": 26244,
@@ -1264,7 +1264,7 @@
         "R2": -0.7991594829835451,
         "Bias": 0.030342173449169323,
         "MAPE": 46.46977136310838,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.048345987454242234
       },
       "test": {
         "n": 52134,
@@ -1273,7 +1273,7 @@
         "R2": -0.6399755877302302,
         "Bias": -0.026729197836344778,
         "MAPE": 46.79971830795797,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.10941122409416315
       }
     },
     "climatology_b_field_mag_avg_nt_24h": {
@@ -1284,7 +1284,7 @@
         "R2": 0.0038919497902616396,
         "Bias": -0.000687612023080041,
         "MAPE": 40.530795325224055,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.10916018611689571
       },
       "val": {
         "n": 26250,
@@ -1293,7 +1293,7 @@
         "R2": -0.1608102049993394,
         "Bias": 0.8611012930678883,
         "MAPE": 50.8885800259044,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.03380530017076766
       },
       "test": {
         "n": 52479,
@@ -1302,7 +1302,7 @@
         "R2": -0.026112008608521142,
         "Bias": -0.4947237651690182,
         "MAPE": 37.88715747987787,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.1183186012704096
       }
     },
     "persistence_bz_gsm_nt_1h": {
@@ -1313,7 +1313,7 @@
         "R2": 0.48688476809235737,
         "Bias": 7.822048398924444e-05,
         "MAPE": 1956641.6427719102,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "val": {
         "n": 26245,
@@ -1322,7 +1322,7 @@
         "R2": 0.30523650741493147,
         "Bias": -0.00011430748714040531,
         "MAPE": 2200579.1139573115,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "test": {
         "n": 52464,
@@ -1331,7 +1331,7 @@
         "R2": 0.4775416616910868,
         "Bias": -0.00017345227203415632,
         "MAPE": 1954260.9137968987,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       }
     },
     "recurrence27d_bz_gsm_nt_1h": {
@@ -1342,7 +1342,7 @@
         "R2": -0.9126305285142409,
         "Bias": 0.0024408320569198182,
         "MAPE": 3552344.452238814,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -1.1248204337619563
       },
       "val": {
         "n": 26215,
@@ -1351,7 +1351,7 @@
         "R2": -0.9326247391677471,
         "Bias": -0.004981880602708385,
         "MAPE": 3387259.4776178985,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.808374871022747
       },
       "test": {
         "n": 52157,
@@ -1360,7 +1360,7 @@
         "R2": -0.8880062559456015,
         "Bias": 0.004281304522882827,
         "MAPE": 3402904.34562469,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -1.0720680675739653
       }
     },
     "climatology_bz_gsm_nt_1h": {
@@ -1371,7 +1371,7 @@
         "R2": 0.0024239743190240803,
         "Bias": 3.135426818605861e-05,
         "MAPE": 285419.45961556595,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.49573521667013765
       },
       "val": {
         "n": 26247,
@@ -1380,7 +1380,7 @@
         "R2": -0.014341218487497143,
         "Bias": 0.13476864622433335,
         "MAPE": 388341.7508418145,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.2825065735744825
       },
       "test": {
         "n": 52502,
@@ -1389,7 +1389,7 @@
         "R2": -0.0056568922518807074,
         "Bias": 0.10085560663293494,
         "MAPE": 246625.72892445727,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.4866576218834717
       }
     },
     "persistence_bz_gsm_nt_3h": {
@@ -1400,7 +1400,7 @@
         "R2": -0.06800545256465229,
         "Bias": -1.6296465296676804e-06,
         "MAPE": 2518989.937967487,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "val": {
         "n": 26239,
@@ -1409,7 +1409,7 @@
         "R2": -0.31813362885391006,
         "Bias": -0.0004154121727199946,
         "MAPE": 2992703.733879478,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "test": {
         "n": 52404,
@@ -1418,7 +1418,7 @@
         "R2": -0.1038046841145055,
         "Bias": 0.0004579803068468034,
         "MAPE": 2414917.334159681,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       }
     },
     "recurrence27d_bz_gsm_nt_3h": {
@@ -1429,7 +1429,7 @@
         "R2": -0.924609029271888,
         "Bias": 0.0024985588404842322,
         "MAPE": 3507991.4569659973,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.4287930923968528
       },
       "val": {
         "n": 26213,
@@ -1438,7 +1438,7 @@
         "R2": -0.9260277864210091,
         "Bias": -0.005268378285583484,
         "MAPE": 3539730.7762570963,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.260961573594787
       },
       "test": {
         "n": 52155,
@@ -1447,7 +1447,7 @@
         "R2": -0.8891512966082884,
         "Bias": 0.0033381267376090614,
         "MAPE": 3412047.7860837774,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.38715419429533715
       }
     },
     "climatology_bz_gsm_nt_3h": {
@@ -1458,7 +1458,7 @@
         "R2": 6.569608342388289e-05,
         "Bias": 7.451043061919884e-05,
         "MAPE": 280177.36001378665,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.0023295363649291634
       },
       "val": {
         "n": 26245,
@@ -1467,7 +1467,7 @@
         "R2": -0.014790471666157545,
         "Bias": 0.13449051958986263,
         "MAPE": 372438.2739430099,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.10487828782550179
       },
       "test": {
         "n": 52500,
@@ -1476,7 +1476,7 @@
         "R2": -0.00505026223853644,
         "Bias": 0.10078513743979181,
         "MAPE": 259054.5174977945,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.007752373128406598
       }
     },
     "persistence_bz_gsm_nt_6h": {
@@ -1487,7 +1487,7 @@
         "R2": -0.3769062617822012,
         "Bias": 7.659713168187755e-05,
         "MAPE": 2820472.520802473,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "val": {
         "n": 26230,
@@ -1496,7 +1496,7 @@
         "R2": -0.6380087688181071,
         "Bias": -0.0005833015630956905,
         "MAPE": 3249950.6515097967,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "test": {
         "n": 52329,
@@ -1505,7 +1505,7 @@
         "R2": -0.4476512190991875,
         "Bias": 0.0008045252154637015,
         "MAPE": 2660525.5892395363,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       }
     },
     "recurrence27d_bz_gsm_nt_6h": {
@@ -1516,7 +1516,7 @@
         "R2": -0.929392858571479,
         "Bias": 0.002241731453419427,
         "MAPE": 3655417.5364162615,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.2385869833379861
       },
       "val": {
         "n": 26210,
@@ -1525,7 +1525,7 @@
         "R2": -0.9022079319460419,
         "Bias": -0.0057726058756199915,
         "MAPE": 3617969.719406549,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.1140216429434866
       },
       "test": {
         "n": 52152,
@@ -1534,7 +1534,7 @@
         "R2": -0.9013457150823792,
         "Bias": 0.003568415401135149,
         "MAPE": 3404384.1467452026,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.19254275866788162
       }
     },
     "climatology_bz_gsm_nt_6h": {
@@ -1545,7 +1545,7 @@
         "R2": -0.0019062970391818812,
         "Bias": 0.00010604413041392336,
         "MAPE": 294925.4649548483,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.13243465970144175
       },
       "val": {
         "n": 26242,
@@ -1554,7 +1554,7 @@
         "R2": -0.015219419174313353,
         "Bias": 0.1341764500593612,
         "MAPE": 378581.959145487,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.20613169787896002
       },
       "test": {
         "n": 52497,
@@ -1563,7 +1563,7 @@
         "R2": -0.005088950021953087,
         "Bias": 0.10085218192216011,
         "MAPE": 240938.6669937768,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.15188842654312096
       }
     },
     "persistence_bz_gsm_nt_12h": {
@@ -1574,7 +1574,7 @@
         "R2": -0.7186275533361004,
         "Bias": 0.00012061153307038113,
         "MAPE": 3034776.0477429572,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "val": {
         "n": 26212,
@@ -1583,7 +1583,7 @@
         "R2": -0.8265477101002445,
         "Bias": -0.0001602319548298493,
         "MAPE": 3406707.2016565516,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "test": {
         "n": 52233,
@@ -1592,7 +1592,7 @@
         "R2": -0.8102998070089245,
         "Bias": 0.003298680910535488,
         "MAPE": 3110368.595753165,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       }
     },
     "recurrence27d_bz_gsm_nt_12h": {
@@ -1603,7 +1603,7 @@
         "R2": -0.9302266308816174,
         "Bias": 0.002288076961091164,
         "MAPE": 3615916.8180581126,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.10748841951965171
       },
       "val": {
         "n": 26204,
@@ -1612,7 +1612,7 @@
         "R2": -0.9174080993562563,
         "Bias": -0.006560067165318281,
         "MAPE": 3517291.0975273787,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.04826854792823565
       },
       "test": {
         "n": 52146,
@@ -1621,7 +1621,7 @@
         "R2": -0.9455105841736844,
         "Bias": 0.002282054232347642,
         "MAPE": 3279938.171395687,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.07849870683685523
       }
     },
     "climatology_bz_gsm_nt_12h": {
@@ -1632,7 +1632,7 @@
         "R2": -0.003744698475263153,
         "Bias": 0.00018328478181107546,
         "MAPE": 285215.58527213446,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.22646103012719743
       },
       "val": {
         "n": 26236,
@@ -1641,7 +1641,7 @@
         "R2": -0.012670939349245458,
         "Bias": 0.13391182634102977,
         "MAPE": 393220.8316420923,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.2611172847791845
       },
       "test": {
         "n": 52491,
@@ -1650,7 +1650,7 @@
         "R2": -0.0050775531760285375,
         "Bias": 0.10070958236800491,
         "MAPE": 254058.52909744537,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.2424296780391152
       }
     },
     "persistence_bz_gsm_nt_24h": {
@@ -1661,7 +1661,7 @@
         "R2": -0.8929104211873171,
         "Bias": 0.0007026181083107849,
         "MAPE": 3341050.2928474043,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "val": {
         "n": 26192,
@@ -1670,7 +1670,7 @@
         "R2": -0.9318456892912592,
         "Bias": -0.0005230604764813679,
         "MAPE": 3676575.4509427752,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       },
       "test": {
         "n": 52145,
@@ -1679,7 +1679,7 @@
         "R2": -0.9395978027728891,
         "Bias": 0.002771118995109793,
         "MAPE": 3288420.380935192,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.0
       }
     },
     "recurrence27d_bz_gsm_nt_24h": {
@@ -1690,7 +1690,7 @@
         "R2": -0.8837444278219617,
         "Bias": 0.0027037268922793125,
         "MAPE": 3716145.18928723,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.02516785823458867
       },
       "val": {
         "n": 26192,
@@ -1699,7 +1699,7 @@
         "R2": -0.9077794655796569,
         "Bias": -0.006085827733659137,
         "MAPE": 3581137.874875964,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.019954494062458306
       },
       "test": {
         "n": 52134,
@@ -1708,7 +1708,7 @@
         "R2": -0.8925637390847427,
         "Bias": 0.002725668469712652,
         "MAPE": 3356837.945753385,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": -0.015195334767799107
       }
     },
     "climatology_bz_gsm_nt_24h": {
@@ -1719,7 +1719,7 @@
         "R2": 0.004336124073452852,
         "Bias": 0.0004933804637532935,
         "MAPE": 289561.38419409154,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.2772863896497556
       },
       "val": {
         "n": 26224,
@@ -1728,7 +1728,7 @@
         "R2": -0.01407285672498082,
         "Bias": 0.13392899669068753,
         "MAPE": 375100.1689691476,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.2780129291767982
       },
       "test": {
         "n": 52479,
@@ -1737,7 +1737,7 @@
         "R2": -0.005528203748157656,
         "Bias": 0.10083587835401925,
         "MAPE": 250920.62994366107,
-        "skill_vs_persistence": NaN
+        "skill_vs_persistence": 0.27724740296211214
       }
     }
   },

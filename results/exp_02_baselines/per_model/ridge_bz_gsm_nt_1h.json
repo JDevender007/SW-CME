@@ -3,8 +3,9 @@
   "param": "bz_gsm_nt",
   "horizon_h": 1,
   "target": "target_bz_gsm_nt_1h",
+  "residual_target": false,
   "n_features": 64,
-  "train_seconds": 0.6,
+  "train_seconds": 0.69,
   "n_train": 61366,
   "splits": {
     "train": {

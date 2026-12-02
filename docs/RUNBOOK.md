@@ -8,7 +8,7 @@ valid as written: flags were read from each script's argument parser.
 ```
 python --version                       # 3.13 (floor 3.12)
 python -m pip install -r requirements.txt    # shared environment, no .venv
-python scripts/check_all.py            # lint + types + 66 tests, the gate
+python scripts/check_all.py            # lint + types + 75 tests, the gate
 python scripts/run_all_v2.py --dry-run       # print the stage plan
 python scripts/run_all_v2.py                 # full run
 ```
@@ -142,12 +142,13 @@ and record the move in `reports/project_audit/FILE_MOVEMENT_LOG.csv`.
 ## 9. Verifying integrity
 
 ```
-python scripts/check_all.py               # lint + types + 66 tests
+python scripts/check_all.py               # lint + types + 75 tests
 python -m coverage run -m pytest tests -q  # coverage: informational, not gated
 python -m coverage report
 python scripts/27_verify_claims.py         # ledger Part D vs artefacts; exit != 0 on drift
 python scripts/30_completion_report_v2.py  # pytest + static gates, every attestation
 python scripts/preflight_32.py            # dry pre-flight of stage 32's inputs
+python scripts/compare_results.py         # does the tree reproduce HEAD numerically?
 ```
 
 Stage 27 re-renders `docs/CLAIM_LEDGER.md` Part D and diffs it row by row
@@ -157,6 +158,24 @@ from files on disk and fails if a required check or the test suite fails; stage
 hashes every trained model and prediction table
 (`data/manifests/model_manifest.json`). Every figure is present as PNG + PDF +
 CSV in `results/exp_09_figures/figure_index.json`.
+
+### Reproducibility check (DEC-044)
+
+`python scripts/compare_results.py` parses the tree and a git revision and prints
+`REPRODUCES` when every scientific number is identical, or `DRIFT` with the
+differing cells. Run-time fields (`train_seconds`, `generated_utc`, ...) are
+printed as ignored, never counted. To check a stage from scratch:
+
+```
+git clone <repo> /tmp/check && cd /tmp/check
+# link or restore data/ and models/ (they are gitignored)
+python scripts/13_baselines_v2.py
+python scripts/compare_results.py          # vs HEAD: must print REPRODUCES
+```
+
+That procedure is how COR-11 was found: stage 13 reproduced every metric exactly,
+but its committed artefact had been written three commits earlier and still held
+180 `NaN` skill values from a since-fixed `skill_score`.
 
 ## 10. Download supervisors (data acquisition)
 

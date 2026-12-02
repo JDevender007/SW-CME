@@ -3,8 +3,9 @@
   "param": "proton_density_cm3",
   "horizon_h": 6,
   "target": "target_proton_density_cm3_6h",
+  "residual_target": false,
   "n_features": 64,
-  "train_seconds": 11.13,
+  "train_seconds": 6.88,
   "n_train": 6000,
   "splits": {
     "train": {

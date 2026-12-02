@@ -3,8 +3,9 @@
   "param": "b_field_mag_avg_nt",
   "horizon_h": 1,
   "target": "target_b_field_mag_avg_nt_1h",
+  "residual_target": false,
   "n_features": 64,
-  "train_seconds": 13.26,
+  "train_seconds": 9.84,
   "n_train": 6000,
   "splits": {
     "train": {
