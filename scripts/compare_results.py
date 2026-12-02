@@ -24,6 +24,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from typing import NoReturn
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -35,12 +36,18 @@ SUFFIXES = (".json", ".csv")
 MAX_PRINT = 20
 
 
+def die(message: str) -> NoReturn:
+    """Report a problem with the comparison itself and exit 2 (1 means drift)."""
+    print(f"[compare] {message}", file=sys.stderr, flush=True)
+    raise SystemExit(2)
+
+
 def git_text(*args: str) -> str:
     """Run git and return stdout as text, failing loudly if the command fails."""
     proc = subprocess.run(["git", *args], cwd=str(ROOT), capture_output=True)
     if proc.returncode != 0:
         err = proc.stderr.decode("utf-8", "replace").strip()
-        raise SystemExit(f"[compare] git {' '.join(args)} failed: {err}")
+        die(f"git {' '.join(args)} failed: {err}")
     return proc.stdout.decode("utf-8", "replace")
 
 
@@ -64,7 +71,7 @@ def compare_file(path: str, rev: str, tol: float) -> list[repro.Diff]:
         try:
             return repro.compare_json(json.loads(old_text), json.loads(new_text), tol)
         except json.JSONDecodeError as exc:
-            raise SystemExit(f"[compare] {path} is not JSON: {exc}") from exc
+            die(f"{path} is not JSON: {exc}")
     return repro.compare_csv(old_text, new_text, tol)
 
 
@@ -87,7 +94,7 @@ def main() -> int:
 
     files = tracked(args.against, paths)
     if not files:
-        raise SystemExit(f"[compare] no tracked artefacts under {paths}")
+        die(f"no tracked artefacts under {paths}")
     print(f"[compare] {len(files)} tracked artefacts under {' '.join(paths)}", flush=True)
 
     all_diffs: list[repro.Diff] = []
