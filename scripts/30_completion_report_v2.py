@@ -55,6 +55,33 @@ def run_tests(out: Path) -> dict:
     return res
 
 
+def run_static_gates(json_out: Path, raw_out: Path) -> dict:
+    """Run the two static gates CI runs (ruff, mypy) and keep their result.
+
+    The verdict is recorded, not asserted: a non-zero exit is reported as the
+    K-12 detail and fails stage 30 through the same path as a red test suite.
+    """
+    res: dict = {}
+    body: list[str] = []
+    for name, cmd in (("ruff", [sys.executable, "-m", "ruff", "check", "."]),
+                      ("mypy", [sys.executable, "-m", "mypy", "src/vssc_sw"])):
+        print(f"[gate] python -m {name}", flush=True)
+        t0 = time.time()
+        proc = subprocess.run(cmd, capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", cwd=str(ROOT))
+        secs = round(time.time() - t0, 1)
+        out_text = (proc.stdout or "") + (proc.stderr or "")
+        res[name] = {"returncode": int(proc.returncode), "seconds": secs}
+        body.append(f"===== {name} (exit {proc.returncode}, {secs}s) =====\n"
+                    f"{out_text}")
+        print(f"[gate] {name}: exit {proc.returncode} in {secs}s", flush=True)
+    res["ok"] = all(res[k]["returncode"] == 0 for k in ("ruff", "mypy"))
+    json_out.parent.mkdir(parents=True, exist_ok=True)
+    json_out.write_text(json.dumps(res, indent=2), encoding="utf-8")
+    raw_out.write_text("\n".join(body), encoding="utf-8")
+    return res
+
+
 def main() -> int:
     P = paths()
     out_dir = P["results"] / "exp_17_completion"
@@ -65,8 +92,11 @@ def main() -> int:
     print("=" * 70, flush=True)
 
     pytest_res = run_tests(out_dir / "pytest_output.txt")
-    report = C.collect(pytest_result=pytest_res)
+    static_res = run_static_gates(out_dir / "static_gates.json",
+                                  out_dir / "static_gates.txt")
+    report = C.collect(pytest_result=pytest_res, static_result=static_res)
     report["pytest"] = pytest_res
+    report["static"] = static_res
 
     json_path = out_dir / "completion.json"
     json_path.write_text(json.dumps(report, indent=2), encoding="utf-8")

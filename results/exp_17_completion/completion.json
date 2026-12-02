@@ -1,9 +1,9 @@
 {
-  "generated_utc": "2026-12-01T11:28:54Z",
+  "generated_utc": "2026-12-02T15:09:32Z",
   "verdict": "PASS",
-  "n_attestations": 15,
-  "n_checks": 11,
-  "n_checks_passed": 11,
+  "n_attestations": 16,
+  "n_checks": 12,
+  "n_checks_passed": 12,
   "sections": [
     "Governance",
     "Execution",
@@ -14,11 +14,11 @@
     {
       "id": "A-001",
       "section": "Governance",
-      "statement": "append-only decision log holds 41 decisions (DEC-001 to DEC-041)",
+      "statement": "append-only decision log holds 43 decisions (DEC-001 to DEC-043)",
       "value": {
-        "n_decisions": 41,
+        "n_decisions": 43,
         "first": "DEC-001",
-        "last": "DEC-041"
+        "last": "DEC-043"
       },
       "label": "VERIFIED-DATA",
       "source": "docs/DECISION_LOG.md"
@@ -26,10 +26,10 @@
     {
       "id": "A-002",
       "section": "Governance",
-      "statement": "8 of 8 recorded corrections are RESOLVED",
+      "statement": "10 of 10 recorded corrections are RESOLVED",
       "value": {
-        "n_corrections": 8,
-        "n_resolved": 8
+        "n_corrections": 10,
+        "n_resolved": 10
       },
       "label": "VERIFIED-DATA",
       "source": "docs/DECISION_LOG.md"
@@ -232,16 +232,33 @@
     {
       "id": "A-015",
       "section": "Results",
-      "statement": "test suite: 65 passed, 0 failed, 0 errors",
+      "statement": "test suite: 66 passed, 0 failed, 0 errors",
       "value": {
-        "passed": 65,
+        "passed": 66,
         "failed": 0,
         "errors": 0,
         "returncode": 0,
-        "seconds": 85.2
+        "seconds": 69.7
       },
       "label": "VERIFIED-RESULT",
       "source": "results/exp_17_completion/pytest_output.txt"
+    },
+    {
+      "id": "A-016",
+      "section": "Execution",
+      "statement": "static gates: ruff exit 0, mypy exit 0",
+      "value": {
+        "ruff": {
+          "returncode": 0,
+          "seconds": 1.4
+        },
+        "mypy": {
+          "returncode": 0,
+          "seconds": 3.2
+        }
+      },
+      "label": "VERIFIED-RESULT",
+      "source": "results/exp_17_completion/static_gates.json"
     }
   ],
   "checks": [
@@ -249,7 +266,7 @@
       "id": "K-01",
       "name": "corrections queue fully resolved",
       "ok": true,
-      "detail": "8/8 RESOLVED",
+      "detail": "10/10 RESOLVED",
       "source": "docs/DECISION_LOG.md"
     },
     {
@@ -319,8 +336,15 @@
       "id": "K-11",
       "name": "test suite passes",
       "ok": true,
-      "detail": "65 passed, 0 failed, 0 errors",
+      "detail": "66 passed, 0 failed, 0 errors",
       "source": "results/exp_17_completion/pytest_output.txt"
+    },
+    {
+      "id": "K-12",
+      "name": "static gates pass (ruff + mypy)",
+      "ok": true,
+      "detail": "ruff exit 0, mypy exit 0",
+      "source": "results/exp_17_completion/static_gates.json"
     }
   ],
   "gaps": [
@@ -356,10 +380,21 @@
     }
   ],
   "pytest": {
-    "passed": 65,
+    "passed": 66,
     "failed": 0,
     "errors": 0,
     "returncode": 0,
-    "seconds": 85.2
+    "seconds": 69.7
+  },
+  "static": {
+    "ruff": {
+      "returncode": 0,
+      "seconds": 1.4
+    },
+    "mypy": {
+      "returncode": 0,
+      "seconds": 3.2
+    },
+    "ok": true
   }
 }

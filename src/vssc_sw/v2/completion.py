@@ -87,7 +87,8 @@ def manifest_counts(p: Path) -> dict | None:
     return counts
 
 
-def collect(pytest_result: dict | None = None) -> dict:
+def collect(pytest_result: dict | None = None,
+            static_result: dict | None = None) -> dict:
     """Recompute every attestation, check and gap from the artefacts on disk."""
     P = paths()
     root = P["project_root"]
@@ -329,6 +330,34 @@ def collect(pytest_result: dict | None = None) -> dict:
         check("K-11", "test suite passes", False,
               "pytest_output.txt not present", rel(pytest_out))
 
+    # ------------------------------------------------------------------ static
+    # K-12 attests the two gates CI runs before pytest (DEC-043). The result is
+    # produced by stage 30 itself, so a clone that only has the committed
+    # artefacts reads the recorded run rather than claiming a fresh one.
+    gates_json = P["results"] / "exp_17_completion" / "static_gates.json"
+    if static_result is None and gates_json.exists():
+        try:
+            static_result = json.loads(read_text(gates_json))
+        except (json.JSONDecodeError, OSError):
+            static_result = None
+    _tools = {k: static_result[k] for k in ("ruff", "mypy")
+              if isinstance(static_result, dict) and k in static_result}
+    _gate_detail = ", ".join(f"{k} exit {v['returncode']}"
+                             for k, v in _tools.items()) or "no gate output"
+    _gate_source = (rel(gates_json) if gates_json.exists()
+                    else "stage 30 in-process run")
+    if _tools:
+        add("Execution", f"static gates: {_gate_detail}",
+            {k: {"returncode": v["returncode"], "seconds": v.get("seconds")}
+             for k, v in _tools.items()},
+            "VERIFIED-RESULT", _gate_source)
+        check("K-12", "static gates pass (ruff + mypy)",
+              all(v["returncode"] == 0 for v in _tools.values()),
+              _gate_detail, _gate_source)
+    else:
+        check("K-12", "static gates pass (ruff + mypy)", False,
+              "static_gates.json not present", rel(gates_json))
+
     # ------------------------------------------------------------------------- gaps
     # G-01 tracks the DONKI acquisition (DEC-012 -> DEC-039). The gap is
     # re-evaluated from the manifest on every run so the report cannot claim
@@ -508,6 +537,9 @@ def render(report: dict) -> str:
               "",
               "Test-suite output from this run: "
               "`results/exp_17_completion/pytest_output.txt`.",
+              "Static-gate result from this run (K-12): "
+              "`results/exp_17_completion/static_gates.json`, raw output in "
+              "`static_gates.txt`.",
               "Claim ledger verification that this report attests: "
               "`results/exp_14_claim_verification/claim_verification.json`.", ""]
     return "\n".join(lines)

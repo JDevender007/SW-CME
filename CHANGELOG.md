@@ -21,6 +21,10 @@ commit in `git log` and/or a row in `docs/DECISION_LOG.md`.
   settling artefact (`.github/`).
 * `.gitattributes`: LF in the index and in every working tree, binary pins for
   the artefact types; the index needed no renormalisation (it was already LF).
+* Stage 30 attests the static gates: check **K-12** runs `ruff check .` and
+  `mypy src/vssc_sw` and records both in
+  `results/exp_17_completion/static_gates.json` (`DEC-043`). The CI test job
+  also prints the coverage table, informational only.
 
 ### Changed
 

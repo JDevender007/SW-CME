@@ -194,8 +194,9 @@ def test_completion_report_rows_are_all_sourced():
     assert rep["verdict"] in {"PASS", "FAIL"}
     assert rep["verdict"] == ("PASS" if all(c["ok"] for c in rep["checks"])
                               else "FAIL")
-    assert rep["n_checks"] == len(rep["checks"]) == 11
+    assert rep["n_checks"] == len(rep["checks"]) == 12
     assert rep["n_attestations"] == len(rep["attestations"]) >= 10
+    assert "K-12" in {c["id"] for c in rep["checks"]}
 
     att_ids = [a["id"] for a in rep["attestations"]]
     chk_ids = [c["id"] for c in rep["checks"]]

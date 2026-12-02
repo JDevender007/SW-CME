@@ -62,10 +62,13 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
           python -m pip install --no-deps -e .
-          python -m pip install "pytest>=8"
+          python -m pip install "pytest>=8" "coverage>=7"
       - name: Run the suite
         # No dataset in CI: tests that need data/processed or the raw corpus
         # skip themselves (they assert the artefact's invariants only when the
         # artefact exists). torch is not installed, so the deep-stage network
-        # test skips via pytest.importorskip.
-        run: python -m pytest tests -q
+        # test skips via pytest.importorskip. Coverage is printed for
+        # information only -- it is deliberately not a threshold (CONTRIBUTING 2).
+        run: |
+          python -m coverage run -m pytest tests -q
+          python -m coverage report
