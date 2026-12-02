@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -118,3 +119,17 @@ def test_repro_csv_compares_parsed_numbers_and_cells():
     assert not repro.summarise(exact)["reproduces"]
     real = repro.compare_csv("m,MAE\nridge,1.0\n", "m,MAE\nridge,1.5\n")
     assert [(d.kind, d.path) for d in real] == [("changed", "MAE[row 2]")]
+
+def test_generated_decision_range_matches_the_log():
+    """README's "DEC-001 ... DEC-NNN" line is written by stage 21, so it must equal
+    the log's real range: adding a decision without regenerating the report leaves
+    a stale number in a generated file (DEC-044, the defect class of COR-11)."""
+    log = (ROOT / "docs" / "DECISION_LOG.md").read_text(encoding="utf-8")
+    ids = sorted({int(m) for m in re.findall(r"\bDEC-(\d{3})\b", log)})
+    assert ids and ids == list(range(ids[0], ids[-1] + 1)), f"DEC ids are not contiguous: {ids}"
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    m = re.search(r"DEC-(\d{3})\s*(?:\u2026|\.\.\.|to)\s*DEC-(\d{3})", readme)
+    assert m, "README no longer states the decision range"
+    assert (int(m.group(1)), int(m.group(2))) == (ids[0], ids[-1]), (
+        f"README says DEC-{m.group(1)}..DEC-{m.group(2)}, log ends at DEC-{ids[-1]:03d}: "
+        "re-run python scripts/21_reports_v2.py")

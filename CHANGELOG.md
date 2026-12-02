@@ -11,7 +11,7 @@ commit in `git log` and/or a row in `docs/DECISION_LOG.md`.
 
 ### Added
 
-* One-command quality gate `scripts/check_all.py` (lint + types + 75 tests) and
+* One-command quality gate `scripts/check_all.py` (lint + types + 76 tests) and
   GitHub Actions CI running the same three gates on Python 3.12 and 3.13
   (`55782c7`, `e0c82e4`, `DEC-042`).
 * Contributor set: `CONTRIBUTING.md`, `CHANGELOG.md`, `SECURITY.md`,
@@ -30,8 +30,10 @@ commit in `git log` and/or a row in `docs/DECISION_LOG.md`.
   revision and reports every cell that differs, counting run-time metadata
   separately instead of crediting it as reproduction.
 * `tests/test_artefact_integrity.py`: committed artefacts must be strict JSON
-  (`NaN`/`Infinity` are Python extensions, not JSON), and `skill_score` must not
-  return `NaN` merely because the reference series has gaps (`COR-11`).
+  (`NaN`/`Infinity` are Python extensions, not JSON), `skill_score` must not
+  return `NaN` merely because the reference series has gaps (`COR-11`), and the
+  decision range that stage 21 writes into `README.md` must match
+  `docs/DECISION_LOG.md`.
 
 ### Changed
 
