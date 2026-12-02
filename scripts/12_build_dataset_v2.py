@@ -5,7 +5,6 @@ import json
 import sys
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,7 +12,11 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from vssc_sw.config import paths  # noqa: E402
 from vssc_sw.v2.dataset import (  # noqa: E402
-    GEOMAGNETIC_INDICES, HORIZONS_T1, PARAMS, build_all, load_omni,
+    GEOMAGNETIC_INDICES,
+    HORIZONS_T1,
+    PARAMS,
+    build_all,
+    load_omni,
     write_model_input_features,
 )
 
@@ -75,7 +78,7 @@ def main():
     # summary table of target coverage per split
     rows = []
     for sname, part in ds["splits"].items():
-        for p, meta in PARAMS.items():
+        for p, _ in PARAMS.items():
             for h in HORIZONS_T1:
                 col = f"target_{p}_{h}h"
                 rows.append({"split": sname, "param": p, "horizon_h": h,

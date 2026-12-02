@@ -134,7 +134,7 @@ def cme_window_mask(timestamps: pd.Series, matched: pd.DataFrame) -> np.ndarray:
     mask = np.zeros(len(ts), dtype=bool)
     starts = pd.to_datetime(matched["icme_start"], utc=True).dt.tz_localize(None).to_numpy()
     ends = pd.to_datetime(matched["icme_end"], utc=True).dt.tz_localize(None).to_numpy()
-    for s, e in zip(starts, ends):
+    for s, e in zip(starts, ends, strict=True):
         if pd.isna(s) or pd.isna(e):
             continue
         mask |= (ts >= s) & (ts <= e)

@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -45,7 +46,8 @@ def fig_mae_comparison():
                                if m not in ("ensemble",) else loadj(f"{m}_{h}h_metrics.json")["test"]["MAE"])
             except FileNotFoundError:
                 data[m].append(np.nan)
-    x = np.arange(len(H)); w = 0.12
+    x = np.arange(len(H))
+    w = 0.12
     fig, ax = plt.subplots(figsize=(9, 5))
     for i, m in enumerate(models):
         ax.bar(x + (i - len(models) / 2) * w + w / 2, data[m], w, label=LABELS[m])
@@ -83,7 +85,8 @@ def fig_r2_by_horizon():
 def fig_skill():
     models = list(TREE) + ["ensemble"]
     fig, ax = plt.subplots(figsize=(8, 5))
-    x = np.arange(len(H)); w = 0.18
+    x = np.arange(len(H))
+    w = 0.18
     for i, m in enumerate(models):
         sk = []
         for h in H:
@@ -103,7 +106,8 @@ def fig_skill():
 
 def fig_ensemble():
     fig, ax = plt.subplots(figsize=(7, 5))
-    x = np.arange(len(H)); w = 0.2
+    x = np.arange(len(H))
+    w = 0.2
     ens = [loadj(f"ensemble_{h}h_metrics.json")["test"]["MAE"] for h in H]
     rf = [loadj(f"random_forest_{h}h_metrics.json")["splits"]["test"]["MAE"] for h in H]
     xgb = [loadj(f"xgboost_{h}h_metrics.json")["splits"]["test"]["MAE"] for h in H]
@@ -123,7 +127,8 @@ def fig_ensemble():
 def fig_abc():
     comp = loadj("dataset_comparison.json")
     fig, ax = plt.subplots(figsize=(8, 5))
-    x = np.arange(len(H)); w = 0.2
+    x = np.arange(len(H))
+    w = 0.2
     for i, (k, lab) in enumerate((("A_RF_MAE", "A: OMNI-only"), ("B_RF_MAE", "B: AIA-only"),
                                   ("C_RF_MAE", "C: OMNI+AIA (delay)"))):
         ys = [comp[f"horizon_{h}h"][k] for h in H]
@@ -141,7 +146,8 @@ def fig_abc():
 def fig_delay_ablation():
     comp = loadj("dataset_comparison.json")
     fig, ax = plt.subplots(figsize=(8, 5))
-    x = np.arange(len(H)); w = 0.2
+    x = np.arange(len(H))
+    w = 0.2
     for i, (k, lab) in enumerate((("B_RF_MAE", "B: AIA-only"),
                                   ("Cnaive_RF_MAE", "C: tau=0 (naive)"),
                                   ("C_RF_MAE", "C: tau=propagation delay"))):
@@ -180,7 +186,8 @@ def fig_conformal():
 def fig_extreme():
     fig, ax = plt.subplots(figsize=(8, 5))
     bins = [("quiet (<400)", -np.inf, 400), ("active (400-600)", 400, 600), ("storm (>600)", 600, np.inf)]
-    x = np.arange(len(bins)); w = 0.25
+    x = np.arange(len(bins))
+    w = 0.25
     for i, h in enumerate(H):
         pred = pd.read_parquet(paths()["predictions"] / f"random_forest_{h}h_test.parquet")
         maes = []
@@ -205,7 +212,7 @@ def fig_importance():
             ax.set_visible(False)
             continue
         perm = imp[key]["permutation"]
-        top = list(zip(perm["features"][:15], perm["importances_mean"][:15]))[::-1]
+        top = list(zip(perm["features"][:15], perm["importances_mean"][:15], strict=True))[::-1]
         ax.barh([t[0] for t in top], [t[1] for t in top], color="teal")
         ax.set_title(title + " — permutation importance (val)")
         ax.set_xlabel("MAE increase when feature shuffled")
@@ -253,7 +260,8 @@ def fig_cme():
 def fig_deep_vs_trees():
     models = list(TREE) + ["gru", "tcn"]
     fig, ax = plt.subplots(figsize=(8, 5))
-    x = np.arange(len(H)); w = 0.13
+    x = np.arange(len(H))
+    w = 0.13
     for i, m in enumerate(models):
         ys = []
         for h in H:
@@ -310,13 +318,13 @@ def fig_workflow():
     ]
     for x, y, t in boxes:
         ax.text(x + 0.07, y + 0.08, t, ha="center", va="center", fontsize=8,
-                bbox=dict(boxstyle="round,pad=0.4", fc="#eef4fb", ec="steelblue"))
+                bbox={"boxstyle": "round,pad=0.4", "fc": "#eef4fb", "ec": "steelblue"})
     arrows = [((0.09, 0.48), (0.22, 0.48)), ((0.29, 0.48), (0.44, 0.48)),
               ((0.51, 0.48), (0.66, 0.48)), ((0.73, 0.48), (0.84, 0.48)),
               ((0.29, 0.13), (0.44, 0.13)), ((0.51, 0.13), (0.66, 0.30))]
     for (x1, y1), (x2, y2) in arrows:
         ax.annotate("", xy=(x2, y2), xytext=(x1, y1),
-                    arrowprops=dict(arrowstyle="->", color="gray"))
+                    arrowprops={"arrowstyle": "->", "color": "gray"})
     ax.set_title("Integrated framework — data flow")
     save(fig, "fig14_workflow")
 

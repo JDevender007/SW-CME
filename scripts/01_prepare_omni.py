@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from vssc_sw.config import paths
-from vssc_sw.data.omni import load_splits, TARGET_COLS
+from vssc_sw.data.omni import TARGET_COLS, load_splits
 
 
 def main():

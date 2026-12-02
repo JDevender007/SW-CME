@@ -23,16 +23,16 @@ import os
 import re
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from vssc_sw.config import paths  # noqa: E402
-
 import download_aia_6h as dl  # noqa: E402  (same directory; reuses URL/manifest helpers)
+
+from vssc_sw.config import paths  # noqa: E402
 
 # `[6h] range 2010-05-13 .. 2026-01-10: 45776 files, 1 already verified, 45775 to fetch; ...`
 HEADER_RE = re.compile(
@@ -96,7 +96,7 @@ def _session_start(rows: list[dict]) -> datetime | None:
     if not ts:
         return None
     start = ts[-1]
-    for prev, cur in zip(ts[-1::-1], ts[-2::-1]):
+    for _, cur in zip(ts[-1::-1], ts[-2::-1], strict=False):  # n vs n-1 by construction
         if (start - cur).total_seconds() > GAP_S:
             break
         start = cur
@@ -109,7 +109,7 @@ def collect() -> dict:
     root = P["dataset_root"]
     manifest = root / dl.MANIFEST_NAME
     log_path = root / "logs" / "download_6h.log"
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     log = read_log(log_path)
     rows = list(dl.load_manifest(manifest).values()) if manifest.exists() else []
@@ -172,8 +172,9 @@ def collect() -> dict:
     sup_log = root / "logs" / "download_6h_supervisor.log"
     control_note = None
     if sup_log.exists():
-        sup_lines = [l for l in sup_log.read_text(encoding="utf-8",
-                                                  errors="replace").splitlines() if l.strip()]
+        sup_lines = [line for line in sup_log.read_text(encoding="utf-8",
+                                                        errors="replace").splitlines()
+                     if line.strip()]
         if sup_lines:
             control_note = sup_lines[-1].replace("[supervisor] ", "", 1)
 
@@ -198,7 +199,7 @@ def collect() -> dict:
         if session_start else None,
         "elapsed_s": elapsed_s,
         "eta_s": eta_s,
-        "finish_at": datetime.fromtimestamp(finish_at, tz=timezone.utc)
+        "finish_at": datetime.fromtimestamp(finish_at, tz=UTC)
         .isoformat(timespec="seconds").replace("+00:00", "Z") if finish_at else None,
         "last_file": last_file,
         "last_file_date": last_date,

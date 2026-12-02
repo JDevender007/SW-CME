@@ -55,7 +55,6 @@ def fig_coverage(figdir: Path) -> dict:
     axes[2].set_ylabel("AIA days / month")
     axes[2].set_xlabel("Year")
     axes[0].set_title("Data coverage: hourly OMNI, CDAW CME catalogue, daily AIA imagery")
-    data = pd.DataFrame({"omni_hours": hour_m.values}, index=hour_m.index)
     return save(fig, figdir, "fig01_dataset_coverage",
                 pd.DataFrame({"period": [str(i) for i in hour_m.index],
                               "omni_hours": hour_m.values}))
@@ -94,7 +93,7 @@ def fig_mae_vs_horizon(figdir: Path) -> dict:
     tab = pd.read_csv(paths()["results"] / "exp_03_trees" / "tree_models.csv")
     fig, axes = plt.subplots(2, 2, figsize=(7.4, 5.4), sharex=True)
     data_rows = []
-    for ax, p in zip(axes.ravel(), PARAMS):
+    for ax, p in zip(axes.ravel(), PARAMS, strict=True):
         sub = tab[tab["param"] == p]
         for i, m in enumerate(sorted(sub["model"].unique())):
             s = sub[sub["model"] == m].sort_values("horizon_h")
@@ -141,7 +140,7 @@ def fig_scatter(figdir: Path, pred: Path) -> dict:
     sel = _selected()
     fig, axes = plt.subplots(1, 2, figsize=(6.6, 3.0))
     rows = []
-    for ax, h in zip(axes, (1, 24)):
+    for ax, h in zip(axes, (1, 24), strict=True):
         p = _sel_pred(pred, sel, "flow_speed_kms", h)
         if not p.exists():
             continue
@@ -190,7 +189,7 @@ def fig_occurrence(figdir: Path) -> dict:
     occ_dir = paths()["results"] / "exp_04_cme_occurrence"
     fig, axes = plt.subplots(1, 3, figsize=(7.6, 2.7), sharey=True)
     rows = []
-    for ax, w in zip(axes, ("6h", "12h", "24h")):
+    for ax, w in zip(axes, ("6h", "12h", "24h"), strict=True):
         for i, m in enumerate(("lightgbm", "logistic")):
             f = occ_dir / f"occur_halo_{m}_{w}_test.parquet"
             if not f.exists():
@@ -278,7 +277,7 @@ def fig_conformal(figdir: Path) -> dict:
     levels = [("90pct", 0.90), ("80pct", 0.80)]
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.9), sharey=True)
     rows = []
-    for ax, (level, nominal) in zip(axes, levels):
+    for ax, (level, nominal) in zip(axes, levels, strict=True):
         d = df[df["level"] == level]
         width = 0.8 / len(PARAMS)
         for i, p in enumerate(PARAMS):
@@ -391,7 +390,7 @@ def fig_cme_aware(figdir: Path) -> dict:
     multi = d["n_seeds"].to_numpy() > 1
     colors = [PALETTE[1] if v > 0 else PALETTE[0] for v in delta]
     bars = ax.barh(y, delta, color=colors, height=0.6)
-    for b, m in zip(bars, multi):
+    for b, m in zip(bars, multi, strict=True):
         if not m:
             b.set_hatch("////")
             b.set_alpha(0.6)
@@ -549,7 +548,8 @@ def fig_cdaw_donki(figdir: Path) -> dict:
     ax.plot(cov["year"], cov["donki"], color=PALETTE[1], lw=1.2, label="DONKI")
     ax.plot(cov["year"], cov["matched"], color=PALETTE[4], lw=1.2,
             label=f"matched (±{tol:g} h)")
-    ax.set_xlabel("Year"); ax.set_ylabel("CME records / year")
+    ax.set_xlabel("Year")
+    ax.set_ylabel("CME records / year")
     ax.set_title("(a) catalogue coverage", fontsize=9)
     ax.legend(fontsize=6, frameon=False)
 
@@ -558,7 +558,8 @@ def fig_cdaw_donki(figdir: Path) -> dict:
     ax.scatter(m["cdaw_speed"], m["donki_speed"], s=4, alpha=0.3,
                color=PALETTE[0], lw=0)
     ax.plot([0, hi], [0, hi], color="#333333", lw=0.8, ls="--")
-    ax.set_xlim(0, hi); ax.set_ylim(0, hi)
+    ax.set_xlim(0, hi)
+    ax.set_ylim(0, hi)
     ax.set_xlabel("CDAW linear speed (km/s)")
     ax.set_ylabel("DONKI speed (km/s)")
     ax.set_title("(b) matched speeds", fontsize=9)
@@ -566,13 +567,14 @@ def fig_cdaw_donki(figdir: Path) -> dict:
             f"ρ {sp['spearman_rho']:.2f}, {100 * sp['frac_within_20pct']:.0f} % "
             f"within ±20 %", transform=ax.transAxes, va="top", ha="left",
             fontsize=6, color="#444444",
-            bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#cccccc", lw=0.5))
+            bbox={"boxstyle": "round,pad=0.25", "fc": "white", "ec": "#cccccc", "lw": 0.5})
 
     ax = axes[2]
     d = np.sort(dt)
     ax.plot(d, np.arange(1, len(d) + 1) / len(d), color=PALETTE[2], lw=1.3)
     ax.axvline(tol, color="#333333", lw=0.8, ls="--")
-    ax.set_xlabel("|observation − start| (h)"); ax.set_ylabel("ECDF")
+    ax.set_xlabel("|observation - start| (h)")
+    ax.set_ylabel("ECDF")
     ax.set_title("(c) matching offset", fontsize=9)
     ax.text(0.55, 0.06, f"median {x['dt_hours']['median']:.2f} h\n"
             f"p90 {x['dt_hours']['p90']:.2f} h", transform=ax.transAxes,
@@ -606,12 +608,12 @@ def fig_deep_comparison(figdir: Path) -> dict:
     t = tab[(tab["comparison"] == "deep_vs_tree") & (tab["seed"] == 42)].copy()
     mm = tab[tab["comparison"] == "multimodal_vs_base"].copy()
     t["label"] = [f"{P_LABEL[p]} +{int(h)} h"
-                  for p, h in zip(t["param"], t["horizon_h"])]
+                  for p, h in zip(t["param"], t["horizon_h"], strict=True)]
     # short horizon first, then parameter order as in the selected table
     order = {f"{p}+{h}": i for i, (p, h) in
              enumerate((p, h) for p in P_LABEL for h in HORIZONS_T1)}
     t["_k"] = [order.get(f"{p}+{int(h)}", 99) for p, h in
-               zip(t["param"], t["horizon_h"])]
+               zip(t["param"], t["horizon_h"], strict=True)]
     t = t.sort_values("_k")
     y = np.arange(len(t))
     cols = [PALETTE[0] if c else "#bbbbbb" for c in t["significant"].astype(bool)]
@@ -624,7 +626,8 @@ def fig_deep_comparison(figdir: Path) -> dict:
                       np.maximum(t["ci_high"] - t["delta_mae"], 0.0)],
                 fmt="none", ecolor="#333333", capsize=1.5, lw=0.7)
     ax.axvline(0, color="#333333", lw=1.0)
-    ax.set_yticks(y); ax.set_yticklabels(t["label"], fontsize=7)
+    ax.set_yticks(y)
+    ax.set_yticklabels(t["label"], fontsize=7)
     ax.invert_yaxis()
     ax.set_xlabel("MAE(deep) − MAE(selected tree) — negative favours deep")
     ax.set_title(f"(a) {len(t)} tasks, selected architecture, seed 42", fontsize=9)
@@ -632,7 +635,7 @@ def fig_deep_comparison(figdir: Path) -> dict:
     ax.text(0.02, 0.02, f"95 % paired block bootstrap excludes 0 in "
             f"{n_sig}/{len(t)} tasks", transform=ax.transAxes, fontsize=6,
             color="#444444",
-            bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#cccccc", lw=0.5))
+            bbox={"boxstyle": "round,pad=0.25", "fc": "white", "ec": "#cccccc", "lw": 0.5})
 
     ax = axes[1]
     hs = sorted(mm["horizon_h"].unique())

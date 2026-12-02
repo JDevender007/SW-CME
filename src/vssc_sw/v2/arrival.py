@@ -38,6 +38,8 @@ quantities, the pre-event L1 state and calendar terms are used as inputs.
 """
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
 import pandas as pd
 
@@ -178,7 +180,6 @@ def run_arrival(cme_dir, omni, out_dir, label_set: str = "primary", model_dir=No
         raise RuntimeError(f"arrival: too few events for {label_set!r}: {n}")
 
     ytr, yva, yte = y[idx["train"]], y[idx["val"]], y[idx["test"]]
-    phys_train = physics_transit(df.iloc[idx["train"]])
     med = float(np.nanmedian(ytr))
 
     ridge = Pipeline([("imp", SimpleImputer(strategy="median")),
@@ -202,7 +203,8 @@ def run_arrival(cme_dir, omni, out_dir, label_set: str = "primary", model_dir=No
         "lightgbm": {"all": fitted["lightgbm"].predict(X)},
     }
 
-    res = {"label_set": label_set, "n": n, "median_train_hours": med,
+    res: dict[str, Any] = {"label_set": label_set, "n": n,
+                           "median_train_hours": med,
            "features": cols, "n_features": len(cols),
            "physics_reference": "tau = 1 AU / v_linear",
            "selection": "none — four a-priori forms, all reported (DEC-027)",

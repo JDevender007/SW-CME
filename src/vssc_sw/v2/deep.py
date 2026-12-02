@@ -26,15 +26,29 @@ import time
 import warnings
 from contextlib import contextmanager
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import pandas as pd
+
+if TYPE_CHECKING:
+    # torch is imported lazily at runtime (see _ensure_torch) so the tree
+    # stages can import this module on a machine without it; the type checker
+    # sees the real modules here so the network classes below type-check.
+    import torch
+    import torch.nn as nn
+else:
+    # runtime placeholders -- _ensure_torch() replaces both on first use
+    torch = None
+    nn = None
 
 # --------------------------------------------------------------------------------------
 # frozen configuration (DEC-040)
 # --------------------------------------------------------------------------------------
 
-CONFIG = {
+# Any, not object: the constants are consumed as numbers/tuples by the
+# architectures below, and dict[str, object] would type every use as object.
+CONFIG: dict[str, Any] = {
     "lookback": 24,
     "hidden": 64,
     "layers": 2,
@@ -94,17 +108,30 @@ def hourly_window_mask(ts: pd.Series, lookback: int) -> np.ndarray:
 # torch network definitions
 # --------------------------------------------------------------------------------------
 
-def _torch():
-    import torch
-    import torch.nn as nn
-    return torch, nn
+def _ensure_torch() -> None:
+    """Import torch into the module globals on first use.
+
+    Lazy on purpose: the tree stages import this module on machines that may
+    not have torch installed, and the deep stage is its only consumer. A
+    missing torch surfaces here as an ImportError with the stage named, not
+    as a NameError halfway through building a network.
+    """
+    global torch, nn
+    if nn is None:
+        try:
+            import torch
+            import torch.nn as nn
+        except ImportError as exc:  # pragma: no cover - needs a torch-less host
+            raise ImportError(
+                "vssc_sw.v2.deep requires torch; install pytorch to run the "
+                "deep stage (DEC-040)") from exc
 
 
 @contextmanager
 def _safe_kernels(net):
     """Disable cuDNN for nets flagged ``_cudnn_unsafe`` (see ``make_net``)."""
     if getattr(net, "_cudnn_unsafe", False):
-        torch, _ = _torch()
+        _ensure_torch()
         with torch.backends.cudnn.flags(enabled=False):
             yield
     else:
@@ -113,7 +140,7 @@ def _safe_kernels(net):
 
 def make_net(arch: str, n_features: int):
     """Build one pre-registered architecture. Same linear head for every family."""
-    torch, nn = _torch()
+    _ensure_torch()
     H = CONFIG["hidden"]
     L = CONFIG["layers"]
     DO = CONFIG["dropout"]
@@ -127,6 +154,10 @@ def make_net(arch: str, n_features: int):
                                dropout=DO if L > 1 else 0.0)
                 self.drop = nn.Dropout(DO)
                 self.fc = nn.Linear(H, 1)
+                # declared so the environment flag set below is a bool, not an
+                # nn.Module.__getattr__ buffer lookup (mypy sees the latter as
+                # Tensor | Module)
+                self._cudnn_unsafe = False
 
             def forward(self, x):            # (B, T, F) -> (B,)
                 o, _ = self.rnn(x)
@@ -200,6 +231,9 @@ def make_net(arch: str, n_features: int):
                 pe = torch.zeros(CONFIG["lookback"], H)
                 pe[:, 0::2] = torch.sin(pos * div)
                 pe[:, 1::2] = torch.cos(pos * div)
+                # declared so the buffer is a typed tensor attribute; the
+                # registration below is what makes it travel with state_dict
+                self.pe: torch.Tensor
                 self.register_buffer("pe", pe)     # travels with state_dict
 
             def forward(self, x):            # (B, T, F) -> (B,)
@@ -223,7 +257,7 @@ def predict(net, X: np.ndarray, device, batch: int | None = None) -> np.ndarray:
     through :func:`invert_target` first -- comparing this raw output with an
     unscaled target measures nothing but the target's own scale.
     """
-    torch, _ = _torch()
+    _ensure_torch()
     b = batch or CONFIG["batch"]
     net.eval()
     out = []
@@ -251,7 +285,7 @@ def train_one(arch: str, Xtr: np.ndarray, ytr: np.ndarray,
     Returns ``(net, history, seconds)``. The target z-score is fitted on the
     train target only. Test data never enters this function.
     """
-    torch, _ = _torch()
+    _ensure_torch()
     torch.manual_seed(seed)
     np.random.seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -317,7 +351,7 @@ def train_one(arch: str, Xtr: np.ndarray, ytr: np.ndarray,
 
 def save_fit(net, meta: dict, model_path: Path) -> None:
     """Persist weights + config + provenance metadata (hashed by stage 26)."""
-    torch, _ = _torch()
+    _ensure_torch()
     model_path.parent.mkdir(parents=True, exist_ok=True)
     torch.save({"state_dict": net.state_dict(), "config": dict(CONFIG),
                 "meta": meta}, model_path)

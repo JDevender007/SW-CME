@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "vssc-sw"
 version = "2.0.0"
 description = "Leakage-controlled solar wind and CME forecasting research pipeline"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dependencies = [
     "numpy>=2.0",
     "pandas>=2.2",
@@ -23,5 +23,71 @@ dependencies = [
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.15",
+    "mypy>=2.3",
+    "pytest>=8",
+    "coverage>=7",
+    "pre-commit>=4",
+]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+# ---------------------------------------------------------------------------
+# Quality gates. One command runs all of them:  python scripts/check_all.py
+# ---------------------------------------------------------------------------
+[tool.ruff]
+target-version = "py312"      # numpy>=2.5 and xgboost>=3.3 both require >=3.12
+line-length = 100
+extend-exclude = [
+    "archive",                # frozen pre-v2 material, never edited
+    "reports/project_audit",  # point-in-time audit evidence, never edited
+]
+
+[tool.ruff.lint]
+select = [
+    "E4",   # imports / indentation
+    "E7",   # statement style (semicolons, ambiguous names, bare except)
+    "E9",   # syntax errors
+    "F",    # pyflakes: undefined names, unused imports/variables
+    "W",    # whitespace
+    "I",    # import sorting
+    "UP",   # modern Python syntax for the declared target version
+    "B",    # bugbear: loop-variable capture, zip strictness, ...
+    "C4",   # comprehension simplifications
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Scripts and tests put the project root on sys.path before importing the
+# package, so their imports cannot all sit at the top of the file.
+"scripts/*" = ["E402"]
+"tests/*" = ["E402"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src/vssc_sw"]
+ignore_missing_imports = true
+show_error_codes = true
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+no_implicit_optional = true
+# Tier-1 gate today: the library must type-check with untyped function bodies
+# checked; full `disallow_untyped_defs` is tracked as a follow-up in
+# CONTRIBUTING.md rather than switched on and then silenced.
+check_untyped_defs = true
+
+[tool.coverage.run]
+source = ["src/vssc_sw"]
+branch = true
+omit = ["*/__pycache__/*"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+]
+

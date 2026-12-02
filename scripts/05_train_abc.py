@@ -6,16 +6,15 @@ import sys
 from pathlib import Path
 
 import joblib
-import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from vssc_sw.config import load_config, paths
-from vssc_sw.data.alignment import align, common_rows
+from vssc_sw.data.alignment import align
 from vssc_sw.data.omni import load_splits, xy
 from vssc_sw.evaluation.metrics import compute_metrics
-from vssc_sw.models.train import make_model, train_one
+from vssc_sw.models.train import train_one
 
 
 def _prepare_alignment(splits, images, delay: bool) -> dict:

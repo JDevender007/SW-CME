@@ -62,7 +62,7 @@ def main():
             selected[(p, h)] = min(cands, key=cands.get)
 
     rows = []
-    for key, r in results.items():
+    for _, r in results.items():
         row = {"model": r["model"], "param": r["param"], "horizon_h": r["horizon_h"],
                "n_features": r["n_features"], "train_seconds": r["train_seconds"],
                "selected": selected[(r["param"], r["horizon_h"])] == r["model"]}

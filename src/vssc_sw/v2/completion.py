@@ -21,7 +21,7 @@ from __future__ import annotations
 import csv
 import json
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from ..config import paths
@@ -393,7 +393,7 @@ def collect(pytest_result: dict | None = None) -> dict:
                            "implemented in-project",
         }
         detail = ", ".join(
-            "%s (%s)" % (m, _why.get(m, "not imported")) for m in absent)
+            f"{m} ({_why.get(m, 'not imported')})" for m in absent)
         gap("G-02",
             "optional Tier-2 dependencies not installed: " + detail,
             "NOT-AVAILABLE", "environment (importlib.util.find_spec)")
@@ -448,7 +448,7 @@ def collect(pytest_result: dict | None = None) -> dict:
 
     verdict = "PASS" if all(c["ok"] for c in checks) else "FAIL"
     return {
-        "generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")
+        "generated_utc": datetime.now(UTC).isoformat(timespec="seconds")
         .replace("+00:00", "Z"),
         "verdict": verdict,
         "n_attestations": len(atts),
@@ -506,8 +506,8 @@ def render(report: dict) -> str:
               "python scripts/run_all_v2.py --from 30",
               "```",
               "",
-              f"Test-suite output from this run: "
-              f"`results/exp_17_completion/pytest_output.txt`.",
-              f"Claim ledger verification that this report attests: "
-              f"`results/exp_14_claim_verification/claim_verification.json`.", ""]
+              "Test-suite output from this run: "
+              "`results/exp_17_completion/pytest_output.txt`.",
+              "Claim ledger verification that this report attests: "
+              "`results/exp_14_claim_verification/claim_verification.json`.", ""]
     return "\n".join(lines)

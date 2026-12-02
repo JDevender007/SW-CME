@@ -71,7 +71,9 @@ def main():
         ytr = task["train"][target].to_numpy()
         yte = task["test"][target].to_numpy()
 
-        def fit_predict(cols):
+        def fit_predict(cols, task=task, ytr=ytr):
+            # task and ytr are per-horizon loop variables; bind them as
+            # defaults so the closure cannot see a later horizon (B023).
             m = make_model("lightgbm").fit(
                 task["train"][core_cols + cols], ytr)
             return (m.predict(task["test"][core_cols + cols]),

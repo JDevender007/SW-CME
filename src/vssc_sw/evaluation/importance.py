@@ -6,7 +6,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from ..config import load_config, paths
+from ..config import paths
 from ..data.omni import load_splits, xy
 
 
@@ -86,6 +86,9 @@ def run_importance() -> dict:
         print("[importance] C done", flush=True)
     with open(paths()["metrics"] / "feature_importance.json", "w") as f:
         json.dump(out, f, indent=2)
-    top = out["A_rf_1h"]["permutation"]["features"][:10]
+    # perm (dataset A's permutation importance) is the same object as
+    # out["A_rf_1h"]["permutation"]; reading it directly keeps the type exact
+    # because shap_importance may legitimately return None
+    top = perm["features"][:10]
     print(f"[importance] A/RF-1h top-10: {top}")
     return out

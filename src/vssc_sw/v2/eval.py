@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import numpy as np
 
-
 # --------------------------------------------------------------------------------------
 # Regression
 # --------------------------------------------------------------------------------------
@@ -172,7 +171,7 @@ def reliability(y, p, n_bins: int = 10) -> list[dict]:
     y, p = _arr(y), _arr(p)
     edges = np.linspace(0.0, 1.0, n_bins + 1)
     out = []
-    for lo, hi in zip(edges[:-1], edges[1:]):
+    for lo, hi in zip(edges[:-1], edges[1:], strict=True):
         m = (p >= lo) & (p < hi) if hi < 1 else (p >= lo) & (p <= hi)
         out.append({
             "bin_lo": float(lo), "bin_hi": float(hi), "n": int(m.sum()),

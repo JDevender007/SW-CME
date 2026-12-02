@@ -6,8 +6,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from vssc_sw.models.uncertainty import conformal_all
 from vssc_sw.evaluation.importance import run_importance
+from vssc_sw.models.uncertainty import conformal_all
 
 
 def main():

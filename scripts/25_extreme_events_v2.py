@@ -70,7 +70,7 @@ def main():
         base = test["flow_speed_kms"].reindex(ts).to_numpy(dtype=float)
         cls = classify(y)
 
-        for name, lo, hi in REGIMES:
+        for name, _, _ in REGIMES:
             mask = cls == name
             if mask.sum() < 30:
                 continue

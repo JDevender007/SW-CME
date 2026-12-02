@@ -14,7 +14,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pandas as pd
@@ -54,7 +54,7 @@ def main():
                 "path": f.relative_to(P["project_root"]).as_posix(),
                 "sha256": sha256(f),
                 "bytes": int(st.st_size),
-                "modified_utc": datetime.fromtimestamp(st.st_mtime, tz=timezone.utc)
+                "modified_utc": datetime.fromtimestamp(st.st_mtime, tz=UTC)
                                        .isoformat(timespec="seconds"),
                 "kind": "model" if f.suffix == ".joblib" else "prediction",
             })

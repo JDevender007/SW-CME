@@ -74,7 +74,7 @@ def main():
     i0 = _start_index(args.start)
     if i0 is None:
         ap.error(f"--from {args.start} is not a stage; valid stages: "
-                 + ", ".join(l for _, l, _ in STAGES))
+                 + ", ".join(lab for _, lab, _ in STAGES))
 
     log_dir = ROOT / "results" / "logs"
     log_dir.mkdir(parents=True, exist_ok=True)
@@ -88,7 +88,7 @@ def main():
         for _, label, script in todo:
             print(f"[plan] {label:>3}  scripts/{script}")
         return 0
-    for order, label, script in todo:
+    for _, label, script in todo:
         t0 = time.time()
         log = log_dir / f"stage{label}.log"
         print(f"[run_all] stage {label} -> {log.name}", flush=True)

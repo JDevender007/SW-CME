@@ -84,9 +84,9 @@ def test_crosscheck_closest_pair_wins_regardless_of_row_order():
     a = X.greedy_match(cdaw, _prep_donki(donki), X.PRIMARY_TOL_H)
     b = X.greedy_match(cdaw, _prep_donki(donki.iloc[::-1]), X.PRIMARY_TOL_H)
     assert a["cdaw_id"].is_unique and a["donki_id"].is_unique
-    assert dict(zip(a["cdaw_id"], a["donki_id"])) == {"c2": "d1", "c1": "d2"}
-    assert dict(zip(b["cdaw_id"], b["donki_id"])) == dict(
-        zip(a["cdaw_id"], a["donki_id"]))
+    assert dict(zip(a["cdaw_id"], a["donki_id"], strict=True)) == {"c2": "d1", "c1": "d2"}
+    assert dict(zip(b["cdaw_id"], b["donki_id"], strict=True)) == dict(
+        zip(a["cdaw_id"], a["donki_id"], strict=True))
 
 
 def test_cohen_kappa_and_halo_table_match_manual_arithmetic():
@@ -187,7 +187,7 @@ def test_crosscheck_greedy_prefers_closest_pairs_over_order_of_arrival():
         ("d2", "2020-03-02T00:20:00Z", 400.0, 20.0, "C", True),
         ("d1", "2020-03-01T00:06:00Z", 400.0, 20.0, "C", True)]))
     m = X.greedy_match(cdaw, donki, X.PRIMARY_TOL_H)
-    assert dict(zip(m["cdaw_id"], m["donki_id"])) == {"c1": "d1", "c2": "d2"}
+    assert dict(zip(m["cdaw_id"], m["donki_id"], strict=True)) == {"c1": "d1", "c2": "d2"}
 
 
 # --------------------------------------------------------------------- stage 32
@@ -282,7 +282,7 @@ def test_assemble_arm_windows_never_cross_a_split_or_see_the_future():
 
 
 def test_deep_architectures_build_and_backprop():
-    import torch
+    torch = pytest.importorskip("torch", reason="deep stage needs pytorch (DEC-040)")
 
     from vssc_sw.v2 import deep as D
 
@@ -347,6 +347,8 @@ def test_stage_32_inverts_the_scaler_before_any_metric():
     src = Path(ROOT / "scripts" / "32_deep_models_v2.py").read_text(
         encoding="utf-8")
     assert "D.invert_target" in src
+    # the real module must expose the inversion the script text claims to call
+    assert callable(D.invert_target)
     # a fit record must carry the scaler it was scored with, so a re-run can
     # tell valid fits from ones written before the scaler was persisted
     import importlib.util as iu
@@ -399,21 +401,21 @@ def test_fig20_renders_from_a_decoy_table_not_the_real_results(tmp_path,
     for p in m.PARAMS:
         for h in m.HORIZONS_T1:
             for seed in (42, 7, 2024):
-                rows.append(dict(comparison="deep_vs_tree", param=p,
-                                 horizon_h=h, arch="tcn", tree_model="xgboost",
-                                 seed=seed, n_test=100, mae_deep=1.0,
-                                 mae_tree=1.1, mae_persistence=2.0,
-                                 skill_vs_persistence=0.5, delta_mae=-0.1,
-                                 ci_low=-0.2, ci_high=0.0, significant=True))
+                rows.append({"comparison": "deep_vs_tree", "param": p,
+                                 "horizon_h": h, "arch": "tcn", "tree_model": "xgboost",
+                                 "seed": seed, "n_test": 100, "mae_deep": 1.0,
+                                 "mae_tree": 1.1, "mae_persistence": 2.0,
+                                 "skill_vs_persistence": 0.5, "delta_mae": -0.1,
+                                 "ci_low": -0.2, "ci_high": 0.0, "significant": True})
     for h in m.HORIZONS_T1:
         for seed in (42, 7, 2024):
-            rows.append(dict(comparison="multimodal_vs_base",
-                             param="flow_speed_kms", horizon_h=h, arch="tcn",
-                             tree_model="", seed=seed, n_test=100, mae_deep=1.0,
-                             mae_tree=1.1, mae_persistence=float("nan"),
-                             skill_vs_persistence=float("nan"),
-                             delta_mae=-0.1, ci_low=-0.2, ci_high=0.0,
-                             significant=False))
+            rows.append({"comparison": "multimodal_vs_base",
+                             "param": "flow_speed_kms", "horizon_h": h, "arch": "tcn",
+                             "tree_model": "", "seed": seed, "n_test": 100, "mae_deep": 1.0,
+                             "mae_tree": 1.1, "mae_persistence": float("nan"),
+                             "skill_vs_persistence": float("nan"),
+                             "delta_mae": -0.1, "ci_low": -0.2, "ci_high": 0.0,
+                             "significant": False})
     pd.DataFrame(rows).to_csv(tmp_path / "exp_19_deep" / "deep_comparisons.csv",
                               index=False)
 
@@ -468,9 +470,12 @@ def test_deep_artifacts_respect_the_chronological_split():
     assert "500 resamples" in s["design"]["significance"]
     assert "all seeds" in s["design"]["significance"]
 
-    pred_dir = RES32.parent.parent / "results" / "predictions" / "v2" / "deep"
+    # predictions are gitignored binaries; on a fresh checkout they are simply
+    # not there, which is not a failure of this test -- but when they ARE
+    # present they must respect the chronological split
+    pred_dir = ROOT / "results" / "predictions" / "v2" / "deep"
     if not pred_dir.exists():
-        pred_dir = ROOT / "results" / "predictions" / "v2" / "deep"
+        pytest.skip("deep test predictions not versioned; run stage 32 locally")
     files = sorted(pred_dir.glob("*_test.parquet"))
     assert files, "no deep test predictions written"
     for p in files[:3]:

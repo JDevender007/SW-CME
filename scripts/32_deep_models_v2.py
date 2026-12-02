@@ -33,10 +33,12 @@ sys.path.insert(0, str(ROOT / "src"))
 from vssc_sw.config import paths  # noqa: E402
 from vssc_sw.v2 import deep as D  # noqa: E402
 from vssc_sw.v2 import eval as E  # noqa: E402
-from vssc_sw.v2.dataset import (PARAMS, HORIZONS_T1, build_all,  # noqa: E402
-                                load_omni)
-from vssc_sw.v2.aia import add_relative_features, align_aia  # noqa: E402
-from vssc_sw.v2.aia import paired_block_delta  # noqa: E402
+from vssc_sw.v2.aia import (  # noqa: E402
+    add_relative_features,
+    align_aia,
+    paired_block_delta,  # noqa: E402
+)
+from vssc_sw.v2.dataset import HORIZONS_T1, PARAMS, build_all, load_omni  # noqa: E402
 
 ROOT_REL = paths()["project_root"]
 
@@ -249,7 +251,7 @@ def main() -> int:
     ds = build_all(save=False, verbose=False)
     frames = ds["splits"]
     core_cols = list(ds["feature_cols"])
-    print(f"[32] splits: " + ", ".join(f"{k}={len(v):,}"
+    print("[32] splits: " + ", ".join(f"{k}={len(v):,}"
                                        for k, v in frames.items()), flush=True)
 
     omni = load_omni()

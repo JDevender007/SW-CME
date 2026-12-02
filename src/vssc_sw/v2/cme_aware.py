@@ -35,13 +35,14 @@ it proves that *this* pipeline's CME knowledge does not help. Both readings are 
 from __future__ import annotations
 
 import heapq
+from typing import Any
 
 import numpy as np
 import pandas as pd
 
 from . import eval as E
 from .aia import paired_block_delta
-from .arrival import arrival_features, load_matched
+from .arrival import arrival_features
 
 CME_LAG_H = 6
 
@@ -90,9 +91,11 @@ def _sweep(times: pd.Series, events: pd.DataFrame, lag_h: int, prefix: str,
     order = np.argsort(start, kind="stable")
     n = len(t_ns)
     n_active = np.zeros(n, dtype=np.int32)
-    hours_to = np.full(n, np.nan) if timing else None
-    sp_next = np.full(n, np.nan) if timing else None
-    wd_next = np.full(n, np.nan) if timing else None
+    # allocated unconditionally (the values only enter `out` when timing is on);
+    # a conditional None here would make every guarded write a type error
+    hours_to = np.full(n, np.nan)
+    sp_next = np.full(n, np.nan)
+    wd_next = np.full(n, np.nan)
 
     heap: list[tuple[int, float, float]] = []
     j = 0
@@ -167,7 +170,7 @@ def run_cme_aware(ds: dict, cme_feats: pd.DataFrame, params=("flow_speed_kms",),
     """Paired OMNI-only vs OMNI+CME comparison on identical rows."""
     feature_cols = ds["feature_cols"]
     data = attach_cme_features(ds["splits"], cme_feats, feature_cols)
-    out = {"cme_lag_h": CME_LAG_H, "features": CME_FEATURES,
+    out: dict[str, Any] = {"cme_lag_h": CME_LAG_H, "features": CME_FEATURES,
            "residual_target": bool(residual), "tasks": {}}
 
     for p in params:

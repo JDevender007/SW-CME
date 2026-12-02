@@ -20,12 +20,12 @@ CFG = {
     "horizons": [1, 3, 6],
     "persistence_level": 0.90,
     "models": {
-        "random_forest": dict(n_estimators=200, random_state=42, n_jobs=-1),
-        "xgboost": dict(n_estimators=500, learning_rate=0.05, max_depth=6,
-                        subsample=0.8, colsample_bytree=0.8, random_state=42,
-                        n_jobs=-1, tree_method="hist"),
-        "lightgbm": dict(n_estimators=500, learning_rate=0.05, num_leaves=31,
-                         random_state=42, n_jobs=-1, verbosity=-1),
+        "random_forest": {"n_estimators": 200, "random_state": 42, "n_jobs": -1},
+        "xgboost": {"n_estimators": 500, "learning_rate": 0.05, "max_depth": 6,
+                        "subsample": 0.8, "colsample_bytree": 0.8, "random_state": 42,
+                        "n_jobs": -1, "tree_method": "hist"},
+        "lightgbm": {"n_estimators": 500, "learning_rate": 0.05, "num_leaves": 31,
+                         "random_state": 42, "n_jobs": -1, "verbosity": -1},
     },
     "targets": ["target_speed_1h", "target_speed_3h", "target_speed_6h"],
     "timestamp": "timestamp_utc",
@@ -307,7 +307,6 @@ def _sequences(X: np.ndarray, y: np.ndarray, lookback: int):
 
 
 def _build(name: str, lookback: int, n_feat: int):
-    import torch
     from torch import nn
 
     if name == "lstm":
@@ -342,7 +341,7 @@ def _build(name: str, lookback: int, n_feat: int):
                 self.head = nn.Linear(32, 1)
             def forward(self, x):
                 h = x.transpose(1, 2)
-                for c, b in zip(self.convs, self.bns):
+                for c, b in zip(self.convs, self.bns, strict=True):
                     d = c.dilation[0]
                     h = nn.functional.pad(h, (d, d))
                     h = nn.functional.relu(b(c(h)))
@@ -432,7 +431,9 @@ def stage02b() -> None:
             if best_state is not None:
                 model.load_state_dict(best_state)
 
-            def inv(a):
+            def inv(a, ys=ys):
+                # ys is a per-horizon loop variable; bind it as a default so
+                # the closure can never pick up a later horizon's scaler (B023).
                 return ys.inverse_transform(
                     np.asarray(a).reshape(-1, 1)).ravel()
 

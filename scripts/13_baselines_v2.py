@@ -11,7 +11,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from vssc_sw.config import paths  # noqa: E402
-from vssc_sw.v2 import eval as E  # noqa: E402
 from vssc_sw.v2.baselines import run_baselines  # noqa: E402
 from vssc_sw.v2.dataset import HORIZONS_T1, PARAMS, build_all  # noqa: E402
 from vssc_sw.v2.models import run_one  # noqa: E402

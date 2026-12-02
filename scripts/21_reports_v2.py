@@ -10,8 +10,8 @@ import re
 import sys
 from pathlib import Path
 
-import pandas as pd
 import numpy as np
+import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -582,7 +582,7 @@ def write_docs(a):
         "* duplicate CSV headers removed on load (audit MAJ-3),",
         "* rows sorted, duplicate timestamps dropped (0 duplicates found),",
         "* no fill sentinels remain: a scan for 999.9 / 9999.9 / 99999.9 / 999999.9 found **zero** hits, "
-        "so no value was deleted on that basis,", 
+        "so no value was deleted on that basis,",
         "* physically extreme values are **flagged, not deleted** (`results/exp_01_dataset/data_quality_omni.json`),",
         "* missing values are left as NaN and handled by the model (LightGBM) or by median imputation "
         "fitted on the training split only (Ridge, SVR).", "",
@@ -967,7 +967,6 @@ def write_reference_docs(a):
 
 def write_model_card(a):
     ds = a["ds"]
-    h = headline(a)
     lines = [
         "# MODEL CARD — ISW-CME v2 solar wind and CME forecasters", "",
         "## Intended use", "",
@@ -1025,9 +1024,20 @@ def write_model_card(a):
 
 
 def write_research_report(a):
-    h = headline(a)
     ds = a["ds"]
     dec = a["aia"]["decision"]
+    # T1-N status is composed before the table: a conditional expression may
+    # not span lines inside an f-string replacement field before Python 3.12,
+    # and pyproject declares support for 3.11.
+    _ds_n = deep_stats()
+    if not _ds_n["present"]:
+        t1n = "pre-registered (DEC-040), stage 32 artefact pending"
+    elif _ds_n["deep_beats_tree"]:
+        t1n = (f"complete (DEC-040: deep beats the selected tree in "
+               f"{_ds_n['deep_beats_tree']}/{_ds_n['tasks']} tasks under "
+               f"the all-seed gate)")
+    else:
+        t1n = "complete (DEC-040: no all-seed deep win in any task)"
     lines = [
         "# RESEARCH REPORT — ISW-CME Forecasting System v2", "",
         f"Generated from artefacts on disk. Dataset: {ds['n_features']} causal features, "
@@ -1043,15 +1053,7 @@ def write_research_report(a):
         (f"| T1-M CDAW↔DONKI cross-check | "
          f"{'complete (DEC-041)' if xchk_stats()['present'] else 'pre-registered, not run'} "
          f"| `results/exp_18_cdaw_donki/` |"),
-        (f"| T1-N deep sequence models | "
-         f"{('complete (DEC-040: deep beats the selected tree in '
-            + str(deep_stats()['deep_beats_tree']) + '/'
-            + str(deep_stats()['tasks']) + ' tasks under the all-seed gate)'
-            if deep_stats()['deep_beats_tree'] else
-            'complete (DEC-040: no all-seed deep win in any task)')
-          if deep_stats()['present'] else
-          'pre-registered (DEC-040), stage 32 artefact pending'} "
-         f"| `results/exp_19_deep/` |"),
+        f"| T1-N deep sequence models | {t1n} | `results/exp_19_deep/` |",
         "| T1-D CME occurrence | complete | `results/exp_04_cme_occurrence/` |",
         "| T1-E CME parameters | complete (attribution baseline) | `results/exp_05_cme_parameters/` |",
         "| T1-F uncertainty | complete for T1-B and T1-D | `results/exp_06_uncertainty/` |",
@@ -1484,21 +1486,21 @@ def write_readme(a):
         f"* Vsw +1 h: MAE **{best['MAE']:.3f} km/s**, R² "
         f"{r2:.4f}, {100 * best['skill']:+.1f}% vs persistence, 95% CI "
         f"[{best['ci'][0]:.3f}, {best['ci'][1]:.3f}].",
-        f"* Horizons: 1, 3, 6, 12, 24 h for four parameters (Vsw, Np, |B|, Bz); all 20 tasks "
-        f"beat persistence.",
-        f"* CME occurrence: PR-AUC and calibration, not accuracy. ROC-AUC 0.54–0.56 shows the "
-        f"task is not forecastable from L1 state and is published as a negative result.",
+        "* Horizons: 1, 3, 6, 12, 24 h for four parameters (Vsw, Np, |B|, Bz); all 20 tasks "
+        "beat persistence.",
+        "* CME occurrence: PR-AUC and calibration, not accuracy. ROC-AUC 0.54–0.56 shows the "
+        "task is not forecastable from L1 state and is published as a negative result.",
         f"* AIA gate: `{a['aia']['decision']['verdict']}`; the 6-hourly corpus is "
         f"acquired separately under DEC-037 (acquisition only, no reported result "
         f"changes).",
-        f"* CME transit time: 13.5 h MAE against a 13.7 h climatological constant — no gain, "
-        f"reported as a negative result.",
-        f"* CME-aware forecasting: adding in-transit CME features makes the 6–24 h speed "
-        f"forecast worse; blocked claim X-001 is rejected.",
-        f"* Skill is regime-dependent: better than persistence in disturbed/storm conditions, "
-        f"worse in quiet conditions beyond +3 h.",
-        f"* The 98 % target is met for 1 of 20 tasks (Vsw +1 h); see "
-        f"`reports/TARGET_98_SCORECARD.md` for the gap and its physical cause everywhere else.",
+        "* CME transit time: 13.5 h MAE against a 13.7 h climatological constant — no gain, "
+        "reported as a negative result.",
+        "* CME-aware forecasting: adding in-transit CME features makes the 6–24 h speed "
+        "forecast worse; blocked claim X-001 is rejected.",
+        "* Skill is regime-dependent: better than persistence in disturbed/storm conditions, "
+        "worse in quiet conditions beyond +3 h.",
+        "* The 98 % target is met for 1 of 20 tasks (Vsw +1 h); see "
+        "`reports/TARGET_98_SCORECARD.md` for the gap and its physical cause everywhere else.",
         "", "## Read next", "",
         "* `reports/RESEARCH_REPORT.md` — full results with CIs.",
         "* `reports/PAPER_DRAFT.md` — paper-shaped write-up.",

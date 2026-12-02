@@ -25,7 +25,7 @@ import argparse
 import subprocess
 import sys
 import time
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 import requests
@@ -34,9 +34,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from vssc_sw.config import paths  # noqa: E402
-
 import download_aia_6h as dl  # noqa: E402
+
+from vssc_sw.config import paths  # noqa: E402
 
 PROBE_TARGETS = [  # a few files across the pending frontier; any success proves the path works
     ("2014-04-05", 0, "0193"),
@@ -55,7 +55,7 @@ DELAY = 0.5                    # politeness gap per request
 
 
 def _log(msg: str, log_file: Path) -> None:
-    stamp = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    stamp = datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
     line = f"[supervisor] {stamp} {msg}"
     print(line, flush=True)
     with open(log_file, "a", encoding="utf-8") as f:

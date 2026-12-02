@@ -35,7 +35,7 @@ import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 import requests
@@ -352,7 +352,7 @@ def run(args: argparse.Namespace) -> int:
                     "url": url_for(d, h, ch),
                     "expected_size": size, "actual_size": size,
                     "status": "verified", "error": "",
-                    "timestamp": datetime.now(timezone.utc)
+                    "timestamp": datetime.now(UTC)
                     .isoformat(timespec="microseconds")
                     .replace("+00:00", "Z"),
                 }
@@ -405,7 +405,7 @@ def run(args: argparse.Namespace) -> int:
                 status, expected, actual, err = fut.result()
             except Exception as e:  # noqa: BLE001 - a worker crash must not kill the run
                 status, expected, actual, err = "failed", 0, 0, f"{type(e).__name__}: {e}"
-            stamp = datetime.now(timezone.utc).isoformat(timespec="microseconds") \
+            stamp = datetime.now(UTC).isoformat(timespec="microseconds") \
                 .replace("+00:00", "Z")
             rows[fn] = {"filename": fn, "channel": ch, "date": d.isoformat(), "url": url,
                         "expected_size": expected, "actual_size": actual,

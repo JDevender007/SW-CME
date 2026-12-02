@@ -72,7 +72,7 @@ FEATURE_REGISTRY: list[dict] = []
 
 def load_split_config() -> dict:
     path = PROJECT_ROOT / "configs" / "splits.yaml"
-    with open(path, "r", encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f:
         return yaml.safe_load(f)
 
 

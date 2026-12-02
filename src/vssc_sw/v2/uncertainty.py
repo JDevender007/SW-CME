@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import numpy as np
-import pandas as pd
 
 
 def conformal_quantile(residuals: np.ndarray, alpha: float) -> float:
@@ -65,7 +64,7 @@ def ece(y, p, n_bins: int = 10) -> float:
     p = np.asarray(p, dtype=float)
     edges = np.linspace(0, 1, n_bins + 1)
     total = 0.0
-    for lo, hi in zip(edges[:-1], edges[1:]):
+    for lo, hi in zip(edges[:-1], edges[1:], strict=True):
         m = (p >= lo) & (p < hi) if hi < 1 else (p >= lo) & (p <= hi)
         if m.any():
             total += m.sum() / len(p) * abs(y[m].mean() - p[m].mean())

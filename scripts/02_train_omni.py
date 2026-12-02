@@ -8,8 +8,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from vssc_sw.config import paths
+from vssc_sw.models.ensemble import ensemble_rf_xgb, persistence_baseline
 from vssc_sw.models.train import train_trees
-from vssc_sw.models.ensemble import persistence_baseline, ensemble_rf_xgb
 
 
 def main():
@@ -17,7 +17,7 @@ def main():
     print("=" * 60, flush=True)
     print("STAGE 02 — Dataset A: per-horizon tree training (CRIT-1 fix)", flush=True)
     print("=" * 60, flush=True)
-    trees = train_trees()
+    train_trees()  # trains and persists the per-horizon models
     pers = persistence_baseline()
     ens = ensemble_rf_xgb()
     # cross-horizon distinctness check (CRIT-1 regression guard)

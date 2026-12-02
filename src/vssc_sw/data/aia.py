@@ -45,8 +45,9 @@ def _stats(arr: np.ndarray, grid: int) -> dict:
 
 def extract_one(path_str: str) -> dict | None:
     """Worker: extract features from one FITS file. Returns None on failure."""
-    from astropy.io import fits
     import warnings
+
+    from astropy.io import fits
     warnings.filterwarnings("ignore")
     path = Path(path_str)
     m = FITS_RE.match(path.name)
@@ -92,7 +93,7 @@ def extract_all(out_name: str = "aia_features.parquet", workers: int | None = No
     if out_path.exists():
         prev = pd.read_parquet(out_path)
         frames.append(prev)
-        done_dates_ch = set(zip(prev["date"], prev["channel"]))
+        done_dates_ch = set(zip(prev["date"], prev["channel"], strict=True))
         print(f"[aia] resuming: {len(done_dates_ch)} date-channel rows already done")
 
     files = [f for f in _discover()
@@ -136,4 +137,8 @@ def to_wide(features: pd.DataFrame) -> pd.DataFrame:
         feat_cols = [c for c in sub.columns if c.startswith(f"c{int(ch)}_")]
         sub = sub[feat_cols]
         out = sub if out is None else out.join(sub, how="outer")
+    if out is None:
+        # an empty frame has no channels to join; fail loudly instead of
+        # raising AttributeError inside pandas
+        raise ValueError("to_wide: features table contains no channels")
     return out.reset_index()

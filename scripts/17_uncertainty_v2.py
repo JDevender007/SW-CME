@@ -22,8 +22,12 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from vssc_sw.config import paths  # noqa: E402
 from vssc_sw.v2 import eval as E  # noqa: E402
-from vssc_sw.v2.uncertainty import (calibrate_isotonic, conformal_report,
-                                    conformal_report_rolling, ece)  # noqa: E402
+from vssc_sw.v2.uncertainty import (
+    calibrate_isotonic,
+    conformal_report,
+    conformal_report_rolling,  # noqa: E402
+    ece,
+)
 
 
 def conformal_block(P):
@@ -143,8 +147,9 @@ def importance_block(P):
 
     # SHAP on a fixed 1,500-row test sample (only for tree ensembles)
     try:
-        from vssc_sw.v2.dataset import build_all
         import shap
+
+        from vssc_sw.v2.dataset import build_all
         ds = build_all(horizons=[1], save=False, verbose=False)
         te = ds["splits"]["test"].dropna(subset=["target_flow_speed_kms_1h"])
         sample = te.sample(min(1500, len(te)), random_state=42)

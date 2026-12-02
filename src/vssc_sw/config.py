@@ -43,7 +43,7 @@ def nasa_api_key() -> str | None:
 
 @functools.lru_cache(maxsize=1)
 def load_config() -> dict:
-    with open(CONFIG_FILE, "r", encoding="utf-8") as f:
+    with open(CONFIG_FILE, encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
     return cfg
 

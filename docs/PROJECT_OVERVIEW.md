@@ -118,7 +118,7 @@ VSSC_SOLAR_WIND_CME_FORECASTING/
 
 ```powershell
 python scripts\run_all_v2.py        # stages 12..32, figures and reports last
-python -m pytest tests -q          # contract suite
+python scripts\check_all.py         # lint + types + contract suite (65 tests)
 ```
 
 The last stage re-renders the claim ledger from the artefacts and fails if the file has

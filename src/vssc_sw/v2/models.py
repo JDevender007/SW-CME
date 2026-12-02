@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import time
 from pathlib import Path
+from typing import Any
 
 import joblib
 import numpy as np
@@ -105,7 +106,8 @@ def run_one(name: str, param: str, horizon: int, splits: dict, cols: list[str],
     model.fit(Xtr, ytr_fit)
     elapsed = time.time() - t0
 
-    res = {"model": name, "param": param, "horizon_h": horizon, "target": target,
+    res: dict[str, Any] = {"model": name, "param": param, "horizon_h": horizon,
+                           "target": target,
            "residual_target": bool(residual),
            "n_features": int(Xtr.shape[1]), "train_seconds": round(elapsed, 2),
            "n_train": int(len(Xtr)), "splits": {}}

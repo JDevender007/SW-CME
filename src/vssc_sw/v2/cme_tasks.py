@@ -18,13 +18,13 @@ baseline, not an operational nowcast; that limitation is carried into every tabl
 """
 from __future__ import annotations
 
-import json
+from typing import Any
 
 import numpy as np
 import pandas as pd
 
 from . import eval as E
-from .dataset import PARAMS, load_omni
+from .dataset import load_omni
 
 CME_COLS = ["flow_speed_kms", "proton_density_cm3", "b_field_mag_avg_nt", "bz_gsm_nt",
             "proton_temperature_k", "flow_pressure_npa", "plasma_beta"]
@@ -134,7 +134,7 @@ def run_occurrence(ds: dict, catalog_path, out_dir, windows=(6, 12, 24),
         Xte, yte = parts["test"][cols], parts["test"]["y"].astype(int)
 
         base_rate = float(ytr.mean())
-        records = {}
+        records: dict[str, Any] = {}
         for mname in ("lightgbm", "logistic"):
             model, pva, pte = _fit_occurrence(mname, Xtr, ytr, Xva, yva, Xte, yte)
             # threshold chosen on validation by maximum F1
@@ -260,10 +260,9 @@ def build_cme_parameter_table(root_paths, min_year: int = 2010) -> tuple[pd.Data
 
 def run_parameter_regression(table: pd.DataFrame, cols: list[str], out_dir,
                              years=((2010, 2016), (2017, 2019), (2020, 2026))) -> dict:
-    import json
 
-    import lightgbm as lgb
     import joblib
+    import lightgbm as lgb
     from sklearn.impute import SimpleImputer
     from sklearn.linear_model import Ridge
     from sklearn.pipeline import Pipeline
@@ -277,7 +276,8 @@ def run_parameter_regression(table: pd.DataFrame, cols: list[str], out_dir,
         "test": table[(y >= years[2][0]) & (y <= years[2][1])],
     }
     targets = ["y_speed", "y_width", "y_pa_sin", "y_pa_cos"]
-    out = {"n": {k: int(len(v)) for k, v in parts.items()}, "tasks": {}}
+    out: dict[str, Any] = {"n": {k: int(len(v)) for k, v in parts.items()},
+                           "tasks": {}}
     for tgt in targets:
         Xtr, ytr = parts["train"][cols], parts["train"][tgt]
         Xva, yva = parts["val"][cols], parts["val"][tgt]
@@ -291,10 +291,11 @@ def run_parameter_regression(table: pd.DataFrame, cols: list[str], out_dir,
                                           subsample=0.8, colsample_bytree=0.8, random_state=42,
                                           n_jobs=-1, verbosity=-1),
         }
-        rec = {}
+        rec: dict[str, Any] = {}
         for mname, model in models.items():
             if model is None:
-                pva = np.full(len(Xva), med); pte = np.full(len(Xte), med)
+                pva = np.full(len(Xva), med)
+                pte = np.full(len(Xte), med)
             else:
                 model.fit(Xtr, ytr)
                 pva, pte = model.predict(Xva), model.predict(Xte)

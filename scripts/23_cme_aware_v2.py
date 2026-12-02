@@ -17,8 +17,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from vssc_sw.config import paths  # noqa: E402
-from vssc_sw.v2.cme_aware import (in_transit_features, load_arrival_model,
-                                  predict_catalog_transit, run_cme_aware)  # noqa: E402
+from vssc_sw.v2.cme_aware import (
+    in_transit_features,
+    load_arrival_model,
+    predict_catalog_transit,  # noqa: E402
+    run_cme_aware,
+)
 from vssc_sw.v2.dataset import build_all, load_omni  # noqa: E402
 
 

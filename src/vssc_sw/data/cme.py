@@ -1,8 +1,6 @@
 """CME module: load CDAW catalog + ICME-matched events (copied from validated prior project)."""
 from __future__ import annotations
 
-from pathlib import Path
-
 import pandas as pd
 
 from ..config import load_config, paths

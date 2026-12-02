@@ -52,7 +52,7 @@ def compare_rows(expected: list[str], actual: list[str]) -> dict:
 
     ids = list(exp_claims)
     contiguous = all(int(b.split("-")[1]) == int(a.split("-")[1]) + 1
-                     for a, b in zip(ids, ids[1:])) if ids else True
+                     for a, b in zip(ids, ids[1:], strict=False)) if ids else True
     return {
         "n_claim_rows": len(exp_claims),
         "n_matched": len(exp_claims) - len(drifted) - len(missing),
@@ -106,7 +106,6 @@ def main():
     cmp = compare_rows(expected, actual)
     drifted, missing, extra = (cmp["drifted_ids"], cmp["missing_ids"], cmp["extra_ids"])
     prose_ok = cmp["prose_header_matches"]
-    ids = list(exp_claims)
 
     summary = {k: v for k, v in cmp.items() if k not in ("expected", "actual")}
     summary["verdict"] = ("PASS" if not (drifted or missing or extra or not prose_ok)

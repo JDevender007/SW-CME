@@ -47,7 +47,7 @@ def test_primary_label_set_is_documented_associations_only():
 
 
 def test_in_transit_features_respect_the_reporting_lag():
-    from vssc_sw.v2.cme_aware import CME_LAG_H, CME_FEATURES, in_transit_features
+    from vssc_sw.v2.cme_aware import CME_FEATURES, CME_LAG_H, in_transit_features
 
     times = pd.date_range("2020-01-01T00:00Z", periods=20, freq="1h")
     events = pd.DataFrame({
@@ -219,7 +219,7 @@ def test_completion_report_rows_are_all_sourced():
 
 def test_six_hour_paths_are_configured_and_separate_from_daily():
     """DEC-037: the 6 h corpus must never be discoverable by the daily extractor."""
-    from vssc_sw.config import paths, load_config
+    from vssc_sw.config import load_config, paths
 
     P = paths()
     cfg = load_config()
@@ -610,7 +610,7 @@ def test_selection_common_frame_keeps_only_rows_every_model_has():
 
 
 def test_selection_artefact_is_complete_and_decisive_rule_is_consistent():
-    S = _selection_module()
+    _selection_module()  # the module must import; artefacts checked below
     tab = pd.read_csv(ROOT / "results" / "exp_16_selection_sensitivity"
                       / "selection_sensitivity.csv")
     summary = json.loads((ROOT / "results" / "exp_16_selection_sensitivity"

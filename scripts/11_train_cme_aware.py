@@ -26,7 +26,11 @@ from vssc_sw.config import load_config, paths
 from vssc_sw.data.cme import chronological_split, feature_frame, scope_events
 from vssc_sw.data.cme_features import CME_FEATURE_COLS, build_cme_hourly_features, cme_window_mask
 from vssc_sw.data.multitarget import (
-    ACTIVITY_BINS, add_targets, build_features, load_omni_clean, split_by_years,
+    ACTIVITY_BINS,
+    add_targets,
+    build_features,
+    load_omni_clean,
+    split_by_years,
 )
 from vssc_sw.evaluation.metrics import compute_metrics
 from vssc_sw.models.train import make_model

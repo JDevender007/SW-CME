@@ -9,13 +9,13 @@ rather than to a richer input set.
 from __future__ import annotations
 
 import json
+from typing import Any
 
 import numpy as np
 import pandas as pd
 
 from . import eval as E
 from .dataset import PARAMS, load_omni
-from .models import make_model
 
 RECURRENCE_H = 27 * 24  # 648 h
 
@@ -42,7 +42,7 @@ def climatology_table(train: pd.DataFrame) -> dict:
 
 
 def _clim_lookup(table: dict, param: str, ts: pd.Series) -> np.ndarray:
-    keys = list(zip(pd.to_datetime(ts).dt.month, pd.to_datetime(ts).dt.hour))
+    keys = list(zip(pd.to_datetime(ts).dt.month, pd.to_datetime(ts).dt.hour, strict=True))
     m = table[param]
     return np.array([m.get(k, np.nan) for k in keys], dtype=float)
 
@@ -60,11 +60,11 @@ def run_baselines(splits: dict, horizons, out_dir, pred_dir=None) -> dict:
     """Evaluate the non-learned baselines (persistence, recurrence, climatology)."""
     rec = recurrence_series().set_index("timestamp_utc")
     clim = climatology_table(splits["train"])
-    results, rows = {}, []
-    for p, meta in PARAMS.items():
+    results: dict[str, Any] = {}
+    rows = []
+    for p, _ in PARAMS.items():
         for h in horizons:
             target = f"target_{p}_{h}h"
-            rec_map = {}
             for sname in ("train", "val", "test"):
                 df = splits[sname]
                 y = df[target].to_numpy(dtype=float)
@@ -72,7 +72,7 @@ def run_baselines(splits: dict, horizons, out_dir, pred_dir=None) -> dict:
                 # persistence: value at forecast time t
                 pers = df[p].to_numpy(dtype=float)
                 # recurrence: value at t - 27 d
-                rr = rec["rec_%s" % p].reindex(ts).to_numpy(dtype=float)
+                rr = rec[f"rec_{p}"].reindex(ts).to_numpy(dtype=float)
                 # climatology: train (month, hour) mean
                 cl = _clim_lookup(clim, p, ts)
                 for bname, pred in (("persistence", pers),

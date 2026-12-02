@@ -14,10 +14,10 @@ import numpy as np
 import pandas as pd
 
 from vssc_sw.config import paths
-from vssc_sw.v2 import eval as E
 from vssc_sw.v2 import deep as D
+from vssc_sw.v2 import eval as E
 from vssc_sw.v2.aia import paired_block_delta
-from vssc_sw.v2.dataset import PARAMS, HORIZONS_T1, build_all
+from vssc_sw.v2.dataset import HORIZONS_T1, PARAMS, build_all
 
 P = paths()
 ok = True
@@ -27,6 +27,11 @@ def check(name, cond, detail=""):
     global ok
     ok = ok and bool(cond)
     print(f"[{'OK ' if cond else 'BAD'}] {name} {detail}")
+
+
+# 0. the deep module must import and expose the COR-08 scaler inversion -------
+check("deep module imports and exposes invert_target",
+      callable(getattr(D, "invert_target", None)))
 
 
 # 1. selected-model table -------------------------------------------------------

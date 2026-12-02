@@ -5,16 +5,14 @@ import sys
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
-import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from vssc_sw.config import paths, load_config
-from vssc_sw.data.omni import load_splits, xy
-from vssc_sw.evaluation.metrics import mae, rmse, r2, compute_metrics
+from vssc_sw.config import paths
 from vssc_sw.data.alignment import tau_days
+from vssc_sw.data.omni import load_splits, xy
+from vssc_sw.evaluation.metrics import compute_metrics, mae, rmse
 
 
 def test_config_paths_exist():
@@ -76,7 +74,7 @@ def test_tau_days_physics():
 
 
 def test_aia_sample_extraction():
-    from vssc_sw.data.aia import extract_one, _discover
+    from vssc_sw.data.aia import _discover, extract_one
     files = _discover()
     assert len(files) > 11000, f"expected >11000 FITS, found {len(files)}"
     row = extract_one(files[0])

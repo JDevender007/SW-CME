@@ -1,7 +1,9 @@
 # Data and heavy artefacts are never versioned.
 data/raw/
 data/processed/
-models/
+# trained model binaries at the repo root only -- this must never match the
+# SOURCE package src/vssc_sw/models/ (8 scripts import it; it is versioned)
+/models/
 results/predictions/
 results/figures/
 archive/
