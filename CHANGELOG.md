@@ -34,6 +34,11 @@ commit in `git log` and/or a row in `docs/DECISION_LOG.md`.
   return `NaN` merely because the reference series has gaps (`COR-11`), and the
   decision range that stage 21 writes into `README.md` must match
   `docs/DECISION_LOG.md`.
+* Measured reproducibility of tree training (`DEC-045`): a stage-14 re-fit
+  reproduced LightGBM and XGBoost bit-for-bit (80 of 80 records) and
+  scikit-learn forests to within 2.8e-13 relative, with no value changing at 4
+  significant digits and no task selection flipping. The check is
+  `compare_results.py --tolerance 1e-12` for the ensemble stages.
 
 ### Changed
 

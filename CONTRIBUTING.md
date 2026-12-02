@@ -130,6 +130,13 @@ endings, key order and float formatting cannot hide a change. Run-time metadata
 and printed but never credited as reproduction, because wall-clock time cannot
 reproduce by construction.
 
+Multi-threaded ensemble stages are reproducible **at the precision they are
+reported**, not always bitwise (DEC-045): a measured stage-14 re-fit was exact for
+LightGBM and XGBoost (80 of 80 records) and differed by at most 2.8e-13 relative
+in scikit-learn's forests, with no value changing at 4 significant digits and no
+selection flipping. Use `--tolerance 1e-12` for stages 14, 22-26 and 32; the exact
+default stays in force everywhere else.
+
 The rule that follows (DEC-044): **a committed artefact must be regenerable at
 the commit that ships it.** If you change a writer, re-run its stage and commit
 the regenerated artefact in the same change - otherwise the tree ships evidence

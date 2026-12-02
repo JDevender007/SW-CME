@@ -8,7 +8,7 @@ compares every scientific number, ignoring only wall-clock metadata (see
     python scripts/compare_results.py                      # tree vs HEAD
     python scripts/compare_results.py --against 31a17f3    # tree vs an older commit
     python scripts/compare_results.py --path results/exp_03_trees
-    python scripts/compare_results.py --tolerance 1e-9     # if a platform drifts
+    python scripts/compare_results.py --tolerance 1e-12     # ensemble stages (DEC-045)
 
 Exit 0 means "every counted cell is identical"; 1 means there is drift and the
 differing cells are printed; 2 means the comparison itself could not run.
@@ -16,6 +16,13 @@ differing cells are printed; 2 means the comparison itself could not run.
 Run it after re-running a stage in place, or in a fresh clone after linking the
 corpus and models, which is how the stage-13 artefact defect in COR-11 was
 found: identical metrics, but a stale artefact from an older revision.
+
+The default tolerance is exact, which is the right test for the linear and
+baseline stages. Multi-threaded ensemble stages sum floats in parallel and land
+within about 1e-13 of each other (measured in DEC-045: 2.8e-13 worst case, no
+value changed at 4 significant digits, no selection flipped), so those stages are
+checked with `--tolerance 1e-12`. A tolerance is never the default: it has to be
+asked for, and DEC-045 says why.
 """
 from __future__ import annotations
 

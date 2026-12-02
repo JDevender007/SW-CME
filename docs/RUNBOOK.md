@@ -177,6 +177,21 @@ That procedure is how COR-11 was found: stage 13 reproduced every metric exactly
 but its committed artefact had been written three commits earlier and still held
 180 `NaN` skill values from a since-fixed `skill_score`.
 
+**Ensemble stages are reproducible at the precision reported, not always bitwise
+(DEC-045).** Measured on a stage-14 re-fit: LightGBM and XGBoost reproduced
+bit-for-bit (80 of 80 records), while scikit-learn random forests differed by at
+most 2.8e-13 relative (9.3e-16 absolute) in 38 of 40 records - thread scheduling
+in float summation. No value changed at 4 significant digits and no task
+selection flipped (smallest winner margin 1.6e-4). Use:
+
+```
+python scripts/compare_results.py --path results/exp_03_trees --tolerance 1e-12
+```
+
+The default stays exact so a genuinely small change is never excused; the
+tolerance is the measured headroom for the stages whose libraries sum in
+parallel (14, 22-26, 32).
+
 ## 10. Download supervisors (data acquisition)
 
 6-hourly AIA corpus (DEC-037; resumable, manifest flushed about every 30 s):
