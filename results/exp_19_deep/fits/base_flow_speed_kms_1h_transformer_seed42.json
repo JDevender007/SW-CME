@@ -13,7 +13,7 @@
   "target_std": 91.88514889000646,
   "epochs": 14,
   "device": "cuda",
-  "train_seconds": 53.99,
+  "train_seconds": 134.43,
   "splits": {
     "val": {
       "n": 26250,

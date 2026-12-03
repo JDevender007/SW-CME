@@ -43,6 +43,17 @@ commit in `git log` and/or a row in `docs/DECISION_LOG.md`.
   both 3.12 and 3.13 - all four jobs, including `Install runtime + dev tools`, so the
   pinned versions are proven to have wheels for both interpreters. `README.md` carries
   the live badge, emitted by the stage-21 generator rather than edited by hand.
+* Tree training has an explicit, measured device setting (`DEC-046`):
+  `config/paths.yaml` carries `compute.tree_device` (shipped `cpu`),
+  `vssc_sw.config.tree_device()` validates it, probes CUDA with a real one-round
+  XGBoost fit and falls back to `cpu` with a message when the device is unusable,
+  and stage 14 records the device and xgboost version in
+  `results/exp_03_trees/summary.json` (host-specific values such as CPU count are
+  excluded on purpose, so a re-run elsewhere does not read as drift). The GPU path
+  was measured on the real
+  Vsw +1 h task and rejected: 1.1x faster, 0.85 % worse validation MAE, and only
+  40 of stage 14's 120 fits are XGBoost at all. `tests/test_compute_device.py`
+  pins the config, the normalisation, the error case and the wiring.
 
 ### Changed
 
@@ -85,6 +96,14 @@ commit in `git log` and/or a row in `docs/DECISION_LOG.md`.
   after the fix: 3.12 gate green in a data-less clone (45 passed, 32 skipped), 3.13
   gate green in the full tree (77 passed). `DEC-045` was also moved back inside the
   decision table, where it belongs.
+* The artefact manifest claimed to pin every model and prediction file while
+  covering 661 of them: the 304 deep-v2 prediction parquet files
+  (`results/predictions/v2/deep/`, 152 fits x 2 splits) were absent from the
+  working tree when it was generated, so claim `C-189` counted 497 predictions
+  instead of 801. The 2026-12-03 full-chain re-run wrote all 152 deep fits and
+  their predictions, stage 26 re-hashed **965 files (164 models + 684 v2 and 117
+  v1 predictions, 20.05 GB)**, and stage 21 regenerated `C-189` from that
+  manifest so row and files agree again (`COR-13`).
 
 ## [2.0.0] - 2026-12-01
 

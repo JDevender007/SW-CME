@@ -14,9 +14,10 @@ This document supersedes the v1 architecture note. The v1 design (Dataset A/B/C 
 | Ridge | median impute → standardise → `Ridge(alpha=1.0)` |
 | SVR | RBF kernel, `C=10`, `epsilon=0.01`, standardised target, **6,000-row training subsample** (DEC-015) |
 | Random Forest | 200 trees, `min_samples_leaf=2`, `n_jobs=-1` |
-| XGBoost | 500 trees, lr 0.05, depth 6, subsample 0.8, colsample 0.8, `hist` |
+| XGBoost | 500 trees, lr 0.05, depth 6, subsample 0.8, colsample 0.8, `hist`, `device=cpu` (DEC-046) |
 | LightGBM | 600 trees, lr 0.05, 31 leaves, subsample 0.8, colsample 0.8 |
 
+* Device: only XGBoost and the deep stage (DEC-040) have a GPU path. The forests, Ridge and SVR are CPU scikit-learn, and the pinned LightGBM wheel has no CUDA learner. GPU and CPU XGBoost differ numerically, so stage 14 records the device that produced these fits in the `compute` block of `results/exp_03_trees/summary.json` (DEC-046).
 * Fits: 3 tree families × 2 target forms × 4 parameters × 5 horizons = **120 fits**, of which **20** were selected on validation: `lightgbm` × 1, `lightgbm_res` × 10, `random_forest` × 2, `random_forest_res` × 3, `xgboost_res` × 4.
 * The deep stage (DEC-040) is reported separately from these fits: 3 of 20 tasks pass the all-seed gate against the selected trees above (`results/exp_19_deep/`).
 

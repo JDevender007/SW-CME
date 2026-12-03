@@ -5,7 +5,7 @@
   "target": "target_proton_density_cm3_12h",
   "residual_target": false,
   "n_features": 64,
-  "train_seconds": 9.49,
+  "train_seconds": 5.1,
   "n_train": 60748,
   "splits": {
     "train": {

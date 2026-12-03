@@ -18,10 +18,10 @@ from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
+from ..config import tree_device
 from . import eval as E
 
 SEED = 42
-
 
 def make_model(name: str, seed: int = SEED):
     if name == "ridge":
@@ -45,7 +45,7 @@ def make_model(name: str, seed: int = SEED):
         from xgboost import XGBRegressor
         return XGBRegressor(n_estimators=500, learning_rate=0.05, max_depth=6,
                             subsample=0.8, colsample_bytree=0.8, random_state=seed,
-                            n_jobs=-1, tree_method="hist")
+                            n_jobs=-1, tree_method="hist", device=tree_device())
     if name == "lightgbm":
         from lightgbm import LGBMRegressor
         return LGBMRegressor(n_estimators=600, learning_rate=0.05, num_leaves=31,
@@ -101,10 +101,17 @@ def run_one(name: str, param: str, horizon: int, splits: dict, cols: list[str],
         Xtr, ytr, ttr = Xtr.iloc[idx], ytr[idx], ttr[idx]
         ytr_fit, base_tr = ytr_fit[idx], base_tr[idx]
 
-    model = make_model(family or name)
+    model_family = family or name
+    model = make_model(model_family)
     t0 = time.time()
     model.fit(Xtr, ytr_fit)
     elapsed = time.time() - t0
+
+    if model_family == "xgboost":
+        # Train on the configured device, but predict and serialise on CPU.
+        # Tree traversal is exact, so this only makes the metrics and the saved
+        # artefact independent of whether the reading host has a GPU (DEC-046).
+        model.get_booster().set_param({"device": "cpu"})
 
     res: dict[str, Any] = {"model": name, "param": param, "horizon_h": horizon,
                            "target": target,

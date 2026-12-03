@@ -21,6 +21,10 @@
     "bz_gsm_nt"
   ],
   "n_fits": 120,
+  "compute": {
+    "tree_device": "cpu",
+    "xgboost_version": "3.3.0"
+  },
   "selected": {
     "flow_speed_kms_1h": "lightgbm_res",
     "flow_speed_kms_3h": "lightgbm_res",
@@ -166,22 +170,22 @@
     "bz_gsm_nt_6h": {
       "model": "random_forest",
       "MAE": 2.145079829823823,
-      "R2": 0.0867493243583577,
-      "MAPE": 837987.4890084275,
+      "R2": 0.08674932435835758,
+      "MAPE": 837987.4890084272,
       "skill_vs_persistence": 0.1969457262454809
     },
     "bz_gsm_nt_12h": {
       "model": "random_forest",
       "MAE": 2.2413704264968644,
       "R2": -0.0032769739299278733,
-      "MAPE": 768926.24504178,
+      "MAPE": 768926.2450417803,
       "skill_vs_persistence": 0.2509381293066525
     },
     "bz_gsm_nt_24h": {
       "model": "random_forest_res",
       "MAE": 2.271034367131441,
       "R2": -0.028678428513522425,
-      "MAPE": 687830.088257905,
+      "MAPE": 687830.0882579049,
       "skill_vs_persistence": 0.2763119204118536
     }
   }

@@ -35,6 +35,17 @@ run:
   persistence_level: 0.90   # conformal interval nominal coverage
   n_jobs: -1
 
+compute:
+  # XGBoost training device (DEC-046). The shipped value is "cpu": the GPU path was
+  # measured on this workload (1.1x faster, 0.85 % worse validation MAE) and is not
+  # worth its cost, so the reported numbers are the CPU ones. Set this to "cuda" to
+  # experiment - the loader falls back to "cpu" with a message when no usable CUDA
+  # device is present, and a GPU run changes every XGBoost number, so it needs its
+  # own results directory and a new decision row. Only XGBoost and the torch deep
+  # stage (DEC-040) have a GPU path: sklearn's forests, Ridge and SVR have none, and
+  # the pinned LightGBM wheel has no CUDA learner.
+  tree_device: cpu
+
 aia:
   grid: 4                    # 4x4 spatial block means per channel
   delay:

@@ -1,4 +1,4 @@
-"""Stage 14 — gradient-boosted and random-forest models per (parameter, horizon).
+"""Stage 14 â€” gradient-boosted and random-forest models per (parameter, horizon).
 
 Selection is by validation MAE only (DEC-006). Test metrics are reported once per
 finalised model and are never used to choose anything.
@@ -14,7 +14,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from vssc_sw.config import paths  # noqa: E402
+from vssc_sw.config import paths, tree_device  # noqa: E402
 from vssc_sw.v2 import eval as E  # noqa: E402
 from vssc_sw.v2.dataset import HORIZONS_T1, PARAMS, build_all  # noqa: E402
 from vssc_sw.v2.models import run_one  # noqa: E402
@@ -39,7 +39,7 @@ def main():
         d.mkdir(parents=True, exist_ok=True)
 
     print("=" * 70, flush=True)
-    print("STAGE 14 — tree models, 4 parameters x horizons 1/3/6/12/24 h", flush=True)
+    print("STAGE 14 â€” tree models, 4 parameters x horizons 1/3/6/12/24 h", flush=True)
     print("=" * 70, flush=True)
 
     ds = build_all(horizons=HORIZONS_T1, save=False, verbose=False)
@@ -104,11 +104,27 @@ def main():
     sel = pd.DataFrame(sel_rows)
     sel.to_csv(exp / "selected_models.csv", index=False)
 
+    # Which device produced these numbers, so the reports state it instead of
+    # assuming it (DEC-046). Recorded at training time, never probed at report
+    # time: the artefacts can be read on a different machine. Host-specific values
+    # (CPU count, RAM) are deliberately NOT recorded: they do not affect the
+    # numbers for these deterministic fits, and putting them in the artefact would
+    # make `compare_results.py` report drift on any other machine - the
+    # false-positive failure mode DEC-045 warns about.
+    try:
+        import xgboost as _xgb
+
+        _xgb_version: str | None = _xgb.__version__
+    except Exception:
+        _xgb_version = None
+    compute = {"tree_device": tree_device(), "xgboost_version": _xgb_version}
+
     summary = {
         "models": list(MODELS),
         "horizons_h": list(HORIZONS_T1),
         "params": list(PARAMS),
         "n_fits": len(results),
+        "compute": compute,
         "selected": {f"{p}_{h}h": m for (p, h), m in selected.items()},
         "selected_test": {f"{p}_{h}h": {
             "model": m,
@@ -122,7 +138,7 @@ def main():
     with open(exp / "summary.json", "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2, default=float)
 
-    print("\nSelected models (validation-selected) — test metrics", flush=True)
+    print("\nSelected models (validation-selected) â€” test metrics", flush=True)
     print(sel.to_string(index=False), flush=True)
     print("STAGE 14 OK", flush=True)
 

@@ -9,7 +9,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from ..config import load_config, paths
+from ..config import load_config, paths, tree_device
 from ..data.omni import load_splits, xy
 from ..evaluation.metrics import compute_metrics
 
@@ -21,7 +21,9 @@ def make_model(name: str):
         return RandomForestRegressor(**cfg)
     if name == "xgboost":
         from xgboost import XGBRegressor
-        return XGBRegressor(**cfg)
+        # DEC-046: the canonical tree device comes from config/paths.yaml, with a
+        # loud fallback to cpu on a host without a usable CUDA device.
+        return XGBRegressor(**{**cfg, "device": tree_device()})
     if name == "lightgbm":
         from lightgbm import LGBMRegressor
         return LGBMRegressor(**cfg)

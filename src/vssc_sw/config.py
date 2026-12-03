@@ -48,6 +48,56 @@ def load_config() -> dict:
     return cfg
 
 
+def _normalise_tree_device(raw: object) -> str:
+    """Map a configured device name to the one XGBoost is allowed to use here."""
+    text = "cpu" if raw is None else str(raw).strip().lower()
+    if text == "cpu":
+        return "cpu"
+    if text in ("cuda", "gpu", "cuda:0"):
+        return "cuda"
+    raise ValueError(f"compute.tree_device must be 'cpu' or 'cuda', got {raw!r}")
+
+
+def _cuda_usable() -> bool:
+    """True when XGBoost can actually train on a CUDA device in this process.
+
+    A CUDA *build* is not enough: the wheel can be compiled with CUDA and still
+    find no driver or no device (CI runners, headless hosts). The only honest
+    check is a one-round fit, which is what this does; the caller caches it.
+    """
+    try:
+        import numpy as np
+        from xgboost import XGBRegressor
+
+        x = np.zeros((8, 2), dtype=np.float32)
+        y = np.zeros(8, dtype=np.float32)
+        XGBRegressor(n_estimators=1, max_depth=1, tree_method="hist",
+                     device="cuda").fit(x, y)
+        return True
+    except Exception:
+        return False
+
+
+@functools.lru_cache(maxsize=1)
+def tree_device() -> str:
+    """Resolved XGBoost training device: the configured one, or ``cpu``.
+
+    The fallback is loud (one line per process on stderr) because it changes
+    every number a GPU produces: a run that silently trained on CPU would look
+    reproducible and would not be. Only XGBoost and the torch deep stage have a
+    GPU path; sklearn's forests, Ridge and SVR have none, and the pinned LightGBM
+    wheel has no CUDA learner (DEC-046).
+    """
+    requested = _normalise_tree_device(
+        load_config().get("compute", {}).get("tree_device", "cpu"))
+    if requested == "cuda" and not _cuda_usable():
+        print("[compute] compute.tree_device=cuda but CUDA is not usable here; "
+              "training XGBoost on cpu - results will not match the GPU run",
+              file=sys.stderr, flush=True)
+        return "cpu"
+    return requested
+
+
 def _resolve(rel: str, base: Path = PROJECT_ROOT) -> Path:
     p = (base / rel).resolve()
     return p

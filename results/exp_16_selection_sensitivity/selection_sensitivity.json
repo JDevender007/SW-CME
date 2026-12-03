@@ -8,12 +8,12 @@
   "n_paired": 20,
   "n_runner_up_beats_persistence": 20,
   "n_selection_flips_beats_persistence": 0,
-  "max_selection_effect_vs_margin": 0.17011336590235182,
-  "max_selection_effect_pct_of_persistence": 1.681510403389986,
-  "mean_abs_delta_mae": 0.029342940288509995,
-  "median_abs_delta_mae": 0.013907099891269642,
-  "max_cost_of_selection": -0.03760921909918193,
-  "max_benefit_of_selection": 0.15790264869028411,
+  "max_selection_effect_vs_margin": 0.17011336590235177,
+  "max_selection_effect_pct_of_persistence": 1.6815104033899855,
+  "mean_abs_delta_mae": 0.029342940288509988,
+  "median_abs_delta_mae": 0.01390709989126964,
+  "max_cost_of_selection": -0.037609219099181926,
+  "max_benefit_of_selection": 0.15790264869028417,
   "worst_task": {
     "param": "b_field_mag_avg_nt",
     "horizon_h": 24

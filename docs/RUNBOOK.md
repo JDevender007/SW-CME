@@ -33,6 +33,28 @@ Without torch the rest of the pipeline still runs: `src/vssc_sw/v2/deep.py`
 imports torch lazily, stage 32 raises an `ImportError` that names the stage, and
 the deep network test skips instead of failing.
 
+### Hardware: the tree-training device (DEC-046)
+
+`config/paths.yaml` carries `compute.tree_device`, shipped as `cpu`. Only
+XGBoost and the deep stage can use a GPU: scikit-learn's forests, Ridge and SVR
+have no GPU implementation, and the pinned LightGBM wheel has no CUDA learner.
+The XGBoost GPU path was measured on the real Vsw +1 h task (61,358 x 64, 500
+trees, idle machine) and rejected:
+
+| device | first fit | warm fit | validation MAE |
+|---|---|---|---|
+| `cpu` | 7.10 s | **5.37 s** | 6.9840249672 |
+| `cuda` | 5.09 s | **4.78 s** | 7.0431015833 (**+0.85 %**) |
+
+About 1.1x on the 40 of stage 14's 120 fits that are XGBoost, for 0.85 % worse
+validation and 0.64 % worse test MAE, so the reported numbers are the CPU ones.
+Setting `tree_device: cuda` remains supported for experiments: the loader probes
+CUDA with a real one-round fit and falls back to `cpu` with a message when the
+device is unusable (CI, headless hosts). A GPU run changes every XGBoost number,
+so it needs its own results directory and a decision row. Stage 14 records the
+device that produced the fitted models in
+`results/exp_03_trees/summary.json["compute"]`.
+
 ## 2. The full pipeline
 
 ```

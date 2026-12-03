@@ -645,8 +645,14 @@ def write_reference_docs(a):
         "| SVR | RBF kernel, `C=10`, `epsilon=0.01`, standardised target, **6,000-row "
         "training subsample** (DEC-015) |",
         "| Random Forest | 200 trees, `min_samples_leaf=2`, `n_jobs=-1` |",
-        "| XGBoost | 500 trees, lr 0.05, depth 6, subsample 0.8, colsample 0.8, `hist` |",
+        "| XGBoost | 500 trees, lr 0.05, depth 6, subsample 0.8, colsample 0.8, `hist`, "
+        f"`device={a['tree'].get('compute', {}).get('tree_device', 'cpu')}` (DEC-046) |",
         "| LightGBM | 600 trees, lr 0.05, 31 leaves, subsample 0.8, colsample 0.8 |", "",
+        "* Device: only XGBoost and the deep stage (DEC-040) have a GPU path. The forests, "
+        "Ridge and SVR are CPU scikit-learn, and the pinned LightGBM wheel has no CUDA "
+        "learner. GPU and CPU XGBoost differ numerically, so stage 14 records the device "
+        "that produced these fits in the `compute` block of "
+        "`results/exp_03_trees/summary.json` (DEC-046).",
         f"* Fits: 3 tree families × 2 target forms × 4 parameters × 5 horizons = **120 fits**, "
         f"of which **{n_sel}** were selected on validation: {fam_txt}.",
         (f"* The deep stage (DEC-040) is reported separately from these fits: "

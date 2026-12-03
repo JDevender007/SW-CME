@@ -5,7 +5,7 @@
   "target": "target_proton_density_cm3_6h",
   "residual_target": true,
   "n_features": 64,
-  "train_seconds": 117.92,
+  "train_seconds": 94.89,
   "n_train": 60488,
   "splits": {
     "train": {
@@ -29,7 +29,7 @@
       "MAE": 2.0301653752544424,
       "RMSE": 3.7073728679391063,
       "R2": 0.4696822652045387,
-      "Bias": -0.01712725522338018,
+      "Bias": -0.017127255223380163,
       "MAPE": 37.38574942552717
     }
   }
