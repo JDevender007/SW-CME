@@ -1480,6 +1480,8 @@ def write_readme(a):
     r2 = a["tree"]["selected_test"]["flow_speed_kms_1h"].get("R2")
     lines = [
         "# ISW-CME Forecasting System v2", "",
+        "[![CI](https://github.com/JDevender007/SW-CME/actions/workflows/ci.yml/badge.svg)]"
+        "(https://github.com/JDevender007/SW-CME/actions/workflows/ci.yml)", "",
         "Leakage-controlled research pipeline for near-Earth solar wind forecasting and "
         "CME task modelling. Research code only — no website, dashboard, API or app.", "",
         "## Headline (test period, validation-selected models)", "",

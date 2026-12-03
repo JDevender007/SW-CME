@@ -39,6 +39,10 @@ commit in `git log` and/or a row in `docs/DECISION_LOG.md`.
   scikit-learn forests to within 2.8e-13 relative, with no value changing at 4
   significant digits and no task selection flipping. The check is
   `compare_results.py --tolerance 1e-12` for the ensemble stages.
+* CI is live: the workflow ran green on GitHub on 2026-12-03 (run `47070137422`) on
+  both 3.12 and 3.13 - all four jobs, including `Install runtime + dev tools`, so the
+  pinned versions are proven to have wheels for both interpreters. `README.md` carries
+  the live badge, emitted by the stage-21 generator rather than edited by hand.
 
 ### Changed
 
