@@ -192,6 +192,34 @@ The default stays exact so a genuinely small change is never excused; the
 tolerance is the measured headroom for the stages whose libraries sum in
 parallel (14, 22-26, 32).
 
+### Interpreter floor (3.12)
+
+`pyproject.toml` declares `requires-python >=3.12`, `ruff` targets `py312`, `mypy`
+checks with `python_version = "3.12"`, and `.github/workflows/ci.yml` runs the same
+three gates on 3.12 and 3.13. Both interpreters were executed on 2026-12-03:
+
+| Interpreter | Where | Result |
+|---|---|---|
+| 3.13 | full tree (data and models present) | lint PASS, types PASS, **77 passed** |
+| 3.12.10 | fresh clone (no data, no models) | lint PASS, types PASS, **45 passed, 32 skipped** |
+
+Running the floor is what found COR-12: a deep-stage test called `torch` without
+`pytest.importorskip`, so it failed with `ImportError` on any host without torch -
+which is exactly what CI provisions, since torch is a stage-32 optional. Tests that
+need an optional heavy dependency must skip, never fail.
+
+Two caveats, stated so the check is not read as more than it is:
+
+* The local 3.12 environment did **not** match the pins (numpy 2.2.6 and matplotlib
+  3.10.3 rather than 2.5.2 and 3.11.0): this machine cannot reach `pypi.org`, and the
+  mirrors that are reachable could not deliver the full set reliably. The run therefore
+  proves *interpreter* compatibility and stub-robustness (older numpy and matplotlib
+  stubs are stricter about a float index and an unused ignore), not that every pin has
+  a cp312 wheel - CI, which installs `requirements.txt` on both versions, is the check
+  for that.
+* The clone has no corpus, so 32 tests skip. A 3.12 run *with* data is the same
+  procedure as the full-tree row above, with the 3.12 interpreter.
+
 ## 10. Download supervisors (data acquisition)
 
 6-hourly AIA corpus (DEC-037; resumable, manifest flushed about every 30 s):

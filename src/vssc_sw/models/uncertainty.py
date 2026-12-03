@@ -10,8 +10,13 @@ import pandas as pd
 from ..config import load_config, paths
 
 
-def conformal_level(n: int, alpha: float) -> tuple[float, int]:
-    """Finite-sample corrected quantile index k = ceil((n+1)*(1-alpha))."""
+def conformal_level(n: int, alpha: float) -> tuple[int, int]:
+    """Finite-sample corrected quantile index k = ceil((n+1)*(1-alpha)).
+
+    Both elements are ints (the index and its 1-based rank); annotating the
+    first as float let `resid[k - 1]` reach ndarray.__getitem__ as a float,
+    which numpy's stricter stubs reject.
+    """
     k = math.ceil((n + 1) * (1 - alpha))
     k = min(max(k, 1), n)
     return k, k

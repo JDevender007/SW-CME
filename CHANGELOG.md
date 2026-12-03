@@ -71,6 +71,16 @@ commit in `git log` and/or a row in `docs/DECISION_LOG.md`.
   Re-running stage 13 at HEAD reproduced every metric bit-identically and
   corrected only the skill column; stages 20/21/27/30 were regenerated downstream
   (`COR-11`, `DEC-044`). No reported number, figure or ledger row moved.
+* CI would have failed on a torch-less host: the deep-unit test called
+  `deep.train_one` without `pytest.importorskip`, so it raised `ImportError` instead
+  of skipping - and torch is a stage-32 optional that CI never installs. Running the
+  advertised 3.12 floor also surfaced two stub-dependent typing defects: a
+  `conformal_level` annotated `tuple[float, int]` while returning ints (so an ndarray
+  was indexed with a float), and a `type: ignore` that older matplotlib stubs report
+  as unused, which `warn_unused_ignores` turns into an error (`COR-12`). Measured
+  after the fix: 3.12 gate green in a data-less clone (45 passed, 32 skipped), 3.13
+  gate green in the full tree (77 passed). `DEC-045` was also moved back inside the
+  decision table, where it belongs.
 
 ## [2.0.0] - 2026-12-01
 

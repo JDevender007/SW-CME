@@ -319,7 +319,13 @@ def test_deep_scores_are_in_target_units_not_the_scaler():
     with the unscaled validation target yields MAE ~= mean|y| for every
     architecture, epoch and seed -- indistinguishable numbers that would have
     silently entered the claim ledger.
+
+    Skips without torch, like the other deep tests: CI installs the Tier-1
+    requirements only (DEC-040), so a hard import here would fail the build on
+    a torch-less host instead of skipping.
     """
+    pytest.importorskip("torch", reason="deep stage needs pytorch (DEC-040)")
+
     from vssc_sw.v2 import deep as D
 
     rng = np.random.default_rng(0)

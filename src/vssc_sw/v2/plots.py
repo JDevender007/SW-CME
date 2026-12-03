@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import matplotlib
 
@@ -21,8 +21,11 @@ STYLE: dict[str, Any] = {
 }
 # matplotlib's stubs type rcParams keys as a Literal union, so no
 # dict[str, ...] annotation can satisfy update(); the keys are the valid
-# rcParams names and are validated at runtime by matplotlib itself.
-plt.rcParams.update(STYLE)  # type: ignore[arg-type]
+# rcParams names and are validated at runtime by matplotlib itself. A cast
+# rather than a "type: ignore" keeps this valid across stub versions: older
+# matplotlib releases report the same ignore as unused, which is an error
+# under warn_unused_ignores.
+plt.rcParams.update(cast("Any", STYLE))
 
 PALETTE = ["#1f4e79", "#c0504d", "#4f81bd", "#9bbb59", "#8064a2", "#f79646", "#2e75b6"]
 
