@@ -1,0 +1,119 @@
+[
+ {
+  "task": "flow_speed_kms_1h",
+  "r2_committed": 0.9825,
+  "r2_best_single_probe": 0.9825,
+  "best_single_name": "xgboost_res",
+  "r2_stack_val": 0.9889,
+  "r2_stack_test": 0.9826,
+  "weights": {
+   "ridge_res": 0.036,
+   "xgboost": 0.036,
+   "xgboost_res": 0.17,
+   "lightgbm_res": 0.315,
+   "random_forest_res": 0.445
+  },
+  "crosses_090": true
+ },
+ {
+  "task": "flow_speed_kms_3h",
+  "r2_committed": 0.9464,
+  "r2_best_single_probe": 0.9465,
+  "best_single_name": "ridge",
+  "r2_stack_val": 0.963,
+  "r2_stack_test": 0.9463,
+  "weights": {
+   "xgboost_res": 0.266,
+   "lightgbm": 0.067,
+   "lightgbm_res": 0.371,
+   "random_forest_res": 0.301
+  },
+  "crosses_090": true
+ },
+ {
+  "task": "flow_speed_kms_6h",
+  "r2_committed": 0.8919,
+  "r2_best_single_probe": 0.892,
+  "best_single_name": "xgboost_res",
+  "r2_stack_val": 0.9232,
+  "r2_stack_test": 0.8919,
+  "weights": {
+   "ridge_res": 0.023,
+   "xgboost_res": 0.271,
+   "lightgbm": 0.207,
+   "lightgbm_res": 0.17,
+   "random_forest": 0.065,
+   "random_forest_res": 0.27
+  },
+  "crosses_090": false
+ },
+ {
+  "task": "flow_speed_kms_12h",
+  "r2_committed": 0.7796,
+  "r2_best_single_probe": 0.7796,
+  "best_single_name": "lightgbm_res",
+  "r2_stack_val": 0.8281,
+  "r2_stack_test": 0.7823,
+  "weights": {
+   "ridge": 0.108,
+   "xgboost": 0.074,
+   "xgboost_res": 0.064,
+   "lightgbm": 0.113,
+   "lightgbm_res": 0.215,
+   "random_forest": 0.079,
+   "random_forest_res": 0.355
+  },
+  "crosses_090": false
+ },
+ {
+  "task": "proton_density_cm3_1h",
+  "r2_committed": 0.8616,
+  "r2_best_single_probe": 0.8621,
+  "best_single_name": "random_forest_res",
+  "r2_stack_val": 0.8746,
+  "r2_stack_test": 0.8649,
+  "weights": {
+   "ridge_res": 0.036,
+   "xgboost": 0.269,
+   "xgboost_res": 0.002,
+   "lightgbm": 0.07,
+   "lightgbm_res": 0.248,
+   "random_forest": 0.131,
+   "random_forest_res": 0.247
+  },
+  "crosses_090": false
+ },
+ {
+  "task": "b_field_mag_avg_nt_1h",
+  "r2_committed": 0.9326,
+  "r2_best_single_probe": 0.9326,
+  "best_single_name": "xgboost_res",
+  "r2_stack_val": 0.8987,
+  "r2_stack_test": 0.9321,
+  "weights": {
+   "ridge_res": 0.134,
+   "xgboost": 0.095,
+   "xgboost_res": 0.278,
+   "lightgbm": 0.123,
+   "lightgbm_res": 0.223,
+   "random_forest_res": 0.135
+  },
+  "crosses_090": true
+ },
+ {
+  "task": "b_field_mag_avg_nt_3h",
+  "r2_committed": 0.7783,
+  "r2_best_single_probe": 0.7828,
+  "best_single_name": "ridge",
+  "r2_stack_val": 0.7159,
+  "r2_stack_test": 0.7748,
+  "weights": {
+   "ridge_res": 0.232,
+   "xgboost_res": 0.147,
+   "lightgbm": 0.113,
+   "lightgbm_res": 0.197,
+   "random_forest_res": 0.274
+  },
+  "crosses_090": false
+ }
+]

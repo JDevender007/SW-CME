@@ -1,0 +1,406 @@
+"""SDO/AIA images as a direct model input (DEC-048).
+
+The project's earlier AIA work used **summary statistics** per image (mean, std,
+percentiles, a 4x4 grid). This module takes the image itself: both wavelengths
+are block-averaged 1024x1024 -> 64x64, log1p-scaled, and fed to a small
+convolutional branch that is fused with the 64 tabular solar-wind features.
+
+Two things are deliberately identical between the arms that are compared:
+
+  * the tabular branch, the head, the seeds, the epoch budget and the early
+    stopping rule (validation MAE, patience 5);
+  * the rows: the image for a row is the **latest image at or before t - tau**,
+    with tau = 1 AU / v(t) the propagation delay, exactly as `v2.aia.align_aia`
+    does it. No image from the future can enter a row, and rows older than the
+    7-day tolerance are marked missing rather than filled forward.
+
+So the only difference between the two arms is whether the convolutional branch
+exists, which is what makes the comparison an ablation rather than a claim.
+"""
+from __future__ import annotations
+
+import json
+import os
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+AU_KM = 149597870.7
+PIXELS = 64
+TOLERANCE_DAYS = 7.0
+CHANNELS = (193, 211)
+
+
+# ------------------------------------------------------------------ pixels
+def _discover(aia_roots: dict[int, Path]) -> dict[tuple[str, int], str]:
+    """(iso-date, channel) -> file path, for every daily AIA frame on disk."""
+    out: dict[tuple[str, int], str] = {}
+    for ch, root in aia_roots.items():
+        for p in Path(root).rglob("*.fits"):
+            name = p.name
+            # AIA<yyyymmdd>_0000_0193.fits
+            if not name.startswith("AIA") or len(name) < 19:
+                continue
+            day = name[3:11]
+            if name[-9:-5] != f"{ch:04d}":
+                continue
+            iso = f"{day[:4]}-{day[4:6]}-{day[6:8]}"
+            out[(iso, ch)] = str(p)
+    return out
+
+
+def _read_one(path: str) -> np.ndarray:
+    """One FITS frame -> 64x64 float32 block means (NaN-free)."""
+    import warnings
+
+    from astropy.io import fits
+
+    warnings.filterwarnings("ignore")
+    with fits.open(path, memmap=False) as hdul:
+        arr = np.asarray(hdul[1].data, dtype=np.float32)
+    k = arr.shape[0] // PIXELS
+    small = arr.reshape(PIXELS, k, PIXELS, k).mean(axis=(1, 3))
+    return np.nan_to_num(small, nan=0.0, posinf=0.0, neginf=0.0)
+
+
+def _read_day(job: tuple[str, list[str]]) -> tuple[str, np.ndarray] | None:
+    day, paths = job
+    try:
+        planes = [_read_one(p) for p in paths]
+    except Exception:
+        return None
+    return day, np.stack(planes)
+
+
+def build_cache(aia_roots: dict[int, Path], out_path: Path,
+                workers: int | None = None) -> dict:
+    """Write every complete (193, 211) day to a single .npz; report coverage."""
+    found = _discover(aia_roots)
+    days = sorted({d for (d, ch) in found if all((d, c) in found for c in CHANNELS)})
+    jobs = [(d, [found[(d, c)] for c in CHANNELS]) for d in days]
+
+    frames: list[np.ndarray] = []
+    kept: list[str] = []
+    workers = workers or max((os.cpu_count() or 4) // 2, 1)
+    with ProcessPoolExecutor(max_workers=workers) as ex:
+        for res in ex.map(_read_day, jobs, chunksize=8):
+            if res is None:
+                continue
+            day, stack = res
+            kept.append(day)
+            frames.append(stack.astype(np.float16))
+
+    arr = np.stack(frames) if frames else np.zeros((0, len(CHANNELS), PIXELS, PIXELS),
+                                                   dtype=np.float16)
+    np.savez_compressed(out_path, dates=np.array(kept), pixels=arr)
+    # log1p keeps the dynamic range of the corona usable for standardisation
+    return {
+        "n_days": len(kept),
+        "first": kept[0] if kept else None,
+        "last": kept[-1] if kept else None,
+        "shape": list(arr.shape),
+        "path": str(out_path),
+        "bytes": out_path.stat().st_size if out_path.exists() else 0,
+    }
+
+
+def load_cache(path: Path) -> tuple[np.ndarray, np.ndarray]:
+    """dates (datetime64[D]) and pixels (n, 2, 64, 64) float32 in log1p space."""
+    with np.load(path) as z:
+        dates = z["dates"].astype("datetime64[D]")
+        px = z["pixels"].astype(np.float32)
+    return dates, np.log1p(np.maximum(px, 0.0))
+
+
+# ------------------------------------------------------------------ alignment
+def causal_image_index(ts: pd.Series, speed: np.ndarray, img_dates: np.ndarray,
+                       tolerance_days: float = TOLERANCE_DAYS) -> np.ndarray:
+    """Row -> image index using exactly the rule of `v2.aia.align_aia`.
+
+    The image used for a row at time t is the latest frame at or before
+    ``t - 1 AU / v(t)``, with a 7-day tolerance; ``-1`` marks a row with no usable
+    frame. Implemented with `merge_asof(direction="backward")` - the same code
+    path the tabular AIA features use - so the two alignment routes agree.
+    """
+    t = pd.to_datetime(pd.Series(np.asarray(ts)))
+    if t.dt.tz is None:
+        t = t.dt.tz_localize("UTC")
+    v = np.maximum(np.nan_to_num(np.asarray(speed, dtype=float), nan=400.0), 50.0)
+    tau = pd.to_timedelta(AU_KM / v / 86400.0, unit="D")
+
+    left = pd.DataFrame({"row": np.arange(len(v)), "img_date": (t - tau).to_numpy()})
+    left = left.sort_values("img_date", kind="mergesort")
+    right_dates = pd.to_datetime(np.asarray(img_dates)).tz_localize("UTC")
+    right_dates = right_dates.astype("datetime64[ns, UTC]")
+    right = pd.DataFrame({"img_date": right_dates,
+                          "idx": np.arange(len(img_dates))})
+    merged = pd.merge_asof(left, right, on="img_date", direction="backward",
+                           tolerance=pd.Timedelta(tolerance_days, unit="D"))
+    merged = merged.sort_values("row", kind="mergesort")
+    idx = merged["idx"].to_numpy()
+    return np.where(np.isnan(idx), -1, idx).astype(np.int64)
+
+
+# ------------------------------------------------------------------ models
+def _torch():
+    import torch  # noqa: F401
+
+    return torch
+
+
+def make_model(kind: str, n_tab: int, torchmod=None):
+    """`tabular` (no imagery) or `fusion` (tabular + convolutional image branch)."""
+    torch = torchmod or _torch()
+    nn = torch.nn
+
+    class Tabular(nn.Module):  # type: ignore[name-defined]
+        def __init__(self) -> None:
+            super().__init__()
+            self.net = nn.Sequential(
+                nn.Linear(n_tab, 128), nn.ReLU(), nn.Dropout(0.1),
+                nn.Linear(128, 64), nn.ReLU(),
+                nn.Linear(64, 1),
+            )
+
+        def forward(self, x_tab, x_img):
+            return self.net(x_tab).squeeze(-1)
+
+    class Fusion(nn.Module):  # type: ignore[name-defined]
+        def __init__(self) -> None:
+            super().__init__()
+            self.img = nn.Sequential(
+                nn.Conv2d(len(CHANNELS), 16, 5, stride=2, padding=2), nn.ReLU(),
+                nn.MaxPool2d(2),                       # 16 x 16
+                nn.Conv2d(16, 32, 3, stride=2, padding=1), nn.ReLU(),
+                nn.MaxPool2d(2),                       # 4 x 4
+                nn.Flatten(), nn.Linear(32 * 4 * 4, 64), nn.ReLU(),
+            )
+            self.net = nn.Sequential(
+                nn.Linear(n_tab + 64, 128), nn.ReLU(), nn.Dropout(0.1),
+                nn.Linear(128, 64), nn.ReLU(),
+                nn.Linear(64, 1),
+            )
+
+        def forward(self, x_tab, x_img):
+            z = self.img(x_img)
+            return self.net(torch.cat([x_tab, z], dim=1)).squeeze(-1)
+
+    return Tabular() if kind == "tabular" else Fusion()
+
+
+def _seed_everything(torch, seed: int) -> None:
+    """Seed and force deterministic kernels.
+
+    Without this the convolution backward pass picks a non-deterministic cuDNN
+    algorithm, and a borderline `delta_mae` of order 1e-4 can move in or out of
+    significance between two runs of the same code. DEC-048 records the check.
+    """
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+    try:
+        torch.use_deterministic_algorithms(True, warn_only=True)
+    except TypeError:                      # older torch without warn_only
+        torch.use_deterministic_algorithms(True)
+
+
+def train_one(kind: str, x_tab: np.ndarray, img_idx: np.ndarray,
+              images: np.ndarray, y: np.ndarray,
+              tr: np.ndarray, va: np.ndarray, seed: int,
+              max_epochs: int = 30, patience: int = 5, batch: int = 512,
+              lr: float = 1e-3) -> tuple[object, dict]:
+    """Fit one arm on `tr`, early-stop on `va` (validation MAE).
+
+    Returns the fitted network and the statistics needed to score new rows.
+    Test rows are never passed in, so no test information can reach training.
+    """
+    torch = _torch()
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    _seed_everything(torch, seed)
+
+    mu, sd = float(x_tab[tr].mean()), float(x_tab[tr].std() or 1.0)
+    ym, ys = float(y[tr].mean()), float(y[tr].std() or 1.0)
+
+    xt = torch.from_numpy(((x_tab - mu) / sd).astype(np.float32))
+    yi = torch.from_numpy(((y - ym) / ys).astype(np.float32))
+    imgs_host = torch.from_numpy(images)                      # CPU, gathered per batch
+    idx_all = torch.from_numpy(img_idx)
+
+    net = make_model(kind, x_tab.shape[1], torch).to(device)
+    opt = torch.optim.Adam(net.parameters(), lr=lr)
+    lossf = torch.nn.MSELoss()
+
+    best, bad, best_state, epochs = float("inf"), 0, None, 0
+    tr_t = torch.from_numpy(tr.astype(np.int64))
+    va_t = torch.from_numpy(va.astype(np.int64))
+
+    def batch_inputs(b):
+        xb = xt[b].to(device)
+        ib = imgs_host[idx_all[b]].to(device) if kind == "fusion" else None
+        return xb, ib
+
+    for epoch in range(max_epochs):
+        net.train()
+        perm = tr_t[torch.randperm(len(tr_t))]
+        for i in range(0, len(perm), batch):
+            b = perm[i:i + batch]
+            xb, ib = batch_inputs(b)
+            opt.zero_grad()
+            loss = lossf(net(xb, ib), yi[b].to(device))
+            loss.backward()
+            opt.step()
+
+        net.eval()
+        preds = []
+        with torch.no_grad():
+            for i in range(0, len(va_t), 4096):
+                b = va_t[i:i + 4096]
+                xb, ib = batch_inputs(b)
+                preds.append(net(xb, ib).cpu().numpy())
+        p = np.concatenate(preds) * ys + ym
+        mae_va = float(np.mean(np.abs(p - y[va])))
+        epochs = epoch + 1
+        if mae_va < best - 1e-6:
+            best, bad = mae_va, 0
+            best_state = {k: v.detach().clone() for k, v in net.state_dict().items()}
+        else:
+            bad += 1
+            if bad >= patience:
+                break
+
+    if best_state is not None:
+        net.load_state_dict(best_state)
+    return net, {"mu": mu, "sd": sd, "ym": ym, "ys": ys, "epochs": epochs,
+                 "best_val_mae": best, "device": str(device)}
+
+
+def predict(kind: str, net, x_tab: np.ndarray, img_idx: np.ndarray,
+            images: np.ndarray, rows: np.ndarray, stats: dict,
+            batch: int = 4096) -> np.ndarray:
+    """Score `rows` with a fitted network; test is opened exactly once."""
+    torch = _torch()
+    device = next(net.parameters()).device
+    xt = torch.from_numpy(((x_tab - stats["mu"]) / stats["sd"]).astype(np.float32))
+    imgs_host = torch.from_numpy(images)
+    idx_all = torch.from_numpy(img_idx)
+    rt = torch.from_numpy(rows.astype(np.int64))
+    net.eval()
+    out = []
+    with torch.no_grad():
+        for i in range(0, len(rt), batch):
+            b = rt[i:i + batch]
+            xb = xt[b].to(device)
+            ib = imgs_host[idx_all[b]].to(device) if kind == "fusion" else None
+            out.append(net(xb, ib).cpu().numpy())
+    return np.concatenate(out) * stats["ys"] + stats["ym"]
+
+
+# ------------------------------------------------------------------ metrics
+def r2(y_true, y_pred) -> float:
+    y = np.asarray(y_true, float)
+    p = np.asarray(y_pred, float)
+    ss = float(np.sum((y - p) ** 2))
+    st = float(np.sum((y - y.mean()) ** 2))
+    return 1.0 - ss / st if st else float("nan")
+
+
+def mae(y_true, y_pred) -> float:
+    return float(np.mean(np.abs(np.asarray(y_true, float) - np.asarray(y_pred, float))))
+
+
+def block_bootstrap_delta(y, err_a, err_b, block: int = 24, draws: int = 2000,
+                          seed: int = 42) -> dict:
+    """Paired moving-block bootstrap of MAE(b) - MAE(a), in the project's style.
+
+    Vectorised form of the estimator used elsewhere: the statistic of a draw is
+    the mean of `nb` windows of length `block` drawn with replacement from the
+    difference series, so the per-window sums can be precomputed once with a
+    sliding window and only the draw matrix is resampled. Same estimator, ~1000x
+    faster than the loop, which matters because this stage runs 20 of them.
+    """
+    rng = np.random.default_rng(seed)
+    d = np.asarray(err_b, float) - np.asarray(err_a, float)
+    n = len(d)
+    block = max(1, min(block, n))
+    nb = max(n // block, 1)
+    windows = np.lib.stride_tricks.sliding_window_view(d, block).sum(axis=1)
+    starts = rng.integers(0, len(windows), size=(draws, nb))
+    means = windows[starts].sum(axis=1) / (nb * block)
+    lo, hi = np.percentile(means, [2.5, 97.5])
+    return {"delta_mae": float(d.mean()), "ci95": [float(lo), float(hi)],
+            "significant": bool(lo > 0 or hi < 0), "block_h": block,
+            "draws": draws}
+
+
+def _rule(wins: int, losses: int) -> str:
+    """The stage-18 rule, with its two-condition tie made explicit.
+
+    The rule names two conditions and does not order them, so 2 wins and 2
+    losses satisfy both. It is reported as `mixed` rather than being decided by
+    whichever branch happens to come first (DEC-048).
+    """
+    if wins >= 2 and losses >= 2:
+        return "mixed"
+    if wins >= 2:
+        return "keep_image_input"
+    if losses >= 2:
+        return "reject_image_input"
+    return "no_significant_gain"
+
+
+def score_task(v: dict, floor_pct: float) -> dict:
+    """Fill `pct_delta` and `material` on one task row; idempotent."""
+    v["pct_delta"] = 100.0 * v["delta_mae"] / v["mae_tabular"]
+    v["material"] = ("fusion" if v["pct_delta"] <= -floor_pct
+                     else "tabular" if v["pct_delta"] >= floor_pct
+                     else "neither")
+    return v
+
+
+def classify(per_task: dict[str, dict], floor_pct: float) -> dict:
+    """Score every task and apply the pre-registered verdict twice.
+
+    Fills `pct_delta` and `material` on each task dict, then aggregates per
+    parameter under (a) significance alone and (b) significance plus a
+    materiality floor of `floor_pct` percent of the tabular MAE. The two are
+    reported separately because a paired bootstrap on >50k rows resolves
+    differences far smaller than anything that matters (DEC-048).
+    """
+    for _, v in per_task.items():
+        score_task(v, floor_pct)
+    per_param: dict[str, dict] = {}
+    for param in sorted({v["param"] for v in per_task.values()}):
+        tasks = [t for t, v in per_task.items() if v["param"] == param]
+        wins = sum(1 for t in tasks if per_task[t]["favours"] == "fusion")
+        losses = sum(1 for t in tasks if per_task[t]["favours"] == "tabular")
+        mw = sum(1 for t in tasks if per_task[t]["material"] == "fusion")
+        ml = sum(1 for t in tasks if per_task[t]["material"] == "tabular")
+        per_param[param] = {
+            "significant_wins": wins, "significant_losses": losses,
+            "verdict": _rule(wins, losses),
+            "material_wins": mw, "material_losses": ml,
+            "verdict_material": _rule(mw, ml).replace("no_significant_gain",
+                                                      "no_material_effect"),
+        }
+
+    win_tasks = sorted(t for t, v in per_task.items() if v["material"] == "fusion")
+    loss_tasks = sorted(t for t, v in per_task.items() if v["material"] == "tabular")
+    return {
+        "per_param": per_param,
+        "materiality": {
+            "floor_pct": floor_pct,
+            "n_wins": len(win_tasks), "n_losses": len(loss_tasks),
+            "tasks_wins": win_tasks, "tasks_losses": loss_tasks,
+            "max_win_pct": min([per_task[t]["pct_delta"] for t in win_tasks],
+                               default=0.0),
+            "max_loss_pct": max([per_task[t]["pct_delta"] for t in loss_tasks],
+                                default=0.0),
+        },
+    }
+
+
+def write_json(path: Path, obj) -> None:
+    path.write_text(json.dumps(obj, indent=2), encoding="utf-8")

@@ -41,6 +41,8 @@ STAGES = [
     (29, "29", "29_selection_sensitivity_v2.py"),
     (31, "31", "31_cdaw_donki_crosscheck.py"),
     (32, "32", "32_deep_models_v2.py"),
+    (33, "33", "33_accuracy_ceiling.py"),
+    (34, "34", "34_aia_image_models.py"),
     (20, "20", "20_figures_v2.py"),
     (21, "21", "21_reports_v2.py"),
     (27, "27", "27_verify_claims.py"),

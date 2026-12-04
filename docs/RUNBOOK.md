@@ -115,6 +115,8 @@ stage 21 overwrites them from the artefacts.
 | 30 | `results/exp_17_completion/completion.json`, `results/exp_17_completion/pytest_output.txt`, `reports/PROJECT_COMPLETION_REPORT.md` |
 | 31 | `results/exp_18_cdaw_donki/` |
 | 32 | `results/exp_19_deep/` (`fits/`, `deep_summary.json`, `deep_results.csv`, `deep_comparisons.csv`), `models/v2/deep/`, `results/predictions/v2/deep/` |
+| 33 | `results/exp_20_ceiling/` (`ceiling.csv`, `ceiling.json`, `saturation.csv`), `reports/ACCURACY_CEILING.md` |
+| 34 | `results/exp_21_aia_image/` (`aia_image.csv`, `aia_image.json`), `reports/AIA_IMAGE_INPUT.md`; rebuilds `data/processed/aia_images_64.npz` from `data/raw/SDO_AIA_Daily_Dataset/raw/SWP_{193,211}` when it is absent (≈114 s, gitignored like the rest of `data/processed/`) |
 
 Machine-readable metrics also land in `results/metrics/`, `results/tables/` and `results/predictions/`.
 

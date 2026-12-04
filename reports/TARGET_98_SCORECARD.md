@@ -4,6 +4,10 @@ The instruction was to reach at least 98 % for every model. This file states, ta
 
 **What "98 %" is taken to mean here:** for regression, an R² of 0.98 (98 % of the test-period variance explained); for classification, the task is scored with PR-AUC and calibration because accuracy on an imbalanced label is not a meaningful accuracy. Where 98 % is not attainable, that is stated with the mechanism.
 
+**The 90 % threshold is answered separately and by measurement:** stage 33 scores four independent predictors per task on the frozen test split. R² ≥ 0.90 is reached by **3 of 20** tasks; the smallest miss is 0.0081. The linear optimum on all 64 features matches or beats the shipped model in 8 of 20 tasks, and training-size saturation curves flatten before the full training set — capacity and data volume are not the binding constraint, the available information is (`reports/ACCURACY_CEILING.md`, DEC-047).
+
+**Imagery as a direct input is also measured, and it does not move the ceiling:** stage 34 feeds 193 Å and 211 Å frames through a convolutional branch fused with the tabular features and compares that against the identical network without the branch. 0 of 20 tasks improve by a material amount (≥ 0.5 % of MAE) and 7 degrade, so no task reaches a threshold it did not already reach (`reports/AIA_IMAGE_INPUT.md`, DEC-048).
+
 ## Solar wind regression (R²)
 
 | Task | Selected model | R² (accuracy proxy) | 98 % target | Gap | Met | Physical reason |

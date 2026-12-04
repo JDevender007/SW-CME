@@ -165,7 +165,7 @@ def test_orchestrator_resume_follows_execution_order():
     # resuming after a failed stage 24 must still reach the figures and reports
     # (stages 31/32 feed the figures, so they run before 20)
     i24 = m._start_index("24")
-    assert labels[i24:] == ["24", "25", "26", "28", "29", "31", "32",
+    assert labels[i24:] == ["24", "25", "26", "28", "29", "31", "32", "33", "34",
                             "20", "21", "27", "30"]
 
     # labels and numbers resolve to the same place
@@ -180,7 +180,7 @@ def test_orchestrator_resume_follows_execution_order():
     # stage 30 is last; past the end is a no-op; an unknown stage is an error
     assert labels[m._start_index("30")] == "30"
     assert m._start_index("30") == len(m.STAGES) - 1
-    assert m._start_index("33") == len(m.STAGES)
+    assert m._start_index("35") == len(m.STAGES)
     assert m._start_index("21.5") is None
 
 
@@ -194,9 +194,10 @@ def test_completion_report_rows_are_all_sourced():
     assert rep["verdict"] in {"PASS", "FAIL"}
     assert rep["verdict"] == ("PASS" if all(c["ok"] for c in rep["checks"])
                               else "FAIL")
-    assert rep["n_checks"] == len(rep["checks"]) == 12
+    assert rep["n_checks"] == len(rep["checks"]) == 14
     assert rep["n_attestations"] == len(rep["attestations"]) >= 10
-    assert "K-12" in {c["id"] for c in rep["checks"]}
+    ids = {c["id"] for c in rep["checks"]}
+    assert "K-12" in ids and "K-13" in ids and "K-14" in ids
 
     att_ids = [a["id"] for a in rep["attestations"]]
     chk_ids = [c["id"] for c in rep["checks"]]

@@ -1,0 +1,223 @@
+{
+  "threshold": 0.9,
+  "n_tasks": 20,
+  "n_reachable": 3,
+  "n_unreachable": 17,
+  "reachable_tasks": [
+    "flow_speed_kms_1h",
+    "flow_speed_kms_3h",
+    "b_field_mag_avg_nt_1h"
+  ],
+  "smallest_gap": 0.008068,
+  "median_gap": 0.437263,
+  "largest_gap": 0.906078,
+  "method": "persistence, ridge on all 64 features (linear optimum), histogram gradient boosting (non-linear reference) and the stage-14 selected model, all scored on the frozen test split",
+  "saturation": [
+    {
+      "task": "flow_speed_kms_24h",
+      "points": [
+        {
+          "fraction": 0.25,
+          "n_train": 15332,
+          "r2_val": 0.5673205684207101,
+          "task": "flow_speed_kms_24h"
+        },
+        {
+          "fraction": 0.5,
+          "n_train": 30663,
+          "r2_val": 0.5668356856167718,
+          "task": "flow_speed_kms_24h"
+        },
+        {
+          "fraction": 0.75,
+          "n_train": 45994,
+          "r2_val": 0.5682674533505998,
+          "task": "flow_speed_kms_24h"
+        },
+        {
+          "fraction": 1.0,
+          "n_train": 61326,
+          "r2_val": 0.5704693662907281,
+          "task": "flow_speed_kms_24h"
+        }
+      ]
+    },
+    {
+      "task": "proton_density_cm3_12h",
+      "points": [
+        {
+          "fraction": 0.25,
+          "n_train": 15093,
+          "r2_val": 0.27494418620340877,
+          "task": "proton_density_cm3_12h"
+        },
+        {
+          "fraction": 0.5,
+          "n_train": 30186,
+          "r2_val": 0.27608913007555935,
+          "task": "proton_density_cm3_12h"
+        },
+        {
+          "fraction": 0.75,
+          "n_train": 45280,
+          "r2_val": 0.28306273557646455,
+          "task": "proton_density_cm3_12h"
+        },
+        {
+          "fraction": 1.0,
+          "n_train": 60373,
+          "r2_val": 0.2950344000257983,
+          "task": "proton_density_cm3_12h"
+        }
+      ]
+    },
+    {
+      "task": "b_field_mag_avg_nt_6h",
+      "points": [
+        {
+          "fraction": 0.25,
+          "n_train": 15340,
+          "r2_val": 0.4888791262704778,
+          "task": "b_field_mag_avg_nt_6h"
+        },
+        {
+          "fraction": 0.5,
+          "n_train": 30680,
+          "r2_val": 0.48842044673548857,
+          "task": "b_field_mag_avg_nt_6h"
+        },
+        {
+          "fraction": 0.75,
+          "n_train": 46020,
+          "r2_val": 0.48154440839532964,
+          "task": "b_field_mag_avg_nt_6h"
+        },
+        {
+          "fraction": 1.0,
+          "n_train": 61360,
+          "r2_val": 0.48195113997063954,
+          "task": "b_field_mag_avg_nt_6h"
+        }
+      ]
+    },
+    {
+      "task": "bz_gsm_nt_6h",
+      "points": [
+        {
+          "fraction": 0.25,
+          "n_train": 15340,
+          "r2_val": 0.0028637650689316008,
+          "task": "bz_gsm_nt_6h"
+        },
+        {
+          "fraction": 0.5,
+          "n_train": 30680,
+          "r2_val": 0.007150148348438523,
+          "task": "bz_gsm_nt_6h"
+        },
+        {
+          "fraction": 0.75,
+          "n_train": 46020,
+          "r2_val": 0.010838289451765792,
+          "task": "bz_gsm_nt_6h"
+        },
+        {
+          "fraction": 1.0,
+          "n_train": 61360,
+          "r2_val": 0.01616578601298113,
+          "task": "bz_gsm_nt_6h"
+        }
+      ]
+    }
+  ],
+  "accuracies": {
+    "persistence": {
+      "flow_speed_kms_1h": 0.980969,
+      "flow_speed_kms_3h": 0.940122,
+      "flow_speed_kms_6h": 0.873503,
+      "flow_speed_kms_12h": 0.725376,
+      "flow_speed_kms_24h": 0.423186,
+      "proton_density_cm3_1h": 0.847671,
+      "proton_density_cm3_3h": 0.531656,
+      "proton_density_cm3_6h": 0.221304,
+      "proton_density_cm3_12h": -0.132643,
+      "proton_density_cm3_24h": -0.559803,
+      "b_field_mag_avg_nt_1h": 0.922391,
+      "b_field_mag_avg_nt_3h": 0.747054,
+      "b_field_mag_avg_nt_6h": 0.516344,
+      "b_field_mag_avg_nt_12h": 0.105996,
+      "b_field_mag_avg_nt_24h": -0.437357,
+      "bz_gsm_nt_1h": 0.477542,
+      "bz_gsm_nt_3h": -0.103805,
+      "bz_gsm_nt_6h": -0.447651,
+      "bz_gsm_nt_12h": -0.8103,
+      "bz_gsm_nt_24h": -0.939598
+    },
+    "linear_optimum": {
+      "flow_speed_kms_1h": 0.982202,
+      "flow_speed_kms_3h": 0.946522,
+      "flow_speed_kms_6h": 0.891932,
+      "flow_speed_kms_12h": 0.778665,
+      "flow_speed_kms_24h": 0.571625,
+      "proton_density_cm3_1h": 0.86109,
+      "proton_density_cm3_3h": 0.618217,
+      "proton_density_cm3_6h": 0.436758,
+      "proton_density_cm3_12h": 0.291852,
+      "proton_density_cm3_24h": 0.18603,
+      "b_field_mag_avg_nt_1h": 0.931103,
+      "b_field_mag_avg_nt_3h": 0.782795,
+      "b_field_mag_avg_nt_6h": 0.605045,
+      "b_field_mag_avg_nt_12h": 0.341081,
+      "b_field_mag_avg_nt_24h": 0.109224,
+      "bz_gsm_nt_1h": 0.548431,
+      "bz_gsm_nt_3h": 0.205396,
+      "bz_gsm_nt_6h": 0.071097,
+      "bz_gsm_nt_12h": -0.00344,
+      "bz_gsm_nt_24h": -0.006078
+    },
+    "nonlinear": {
+      "flow_speed_kms_1h": 0.9759,
+      "flow_speed_kms_3h": 0.939164,
+      "flow_speed_kms_6h": 0.882926,
+      "flow_speed_kms_12h": 0.772602,
+      "flow_speed_kms_24h": 0.544294,
+      "proton_density_cm3_1h": 0.84729,
+      "proton_density_cm3_3h": 0.620883,
+      "proton_density_cm3_6h": 0.453208,
+      "proton_density_cm3_12h": 0.313464,
+      "proton_density_cm3_24h": 0.198714,
+      "b_field_mag_avg_nt_1h": 0.910208,
+      "b_field_mag_avg_nt_3h": 0.7567,
+      "b_field_mag_avg_nt_6h": 0.570389,
+      "b_field_mag_avg_nt_12h": 0.317869,
+      "b_field_mag_avg_nt_24h": 0.056698,
+      "bz_gsm_nt_1h": 0.545515,
+      "bz_gsm_nt_3h": 0.202623,
+      "bz_gsm_nt_6h": 0.052959,
+      "bz_gsm_nt_12h": -0.016773,
+      "bz_gsm_nt_24h": -0.02641
+    },
+    "committed": {
+      "flow_speed_kms_1h": 0.982504,
+      "flow_speed_kms_3h": 0.946372,
+      "flow_speed_kms_6h": 0.89192,
+      "flow_speed_kms_12h": 0.779631,
+      "flow_speed_kms_24h": 0.559351,
+      "proton_density_cm3_1h": 0.861559,
+      "proton_density_cm3_3h": 0.630113,
+      "proton_density_cm3_6h": 0.462737,
+      "proton_density_cm3_12h": 0.316421,
+      "proton_density_cm3_24h": 0.198722,
+      "b_field_mag_avg_nt_1h": 0.932614,
+      "b_field_mag_avg_nt_3h": 0.778303,
+      "b_field_mag_avg_nt_6h": 0.591209,
+      "b_field_mag_avg_nt_12h": 0.318528,
+      "b_field_mag_avg_nt_24h": 0.05604,
+      "bz_gsm_nt_1h": 0.557039,
+      "bz_gsm_nt_3h": 0.215286,
+      "bz_gsm_nt_6h": 0.086749,
+      "bz_gsm_nt_12h": -0.003277,
+      "bz_gsm_nt_24h": -0.028678
+    }
+  }
+}

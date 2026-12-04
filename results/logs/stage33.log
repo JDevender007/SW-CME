@@ -1,0 +1,29 @@
+======================================================================
+STAGE 33 - accuracy ceiling (DEC-047)
+======================================================================
+[33] flow_speed_kms_1h          persistence +0.9810  linear +0.9822  nonlinear +0.9759  committed +0.9825  -> REACHABLE
+[33] flow_speed_kms_3h          persistence +0.9401  linear +0.9465  nonlinear +0.9392  committed +0.9464  -> REACHABLE
+[33] flow_speed_kms_6h          persistence +0.8735  linear +0.8919  nonlinear +0.8829  committed +0.8919  -> UNREACHABLE
+[33] flow_speed_kms_12h         persistence +0.7254  linear +0.7787  nonlinear +0.7726  committed +0.7796  -> UNREACHABLE
+[33] flow_speed_kms_24h         persistence +0.4232  linear +0.5716  nonlinear +0.5443  committed +0.5594  -> UNREACHABLE
+[33] proton_density_cm3_1h      persistence +0.8477  linear +0.8611  nonlinear +0.8473  committed +0.8616  -> UNREACHABLE
+[33] proton_density_cm3_3h      persistence +0.5317  linear +0.6182  nonlinear +0.6209  committed +0.6301  -> UNREACHABLE
+[33] proton_density_cm3_6h      persistence +0.2213  linear +0.4368  nonlinear +0.4532  committed +0.4627  -> UNREACHABLE
+[33] proton_density_cm3_12h     persistence -0.1326  linear +0.2919  nonlinear +0.3135  committed +0.3164  -> UNREACHABLE
+[33] proton_density_cm3_24h     persistence -0.5598  linear +0.1860  nonlinear +0.1987  committed +0.1987  -> UNREACHABLE
+[33] b_field_mag_avg_nt_1h      persistence +0.9224  linear +0.9311  nonlinear +0.9102  committed +0.9326  -> REACHABLE
+[33] b_field_mag_avg_nt_3h      persistence +0.7471  linear +0.7828  nonlinear +0.7567  committed +0.7783  -> UNREACHABLE
+[33] b_field_mag_avg_nt_6h      persistence +0.5163  linear +0.6050  nonlinear +0.5704  committed +0.5912  -> UNREACHABLE
+[33] b_field_mag_avg_nt_12h     persistence +0.1060  linear +0.3411  nonlinear +0.3179  committed +0.3185  -> UNREACHABLE
+[33] b_field_mag_avg_nt_24h     persistence -0.4374  linear +0.1092  nonlinear +0.0567  committed +0.0560  -> UNREACHABLE
+[33] bz_gsm_nt_1h               persistence +0.4775  linear +0.5484  nonlinear +0.5455  committed +0.5570  -> UNREACHABLE
+[33] bz_gsm_nt_3h               persistence -0.1038  linear +0.2054  nonlinear +0.2026  committed +0.2153  -> UNREACHABLE
+[33] bz_gsm_nt_6h               persistence -0.4477  linear +0.0711  nonlinear +0.0530  committed +0.0867  -> UNREACHABLE
+[33] bz_gsm_nt_12h              persistence -0.8103  linear -0.0034  nonlinear -0.0168  committed -0.0033  -> UNREACHABLE
+[33] bz_gsm_nt_24h              persistence -0.9396  linear -0.0061  nonlinear -0.0264  committed -0.0287  -> UNREACHABLE
+[33] saturation flow_speed_kms_24h       0.25->0.5673  0.50->0.5668  0.75->0.5683  1.00->0.5705
+[33] saturation proton_density_cm3_12h   0.25->0.2749  0.50->0.2761  0.75->0.2831  1.00->0.2950
+[33] saturation b_field_mag_avg_nt_6h    0.25->0.4889  0.50->0.4884  0.75->0.4815  1.00->0.4820
+[33] saturation bz_gsm_nt_6h             0.25->0.0029  0.50->0.0072  0.75->0.0108  1.00->0.0162
+[33] 3/20 tasks reach R2 >= 0.90; smallest gap 0.0081, median gap 0.4373
+[33] wrote E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\results\exp_20_ceiling

@@ -309,6 +309,40 @@ def collect(pytest_result: dict | None = None,
           len(sc_rows) > 0, f"{len(sc_rows)} tasks scored, {sc_met} met",
           rel(sc_path))
 
+    ceil_path = P["results"] / "exp_20_ceiling" / "ceiling.json"
+    if ceil_path.exists():
+        ce = json.loads(read_text(ceil_path))
+        add("Results",
+            f"accuracy ceiling measured on the frozen test split for "
+            f"{ce['n_tasks']} tasks: R^2 >= {ce['threshold']:.2f} is reached by "
+            f"{ce['n_reachable']} and missed by {ce['n_unreachable']}, under four "
+            f"independent predictors per task (DEC-047)",
+            {"n_tasks": ce["n_tasks"], "n_reachable": ce["n_reachable"],
+             "n_unreachable": ce["n_unreachable"],
+             "smallest_gap": ce["smallest_gap"]},
+            "VERIFIED-RESULT", rel(ceil_path))
+        check("K-13", "accuracy ceiling covers every task of the brief",
+              int(ce["n_tasks"]) == 20,
+              f"{ce['n_tasks']} tasks, {ce['n_reachable']} reach "
+              f"R^2 >= {ce['threshold']:.2f}",
+              rel(ceil_path))
+
+    aia_path = P["results"] / "exp_21_aia_image" / "aia_image.json"
+    if aia_path.exists():
+        ai = json.loads(read_text(aia_path))
+        n_tasks_aia = len(ai["tasks"])
+        add("Results",
+            f"AIA imagery is tested as a direct input on {n_tasks_aia} tasks: "
+            f"kept for {ai['n_kept']} of 4 parameters and rejected for "
+            f"{ai['n_rejected']} under the pre-registered stage-18 rule (DEC-048)",
+            {"n_tasks": n_tasks_aia, "n_kept": ai["n_kept"],
+             "n_rejected": ai["n_rejected"], "fits": ai["compute"]["fits"]},
+            "VERIFIED-RESULT", rel(aia_path))
+        check("K-14", "AIA image ablation covers every task",
+              n_tasks_aia == 20,
+              f"{n_tasks_aia} tasks, {ai['compute']['fits']} fits",
+              rel(aia_path))
+
     # ----------------------------------------------------------------------- tests
     pytest_out = P["results"] / "exp_17_completion" / "pytest_output.txt"
     if pytest_result is None:

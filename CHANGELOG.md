@@ -11,6 +11,29 @@ commit in `git log` and/or a row in `docs/DECISION_LOG.md`.
 
 ### Added
 
+* Stage 34, SDO/AIA images as a direct model input (`DEC-048`): 193 Å and 211 Å
+  frames are block-averaged 1024×1024 → 64×64, log1p-scaled and passed through a
+  38,288-parameter convolutional branch fused with the 64 tabular features, and
+  compared against the identical network without that branch on the same rows,
+  seeds and 30-epoch budget. 80 fits, 18.1 min on CUDA. Result: 0 of 20 tasks
+  improve by a material amount and 7 degrade materially (Vsw 0 wins/4 losses,
+  |B| 0/3; Np and Bz stay inside the floor), largest loss +17.15 % of MAE.
+  Artefacts: `results/exp_21_aia_image/{aia_image.csv,aia_image.json}` and
+  `reports/AIA_IMAGE_INPUT.md`; claims `C-200`–`C-202`; stage 30 attests
+  coverage as **K-14**.
+* Stage 33, the accuracy ceiling (`DEC-047`): the 90 %-at-every-horizon question
+  is answered by measurement instead of tuning. For all 20 tasks the stage scores
+  persistence, the linear optimum on all 64 features (ridge), a capacity-heavy
+  non-linear reference (histogram gradient boosting) and the stage-14 selected
+  model on the frozen test split, and adds training-size saturation curves on
+  four representative tasks. R² ≥ 0.90 is reached by 3 of 20 tasks (Vsw 1 h
+  0.9825, Vsw 3 h 0.9464, |B| 1 h 0.9326); the smallest miss is 0.0081 and the
+  median gap 0.4373. The linear optimum matches or beats the shipped model in
+  8 of 20 tasks and the capacity-heavy reference beats both in 0 of 20. Artefacts:
+  `results/exp_20_ceiling/{ceiling.csv,ceiling.json,saturation.csv}` and
+  `reports/ACCURACY_CEILING.md`; claims `C-198`/`C-199` are regenerated from the
+  JSON by stage 21 and verified by stage 27; stage 30 attests coverage as
+  **K-13**.
 * One-command quality gate `scripts/check_all.py` (lint + types + 77 tests) and
   GitHub Actions CI running the same three gates on Python 3.12 and 3.13
   (`55782c7`, `e0c82e4`, `DEC-042`).

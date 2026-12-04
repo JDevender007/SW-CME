@@ -1,0 +1,186 @@
+"""DEC-048: AIA images as a direct input - the parts that must not drift.
+
+Three properties matter more than the score:
+
+  * the image for a row is chosen causally, never from the future;
+  * the two arms differ only in the convolutional branch, so the comparison is
+    an ablation and not a comparison of two different experiments;
+  * the bootstrap verdict says "significant" only when the interval excludes 0.
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from vssc_sw.v2 import aia_image as A  # noqa: E402
+
+
+def _img_dates(n: int = 10) -> np.ndarray:
+    return np.arange(np.datetime64("2020-01-01"), np.datetime64("2020-01-01")
+                     + np.timedelta64(n, "D"))
+
+
+def test_image_choice_is_never_in_the_future():
+    img = _img_dates(10)
+    ts = pd.Series(pd.date_range("2020-01-06", periods=48, freq="h", tz="UTC"))
+    speed = np.full(len(ts), 400.0)
+    idx = A.causal_image_index(ts, speed, img)
+
+    tau_days = A.AU_KM / 400.0 / 86400.0
+    naive = pd.to_datetime(ts).dt.tz_convert("UTC").dt.tz_localize(None)
+    target = naive.to_numpy("datetime64[ns]") - np.timedelta64(int(tau_days * 86400), "s")
+    assert (idx >= 0).all()
+    for i, j in enumerate(idx):
+        chosen = pd.Timestamp(img[j])
+        assert chosen <= pd.Timestamp(target[i])
+        # and it is the *latest* such frame
+        if j + 1 < len(img):
+            assert pd.Timestamp(img[j + 1]) > pd.Timestamp(target[i])
+
+
+def test_rows_before_the_first_frame_are_marked_missing():
+    img = _img_dates(10)
+    ts = pd.Series(pd.date_range("2020-01-01", periods=3, freq="h", tz="UTC"))
+    idx = A.causal_image_index(ts, np.full(3, 400.0), img)
+    assert (idx == -1).all()
+
+
+def test_tolerance_is_enforced():
+    img = np.array([np.datetime64("2020-01-01")])
+    ts = pd.Series(pd.date_range("2020-02-01", periods=1, tz="UTC"))
+    # 30 days after the only frame: outside the 7-day tolerance
+    assert A.causal_image_index(ts, np.full(1, 400.0), img)[0] == -1
+
+
+def test_missing_speed_falls_back_instead_of_failing():
+    img = _img_dates(30)
+    ts = pd.Series(pd.date_range("2020-01-20", periods=2, tz="UTC"))
+    idx = A.causal_image_index(ts, np.array([np.nan, np.nan]), img)
+    assert (idx >= 0).all()
+
+
+def test_fusion_arm_has_more_parameters_than_the_tabular_arm():
+    torch = pytest.importorskip("torch")
+    tab = A.make_model("tabular", 64, torch)
+    fus = A.make_model("fusion", 64, torch)
+    n_tab = sum(p.numel() for p in tab.parameters())
+    n_fus = sum(p.numel() for p in fus.parameters())
+    assert n_fus > n_tab
+
+
+def test_tabular_arm_ignores_the_image_tensor():
+    torch = pytest.importorskip("torch")
+    net = A.make_model("tabular", 8, torch)
+    net.eval()                      # dropout off: the point is the image argument
+    x = torch.zeros(4, 8)
+    out_a = net(x, torch.zeros(4, 2, 64, 64))
+    out_b = net(x, torch.ones(4, 2, 64, 64))
+    assert torch.equal(out_a, out_b)
+    assert out_a.shape == (4,)
+
+
+def test_fusion_arm_does_use_the_image_tensor():
+    torch = pytest.importorskip("torch")
+    net = A.make_model("fusion", 8, torch)
+    net.eval()
+    x = torch.zeros(2, 8)
+    out_a = net(x, torch.zeros(2, 2, 64, 64))
+    out_b = net(x, torch.ones(2, 2, 64, 64))
+    assert not torch.equal(out_a, out_b)
+
+
+def test_bootstrap_is_silent_when_the_two_arms_are_identical():
+    rng = np.random.default_rng(0)
+    err = np.abs(rng.standard_normal(2000))
+    b = A.block_bootstrap_delta(None, err, err.copy(), block=24, draws=500)
+    assert b["delta_mae"] == pytest.approx(0.0)
+    assert b["significant"] is False
+
+
+def test_bootstrap_sees_a_clear_improvement():
+    rng = np.random.default_rng(1)
+    err_a = np.abs(rng.standard_normal(2000))
+    err_b = err_a - 0.2
+    b = A.block_bootstrap_delta(None, err_a, err_b, block=24, draws=500)
+    assert b["delta_mae"] == pytest.approx(-0.2)
+    assert b["ci95"][1] < 0
+    assert b["significant"] is True
+
+
+def test_metrics_are_the_usual_ones():
+    y = np.array([1.0, 2.0, 3.0])
+    assert A.mae(y, y) == 0.0
+    assert A.r2(y, y) == pytest.approx(1.0)
+    assert A.r2(y, np.full_like(y, y.mean())) == pytest.approx(0.0)
+
+
+def _task(param, mae_tab, delta, favours):
+    return {"param": param, "mae_tabular": mae_tab, "delta_mae": delta,
+            "favours": favours}
+
+
+def test_rule_keeps_a_parameter_only_on_two_repeated_wins():
+    assert A._rule(2, 0) == "keep_image_input"
+    assert A._rule(1, 0) == "no_significant_gain"
+    assert A._rule(0, 2) == "reject_image_input"
+    assert A._rule(1, 1) == "no_significant_gain"
+
+
+def test_two_wins_and_two_losses_is_mixed_not_whichever_if_comes_first():
+    assert A._rule(2, 2) == "mixed"
+    assert A._rule(3, 2) == "mixed"
+
+
+def test_material_floor_is_exclusive_and_scales_with_the_tabular_mae():
+    # 0.6 % of 100 = 0.6 -> material; 0.4 % = 0.4 -> not
+    per_task = {
+        "a_1h": _task("a", 100.0, -0.6, "fusion"),
+        "b_1h": _task("b", 100.0, -0.4, "fusion"),
+        "c_1h": _task("c", 40.0, -0.4, "fusion"),   # 1.0 % -> material
+    }
+    A.classify(per_task, floor_pct=0.5)
+    assert per_task["a_1h"]["material"] == "fusion"
+    assert per_task["b_1h"]["material"] == "neither"
+    assert per_task["c_1h"]["material"] == "fusion"
+    assert per_task["a_1h"]["pct_delta"] == pytest.approx(-0.6)
+
+
+def test_classify_reports_material_and_significance_separately():
+    per_task = {
+        "a_1h": _task("a", 100.0, -0.6, "fusion"),
+        "a_3h": _task("a", 100.0, -0.7, "fusion"),
+        "a_6h": _task("a", 100.0, -0.1, "fusion"),
+        "b_1h": _task("b", 100.0, -0.01, "fusion"),
+        "b_3h": _task("b", 100.0, +0.01, "tabular"),
+    }
+    d = A.classify(per_task, floor_pct=0.5)
+    a = d["per_param"]["a"]
+    # significance says keep (3 wins); materiality says keep too (2 of 3)
+    assert a["verdict"] == "keep_image_input"
+    assert a["material_wins"] == 2 and a["verdict_material"] == "keep_image_input"
+    b = d["per_param"]["b"]
+    # significance says no gain; materiality must not be called a gain either
+    assert b["verdict"] == "no_significant_gain"
+    assert b["material_wins"] == 0
+    assert b["verdict_material"] == "no_material_effect"
+    assert d["materiality"]["n_wins"] == 2
+    assert d["materiality"]["n_losses"] == 0
+
+
+def test_classify_calls_a_material_loss_a_loss():
+    per_task = {
+        "a_1h": _task("a", 100.0, +2.0, "tabular"),
+        "a_3h": _task("a", 100.0, +1.0, "tabular"),
+        "a_6h": _task("a", 100.0, +0.1, "neither"),
+    }
+    d = A.classify(per_task, floor_pct=0.5)
+    assert d["per_param"]["a"]["verdict"] == "reject_image_input"
+    assert d["per_param"]["a"]["verdict_material"] == "reject_image_input"
+    assert d["materiality"]["max_loss_pct"] == pytest.approx(2.0)
