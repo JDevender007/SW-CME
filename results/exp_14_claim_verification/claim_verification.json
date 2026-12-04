@@ -1,15 +1,18 @@
 {
-  "n_claim_rows": 103,
-  "n_matched": 103,
+  "n_claim_rows": 105,
+  "n_matched": 105,
   "n_drifted": 0,
   "n_missing_from_file": 0,
   "n_extra_in_file": 0,
   "drifted_ids": [],
   "missing_ids": [],
   "extra_ids": [],
+  "n_cells_expected": 8,
+  "n_bad_shape": 0,
+  "bad_shape_ids": [],
   "prose_header_matches": true,
   "ids_contiguous": true,
   "first_id": "C-100",
-  "last_id": "C-202",
+  "last_id": "C-204",
   "verdict": "PASS"
 }

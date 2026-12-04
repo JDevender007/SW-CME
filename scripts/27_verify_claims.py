@@ -35,8 +35,40 @@ def _claim_id(line: str) -> str:
     return "—"
 
 
-def compare_rows(expected: list[str], actual: list[str]) -> dict:
-    """Row-level diff of two rendered Part D sections (tables already trimmed)."""
+def n_cells(line: str) -> int:
+    """Cells in a markdown row, where `\\|` is content and a bare `|` ends a cell.
+
+    A bare pipe inside a claim text (`|delta MAE|`) splits the row into extra
+    columns that render as a broken table, yet a text diff cannot see it because
+    the same bug regenerates the same broken row. Counting cells catches it.
+    """
+    cells, i = 0, 0
+    while i < len(line):
+        if line[i] == "\\" and i + 1 < len(line) and line[i + 1] == "|":
+            i += 2
+            continue
+        if line[i] == "|":
+            cells += 1
+        i += 1
+    return cells
+
+
+def _header_pipes(rows: list[str]) -> int | None:
+    """Pipe count of the Part D table header, the reference shape for every row."""
+    for ln in rows:
+        if ln.startswith("| ID |"):
+            return n_cells(ln)
+    return None
+
+
+def compare_rows(expected: list[str], actual: list[str],
+                 header_pipes: int | None = None) -> dict:
+    """Row-level diff of two rendered Part D sections (tables already trimmed).
+
+    `header_pipes` is the pipe count of the table header row; it is the reference
+    shape. Without one, the narrowest row is used, because an escaping mistake can
+    only add pipes, never remove them.
+    """
     exp_claims = {_claim_id(ln): ln for ln in expected if ln.startswith("| C-")}
     act_claims = {_claim_id(ln): ln for ln in actual if ln.startswith("| C-")}
 
@@ -50,6 +82,20 @@ def compare_rows(expected: list[str], actual: list[str]) -> dict:
         if cid not in exp_claims:
             extra.append(cid)
 
+    # every claim row must have the same number of columns as the rest of the table.
+    # An escaping mistake can only *add* pipes, so the narrowest row is the shape the
+    # table is meant to have; wider rows are the malformed ones.
+    widths: dict[str, set[int]] = {}
+    for cid, ln in exp_claims.items():
+        widths.setdefault(cid, set()).add(n_cells(ln))
+    for cid, ln in act_claims.items():
+        widths.setdefault(cid, set()).add(n_cells(ln))
+    narrow = (header_pipes if header_pipes is not None
+              else (min(min(w) for w in widths.values()) if widths else 0))
+    bad_shape = sorted({cid for cid, w in widths.items() if w != {narrow}},
+                       key=lambda c: (int(c.split("-")[1])
+                                      if c.split("-")[1].isdigit() else 0))
+
     ids = list(exp_claims)
     contiguous = all(int(b.split("-")[1]) == int(a.split("-")[1]) + 1
                      for a, b in zip(ids, ids[1:], strict=False)) if ids else True
@@ -62,6 +108,9 @@ def compare_rows(expected: list[str], actual: list[str]) -> dict:
         "drifted_ids": drifted,
         "missing_ids": missing,
         "extra_ids": extra,
+        "n_cells_expected": narrow,
+        "n_bad_shape": len(bad_shape),
+        "bad_shape_ids": bad_shape,
         "prose_header_matches": bool(expected[:4] == actual[:4]),
         "ids_contiguous": bool(contiguous),
         "first_id": ids[0] if ids else None,
@@ -103,23 +152,31 @@ def main():
     exp_claims = {_claim_id(ln): ln for ln in expected if ln.startswith("| C-")}
     act_claims = {_claim_id(ln): ln for ln in actual if ln.startswith("| C-")}
 
-    cmp = compare_rows(expected, actual)
+    cmp = compare_rows(expected, actual, header_pipes=_header_pipes(expected))
     drifted, missing, extra = (cmp["drifted_ids"], cmp["missing_ids"], cmp["extra_ids"])
     prose_ok = cmp["prose_header_matches"]
+    bad_shape = cmp["bad_shape_ids"]
 
     summary = {k: v for k, v in cmp.items() if k not in ("expected", "actual")}
-    summary["verdict"] = ("PASS" if not (drifted or missing or extra or not prose_ok)
-                          else "FAIL")
+    summary["verdict"] = ("PASS" if not (drifted or missing or extra or bad_shape
+                                        or not prose_ok) else "FAIL")
     with open(out / "claim_verification.json", "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
 
     print(f"[verify] rows {summary['n_claim_rows']} ({summary['first_id']}.."
           f"{summary['last_id']}), matched {summary['n_matched']}, "
-          f"drifted {len(drifted)}, missing {len(missing)}, extra {len(extra)}", flush=True)
+          f"drifted {len(drifted)}, missing {len(missing)}, extra {len(extra)}, "
+          f"malformed {len(bad_shape)}", flush=True)
     for cid in drifted[:5]:
         print(f"[verify] DRIFT {cid}", flush=True)
         print(f"[verify]   file: {act_claims[cid][:160]}", flush=True)
         print(f"[verify]   now : {exp_claims[cid][:160]}", flush=True)
+    for cid in bad_shape[:10]:
+        got = sorted({n_cells(ln) for ln in (exp_claims.get(cid), act_claims.get(cid))
+                      if ln})
+        print(f"[verify] MALFORMED {cid}: {got} unescaped pipe(s) in the "
+              f"regenerated/file row, expected {cmp['n_cells_expected']} "
+              f"(write a literal pipe as \\|)", flush=True)
     if not prose_ok:
         print("[verify] DRIFT in the Part D header prose", flush=True)
     if not cmp["ids_contiguous"]:

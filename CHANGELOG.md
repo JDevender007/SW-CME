@@ -11,6 +11,11 @@ commit in `git log` and/or a row in `docs/DECISION_LOG.md`.
 
 ### Added
 
+* Stage 35, the AIA cadence ablation (`DEC-049`): stage 34's own stated limitation - one frame per day, so a 6 h and a 24 h target align to the same image - is removed and tested rather than argued about. Three arms share one row set: `tabular` (64 features, no imagery), `daily` (fusion, daily corpus) and `six_hourly` (identical branch, 6-hourly corpus).
+  The 6-hourly cache holds 22,540 frames (2010-05-13 → 2026-01-10, four per day per wavelength) against 5,625 daily frames; rows kept 57,969/26,280/52,839.
+  120 fits, 32.0 min on `cuda`. The `daily` arm re-fits stage 34's `fusion` arm on the same rows and agrees with it to 7.1e-15 of MAE over 40 matched fits, so the cadence comparison is like-for-like. A second full run at the same commit was compared cell by cell: every metric was bit-identical, only the wall-clock `train_seconds` moved.
+  Result: against tabular, 0 material win(s) and 7 material loss(es) of 20 tasks (largest loss +7.60 % of MAE); cadence against the daily image, 2 material win(s) and 0 material loss(es). So cadence recovers part of the daily arm's damage without repairing it: the wins do not cluster on a parameter, no parameter reaches the two-win threshold, and the image input stays rejected. By parameter, versus tabular: |B| 0 wins/3 losses, Bz 0 wins/0 losses, Vsw 0 wins/4 losses, Np 0 wins/0 losses; versus daily: |B| 1 wins/0 losses, Bz 0 wins/0 losses, Vsw 1 wins/0 losses, Np 0 wins/0 losses.
+  Artefacts: `results/exp_22_aia_cadence/{aia_cadence.csv,aia_cadence.json}` and `reports/AIA_IMAGE_CADENCE.md`; claims `C-203`–`C-204`; stage 30 attests coverage as **K-15**.
 * Stage 34, SDO/AIA images as a direct model input (`DEC-048`): 193 Å and 211 Å
   frames are block-averaged 1024×1024 → 64×64, log1p-scaled and passed through a
   38,288-parameter convolutional branch fused with the 64 tabular features, and
@@ -92,6 +97,14 @@ commit in `git log` and/or a row in `docs/DECISION_LOG.md`.
 
 ### Fixed
 
+* An unescaped `|` in two claim rows (`C-202`, `C-204`: `|delta MAE|`) split the
+  markdown table into 11 columns, and stage 27 still reported `drifted 0` because
+  the same renderer produced the same broken row on both sides. Escaping it fixes
+  the table, and the verifier now counts columns: `n_bad_shape` fails the stage and
+  `K-02` requires it to be 0. The same check found four `DECISION_LOG` rows that
+  did not match their 7-column header (`DEC-041` maths pipes, `DEC-047`/`048`/`049`
+  with the body pasted whole into the Decision cell); all four are repaired and
+  `tests/test_artefact_integrity.py` now fails if any DEC row drifts from the header.
 * `.gitignore`'s `models/` pattern also matched the source package
   `src/vssc_sw/models/`, so six v1 model modules were untracked, absent from
   any clone and invisible to ruff, which honours `.gitignore` (`55782c7`,

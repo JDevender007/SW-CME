@@ -144,15 +144,18 @@ def collect(pytest_result: dict | None = None,
     add("Governance",
         f"claim ledger has {len(parts)}/4 parts; Part D machine verdict "
         f"{cv['verdict']} ({cv['n_claim_rows']} rows, {cv['n_drifted']} drifted, "
-        f"{cv['n_missing_from_file']} missing, {cv['n_extra_in_file']} extra)",
+        f"{cv['n_missing_from_file']} missing, {cv['n_extra_in_file']} extra, "
+        f"{cv['n_bad_shape']} malformed)",
         {"parts": parts, "verdict": cv["verdict"], "n_rows": cv["n_claim_rows"],
          "n_drifted": cv["n_drifted"], "n_missing": cv["n_missing_from_file"],
-         "n_extra": cv["n_extra_in_file"]},
+         "n_extra": cv["n_extra_in_file"], "n_bad_shape": cv["n_bad_shape"]},
         "VERIFIED-RESULT", f"{rel(cv_path)}; {rel(ledger_path)}")
     check("K-02", "claim ledger Part D matches the artefacts",
           len(parts) == 4 and cv["verdict"] == "PASS" and not cv["n_drifted"]
-          and not cv["n_missing_from_file"] and not cv["n_extra_in_file"],
-          f"parts {len(parts)}/4, verdict {cv['verdict']}, drifted {cv['n_drifted']}",
+          and not cv["n_missing_from_file"] and not cv["n_extra_in_file"]
+          and not cv["n_bad_shape"],
+          f"parts {len(parts)}/4, verdict {cv['verdict']}, drifted {cv['n_drifted']}, "
+          f"malformed {cv['n_bad_shape']}",
           rel(cv_path))
 
     vr_path = P["logs"] / "verification_report.json"
@@ -342,6 +345,26 @@ def collect(pytest_result: dict | None = None,
               n_tasks_aia == 20,
               f"{n_tasks_aia} tasks, {ai['compute']['fits']} fits",
               rel(aia_path))
+
+    cad_path = P["results"] / "exp_22_aia_cadence" / "aia_cadence.json"
+    if cad_path.exists():
+        cad = json.loads(read_text(cad_path))
+        n_tasks_cad = len(cad["tasks"])
+        mt_tab = cad["six_vs_tabular"]["materiality"]
+        mt_day = cad["six_vs_daily"]["materiality"]
+        add("Results",
+            f"AIA cadence is tested on {n_tasks_cad} tasks: 6-hourly imagery "
+            f"gives {mt_tab['n_wins']} material win(s) and {mt_tab['n_losses']} "
+            f"loss(es) against the tabular baseline, and {mt_day['n_wins']} / "
+            f"{mt_day['n_losses']} against the daily image arm (DEC-049)",
+            {"n_tasks": n_tasks_cad,
+             "vs_tabular": {"wins": mt_tab["n_wins"], "losses": mt_tab["n_losses"]},
+             "vs_daily": {"wins": mt_day["n_wins"], "losses": mt_day["n_losses"]},
+             "fits": cad["compute"]["fits"]},
+            "VERIFIED-RESULT", rel(cad_path))
+        check("K-15", "AIA cadence ablation covers every task", n_tasks_cad == 20,
+              f"{n_tasks_cad} tasks, {cad['compute']['fits']} fits, three arms",
+              rel(cad_path))
 
     # ----------------------------------------------------------------------- tests
     pytest_out = P["results"] / "exp_17_completion" / "pytest_output.txt"

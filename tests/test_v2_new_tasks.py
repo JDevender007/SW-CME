@@ -166,7 +166,7 @@ def test_orchestrator_resume_follows_execution_order():
     # (stages 31/32 feed the figures, so they run before 20)
     i24 = m._start_index("24")
     assert labels[i24:] == ["24", "25", "26", "28", "29", "31", "32", "33", "34",
-                            "20", "21", "27", "30"]
+                            "35", "20", "21", "27", "30"]
 
     # labels and numbers resolve to the same place
     assert m._start_index("18b") == m._start_index("18.5")
@@ -180,7 +180,7 @@ def test_orchestrator_resume_follows_execution_order():
     # stage 30 is last; past the end is a no-op; an unknown stage is an error
     assert labels[m._start_index("30")] == "30"
     assert m._start_index("30") == len(m.STAGES) - 1
-    assert m._start_index("35") == len(m.STAGES)
+    assert m._start_index("36") == len(m.STAGES)
     assert m._start_index("21.5") is None
 
 
@@ -194,10 +194,10 @@ def test_completion_report_rows_are_all_sourced():
     assert rep["verdict"] in {"PASS", "FAIL"}
     assert rep["verdict"] == ("PASS" if all(c["ok"] for c in rep["checks"])
                               else "FAIL")
-    assert rep["n_checks"] == len(rep["checks"]) == 14
+    assert rep["n_checks"] == len(rep["checks"]) == 15
     assert rep["n_attestations"] == len(rep["attestations"]) >= 10
     ids = {c["id"] for c in rep["checks"]}
-    assert "K-12" in ids and "K-13" in ids and "K-14" in ids
+    assert "K-12" in ids and "K-13" in ids and "K-14" in ids and "K-15" in ids
 
     att_ids = [a["id"] for a in rep["attestations"]]
     chk_ids = [c["id"] for c in rep["checks"]]
@@ -539,6 +539,36 @@ def test_claim_verifier_detects_a_changed_number():
     assert cmp["n_matched"] == cmp["n_claim_rows"] - 1
 
 
+def test_claim_verifier_flags_an_unescaped_pipe_as_a_malformed_row():
+    """A bare `|` inside a claim text splits the markdown row into extra cells.
+
+    Text-diffing cannot catch it because the same bug regenerates the same broken
+    row; the cell count can. Regression for the `|delta MAE|` rows.
+    """
+    v = _script_module("27_verify_claims.py")
+    good = ("| C-900 | claim | `artefact.json` | detail with \\|B\\| escaped "
+            "| 2010-05-13 | `[VERIFIED-RESULT]` | VERIFIED |")
+    assert v.n_cells(good) == 8  # 7 columns + the trailing pipe
+
+    broken = good.replace("\\|B\\|", "|B|")
+    assert v.n_cells(broken) == 10
+    cmp = v.compare_rows([good], [broken], header_pipes=8)
+    assert cmp["n_bad_shape"] == 1
+    assert cmp["bad_shape_ids"] == ["C-900"]
+
+    # the shape check is independent of the text diff: the same broken row on both
+    # sides is "not drifted" and still malformed
+    broken2 = broken.replace("C-900", "C-901")
+    good2 = good.replace("C-900", "C-902")
+    same_bad = v.compare_rows([good2, broken2], [good2, broken2], header_pipes=8)
+    assert same_bad["n_drifted"] == 0 and same_bad["n_bad_shape"] == 1
+    assert same_bad["bad_shape_ids"] == ["C-901"]
+
+    # without a header, the narrowest row is the reference (escaping only adds pipes)
+    no_header = v.compare_rows([good2, broken2], [good2, broken2])
+    assert no_header["n_bad_shape"] == 1 and no_header["n_cells_expected"] == 8
+
+
 # ---------------------------------------------------------------------------------------
 # Stage 28: feature-family ablation
 # ---------------------------------------------------------------------------------------
@@ -673,4 +703,109 @@ def test_selection_artefact_is_complete_and_decisive_rule_is_consistent():
     # and the selection effect is small relative to the margin it is measured against
     assert summary["max_selection_effect_vs_margin"] < 1.0
     assert summary["max_selection_effect_pct_of_persistence"] < 5.0
+
+
+def _cadence_doc(wins_day: int, kept_day: bool) -> dict:
+    """Minimal stage-35 summary: two parameters, five horizons each."""
+    params = ["flow_speed_kms", "b_field_mag_avg_nt"]
+    tasks, vtab, vday = {}, {}, {}
+    for p in params:
+        for h in (1, 3, 6, 12, 24):
+            task = f"{p}_{h}h"
+            tasks[task] = {
+                "param": p, "horizon_h": h, "n_test": 100,
+                "mae_tabular": 10.0, "mae_daily": 10.1, "mae_six": 10.0,
+                "r2_tabular": 0.9, "r2_daily": 0.9, "r2_six": 0.9,
+                "six_vs_tabular": {"delta_mae": 0.0, "ci95": [0.0, 0.0],
+                                   "significant": False, "favours": "neither"},
+                "six_vs_daily": {"delta_mae": -0.1, "ci95": [-0.2, -0.1],
+                                 "significant": True, "favours": "six_hourly"},
+                "material_vs_tabular": "neither",
+                "material_vs_daily": "six_hourly",
+                "pct_vs_tabular": 0.0, "pct_vs_daily": -1.0,
+                "epochs": {"tabular": 10.0, "daily": 10.0, "six_hourly": 10.0},
+            }
+            vtab[task] = {"param": p, "horizon_h": h, "mae_tabular": 10.0,
+                          "delta_mae": 0.0, "ci95": [0.0, 0.0],
+                          "significant": False, "favours": "neither"}
+            vday[task] = {"param": p, "horizon_h": h, "mae_tabular": 10.1,
+                          "delta_mae": -0.1, "ci95": [-0.2, -0.1],
+                          "significant": True, "favours": "six_hourly"}
+
+    def verdicts(block: dict, wins: int, kept: bool) -> dict:
+        out = {}
+        for i, p in enumerate(params):
+            w = wins if (i == 0 or kept) else 0
+            out[p] = {"significant_wins": w, "significant_losses": 0,
+                      "verdict": "no_significant_gain",
+                      "material_wins": w, "material_losses": 0,
+                      "verdict_material": ("keep_image_input" if kept and w >= 2
+                                           else "no_material_effect")}
+        return out
+
+    return {
+        "stage": 35, "decision": "DEC-049",
+        "design": {"conv_params": 1, "max_epochs": 30, "patience": 5},
+        "caches": {"daily": {"frames": 1, "first": "2020-01-01",
+                             "last": "2020-01-02"},
+                   "six_hourly": {"frames": 4, "first": "2020-01-01T00:00",
+                                  "last": "2020-01-02T18:00"}},
+        "rows": {"kept": {"train": 10, "val": 10, "test": 10},
+                 "dropped": {"train": 0, "val": 0, "test": 0}},
+        "reproduction": {"available": True, "source": "x.csv", "n_matched": 4,
+                         "max_abs_delta_mae": 0.0, "median_abs_delta_mae": 0.0},
+        "tasks": tasks,
+        "six_vs_tabular": {"verdicts": verdicts(vtab, 0, False),
+                           "materiality": {"floor_pct": 0.5, "n_wins": 0,
+                                           "n_losses": 0, "tasks_wins": [],
+                                           "tasks_losses": [],
+                                           "max_win_pct": 0.0,
+                                           "max_loss_pct": 0.0}},
+        "six_vs_daily": {"verdicts": verdicts(vday, wins_day, kept_day),
+                         "materiality": {"floor_pct": 0.5, "n_wins": wins_day,
+                                         "n_losses": 0, "tasks_wins": [],
+                                         "tasks_losses": [],
+                                         "max_win_pct": -1.0,
+                                         "max_loss_pct": 0.0}},
+        "compute": {"device": "cpu", "fits": 120, "total_train_seconds": 60.0},
+    }
+
+
+def test_cadence_report_says_nothing_stronger_than_the_counts(tmp_path):
+    """DEC-049: the report's verdict sentence is chosen from the measured counts.
+
+    Two scattered material wins that do not cluster on a parameter must not be
+    rendered as "cadence does matter"; with no wins at all the report must say so.
+    """
+    m = _script_module("35_aia_cadence.py")
+
+    scattered = tmp_path / "scattered.md"
+    m._write_report(_cadence_doc(wins_day=2, kept_day=False), scattered)
+    text = scattered.read_text(encoding="utf-8")
+    assert "removes part of the damage without repairing it" in text
+    assert "cadence does matter" not in text.lower()
+
+    kept = tmp_path / "kept.md"
+    m._write_report(_cadence_doc(wins_day=3, kept_day=True), kept)
+    assert "carries the image input part of the way" in kept.read_text(encoding="utf-8")
+
+    nothing = tmp_path / "nothing.md"
+    m._write_report(_cadence_doc(wins_day=0, kept_day=False), nothing)
+    assert "both readings are negative" in nothing.read_text(encoding="utf-8")
+
+
+def test_cadence_report_escapes_the_pipe_in_the_b_field_label() -> None:
+    """A bare |B| would split the markdown row into two cells."""
+    m = _script_module("35_aia_cadence.py")
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as td:
+        out = Path(td) / "r.md"
+        m._write_report(_cadence_doc(wins_day=2, kept_day=False), out)
+        rows = [ln for ln in out.read_text(encoding="utf-8").splitlines()
+                if ln.startswith("| ") and not ln.startswith("|---")]
+    assert rows, "no table rows written"
+    for row in rows:
+        bare = row.replace("\\|", "").count("|")
+        assert bare == 9, row
 

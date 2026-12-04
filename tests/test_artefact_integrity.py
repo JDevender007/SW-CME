@@ -134,6 +134,45 @@ def test_generated_decision_range_matches_the_log():
         f"README says DEC-{m.group(1)}..DEC-{m.group(2)}, log ends at DEC-{ids[-1]:03d}: "
         "re-run python scripts/21_reports_v2.py")
 
+def _cells(line: str) -> list[str]:
+    """Split a markdown row on unescaped pipes; `\\|` is content."""
+    out, cur, i = [], [], 0
+    while i < len(line):
+        if line[i] == chr(92) and i + 1 < len(line) and line[i + 1] == "|":
+            cur.append("\\|")
+            i += 2
+            continue
+        if line[i] == "|":
+            out.append("".join(cur))
+            cur = []
+            i += 1
+            continue
+        cur.append(line[i])
+        i += 1
+    out.append("".join(cur))
+    return out
+
+
+def test_decision_log_rows_match_the_table_header():
+    """Every DEC row must have the header's column count.
+
+    A body pasted whole into one cell (or a `|delta MAE|` left unescaped) renders
+    the table with shifted columns, and the status word lands in the Evidence
+    column where a reader will take it for a citation. Cheap to check, invisible
+    to a text diff.
+    """
+    lines = (ROOT / "docs" / "DECISION_LOG.md").read_text(encoding="utf-8").splitlines()
+    header = next(ln for ln in lines if ln.startswith("| ID | Date | Decision"))
+    want = len(_cells(header)) - 2  # drop the empty cells outside the outer pipes
+    rows = [ln for ln in lines if ln.startswith("| DEC-")]
+    assert rows, "no decision rows found"
+    wrong = {_cells(ln)[1].strip(): len(_cells(ln)) - 2
+             for ln in rows if len(_cells(ln)) - 2 != want}
+    assert not wrong, (
+        f"header has {want} columns, these rows do not: {wrong} "
+        "(escape a literal pipe as \\|, and keep one cell per column)")
+
+
 def test_completion_report_attests_the_current_decision_count():
     """Stage 30 records how many decisions the log holds (A-001). Adding a decision
     without re-running stage 30 leaves a stale count in a machine-verified report,

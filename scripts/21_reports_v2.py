@@ -1469,6 +1469,14 @@ def _max_decision_id() -> str:
     return f"DEC-{max(int(i) for i in ids):03d}" if ids else "DEC-001"
 
 
+def _stage_span() -> str:
+    """Highest numbered script, so the README's chain range cannot go stale."""
+    root = Path(__file__).resolve().parents[1] / "scripts"
+    nums = [int(m.group(1)) for p in root.glob("[0-9]*_*.py")
+            if (m := re.match(r"(\d+)", p.name))]
+    return f"scripts/12..{max(nums)}_*.py" if nums else "scripts/12.._*.py"
+
+
 def _n_figures() -> int:
     """Count of figures stage 20 actually wrote, so the README never quotes a stale total."""
     p = paths()["results"] / "exp_09_figures" / "figure_index.json"
@@ -1527,7 +1535,7 @@ def write_readme(a):
         "```",
         "configs/splits.yaml        split contract, embargo rule, horizon list",
         "src/vssc_sw/v2/            dataset, models, baselines, CME tasks, evaluation",
-        "scripts/12..32_*.py        dataset → baselines → trees → CME → uncertainty → CME arrival → CME-aware → seeds → extremes → manifest → ablation → selection → cross-check → deep → figures → reports → verify → completion",
+        f"{_stage_span()}        dataset → baselines → trees → CME → uncertainty → CME arrival → CME-aware → seeds → extremes → manifest → ablation → selection → cross-check → deep → ceiling → AIA imagery → AIA cadence → figures → reports → verify → completion",
         "docs/CLAIM_LEDGER.md       one row per claim, machine-checked by stage 27",
         f"docs/DECISION_LOG.md       append-only decisions (DEC-001 … {_max_decision_id()})",
         "data/manifests/            dataset hashes, row counts, model sha256 manifest",
@@ -2052,11 +2060,46 @@ def build_claim_rows(a):
                     f"{mt['n_wins']} of 20 tasks by a material amount and degrades "
                     f"{mt['n_losses']} | "
                     f"`results/exp_21_aia_image/aia_image.json` | material = "
-                    f"|ΔMAE| ≥ {mt['floor_pct']} % of the tabular MAE; "
+                    f"\\|ΔMAE\\| ≥ {mt['floor_pct']} % of the tabular MAE; "
                     f"largest loss {mt['max_loss_pct']:+.2f} % of MAE, so imagery is "
                     f"rejected for {mat_rej or 'no parameter'}"
                     f"{'; no material effect for ' + mat_none if mat_none else ''} "
                     f"| 2010-05-13 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+    cadp = paths()["results"] / "exp_22_aia_cadence" / "aia_cadence.json"
+    if cadp.exists():
+        cad = json.loads(cadp.read_text(encoding="utf-8"))
+        lab = {"flow_speed_kms": "Vsw", "proton_density_cm3": "Np",
+               "b_field_mag_avg_nt": "\\|B\\|", "bz_gsm_nt": "Bz"}
+        n_task = len(cad["tasks"])
+        mt_tab = cad["six_vs_tabular"]["materiality"]
+        mt_day = cad["six_vs_daily"]["materiality"]
+        worse_tab = ", ".join(lab.get(p, p) for p, v
+                              in cad["six_vs_tabular"]["verdicts"].items()
+                              if v["verdict_material"] == "reject_image_input")
+        better_day = ", ".join(lab.get(p, p) for p, v
+                               in cad["six_vs_daily"]["verdicts"].items()
+                               if v["verdict_material"] == "keep_image_input")
+        rows.append(f"| C-{i} | Stage 34's main limitation is removed and tested: "
+                    f"AIA imagery at 6-hourly cadence, three arms on one row set | "
+                    f"`results/exp_22_aia_cadence/aia_cadence.json` | tabular / daily "
+                    f"image / 6-hourly image, "
+                    f"{cad['caches']['six_hourly']['frames']:,} 6-hourly frames vs "
+                    f"{cad['caches']['daily']['frames']:,} daily; {cad['compute']['fits']} "
+                    f"fits, identical rows, features, head, seeds and epoch budget; "
+                    f"same causal rule, only the chosen frame differs | "
+                    f"2010-05-13 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+        rows.append(f"| C-{i} | Finer image cadence does not rescue the image input | "
+                    f"`results/exp_22_aia_cadence/aia_cadence.json` | against tabular: "
+                    f"{mt_tab['n_wins']} material win(s), {mt_tab['n_losses']} material "
+                    f"loss(es) of {n_task} tasks"
+                    f"{' (rejected for ' + worse_tab + ')' if worse_tab else ''}; "
+                    f"cadence against the daily image: {mt_day['n_wins']} material "
+                    f"win(s), {mt_day['n_losses']} material loss(es)"
+                    f"{' (kept for ' + better_day + ')' if better_day else ''}; "
+                    f"material = \\|ΔMAE\\| ≥ {mt_tab['floor_pct']} % of the base arm | "
+                    f"2010-05-13 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
         i += 1
     rows.append("")
     return rows
@@ -2192,6 +2235,21 @@ def _ceiling_note() -> list[str]:
             f"(≥ {mt['floor_pct']} % of MAE) and {mt['n_losses']} degrade, so no task "
             "reaches a threshold it did not already reach "
             "(`reports/AIA_IMAGE_INPUT.md`, DEC-048).")
+    cad = paths()["results"] / "exp_22_aia_cadence" / "aia_cadence.json"
+    if cad.exists():
+        c = json.loads(cad.read_text(encoding="utf-8"))
+        mt_tab = c["six_vs_tabular"]["materiality"]
+        mt_day = c["six_vs_daily"]["materiality"]
+        lines.append(
+            "**The cadence limitation is tested, not assumed:** the same ablation "
+            f"re-run with 6-hourly frames ({c['caches']['six_hourly']['frames']:,} "
+            "against "
+            f"{c['caches']['daily']['frames']:,} daily) gives {mt_tab['n_wins']} "
+            f"material win(s) and {mt_tab['n_losses']} material loss(es) against the "
+            f"tabular baseline, and {mt_day['n_wins']} / {mt_day['n_losses']} against "
+            "the daily image with the branch held fixed "
+            "(`reports/AIA_IMAGE_CADENCE.md`, DEC-049).")
+        lines.append("")
     return lines
 
 

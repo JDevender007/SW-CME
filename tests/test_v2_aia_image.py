@@ -184,3 +184,104 @@ def test_classify_calls_a_material_loss_a_loss():
     assert d["per_param"]["a"]["verdict"] == "reject_image_input"
     assert d["per_param"]["a"]["verdict_material"] == "reject_image_input"
     assert d["materiality"]["max_loss_pct"] == pytest.approx(2.0)
+
+
+def test_classify_counts_wins_for_arms_that_are_not_named_fusion():
+    """DEC-049: stage 35 compares 6-hourly against daily, not fusion vs tabular.
+
+    The rule must be told which arm is which; counting `favours == "fusion"`
+    silently scores every 6-hourly win as zero.
+    """
+    per_task = {
+        "a_1h": _task("a", 100.0, -2.0, "six_hourly"),
+        "a_3h": _task("a", 100.0, -1.0, "six_hourly"),
+        "a_6h": _task("a", 100.0, +0.1, "neither"),
+        "b_1h": _task("b", 100.0, +2.0, "daily"),
+        "b_3h": _task("b", 100.0, +1.0, "daily"),
+        "b_6h": _task("b", 100.0, +0.1, "neither"),
+    }
+    d = A.classify(per_task, floor_pct=0.5, better="six_hourly", base="daily")
+    assert d["per_param"]["a"]["material_wins"] == 2
+    assert d["per_param"]["a"]["verdict_material"] == "keep_image_input"
+    assert d["per_param"]["b"]["material_losses"] == 2
+    assert d["per_param"]["b"]["verdict_material"] == "reject_image_input"
+    assert d["materiality"]["n_wins"] == 2
+    assert d["materiality"]["n_losses"] == 2
+    assert d["materiality"]["tasks_wins"] == ["a_1h", "a_3h"]
+    assert d["materiality"]["tasks_losses"] == ["b_1h", "b_3h"]
+
+
+def test_six_hourly_timeline_selects_a_fresher_frame_than_the_daily_one():
+    """DEC-049: the point of the finer corpus is that the frame can be later.
+
+    One row, one speed, two timelines over the same days. The 6-hourly frame must
+    still be at or before the target (causality) and strictly later than the
+    daily frame (that is the effect the cadence stage measures).
+    """
+    target_ts = pd.Series(pd.date_range("2020-01-06T03:00", periods=1, tz="UTC"))
+    speed = np.array([400.0])
+    daily = np.arange(np.datetime64("2020-01-01"), np.datetime64("2020-01-10"))
+    six = np.arange(np.datetime64("2020-01-01T00"),
+                    np.datetime64("2020-01-10T00"),
+                    np.timedelta64(6, "h")).astype("datetime64[m]")
+
+    i_d = A.causal_image_index(target_ts, speed, daily)[0]
+    i_s = A.causal_image_index(target_ts, speed, six)[0]
+    assert i_d >= 0 and i_s >= 0
+    tau = pd.to_timedelta(A.AU_KM / 400.0 / 86400.0, unit="D")
+    target = pd.Timestamp("2020-01-06T03:00", tz="UTC") - tau
+    frame_d = pd.Timestamp(daily[i_d]).tz_localize("UTC")
+    frame_s = pd.Timestamp(six[i_s]).tz_localize("UTC")
+    assert frame_d <= target
+    assert frame_s <= target
+    assert frame_s > frame_d
+    assert pd.Timestamp(six[i_s + 1]).tz_localize("UTC") > target
+
+
+def test_discover_reads_the_hour_from_the_filename(tmp_path):
+    for name in ("AIA20200101_0000_0193.fits", "AIA20200101_0600_0193.fits",
+                 "AIA20200101_0600_0211.fits"):
+        (tmp_path / name).write_bytes(b"")
+    found = A._discover({193: tmp_path})
+    stamps = sorted(str(t) for (t, ch) in found)
+    assert stamps == ["2020-01-01T00:00", "2020-01-01T06:00"]
+    assert all(ch == 193 for (_, ch) in found)
+
+
+def _write_flat_fits(path: Path, value: float) -> None:
+    fits = pytest.importorskip("astropy.io.fits")
+    data = np.full((A.PIXELS, A.PIXELS), value, dtype=np.float32)
+    fits.HDUList([fits.PrimaryHDU(), fits.ImageHDU(data)]).writeto(path)
+
+
+def test_cache_keeps_sub_daily_timestamps_and_reports_its_cadence(tmp_path):
+    data = tmp_path / "raw"
+    for root in ("a", "b"):
+        (data / root).mkdir(parents=True)
+    for hh, val in (("0600", 1.0), ("1200", 2.0)):
+        _write_flat_fits(data / "a" / f"AIA20200101_{hh}_0193.fits", val)
+        _write_flat_fits(data / "b" / f"AIA20200101_{hh}_0211.fits", 10 * val)
+    out = tmp_path / "cache.npz"
+    made = A.build_cache({193: data / "a", 211: data / "b"}, out)
+
+    assert made["n_frames"] == 2
+    assert made["cadence_hours"] == pytest.approx(6.0)
+    dates, images = A.load_cache(out)
+    assert dates.dtype == np.dtype("datetime64[m]")
+    assert [str(d) for d in dates] == ["2020-01-01T06:00", "2020-01-01T12:00"]
+    assert images.shape == (2, len(A.CHANNELS), A.PIXELS, A.PIXELS)
+
+
+def test_a_timestamp_missing_one_channel_is_dropped_not_misaligned(tmp_path):
+    data = tmp_path / "raw"
+    for root in ("a", "b"):
+        (data / root).mkdir(parents=True)
+    _write_flat_fits(data / "a" / "AIA20200101_0600_0193.fits", 1.0)
+    _write_flat_fits(data / "b" / "AIA20200101_0600_0211.fits", 10.0)
+    # 12:00 has 193 only: pairing it with the 06:00 211 would be a silent lie
+    _write_flat_fits(data / "a" / "AIA20200101_1200_0193.fits", 2.0)
+    out = tmp_path / "cache.npz"
+    made = A.build_cache({193: data / "a", 211: data / "b"}, out)
+    assert made["n_frames"] == 1
+    dates, _ = A.load_cache(out)
+    assert [str(d) for d in dates] == ["2020-01-01T06:00"]

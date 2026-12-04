@@ -16,6 +16,11 @@ Two things are deliberately identical between the arms that are compared:
 
 So the only difference between the two arms is whether the convolutional branch
 exists, which is what makes the comparison an ablation rather than a claim.
+
+The cache is keyed by **timestamp**, not by day (DEC-049): the daily corpus
+yields one frame per day at 00:00 UTC and the 6-hourly corpus yields four, and
+both go through the same alignment rule, so a cadence experiment changes the
+frame that is selected and nothing else.
 """
 from __future__ import annotations
 
@@ -34,20 +39,26 @@ CHANNELS = (193, 211)
 
 
 # ------------------------------------------------------------------ pixels
-def _discover(aia_roots: dict[int, Path]) -> dict[tuple[str, int], str]:
-    """(iso-date, channel) -> file path, for every daily AIA frame on disk."""
-    out: dict[tuple[str, int], str] = {}
+def _discover(aia_roots: dict[int, Path]) -> dict[tuple[np.datetime64, int], str]:
+    """(timestamp, channel) -> file path, for every AIA frame on disk.
+
+    The timestamp comes from the file name (``AIA<yyyymmdd>_<HHMM>_<ch>.fits``),
+    so the same function serves the daily corpus (one ``0000`` frame per day) and
+    the 6-hourly corpus (``0000``/``0600``/``1200``/``1800``). Resolution is one
+    minute, which is finer than any cadence the project holds (DEC-049).
+    """
+    out: dict[tuple[np.datetime64, int], str] = {}
     for ch, root in aia_roots.items():
         for p in Path(root).rglob("*.fits"):
             name = p.name
-            # AIA<yyyymmdd>_0000_0193.fits
+            # AIA<yyyymmdd>_<HHMM>_<ch>.fits
             if not name.startswith("AIA") or len(name) < 19:
                 continue
-            day = name[3:11]
-            if name[-9:-5] != f"{ch:04d}":
+            day, hhmm = name[3:11], name[12:16]
+            if name[-9:-5] != f"{ch:04d}" or len(hhmm) != 4 or not hhmm.isdigit():
                 continue
-            iso = f"{day[:4]}-{day[4:6]}-{day[6:8]}"
-            out[(iso, ch)] = str(p)
+            out[(np.datetime64(f"{day[:4]}-{day[4:6]}-{day[6:8]}"
+                               f"T{hhmm[:2]}:{hhmm[2:]}", "m"), ch)] = str(p)
     return out
 
 
@@ -65,41 +76,56 @@ def _read_one(path: str) -> np.ndarray:
     return np.nan_to_num(small, nan=0.0, posinf=0.0, neginf=0.0)
 
 
-def _read_day(job: tuple[str, list[str]]) -> tuple[str, np.ndarray] | None:
-    day, paths = job
+def _read_frame(job: tuple[np.datetime64, list[str]]) -> tuple[np.datetime64, np.ndarray] | None:
+    stamp, paths = job
     try:
         planes = [_read_one(p) for p in paths]
     except Exception:
         return None
-    return day, np.stack(planes)
+    return stamp, np.stack(planes)
 
 
 def build_cache(aia_roots: dict[int, Path], out_path: Path,
                 workers: int | None = None) -> dict:
-    """Write every complete (193, 211) day to a single .npz; report coverage."""
+    """Write every timestamp with both channels to one .npz; report coverage.
+
+    Grouping is by timestamp, not by day, so the identical code builds the daily
+    corpus (one frame per day) and the 6-hourly corpus (four frames per day) and
+    the two caches share one alignment path.
+    """
     found = _discover(aia_roots)
-    days = sorted({d for (d, ch) in found if all((d, c) in found for c in CHANNELS)})
-    jobs = [(d, [found[(d, c)] for c in CHANNELS]) for d in days]
+    stamps = sorted({t for (t, ch) in found
+                     if all((t, c) in found for c in CHANNELS)})
+    jobs = [(t, [found[(t, c)] for c in CHANNELS]) for t in stamps]
 
     frames: list[np.ndarray] = []
-    kept: list[str] = []
+    kept: list[np.datetime64] = []
     workers = workers or max((os.cpu_count() or 4) // 2, 1)
+    total = len(jobs)
+    step = max(total // 10, 1)
     with ProcessPoolExecutor(max_workers=workers) as ex:
-        for res in ex.map(_read_day, jobs, chunksize=8):
+        for n, res in enumerate(ex.map(_read_frame, jobs, chunksize=8), 1):
             if res is None:
                 continue
-            day, stack = res
-            kept.append(day)
+            stamp, stack = res
+            kept.append(stamp)
             frames.append(stack.astype(np.float16))
+            if total >= 500 and n % step == 0:
+                print(f"[cache] {n:,}/{total:,} frames read", flush=True)
 
     arr = np.stack(frames) if frames else np.zeros((0, len(CHANNELS), PIXELS, PIXELS),
                                                    dtype=np.float16)
-    np.savez_compressed(out_path, dates=np.array(kept), pixels=arr)
+    dates = np.array(kept, dtype="datetime64[m]")
+    np.savez_compressed(out_path, dates=dates, pixels=arr)
+    cadence_min = (float(np.median(np.diff(dates).astype("timedelta64[m]").astype(int))) / 60.0
+                   if len(dates) > 1 else 0.0)
     # log1p keeps the dynamic range of the corona usable for standardisation
     return {
-        "n_days": len(kept),
-        "first": kept[0] if kept else None,
-        "last": kept[-1] if kept else None,
+        "n_frames": len(kept),
+        "n_days": len({str(t)[:10] for t in kept}),
+        "cadence_hours": round(cadence_min, 2),
+        "first": str(kept[0]) if kept else None,
+        "last": str(kept[-1]) if kept else None,
         "shape": list(arr.shape),
         "path": str(out_path),
         "bytes": out_path.stat().st_size if out_path.exists() else 0,
@@ -107,9 +133,9 @@ def build_cache(aia_roots: dict[int, Path], out_path: Path,
 
 
 def load_cache(path: Path) -> tuple[np.ndarray, np.ndarray]:
-    """dates (datetime64[D]) and pixels (n, 2, 64, 64) float32 in log1p space."""
+    """timestamps (datetime64[m]) and pixels (n, 2, 64, 64) float32 in log1p space."""
     with np.load(path) as z:
-        dates = z["dates"].astype("datetime64[D]")
+        dates = z["dates"].astype("datetime64[m]")
         px = z["pixels"].astype(np.float32)
     return dates, np.log1p(np.maximum(px, 0.0))
 
@@ -351,16 +377,24 @@ def _rule(wins: int, losses: int) -> str:
     return "no_significant_gain"
 
 
-def score_task(v: dict, floor_pct: float) -> dict:
-    """Fill `pct_delta` and `material` on one task row; idempotent."""
+def score_task(v: dict, floor_pct: float, better: str = "fusion",
+               base: str = "tabular") -> dict:
+    """Fill `pct_delta` and `material` on one task row; idempotent.
+
+    `better`/`base` name the two arms of the comparison so the same rule can be
+    applied to a comparison whose arms are not literally "fusion" and "tabular"
+    (stage 35 compares 6-hourly frames against daily frames). A negative
+    `pct_delta` always means the `better` arm has the lower error.
+    """
     v["pct_delta"] = 100.0 * v["delta_mae"] / v["mae_tabular"]
-    v["material"] = ("fusion" if v["pct_delta"] <= -floor_pct
-                     else "tabular" if v["pct_delta"] >= floor_pct
+    v["material"] = (better if v["pct_delta"] <= -floor_pct
+                     else base if v["pct_delta"] >= floor_pct
                      else "neither")
     return v
 
 
-def classify(per_task: dict[str, dict], floor_pct: float) -> dict:
+def classify(per_task: dict[str, dict], floor_pct: float, *,
+             better: str = "fusion", base: str = "tabular") -> dict:
     """Score every task and apply the pre-registered verdict twice.
 
     Fills `pct_delta` and `material` on each task dict, then aggregates per
@@ -368,16 +402,22 @@ def classify(per_task: dict[str, dict], floor_pct: float) -> dict:
     materiality floor of `floor_pct` percent of the tabular MAE. The two are
     reported separately because a paired bootstrap on >50k rows resolves
     differences far smaller than anything that matters (DEC-048).
+
+    `better`/`base` name the two arms being compared, so stage 35 can reuse this
+    for 6-hourly-vs-daily without relabelling its data. The verdict strings are
+    the stage-18 rule's own names and are kept verbatim across stages so the two
+    stages stay comparable; under a cadence comparison they refer to the frame
+    interval rather than to imagery as such.
     """
     for _, v in per_task.items():
-        score_task(v, floor_pct)
+        score_task(v, floor_pct, better, base)
     per_param: dict[str, dict] = {}
     for param in sorted({v["param"] for v in per_task.values()}):
         tasks = [t for t, v in per_task.items() if v["param"] == param]
-        wins = sum(1 for t in tasks if per_task[t]["favours"] == "fusion")
-        losses = sum(1 for t in tasks if per_task[t]["favours"] == "tabular")
-        mw = sum(1 for t in tasks if per_task[t]["material"] == "fusion")
-        ml = sum(1 for t in tasks if per_task[t]["material"] == "tabular")
+        wins = sum(1 for t in tasks if per_task[t]["favours"] == better)
+        losses = sum(1 for t in tasks if per_task[t]["favours"] == base)
+        mw = sum(1 for t in tasks if per_task[t]["material"] == better)
+        ml = sum(1 for t in tasks if per_task[t]["material"] == base)
         per_param[param] = {
             "significant_wins": wins, "significant_losses": losses,
             "verdict": _rule(wins, losses),
@@ -386,8 +426,8 @@ def classify(per_task: dict[str, dict], floor_pct: float) -> dict:
                                                       "no_material_effect"),
         }
 
-    win_tasks = sorted(t for t, v in per_task.items() if v["material"] == "fusion")
-    loss_tasks = sorted(t for t, v in per_task.items() if v["material"] == "tabular")
+    win_tasks = sorted(t for t, v in per_task.items() if v["material"] == better)
+    loss_tasks = sorted(t for t, v in per_task.items() if v["material"] == base)
     return {
         "per_param": per_param,
         "materiality": {
