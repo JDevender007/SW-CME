@@ -1803,10 +1803,16 @@ def test_launch_catalogue_audit_reconciles_every_flagged_row():
 
     A headline count that does not reconcile with the input is an error, not a
     detail: the reader has to be able to walk from the catalogue on disk to the
-    frame this stage associates against.
+    frame this stage associates against. Skipped on a clone, where `data/raw/`
+    is gitignored - the reconciliation itself lives in the artefact's `audit`,
+    which `test_launch_ablation_is_causal_fallback_counted_and_covered` checks
+    against a committed file.
     """
+    root = ROOT / "data" / "raw" / "donki" / "CME"
+    if not root.exists():
+        pytest.skip(f"missing {root.relative_to(ROOT)} (data/raw/ is gitignored)")
     m = _script_module("39_aia_launch.py")
-    df, audit = m.load_enlil_arrivals(ROOT / "data" / "raw" / "donki" / "CME")
+    df, audit = m.load_enlil_arrivals(root)
     assert audit["reconciles"] is True, audit
     assert (audit["earth_flagged"]
             == audit["arrival_missing"] + audit["completion_missing"]
