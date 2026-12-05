@@ -37,7 +37,8 @@ PIXELS = 64
 TOLERANCE_DAYS = 7.0
 CHANNELS = (193, 211)
 # model kinds whose forward pass consumes imagery; `fusion_stack` takes a window
-IMAGE_KINDS = ("fusion", "fusion_stack")
+# and `fusion128` takes a 128x128 frame through the stride-4 branch
+IMAGE_KINDS = ("fusion", "fusion_stack", "fusion128")
 
 
 # ------------------------------------------------------------------ pixels
@@ -64,8 +65,8 @@ def _discover(aia_roots: dict[int, Path]) -> dict[tuple[np.datetime64, int], str
     return out
 
 
-def _read_one(path: str) -> np.ndarray:
-    """One FITS frame -> 64x64 float32 block means (NaN-free)."""
+def _read_one(path: str, pixels: int = PIXELS) -> np.ndarray:
+    """One FITS frame -> `pixels` x `pixels` float32 block means (NaN-free)."""
     import warnings
 
     from astropy.io import fits
@@ -73,32 +74,38 @@ def _read_one(path: str) -> np.ndarray:
     warnings.filterwarnings("ignore")
     with fits.open(path, memmap=False) as hdul:
         arr = np.asarray(hdul[1].data, dtype=np.float32)
-    k = arr.shape[0] // PIXELS
-    small = arr.reshape(PIXELS, k, PIXELS, k).mean(axis=(1, 3))
+    k = arr.shape[0] // pixels
+    small = arr.reshape(pixels, k, pixels, k).mean(axis=(1, 3))
     return np.nan_to_num(small, nan=0.0, posinf=0.0, neginf=0.0)
 
 
-def _read_frame(job: tuple[np.datetime64, list[str]]) -> tuple[np.datetime64, np.ndarray] | None:
-    stamp, paths = job
+def _read_frame(job: tuple[np.datetime64, list[str], int]
+                ) -> tuple[np.datetime64, np.ndarray] | None:
+    stamp, paths, pixels = job
     try:
-        planes = [_read_one(p) for p in paths]
+        planes = [_read_one(p, pixels) for p in paths]
     except Exception:
         return None
     return stamp, np.stack(planes)
 
 
 def build_cache(aia_roots: dict[int, Path], out_path: Path,
-                workers: int | None = None) -> dict:
+                workers: int | None = None, pixels: int = PIXELS) -> dict:
     """Write every timestamp with both channels to one .npz; report coverage.
 
     Grouping is by timestamp, not by day, so the identical code builds the daily
     corpus (one frame per day) and the 6-hourly corpus (four frames per day) and
-    the two caches share one alignment path.
+    the two caches share one alignment path. `pixels` sets only the block size of
+    the stored frames - 64 by default, 128 for the resolution ablation of stage
+    37 - and two resolutions never overwrite each other because the caller gives
+    them different file names (`aia_images_6h_64.npz` / `aia_images_6h_128.npz`).
+    The frame *set* depends on the roots alone, so both caches cover exactly the
+    same timestamps and one alignment path serves both.
     """
     found = _discover(aia_roots)
     stamps = sorted({t for (t, ch) in found
                      if all((t, c) in found for c in CHANNELS)})
-    jobs = [(t, [found[(t, c)] for c in CHANNELS]) for t in stamps]
+    jobs = [(t, [found[(t, c)] for c in CHANNELS], pixels) for t in stamps]
 
     frames: list[np.ndarray] = []
     kept: list[np.datetime64] = []
@@ -115,8 +122,8 @@ def build_cache(aia_roots: dict[int, Path], out_path: Path,
             if total >= 500 and n % step == 0:
                 print(f"[cache] {n:,}/{total:,} frames read", flush=True)
 
-    arr = np.stack(frames) if frames else np.zeros((0, len(CHANNELS), PIXELS, PIXELS),
-                                                   dtype=np.float16)
+    arr = (np.stack(frames) if frames
+           else np.zeros((0, len(CHANNELS), pixels, pixels), dtype=np.float16))
     dates = np.array(kept, dtype="datetime64[m]")
     np.savez_compressed(out_path, dates=dates, pixels=arr)
     cadence_min = (float(np.median(np.diff(dates).astype("timedelta64[m]").astype(int))) / 60.0
@@ -135,11 +142,20 @@ def build_cache(aia_roots: dict[int, Path], out_path: Path,
 
 
 def load_cache(path: Path) -> tuple[np.ndarray, np.ndarray]:
-    """timestamps (datetime64[m]) and pixels (n, 2, 64, 64) float32 in log1p space."""
+    """timestamps (datetime64[m]) and pixels (n, 2, P, P) float32 in log1p space.
+
+    `P` is the cache's own resolution - 64 for the caches stages 34 to 36 used,
+    128 for the resolution ablation of stage 37. The transform is done in place
+    on the float32 copy: at 128 px the array is ~3 GB, and the three temporaries
+    the obvious expression builds would triple that peak for no difference in the
+    result (same `maximum`, same `log1p`, same dtype, element for element).
+    """
     with np.load(path) as z:
         dates = z["dates"].astype("datetime64[m]")
         px = z["pixels"].astype(np.float32)
-    return dates, np.log1p(np.maximum(px, 0.0))
+    np.maximum(px, 0.0, out=px)
+    np.log1p(px, out=px)
+    return dates, px
 
 
 # ------------------------------------------------------------------ alignment
@@ -205,7 +221,7 @@ def _torch():
 
 
 def make_model(kind: str, n_tab: int, torchmod=None):
-    """`tabular`, `fusion` (one frame) or `fusion_stack` (k frames, shared encoder).
+    """`tabular`, `fusion` / `fusion128` (one frame) or `fusion_stack` (k frames).
 
     `fusion_stack` is the same convolutional branch and the same head as `fusion`;
     the branch is applied to each frame in the window and the 64-d embeddings are
@@ -213,6 +229,13 @@ def make_model(kind: str, n_tab: int, torchmod=None):
     parameters, so a window-vs-single comparison cannot be explained by capacity
     (stage 36, DEC-050). Being a mean, it is order-invariant - it tests "more
     context", not "motion".
+
+    `fusion128` is the resolution arm of stage 37 (DEC-052): the same branch fed
+    128x128 frames, with the first convolution at stride 4 instead of 2 so that
+    128/4 = 64/2 = 32. The two arms therefore build an identical 32x32 feature
+    map, every downstream layer has the same shape, and the parameter count is
+    bit-for-bit the same - only the pixel scale differs, which is what makes the
+    comparison a resolution ablation rather than a capacity one.
     """
     torch = torchmod or _torch()
     nn = torch.nn
@@ -230,11 +253,13 @@ def make_model(kind: str, n_tab: int, torchmod=None):
             return self.net(x_tab).squeeze(-1)
 
     class Fusion(nn.Module):  # type: ignore[name-defined]
-        def __init__(self, stack: bool = False) -> None:
+        def __init__(self, stack: bool = False, stride: int = 2) -> None:
             super().__init__()
             self.stack = stack
             self.img = nn.Sequential(
-                nn.Conv2d(len(CHANNELS), 16, 5, stride=2, padding=2), nn.ReLU(),
+                # stride 2 on 64x64 and stride 4 on 128x128 both give 32x32, so
+                # the two resolutions share every shape and every parameter
+                nn.Conv2d(len(CHANNELS), 16, 5, stride=stride, padding=2), nn.ReLU(),
                 nn.MaxPool2d(2),                       # 16 x 16
                 nn.Conv2d(16, 32, 3, stride=2, padding=1), nn.ReLU(),
                 nn.MaxPool2d(2),                       # 4 x 4
@@ -257,7 +282,8 @@ def make_model(kind: str, n_tab: int, torchmod=None):
 
     if kind == "tabular":
         return Tabular()
-    return Fusion(stack=(kind == "fusion_stack"))
+    return Fusion(stack=(kind == "fusion_stack"),
+                  stride=(4 if kind == "fusion128" else 2))
 
 
 def _seed_everything(torch, seed: int) -> None:

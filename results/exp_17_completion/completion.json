@@ -1,9 +1,9 @@
 {
-  "generated_utc": "2026-12-05T06:05:06Z",
+  "generated_utc": "2026-12-05T07:58:51Z",
   "verdict": "PASS",
-  "n_attestations": 20,
-  "n_checks": 16,
-  "n_checks_passed": 16,
+  "n_attestations": 21,
+  "n_checks": 17,
+  "n_checks_passed": 17,
   "sections": [
     "Governance",
     "Execution",
@@ -14,11 +14,11 @@
     {
       "id": "A-001",
       "section": "Governance",
-      "statement": "append-only decision log holds 51 decisions (DEC-001 to DEC-051)",
+      "statement": "append-only decision log holds 53 decisions (DEC-001 to DEC-053)",
       "value": {
-        "n_decisions": 51,
+        "n_decisions": 53,
         "first": "DEC-001",
-        "last": "DEC-051"
+        "last": "DEC-053"
       },
       "label": "VERIFIED-DATA",
       "source": "docs/DECISION_LOG.md"
@@ -37,7 +37,7 @@
     {
       "id": "A-003",
       "section": "Governance",
-      "statement": "claim ledger has 4/4 parts; Part D machine verdict PASS (107 rows, 0 drifted, 0 missing, 0 extra, 0 malformed)",
+      "statement": "claim ledger has 4/4 parts; Part D machine verdict PASS (109 rows, 0 drifted, 0 missing, 0 extra, 0 malformed)",
       "value": {
         "parts": [
           "## Part A",
@@ -46,7 +46,7 @@
           "## Part D"
         ],
         "verdict": "PASS",
-        "n_rows": 107,
+        "n_rows": 109,
         "n_drifted": 0,
         "n_missing": 0,
         "n_extra": 0,
@@ -298,29 +298,50 @@
     {
       "id": "A-019",
       "section": "Results",
-      "statement": "test suite: 124 passed, 0 failed, 0 errors",
+      "statement": "AIA resolution is tested on 20 tasks: 128x128 imagery gives 0 material win(s) and 8 loss(es) against the tabular baseline, and 0 / 3 against the 64 px arm (DEC-052). The two arms share 63121 parameters and the same frame set",
       "value": {
-        "passed": 124,
+        "n_tasks": 20,
+        "vs_tabular": {
+          "wins": 0,
+          "losses": 8
+        },
+        "vs_res64": {
+          "wins": 0,
+          "losses": 3
+        },
+        "same_parameter_count": true,
+        "identical_timestamps": true,
+        "fits": 120
+      },
+      "label": "VERIFIED-RESULT",
+      "source": "results/exp_24_aia_resolution/aia_resolution.json"
+    },
+    {
+      "id": "A-020",
+      "section": "Results",
+      "statement": "test suite: 132 passed, 0 failed, 0 errors",
+      "value": {
+        "passed": 132,
         "failed": 0,
         "errors": 0,
         "returncode": 0,
-        "seconds": 99.7
+        "seconds": 94.2
       },
       "label": "VERIFIED-RESULT",
       "source": "results/exp_17_completion/pytest_output.txt"
     },
     {
-      "id": "A-020",
+      "id": "A-021",
       "section": "Execution",
       "statement": "static gates: ruff exit 0, mypy exit 0",
       "value": {
         "ruff": {
           "returncode": 0,
-          "seconds": 1.5
+          "seconds": 1.3
         },
         "mypy": {
           "returncode": 0,
-          "seconds": 4.7
+          "seconds": 3.8
         }
       },
       "label": "VERIFIED-RESULT",
@@ -427,10 +448,17 @@
       "source": "results/exp_23_aia_window/aia_window.json"
     },
     {
+      "id": "K-17",
+      "name": "AIA resolution ablation covers every task at equal capacity",
+      "ok": true,
+      "detail": "20 tasks, 120 fits, 63121 parameters in both arms, first-conv stride 2 (64 px) vs 4 (128 px)",
+      "source": "results/exp_24_aia_resolution/aia_resolution.json"
+    },
+    {
       "id": "K-11",
       "name": "test suite passes",
       "ok": true,
-      "detail": "124 passed, 0 failed, 0 errors",
+      "detail": "132 passed, 0 failed, 0 errors",
       "source": "results/exp_17_completion/pytest_output.txt"
     },
     {
@@ -474,20 +502,20 @@
     }
   ],
   "pytest": {
-    "passed": 124,
+    "passed": 132,
     "failed": 0,
     "errors": 0,
     "returncode": 0,
-    "seconds": 99.7
+    "seconds": 94.2
   },
   "static": {
     "ruff": {
       "returncode": 0,
-      "seconds": 1.5
+      "seconds": 1.3
     },
     "mypy": {
       "returncode": 0,
-      "seconds": 4.7
+      "seconds": 3.8
     },
     "ok": true
   }

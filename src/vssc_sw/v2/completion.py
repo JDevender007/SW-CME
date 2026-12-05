@@ -388,6 +388,36 @@ def collect(pytest_result: dict | None = None,
               f"{win['design']['k']} window",
               rel(win_path))
 
+    res_path = P["results"] / "exp_24_aia_resolution" / "aia_resolution.json"
+    if res_path.exists():
+        res = json.loads(read_text(res_path))
+        n_tasks_res = len(res["tasks"])
+        mt_tab = res["res128_vs_tabular"]["materiality"]
+        mt_64 = res["res128_vs_res64"]["materiality"]
+        m64, m128 = res["design"]["res64"], res["design"]["res128"]
+        same_params = m64["total_params"] == m128["total_params"]
+        same_frames = bool(res["cache_parity"]["identical_timestamps"])
+        add("Results",
+            f"AIA resolution is tested on {n_tasks_res} tasks: 128x128 imagery "
+            f"gives {mt_tab['n_wins']} material win(s) and {mt_tab['n_losses']} "
+            f"loss(es) against the tabular baseline, and {mt_64['n_wins']} / "
+            f"{mt_64['n_losses']} against the 64 px arm (DEC-052). The two arms "
+            f"share {m128['total_params']} parameters and "
+            f"{'the same' if same_frames else 'a different'} frame set",
+            {"n_tasks": n_tasks_res,
+             "vs_tabular": {"wins": mt_tab["n_wins"], "losses": mt_tab["n_losses"]},
+             "vs_res64": {"wins": mt_64["n_wins"], "losses": mt_64["n_losses"]},
+             "same_parameter_count": same_params,
+             "identical_timestamps": same_frames,
+             "fits": res["compute"]["fits"]},
+            "VERIFIED-RESULT", rel(res_path))
+        check("K-17", "AIA resolution ablation covers every task at equal capacity",
+              n_tasks_res == 20 and same_params and same_frames,
+              f"{n_tasks_res} tasks, {res['compute']['fits']} fits, "
+              f"{m64['total_params']} parameters in both arms, first-conv stride "
+              f"{m64['first_stride']} (64 px) vs {m128['first_stride']} (128 px)",
+              rel(res_path))
+
     # ----------------------------------------------------------------------- tests
     pytest_out = P["results"] / "exp_17_completion" / "pytest_output.txt"
     if pytest_result is None:

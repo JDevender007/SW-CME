@@ -166,7 +166,7 @@ def test_orchestrator_resume_follows_execution_order():
     # (stages 31/32 feed the figures, so they run before 20)
     i24 = m._start_index("24")
     assert labels[i24:] == ["24", "25", "26", "28", "29", "31", "32", "33", "34",
-                            "35", "36", "20", "21", "27", "30"]
+                            "35", "36", "37", "20", "21", "27", "30"]
 
     # labels and numbers resolve to the same place
     assert m._start_index("18b") == m._start_index("18.5")
@@ -181,7 +181,8 @@ def test_orchestrator_resume_follows_execution_order():
     assert labels[m._start_index("30")] == "30"
     assert m._start_index("30") == len(m.STAGES) - 1
     assert m._start_index("36") == m._start_index("35") + 1
-    assert m._start_index("37") == len(m.STAGES)
+    assert m._start_index("37") == m._start_index("36") + 1
+    assert m._start_index("38") == len(m.STAGES)
     assert m._start_index("21.5") is None
 
 
@@ -200,7 +201,8 @@ def test_completion_report_rows_are_all_sourced():
     # pinned, so the assertion tracks what stage 30 can actually attest
     n_expected = 14 + sum(
         1 for rel in ("exp_22_aia_cadence/aia_cadence.json",
-                      "exp_23_aia_window/aia_window.json")
+                      "exp_23_aia_window/aia_window.json",
+                      "exp_24_aia_resolution/aia_resolution.json")
         if (ROOT / "results" / rel).exists())
     assert rep["n_checks"] == len(rep["checks"]) == n_expected
     assert rep["n_attestations"] == len(rep["attestations"]) >= 10
@@ -208,6 +210,8 @@ def test_completion_report_rows_are_all_sourced():
     assert "K-12" in ids and "K-13" in ids and "K-14" in ids and "K-15" in ids
     if (ROOT / "results" / "exp_23_aia_window" / "aia_window.json").exists():
         assert "K-16" in ids
+    if (ROOT / "results" / "exp_24_aia_resolution" / "aia_resolution.json").exists():
+        assert "K-17" in ids
 
     att_ids = [a["id"] for a in rep["attestations"]]
     chk_ids = [c["id"] for c in rep["checks"]]
@@ -955,5 +959,226 @@ def test_window_single_arm_reproduces_stage_35_six_hourly_arm():
     assert repro["max_abs_delta_mae"] < 1e-9, (
         f"single arm drifted from stage 35 by {repro['max_abs_delta_mae']:.3g} of MAE"
     )
+
+
+def _res_doc(wins_res: int, kept_res: bool, losses_res: int = 0,
+             wins_tab: int = 0, losses_tab: int = 0) -> dict:
+    """Minimal stage-37 summary: two parameters, five horizons, three arms."""
+    params = ["flow_speed_kms", "b_field_mag_avg_nt"]
+    tasks, vtab, vres = {}, {}, {}
+    for p in params:
+        for h in (1, 3, 6, 12, 24):
+            task = f"{p}_{h}h"
+            tasks[task] = {
+                "param": p, "horizon_h": h, "n_test": 100,
+                "mae_tabular": 10.0, "mae_res64": 10.1, "mae_res128": 10.0,
+                "r2_tabular": 0.9, "r2_res64": 0.9, "r2_res128": 0.9,
+                "res128_vs_tabular": {"delta_mae": 0.0, "ci95": [0.0, 0.0],
+                                      "significant": False, "favours": "neither"},
+                "res128_vs_res64": {"delta_mae": -0.1, "ci95": [-0.2, -0.1],
+                                    "significant": True, "favours": "res128"},
+                "epochs": {"tabular": 10.0, "res64": 10.0, "res128": 10.0},
+            }
+            vtab[task] = {"param": p, "horizon_h": h, "mae_tabular": 10.0,
+                          "delta_mae": 0.0, "ci95": [0.0, 0.0],
+                          "significant": False, "favours": "neither"}
+            vres[task] = {"param": p, "horizon_h": h, "mae_tabular": 10.1,
+                          "delta_mae": -0.1, "ci95": [-0.2, -0.1],
+                          "significant": True, "favours": "res128"}
+
+    def verdicts(wins: int, losses: int, kept: bool) -> dict:
+        """Per-parameter material counts that follow `aia_image._rule` exactly.
+
+        `wins` is spread one per parameter - the real rule needs two wins on the
+        *same* parameter to keep anything, so piling them onto one parameter and
+        then switching the verdict off by hand would describe a state that cannot
+        occur. `kept` puts two of them on the first parameter, which is how a keep
+        actually arises. Losses sit on the first parameter, so two of them are a
+        rejection. The materiality totals below stay the sum of these counts, the
+        way `classify` computes them.
+        """
+        w_counts = [0] * len(params)
+        left, j = wins, (1 if kept else 0)
+        if kept and left:
+            w_counts[0] = min(left, 2)
+            left -= w_counts[0]
+        while left > 0:
+            w_counts[j % len(params)] += 1
+            left -= 1
+            j += 1
+        l_counts = [0] * len(params)
+        if losses:
+            l_counts[0] = losses
+
+        out = {}
+        for i, p in enumerate(params):
+            wins_here, losses_here = w_counts[i], l_counts[i]
+            if wins_here >= 2 and losses_here >= 2:
+                rule = "mixed"
+            elif wins_here >= 2:
+                rule = "keep_image_input"
+            elif losses_here >= 2:
+                rule = "reject_image_input"
+            else:
+                rule = "no_material_effect"
+            out[p] = {"significant_wins": wins_here,
+                      "significant_losses": losses_here,
+                      "verdict": "no_significant_gain",
+                      "material_wins": wins_here,
+                      "material_losses": losses_here,
+                      "verdict_material": rule}
+        return out
+
+    model = {"branch_params": 38288, "total_params": 63121, "first_filters": 16,
+             "first_kernel": 5}
+    return {
+        "stage": 37, "decision": "DEC-052",
+        "design": {"question": "x", "arms": {"tabular": "a"}, "row_rule": "x",
+                   "target": "x", "seeds": [42, 43], "max_epochs": 30,
+                   "patience": 5, "batch": 512, "lr": 1e-3, "floor_pct": 0.5,
+                   "res64": {**model, "first_stride": 2},
+                   "res128": {**model, "first_stride": 4},
+                   "arms_list": ["tabular", "res64", "res128"],
+                   "alignment": "x", "comparisons": {}, "significance": "x"},
+        "cache_parity": {"identical_timestamps": True, "n_only_in_64": 0,
+                         "n_only_in_128": 0},
+        "caches": {"res64": {"frames": 22540, "first": "2010-10-10T00:00",
+                             "last": "2026-01-01T18:00", "pixels": 64},
+                   "res128": {"frames": 22540, "first": "2010-10-10T00:00",
+                              "last": "2026-01-01T18:00", "pixels": 128}},
+        "rows": {"kept": {"train": 10, "val": 10, "test": 10},
+                 "dropped": {"train": 0, "val": 0, "test": 0}},
+        "reproduction": {"available": True, "source": "x.csv", "arm": "a",
+                         "n_matched": 4, "max_abs_delta_mae": 0.0,
+                         "median_abs_delta_mae": 0.0},
+        "tasks": tasks,
+        "res128_vs_tabular": {
+            "per_param": verdicts(wins_tab, losses_tab, False),
+            "materiality": {"floor_pct": 0.5, "n_wins": wins_tab,
+                            "n_losses": losses_tab, "tasks_wins": [],
+                            "tasks_losses": [], "max_win_pct": 0.0,
+                            "max_loss_pct": 1.0 if losses_tab else 0.0}},
+        "res128_vs_res64": {
+            "per_param": verdicts(wins_res, losses_res, kept_res),
+            "materiality": {"floor_pct": 0.5, "n_wins": wins_res,
+                            "n_losses": losses_res, "tasks_wins": [],
+                            "tasks_losses": [], "max_win_pct": -1.0,
+                            "max_loss_pct": 1.0 if losses_res else 0.0}},
+        "compute": {"device": "cpu", "fits": 120, "total_train_seconds": 60.0,
+                    "median_epochs": {"tabular": 10.0, "res64": 10.0,
+                                      "res128": 10.0}},
+    }
+
+
+def test_resolution_report_says_nothing_stronger_than_the_counts(tmp_path):
+    """DEC-052: the verdict sentence is chosen from the measured counts."""
+    m = _script_module("37_aia_resolution.py")
+
+    flat = tmp_path / "flat.md"
+    m._write_report(_res_doc(wins_res=0, kept_res=False), flat)
+    text = flat.read_text(encoding="utf-8")
+    assert "both readings are flat" in text
+    assert "does not hold" in text
+
+    neg = tmp_path / "neg.md"
+    m._write_report(_res_doc(wins_res=0, kept_res=False, losses_res=2), neg)
+    text = neg.read_text(encoding="utf-8")
+    assert "both readings are negative" in text
+    assert "carry the image input" not in text
+
+    partial = tmp_path / "partial.md"
+    m._write_report(_res_doc(wins_res=2, kept_res=False), partial)
+    text = partial.read_text(encoding="utf-8")
+    assert "removes part of the damage without repairing it" in text
+    assert "carry the image input part of the way" not in text
+
+    kept = tmp_path / "kept.md"
+    m._write_report(_res_doc(wins_res=3, kept_res=True), kept)
+    assert "carry the image input part of the way" in kept.read_text(encoding="utf-8")
+
+
+def test_resolution_report_distinguishes_a_tabular_only_reading(tmp_path):
+    """Material against tabular but not against 64 px must be said as exactly that.
+
+    The fourth branch is the easy one to get wrong: the counts look positive
+    (there are wins), so a report written from the shape of the data would call
+    the higher resolution helpful. The measurement says the gain comes from
+    imagery being present at all, and the text has to say that instead.
+    """
+    m = _script_module("37_aia_resolution.py")
+    out = tmp_path / "tab_only.md"
+    # one material win on one parameter: n_wins > 0, but no parameter reaches the
+    # two-win threshold, which is the state the branch exists to describe
+    m._write_report(_res_doc(wins_res=0, kept_res=False, wins_tab=1), out)
+    text = out.read_text(encoding="utf-8")
+    assert "material only against the tabular baseline" in text
+    assert "is not what was missing" in text
+    assert "carry the image input" not in text
+    assert "does not hold" not in text      # it is not a flat or negative reading
+
+
+def test_resolution_report_escapes_the_pipe_in_the_b_field_label(tmp_path):
+    """A label of `|B|` must not split the 11-column results table."""
+    m = _script_module("37_aia_resolution.py")
+    out = tmp_path / "r.md"
+    m._write_report(_res_doc(wins_res=2, kept_res=False), out)
+    rows = [ln for ln in out.read_text(encoding="utf-8").splitlines()
+            if ln.startswith("| ") and not ln.startswith("|---")]
+    assert rows, "no table rows written"
+    for row in rows:
+        bare = row.replace("\\|", "").count("|")
+        assert bare == 12, row
+
+
+def test_resolution_arm_reproduces_stage_35_six_hourly_arm():
+    """`res64` must be stage 35's `six_hourly` arm, or `res128 - res64` is not a
+    resolution comparison (DEC-052).
+
+    The row rule deliberately includes the daily cache so that the kept rows are
+    exactly the ones stage 35 kept; if a frame read failed at one resolution, or
+    the rule drifted, this cross-check is where it shows up.
+    """
+    path = ROOT / "results" / "exp_24_aia_resolution" / "aia_resolution.json"
+    if not path.exists():
+        pytest.skip(f"missing artefact {path.relative_to(ROOT)}")
+    repro = json.loads(path.read_text(encoding="utf-8"))["reproduction"]
+    assert repro["available"], "stage 35's arm was not available to compare against"
+    assert repro["arm"] == "stage-35 six_hourly"
+    assert repro["n_matched"] == 40          # 20 tasks x 2 seeds
+    assert repro["max_abs_delta_mae"] < 1e-9, (
+        f"res64 arm drifted from stage 35 by {repro['max_abs_delta_mae']:.3g} of MAE"
+    )
+
+
+def test_resolution_ablation_holds_capacity_rows_and_frame_set():
+    """The three claims DEC-052 rests on, read off the artefact rather than prose.
+
+    Equal parameter counts (or the ablation is a capacity comparison), identical
+    timestamps between the two caches (or the arms see different corpora), and
+    the same row set as stage 36 (or the arms are not fitted on the same rows).
+    """
+    res_path = ROOT / "results" / "exp_24_aia_resolution" / "aia_resolution.json"
+    if not res_path.exists():
+        pytest.skip(f"missing artefact {res_path.relative_to(ROOT)}")
+    d = json.loads(res_path.read_text(encoding="utf-8"))
+
+    m64, m128 = d["design"]["res64"], d["design"]["res128"]
+    assert m64["total_params"] == m128["total_params"]
+    assert m64["branch_params"] == m128["branch_params"]
+    assert (m64["first_stride"], m128["first_stride"]) == (2, 4)
+    assert (m64["first_filters"], m64["first_kernel"]) == \
+           (m128["first_filters"], m128["first_kernel"])
+
+    assert d["cache_parity"]["identical_timestamps"] is True
+    assert d["cache_parity"]["n_only_in_64"] == 0
+    assert d["cache_parity"]["n_only_in_128"] == 0
+
+    win_path = ROOT / "results" / "exp_23_aia_window" / "aia_window.json"
+    if win_path.exists():
+        win = json.loads(win_path.read_text(encoding="utf-8"))
+        assert d["rows"]["kept"] == win["rows"]["kept"], (
+            "the row set moved relative to stage 36, so the two stages are not "
+            "comparable"
+        )
 
 

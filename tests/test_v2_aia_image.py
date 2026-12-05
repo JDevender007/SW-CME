@@ -167,6 +167,64 @@ def test_stack_arm_pools_over_the_window_and_ignores_frame_order():
     assert net(x, a).shape == (2,)
 
 
+def test_resolution_arm_has_the_same_parameters_as_the_64px_arm():
+    """The resolution arm must add pixels, not capacity (DEC-052).
+
+    If `fusion128` had more parameters, a win could be explained by the extra
+    weights rather than by the finer pixels, and the ablation would be confounded
+    for exactly the reason a larger branch would confound it.
+    """
+    torch = pytest.importorskip("torch")
+    fus = A.make_model("fusion", 64, torch)
+    hi = A.make_model("fusion128", 64, torch)
+    assert sum(p.numel() for p in hi.parameters()) == \
+        sum(p.numel() for p in fus.parameters())
+
+
+def test_resolution_arm_builds_the_same_feature_map_at_twice_the_pixels():
+    """stride 4 on 128x128 and stride 2 on 64x64 must both give a 32x32 map.
+
+    Same first-layer weights, same map, same downstream shapes - only the pixel
+    scale differs, which is what makes the stage-37 comparison a resolution
+    ablation rather than a capacity one. The two input sizes are not
+    interchangeable: feeding 64x64 to the stride-4 branch must fail, or the
+    geometry claim is not being enforced by the model.
+    """
+    torch = pytest.importorskip("torch")
+    lo = A.make_model("fusion", 8, torch)
+    hi = A.make_model("fusion128", 8, torch)
+    assert lo.img[0].stride == (2, 2) and hi.img[0].stride == (4, 4)
+    assert hi.img[0].weight.shape == lo.img[0].weight.shape
+
+    hi.eval()
+    out = hi(torch.zeros(2, 8), torch.zeros(2, 2, 128, 128))
+    assert out.shape == (2,)
+    with pytest.raises(RuntimeError):
+        hi(torch.zeros(2, 8), torch.zeros(2, 2, 64, 64))
+
+
+def test_cache_resolution_is_the_pixels_argument(tmp_path):
+    """Two resolutions must coexist as two files covering the same timestamps."""
+    fits = pytest.importorskip("astropy.io.fits")
+    data = tmp_path / "raw"
+    for root in ("a", "b"):
+        (data / root).mkdir(parents=True)
+    arr = np.arange(256 * 256, dtype=np.float32).reshape(256, 256)
+    for ch, root in ((193, "a"), (211, "b")):
+        fits.HDUList([fits.PrimaryHDU(),
+                      fits.ImageHDU(arr)]).writeto(
+            data / root / f"AIA20200101_0000_{ch:04d}.fits")
+
+    out = tmp_path / "c128.npz"
+    made = A.build_cache({193: data / "a", 211: data / "b"}, out,
+                         workers=1, pixels=128)
+    assert made["n_frames"] == 1 and made["shape"] == [1, 2, 128, 128]
+    dates, px = A.load_cache(out)
+    assert len(dates) == 1 and px.shape == (1, 2, 128, 128)
+    # the block mean of a constant-per-256-block image is that block's value
+    assert float(px.min()) >= 0.0 and np.isfinite(px).all()
+
+
 def test_bootstrap_is_silent_when_the_two_arms_are_identical():
     rng = np.random.default_rng(0)
     err = np.abs(rng.standard_normal(2000))

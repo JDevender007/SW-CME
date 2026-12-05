@@ -11,6 +11,8 @@ The instruction was to reach at least 98 % for every model. This file states, ta
 
 **The alignment limitation is tested too:** the same ablation with a 3-frame window instead of one frame gives 0 material win(s) and 9 material loss(es) against the tabular baseline, and 1 / 2 against the single frame with the branch held fixed, so the remaining explanation for the null result is not the choice of a single alignment instant (`reports/AIA_IMAGE_WINDOW.md`, DEC-050/051).
 
+**The resolution limitation is tested too:** the same ablation with 128 px frames instead of 64 px, through a stride-4 branch with the same 63121 parameters, gives 0 material win(s) and 8 material loss(es) against the tabular baseline, and 0 / 3 against the 64 px arm with rows and capacity held fixed, so how finely the frame is sampled is not what was missing (`reports/AIA_IMAGE_RESOLUTION.md`, DEC-052/053).
+
 
 ## Solar wind regression (R²)
 

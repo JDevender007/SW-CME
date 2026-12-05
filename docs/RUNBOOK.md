@@ -119,6 +119,7 @@ stage 21 overwrites them from the artefacts.
 | 34 | `results/exp_21_aia_image/` (`aia_image.csv`, `aia_image.json`), `reports/AIA_IMAGE_INPUT.md`; rebuilds `data/processed/aia_images_64.npz` from `data/raw/SDO_AIA_Daily_Dataset/raw/SWP_{193,211}` when it is absent (≈114 s, gitignored like the rest of `data/processed/`) |
 | 35 | `results/exp_22_aia_cadence/` (`aia_cadence.csv`, `aia_cadence.json`), `reports/AIA_IMAGE_CADENCE.md`; rebuilds `data/processed/aia_images_6h_64.npz` from `raw/SWP_{193,211}_6h` when it is absent (≈12 min measured, 22,540 frames, 336 MB on disk, gitignored) |
 | 36 | `results/exp_23_aia_window/` (`aia_window.csv`, `aia_window.json`), `reports/AIA_IMAGE_WINDOW.md`; reuses the stage-35 6-hourly cache and needs no rebuild of its own |
+| 37 | `results/exp_24_aia_resolution/` (`aia_resolution.csv`, `aia_resolution.json`), `reports/AIA_IMAGE_RESOLUTION.md`; rebuilds `data/processed/aia_images_6h_128.npz` from `raw/SWP_{193,211}_6h` when it is absent (≈12 min measured, 22,540 frames at 128 px, ≈1.3 GB on disk, gitignored), reuses the stage-35 caches otherwise |
 
 Machine-readable metrics also land in `results/metrics/`, `results/tables/` and `results/predictions/`.
 

@@ -1518,6 +1518,12 @@ def _aia_direct_sentence() -> str:
                      f"{m['n_losses']}")
         blocks.append(win["stack_vs_tabular"].get("verdicts")
                       or win["stack_vs_tabular"]["per_param"])
+    rsv = load("exp_24_aia_resolution/aia_resolution.json")
+    if rsv is not None:
+        m = rsv["res128_vs_tabular"]["materiality"]
+        parts.append(f"128x128 resolution: {m['n_wins']} / {m['n_losses']}")
+        blocks.append(rsv["res128_vs_tabular"].get("verdicts")
+                      or rsv["res128_vs_tabular"]["per_param"])
 
     kept = sorted({lab.get(p, p) for verdicts in blocks
                    for p, v in verdicts.items()
@@ -2182,6 +2188,60 @@ def build_claim_rows(a):
                     f"material = \\|ΔMAE\\| ≥ {mt_tab['floor_pct']} % of the base arm | "
                     f"2010-05-13 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
         i += 1
+    resp = paths()["results"] / "exp_24_aia_resolution" / "aia_resolution.json"
+    if resp.exists():
+        rs = json.loads(resp.read_text(encoding="utf-8"))
+        lab = {"flow_speed_kms": "Vsw", "proton_density_cm3": "Np",
+               "b_field_mag_avg_nt": "\\|B\\|", "bz_gsm_nt": "Bz"}
+        n_task = len(rs["tasks"])
+        mt_tab = rs["res128_vs_tabular"]["materiality"]
+        mt_64 = rs["res128_vs_res64"]["materiality"]
+        # the same dual-key read as the stage-36 rows above
+        vtab = rs["res128_vs_tabular"].get("verdicts") or rs["res128_vs_tabular"]["per_param"]
+        v64 = rs["res128_vs_res64"].get("verdicts") or rs["res128_vs_res64"]["per_param"]
+        worse_tab = ", ".join(lab.get(p, p) for p, v in vtab.items()
+                              if v["verdict_material"] == "reject_image_input")
+        kept_tab = ", ".join(lab.get(p, p) for p, v in vtab.items()
+                             if v["verdict_material"] == "keep_image_input")
+        kept_64 = ", ".join(lab.get(p, p) for p, v in v64.items()
+                            if v["verdict_material"] == "keep_image_input")
+        # the claim's own words are chosen from the measurement, so a stage whose
+        # result is positive cannot be written up as a negative one
+        if kept_tab:
+            title = ("Higher image resolution makes the image input work against "
+                     "the tabular baseline")
+        elif kept_64:
+            title = ("Higher image resolution beats the 64 px arm but not the "
+                     "tabular baseline")
+        else:
+            title = "Higher image resolution does not rescue the image input either"
+        m64, m128 = rs["design"]["res64"], rs["design"]["res128"]
+        rows.append(f"| C-{i} | The 64 px resolution of stages 34 to 36 is "
+                    f"removed and tested: 128x128 AIA frames through a stride-4 "
+                    f"branch, three arms on one row set | "
+                    f"`results/exp_24_aia_resolution/aia_resolution.json` | "
+                    f"tabular / 64 px / 128 px, {rs['compute']['fits']} fits, "
+                    f"identical rows, features, head, seeds and epoch budget; both "
+                    f"image arms have {m128['total_params']} parameters because the "
+                    f"first convolution runs at stride {m128['first_stride']} on "
+                    f"128 px and {m64['first_stride']} on 64 px, so the feature map "
+                    f"is 32x32 either way and only the pixel scale differs; the two "
+                    f"caches cover {rs['cache_parity']['n_64']:,} identical "
+                    f"timestamps | "
+                    f"2010-05-13 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+        rows.append(f"| C-{i} | {title} | "
+                    f"`results/exp_24_aia_resolution/aia_resolution.json` | against "
+                    f"tabular: {mt_tab['n_wins']} material win(s), "
+                    f"{mt_tab['n_losses']} material loss(es) of {n_task} tasks"
+                    f"{' (rejected for ' + worse_tab + ')' if worse_tab else ''}; "
+                    f"against the 64 px arm with rows and capacity held fixed: "
+                    f"{mt_64['n_wins']} material win(s), {mt_64['n_losses']} material "
+                    f"loss(es)"
+                    f"{' (kept for ' + kept_64 + ')' if kept_64 else ''}; "
+                    f"material = \\|ΔMAE\\| ≥ {mt_tab['floor_pct']} % of the base arm | "
+                    f"2010-05-13 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
     rows.append("")
     return rows
 
@@ -2345,6 +2405,32 @@ def _ceiling_note() -> list[str]:
             "the branch held fixed, so the remaining explanation for the null result "
             "is not the choice of a single alignment instant "
             "(`reports/AIA_IMAGE_WINDOW.md`, DEC-050/051).")
+        lines.append("")
+    res = paths()["results"] / "exp_24_aia_resolution" / "aia_resolution.json"
+    if res.exists():
+        r = json.loads(res.read_text(encoding="utf-8"))
+        mt_tab = r["res128_vs_tabular"]["materiality"]
+        mt_64 = r["res128_vs_res64"]["materiality"]
+        vtab = r["res128_vs_tabular"].get("verdicts") or r["res128_vs_tabular"]["per_param"]
+        v64 = r["res128_vs_res64"].get("verdicts") or r["res128_vs_res64"]["per_param"]
+        kept = sorted({p for blk in (vtab, v64) for p, v in blk.items()
+                       if v.get("verdict_material") == "keep_image_input"})
+        # the conclusion is chosen from the measurement: a stage whose result is
+        # not yet negative must not be described as if it were
+        tail = (f"so imagery at this resolution is kept for {', '.join(kept)}"
+                if kept else
+                "so how finely the frame is sampled is not what was missing")
+        lines.append(
+            "**The resolution limitation is tested too:** the same ablation with "
+            f"{r['caches']['res128']['pixels']} px frames instead of "
+            f"{r['caches']['res64']['pixels']} px, through a stride-4 branch with "
+            f"the same {r['design']['res128']['total_params']} parameters, gives "
+            f"{mt_tab['n_wins']} material win(s) and {mt_tab['n_losses']} material "
+            "loss(es) against the tabular baseline, and "
+            f"{mt_64['n_wins']} / {mt_64['n_losses']} against the 64 px arm with "
+            "rows and capacity held fixed, "
+            + tail +
+            " (`reports/AIA_IMAGE_RESOLUTION.md`, DEC-052/053).")
         lines.append("")
     return lines
 
