@@ -1,9 +1,9 @@
 {
-  "generated_utc": "2026-12-05T07:58:51Z",
+  "generated_utc": "2026-12-05T09:30:40Z",
   "verdict": "PASS",
-  "n_attestations": 21,
-  "n_checks": 17,
-  "n_checks_passed": 17,
+  "n_attestations": 22,
+  "n_checks": 18,
+  "n_checks_passed": 18,
   "sections": [
     "Governance",
     "Execution",
@@ -14,11 +14,11 @@
     {
       "id": "A-001",
       "section": "Governance",
-      "statement": "append-only decision log holds 53 decisions (DEC-001 to DEC-053)",
+      "statement": "append-only decision log holds 55 decisions (DEC-001 to DEC-055)",
       "value": {
-        "n_decisions": 53,
+        "n_decisions": 55,
         "first": "DEC-001",
-        "last": "DEC-053"
+        "last": "DEC-055"
       },
       "label": "VERIFIED-DATA",
       "source": "docs/DECISION_LOG.md"
@@ -37,7 +37,7 @@
     {
       "id": "A-003",
       "section": "Governance",
-      "statement": "claim ledger has 4/4 parts; Part D machine verdict PASS (109 rows, 0 drifted, 0 missing, 0 extra, 0 malformed)",
+      "statement": "claim ledger has 4/4 parts; Part D machine verdict PASS (111 rows, 0 drifted, 0 missing, 0 extra, 0 malformed)",
       "value": {
         "parts": [
           "## Part A",
@@ -46,7 +46,7 @@
           "## Part D"
         ],
         "verdict": "PASS",
-        "n_rows": 109,
+        "n_rows": 111,
         "n_drifted": 0,
         "n_missing": 0,
         "n_extra": 0,
@@ -319,29 +319,54 @@
     {
       "id": "A-020",
       "section": "Results",
-      "statement": "test suite: 132 passed, 0 failed, 0 errors",
+      "statement": "AIA association is tested on 20 tasks: centring the frame on t + h - tau gives 0 material win(s) and 7 loss(es) against the tabular baseline, and 2 / 2 against the current alignment (DEC-054). The corrected instant stays causal (min tau 38.1 h > 24 h horizon) and changes the frame on 99.7 % of rows at +24 h",
       "value": {
-        "passed": 132,
+        "n_tasks": 20,
+        "vs_tabular": {
+          "wins": 0,
+          "losses": 7
+        },
+        "vs_align_now": {
+          "wins": 2,
+          "losses": 2
+        },
+        "same_parameter_count": true,
+        "causal_all_horizons": true,
+        "min_tau_h": 38.05399641330891,
+        "rows_moved_pct_24h": 0.9974614845938375,
+        "fallbacks_total": 25,
+        "reproduces_stage_35": true,
+        "fits": 120
+      },
+      "label": "VERIFIED-RESULT",
+      "source": "results/exp_25_aia_association/aia_association.json"
+    },
+    {
+      "id": "A-021",
+      "section": "Results",
+      "statement": "test suite: 137 passed, 0 failed, 0 errors",
+      "value": {
+        "passed": 137,
         "failed": 0,
         "errors": 0,
         "returncode": 0,
-        "seconds": 94.2
+        "seconds": 91.1
       },
       "label": "VERIFIED-RESULT",
       "source": "results/exp_17_completion/pytest_output.txt"
     },
     {
-      "id": "A-021",
+      "id": "A-022",
       "section": "Execution",
       "statement": "static gates: ruff exit 0, mypy exit 0",
       "value": {
         "ruff": {
           "returncode": 0,
-          "seconds": 1.3
+          "seconds": 1.5
         },
         "mypy": {
           "returncode": 0,
-          "seconds": 3.8
+          "seconds": 3.7
         }
       },
       "label": "VERIFIED-RESULT",
@@ -455,10 +480,17 @@
       "source": "results/exp_24_aia_resolution/aia_resolution.json"
     },
     {
+      "id": "K-18",
+      "name": "AIA association ablation is causal, equal-capacity and reproduces stage 35",
+      "ok": true,
+      "detail": "20 tasks, 120 fits, 63121 parameters in both arms, min tau 38.1 h, 25 fallback(s), anchor 4.44e-16",
+      "source": "results/exp_25_aia_association/aia_association.json"
+    },
+    {
       "id": "K-11",
       "name": "test suite passes",
       "ok": true,
-      "detail": "132 passed, 0 failed, 0 errors",
+      "detail": "137 passed, 0 failed, 0 errors",
       "source": "results/exp_17_completion/pytest_output.txt"
     },
     {
@@ -502,20 +534,20 @@
     }
   ],
   "pytest": {
-    "passed": 132,
+    "passed": 137,
     "failed": 0,
     "errors": 0,
     "returncode": 0,
-    "seconds": 94.2
+    "seconds": 91.1
   },
   "static": {
     "ruff": {
       "returncode": 0,
-      "seconds": 1.3
+      "seconds": 1.5
     },
     "mypy": {
       "returncode": 0,
-      "seconds": 3.8
+      "seconds": 3.7
     },
     "ok": true
   }

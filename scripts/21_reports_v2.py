@@ -1524,6 +1524,12 @@ def _aia_direct_sentence() -> str:
         parts.append(f"128x128 resolution: {m['n_wins']} / {m['n_losses']}")
         blocks.append(rsv["res128_vs_tabular"].get("verdicts")
                       or rsv["res128_vs_tabular"]["per_param"])
+    aso = load("exp_25_aia_association/aia_association.json")
+    if aso is not None:
+        m = aso["align_fc_vs_tabular"]["materiality"]
+        parts.append(f"horizon-corrected centring: {m['n_wins']} / {m['n_losses']}")
+        blocks.append(aso["align_fc_vs_tabular"].get("verdicts")
+                      or aso["align_fc_vs_tabular"]["per_param"])
 
     kept = sorted({lab.get(p, p) for verdicts in blocks
                    for p, v in verdicts.items()
@@ -2242,6 +2248,66 @@ def build_claim_rows(a):
                     f"material = \\|ΔMAE\\| ≥ {mt_tab['floor_pct']} % of the base arm | "
                     f"2010-05-13 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
         i += 1
+    asop = paths()["results"] / "exp_25_aia_association" / "aia_association.json"
+    if asop.exists():
+        asd = json.loads(asop.read_text(encoding="utf-8"))
+        lab = {"flow_speed_kms": "Vsw", "proton_density_cm3": "Np",
+               "b_field_mag_avg_nt": "\\|B\\|", "bz_gsm_nt": "Bz"}
+        n_task = len(asd["tasks"])
+        mt_tab = asd["align_fc_vs_tabular"]["materiality"]
+        mt_now = asd["align_fc_vs_align_now"]["materiality"]
+        # the same dual-key read as the stage-34..37 rows above
+        vtab = (asd["align_fc_vs_tabular"].get("verdicts")
+                or asd["align_fc_vs_tabular"]["per_param"])
+        vnow = (asd["align_fc_vs_align_now"].get("verdicts")
+                or asd["align_fc_vs_align_now"]["per_param"])
+        worse_tab = ", ".join(lab.get(p, p) for p, v in vtab.items()
+                              if v["verdict_material"] == "reject_image_input")
+        kept_tab = ", ".join(lab.get(p, p) for p, v in vtab.items()
+                             if v["verdict_material"] == "keep_image_input")
+        kept_now = ", ".join(lab.get(p, p) for p, v in vnow.items()
+                             if v["verdict_material"] == "keep_image_input")
+        # the claim's own words are chosen from the measurement, so a stage whose
+        # result is positive cannot be written up as a negative one
+        if kept_tab:
+            title = ("Centring the frame on t + h - tau makes the image input "
+                     "work against the tabular baseline")
+        elif kept_now:
+            title = ("Centring the frame on t + h - tau beats the current "
+                     "alignment but not the tabular baseline")
+        else:
+            title = ("Centring the frame on the forecast horizon does not rescue "
+                     "the image input either")
+        al = asd["alignment"]
+        m_fc = asd["design"]["align_fc"]
+        rows.append(f"| C-{i} | The horizon-independent alignment of stages 34 to "
+                    f"37 is removed and tested: every row re-centred on "
+                    f"t + h - 1 AU/v(t), three arms on one row set | "
+                    f"`results/exp_25_aia_association/aia_association.json` | "
+                    f"tabular / current / corrected, {asd['compute']['fits']} fits, "
+                    f"identical rows, features, head, seeds, epoch budget and "
+                    f"standardisation, and both image arms have "
+                    f"{m_fc['total_params']} parameters because they share one "
+                    f"model kind; only the index moves, by exactly the forecast "
+                    f"horizon; causality measured at min tau "
+                    f"{al['min_tau_h']:.1f} h against a {al['max_horizon_h']} h "
+                    f"horizon, so no future frame can enter a row; "
+                    f"{al['fallbacks_total']} of {al['index_values']:,} index "
+                    f"values fall back to the current instant | "
+                    f"2010-05-13 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+        rows.append(f"| C-{i} | {title} | "
+                    f"`results/exp_25_aia_association/aia_association.json` | "
+                    f"against tabular: {mt_tab['n_wins']} material win(s), "
+                    f"{mt_tab['n_losses']} material loss(es) of {n_task} tasks"
+                    f"{' (rejected for ' + worse_tab + ')' if worse_tab else ''}; "
+                    f"against the current alignment with rows and capacity held "
+                    f"fixed: {mt_now['n_wins']} material win(s), "
+                    f"{mt_now['n_losses']} material loss(es)"
+                    f"{' (kept for ' + kept_now + ')' if kept_now else ''}; "
+                    f"material = \\|ΔMAE\\| ≥ {mt_tab['floor_pct']} % of the base arm | "
+                    f"2010-05-13 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
     rows.append("")
     return rows
 
@@ -2431,6 +2497,37 @@ def _ceiling_note() -> list[str]:
             "rows and capacity held fixed, "
             + tail +
             " (`reports/AIA_IMAGE_RESOLUTION.md`, DEC-052/053).")
+        lines.append("")
+    aso = paths()["results"] / "exp_25_aia_association" / "aia_association.json"
+    if aso.exists():
+        ad = json.loads(aso.read_text(encoding="utf-8"))
+        mt_tab = ad["align_fc_vs_tabular"]["materiality"]
+        mt_now = ad["align_fc_vs_align_now"]["materiality"]
+        vtab = (ad["align_fc_vs_tabular"].get("verdicts")
+                or ad["align_fc_vs_tabular"]["per_param"])
+        vnow = (ad["align_fc_vs_align_now"].get("verdicts")
+                or ad["align_fc_vs_align_now"]["per_param"])
+        kept = sorted({p for blk in (vtab, vnow) for p, v in blk.items()
+                       if v.get("verdict_material") == "keep_image_input"})
+        al = ad["alignment"]
+        # the conclusion is chosen from the measurement: a stage whose result is
+        # not yet negative must not be described as if it were
+        tail = (f"so imagery with the corrected centring is kept for "
+                f"{', '.join(kept)}" if kept else
+                "so where the frame is centred is not what was missing")
+        lines.append(
+            "**The association limitation is tested too:** instead of centring "
+            "every frame on `t - 1 AU/v(t)`, which is exactly `h` hours early "
+            "for a target at `t + h`, each row is re-centred on "
+            "`t + h - 1 AU/v(t)` - causal because the propagation delay is at "
+            f"least {al['min_tau_h']:.1f} h against a "
+            f"{al['max_horizon_h']} h horizon, and the estimator itself is "
+            "unchanged so only the centring moves. That gives "
+            f"{mt_tab['n_wins']} material win(s) and {mt_tab['n_losses']} "
+            "material loss(es) against the tabular baseline, and "
+            f"{mt_now['n_wins']} / {mt_now['n_losses']} against the current "
+            "alignment with rows and capacity held fixed, " + tail + " "
+            "(`reports/AIA_IMAGE_ASSOCIATION.md`, DEC-054/055).")
         lines.append("")
     return lines
 

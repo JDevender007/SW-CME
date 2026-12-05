@@ -418,6 +418,50 @@ def collect(pytest_result: dict | None = None,
               f"{m64['first_stride']} (64 px) vs {m128['first_stride']} (128 px)",
               rel(res_path))
 
+    assoc_path = P["results"] / "exp_25_aia_association" / "aia_association.json"
+    if assoc_path.exists():
+        assoc = json.loads(read_text(assoc_path))
+        n_tasks_assoc = len(assoc["tasks"])
+        mt_tab = assoc["align_fc_vs_tabular"]["materiality"]
+        mt_now = assoc["align_fc_vs_align_now"]["materiality"]
+        m_now = assoc["design"]["align_now"]
+        m_fc = assoc["design"]["align_fc"]
+        al = assoc["alignment"]
+        same_params = m_now["total_params"] == m_fc["total_params"]
+        causal = bool(al["causal_all_horizons"]) and al["min_tau_h"] > al["max_horizon_h"]
+        moved = float(al["rows_moved_pct"]["24"]) > 0.9
+        repro = assoc["reproduction"]
+        anchor = bool(repro.get("available")) and repro.get("max_abs_delta_mae", 1) < 1e-9
+        add("Results",
+            f"AIA association is tested on {n_tasks_assoc} tasks: centring the "
+            f"frame on t + h - tau gives {mt_tab['n_wins']} material win(s) and "
+            f"{mt_tab['n_losses']} loss(es) against the tabular baseline, and "
+            f"{mt_now['n_wins']} / {mt_now['n_losses']} against the current "
+            f"alignment (DEC-054). The corrected instant stays causal "
+            f"(min tau {al['min_tau_h']:.1f} h > {al['max_horizon_h']} h horizon) "
+            f"and changes the frame on {100.0 * al['rows_moved_pct']['24']:.1f} % "
+            f"of rows at +24 h",
+            {"n_tasks": n_tasks_assoc,
+             "vs_tabular": {"wins": mt_tab["n_wins"], "losses": mt_tab["n_losses"]},
+             "vs_align_now": {"wins": mt_now["n_wins"],
+                              "losses": mt_now["n_losses"]},
+             "same_parameter_count": same_params,
+             "causal_all_horizons": causal,
+             "min_tau_h": al["min_tau_h"],
+             "rows_moved_pct_24h": al["rows_moved_pct"]["24"],
+             "fallbacks_total": al["fallbacks_total"],
+             "reproduces_stage_35": anchor,
+             "fits": assoc["compute"]["fits"]},
+            "VERIFIED-RESULT", rel(assoc_path))
+        check("K-18", "AIA association ablation is causal, equal-capacity and "
+              "reproduces stage 35",
+              n_tasks_assoc == 20 and same_params and causal and moved and anchor,
+              f"{n_tasks_assoc} tasks, {assoc['compute']['fits']} fits, "
+              f"{m_now['total_params']} parameters in both arms, min tau "
+              f"{al['min_tau_h']:.1f} h, {al['fallbacks_total']} fallback(s), "
+              f"anchor {repro.get('max_abs_delta_mae', float('nan')):.2e}",
+              rel(assoc_path))
+
     # ----------------------------------------------------------------------- tests
     pytest_out = P["results"] / "exp_17_completion" / "pytest_output.txt"
     if pytest_result is None:

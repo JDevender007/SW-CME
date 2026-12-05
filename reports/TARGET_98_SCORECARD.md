@@ -13,6 +13,8 @@ The instruction was to reach at least 98 % for every model. This file states, ta
 
 **The resolution limitation is tested too:** the same ablation with 128 px frames instead of 64 px, through a stride-4 branch with the same 63121 parameters, gives 0 material win(s) and 8 material loss(es) against the tabular baseline, and 0 / 3 against the 64 px arm with rows and capacity held fixed, so how finely the frame is sampled is not what was missing (`reports/AIA_IMAGE_RESOLUTION.md`, DEC-052/053).
 
+**The association limitation is tested too:** instead of centring every frame on `t - 1 AU/v(t)`, which is exactly `h` hours early for a target at `t + h`, each row is re-centred on `t + h - 1 AU/v(t)` - causal because the propagation delay is at least 38.1 h against a 24 h horizon, and the estimator itself is unchanged so only the centring moves. That gives 0 material win(s) and 7 material loss(es) against the tabular baseline, and 2 / 2 against the current alignment with rows and capacity held fixed, so imagery with the corrected centring is kept for flow_speed_kms (`reports/AIA_IMAGE_ASSOCIATION.md`, DEC-054/055).
+
 
 ## Solar wind regression (R²)
 

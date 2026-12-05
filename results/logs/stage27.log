@@ -1,5 +1,5 @@
 ======================================================================
 STAGE 27 — claim-ledger verification
 ======================================================================
-[verify] rows 109 (C-100..C-208), matched 109, drifted 0, missing 0, extra 0, malformed 0
+[verify] rows 111 (C-100..C-210), matched 111, drifted 0, missing 0, extra 0, malformed 0
 STAGE 27 OK
