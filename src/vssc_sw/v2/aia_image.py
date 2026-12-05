@@ -36,6 +36,8 @@ AU_KM = 149597870.7
 PIXELS = 64
 TOLERANCE_DAYS = 7.0
 CHANNELS = (193, 211)
+# model kinds whose forward pass consumes imagery; `fusion_stack` takes a window
+IMAGE_KINDS = ("fusion", "fusion_stack")
 
 
 # ------------------------------------------------------------------ pixels
@@ -169,6 +171,32 @@ def causal_image_index(ts: pd.Series, speed: np.ndarray, img_dates: np.ndarray,
     return np.where(np.isnan(idx), -1, idx).astype(np.int64)
 
 
+def causal_window_index(ts: pd.Series, speed: np.ndarray, img_dates: np.ndarray,
+                        k: int, tolerance_days: float = TOLERANCE_DAYS) -> np.ndarray:
+    """Row -> the `k` most recent frames at or before the aligned instant.
+
+    Column 0 is the frame `causal_image_index` already chooses, so a window is a
+    strict superset of the single frame and `k == 1` reproduces it exactly. Older
+    columns are the immediately preceding frames in the corpus timeline: the
+    archive's own spacing, not a fixed 6 h offset, so a gap is a wider window
+    rather than a repeated frame. A row whose aligned index is below `k - 1`
+    repeats the first frame and is counted by the caller; a row with no aligned
+    frame at all is `-1` in every column, which is how the row gets dropped.
+
+    Nothing after the aligned instant is ever included, so the rule stays causal
+    for the same reason `causal_image_index` is (DEC-048).
+    """
+    if k < 1:
+        raise ValueError("k must be >= 1")
+    base = causal_image_index(ts, speed, img_dates, tolerance_days)
+    out = np.full((len(base), k), -1, dtype=np.int64)
+    ok = base >= 0
+    out[ok, 0] = base[ok]
+    for j in range(1, k):
+        out[ok, j] = np.maximum(base[ok] - j, 0)
+    return out
+
+
 # ------------------------------------------------------------------ models
 def _torch():
     import torch  # noqa: F401
@@ -177,7 +205,15 @@ def _torch():
 
 
 def make_model(kind: str, n_tab: int, torchmod=None):
-    """`tabular` (no imagery) or `fusion` (tabular + convolutional image branch)."""
+    """`tabular`, `fusion` (one frame) or `fusion_stack` (k frames, shared encoder).
+
+    `fusion_stack` is the same convolutional branch and the same head as `fusion`;
+    the branch is applied to each frame in the window and the 64-d embeddings are
+    averaged. That is deliberate: it adds temporal context without adding
+    parameters, so a window-vs-single comparison cannot be explained by capacity
+    (stage 36, DEC-050). Being a mean, it is order-invariant - it tests "more
+    context", not "motion".
+    """
     torch = torchmod or _torch()
     nn = torch.nn
 
@@ -194,8 +230,9 @@ def make_model(kind: str, n_tab: int, torchmod=None):
             return self.net(x_tab).squeeze(-1)
 
     class Fusion(nn.Module):  # type: ignore[name-defined]
-        def __init__(self) -> None:
+        def __init__(self, stack: bool = False) -> None:
             super().__init__()
+            self.stack = stack
             self.img = nn.Sequential(
                 nn.Conv2d(len(CHANNELS), 16, 5, stride=2, padding=2), nn.ReLU(),
                 nn.MaxPool2d(2),                       # 16 x 16
@@ -210,10 +247,17 @@ def make_model(kind: str, n_tab: int, torchmod=None):
             )
 
         def forward(self, x_tab, x_img):
-            z = self.img(x_img)
+            if self.stack:
+                b, k = x_img.shape[0], x_img.shape[1]
+                z = self.img(x_img.reshape(b * k, *x_img.shape[2:]))
+                z = z.reshape(b, k, -1).mean(dim=1)
+            else:
+                z = self.img(x_img)
             return self.net(torch.cat([x_tab, z], dim=1)).squeeze(-1)
 
-    return Tabular() if kind == "tabular" else Fusion()
+    if kind == "tabular":
+        return Tabular()
+    return Fusion(stack=(kind == "fusion_stack"))
 
 
 def _seed_everything(torch, seed: int) -> None:
@@ -265,7 +309,7 @@ def train_one(kind: str, x_tab: np.ndarray, img_idx: np.ndarray,
 
     def batch_inputs(b):
         xb = xt[b].to(device)
-        ib = imgs_host[idx_all[b]].to(device) if kind == "fusion" else None
+        ib = imgs_host[idx_all[b]].to(device) if kind in IMAGE_KINDS else None
         return xb, ib
 
     for epoch in range(max_epochs):
@@ -319,7 +363,7 @@ def predict(kind: str, net, x_tab: np.ndarray, img_idx: np.ndarray,
         for i in range(0, len(rt), batch):
             b = rt[i:i + batch]
             xb = xt[b].to(device)
-            ib = imgs_host[idx_all[b]].to(device) if kind == "fusion" else None
+            ib = imgs_host[idx_all[b]].to(device) if kind in IMAGE_KINDS else None
             out.append(net(xb, ib).cpu().numpy())
     return np.concatenate(out) * stats["ys"] + stats["ym"]
 

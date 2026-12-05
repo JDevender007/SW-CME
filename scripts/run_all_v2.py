@@ -44,6 +44,7 @@ STAGES = [
     (33, "33", "33_accuracy_ceiling.py"),
     (34, "34", "34_aia_image_models.py"),
     (35, "35", "35_aia_cadence.py"),
+    (36, "36", "36_aia_window.py"),
     (20, "20", "20_figures_v2.py"),
     (21, "21", "21_reports_v2.py"),
     (27, "27", "27_verify_claims.py"),

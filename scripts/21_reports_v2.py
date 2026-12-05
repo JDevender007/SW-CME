@@ -1488,6 +1488,46 @@ def _n_figures() -> int:
         return 0
 
 
+def _aia_direct_sentence() -> str:
+    """One data-derived sentence on imagery as a direct input, or '' before stage 34."""
+    res = paths()["results"]
+    lab = {"flow_speed_kms": "Vsw", "proton_density_cm3": "Np",
+           "b_field_mag_avg_nt": "|B|", "bz_gsm_nt": "Bz"}
+
+    def load(rel: str):
+        p = res / rel
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+    img = load("exp_21_aia_image/aia_image.json")
+    if img is None:
+        return ""
+    cad = load("exp_22_aia_cadence/aia_cadence.json")
+    win = load("exp_23_aia_window/aia_window.json")
+
+    parts = [f"daily cadence: {img['materiality']['n_wins']} material win(s), "
+             f"{img['materiality']['n_losses']} material loss(es)"]
+    blocks = [(img["verdicts"])]
+    if cad is not None:
+        m = cad["six_vs_tabular"]["materiality"]
+        parts.append(f"6-hourly cadence: {m['n_wins']} / {m['n_losses']}")
+        blocks.append(cad["six_vs_tabular"].get("verdicts")
+                      or cad["six_vs_tabular"]["per_param"])
+    if win is not None:
+        m = win["stack_vs_tabular"]["materiality"]
+        parts.append(f"{win['design']['k']}-frame window: {m['n_wins']} / "
+                     f"{m['n_losses']}")
+        blocks.append(win["stack_vs_tabular"].get("verdicts")
+                      or win["stack_vs_tabular"]["per_param"])
+
+    kept = sorted({lab.get(p, p) for verdicts in blocks
+                   for p, v in verdicts.items()
+                   if v.get("verdict_material") == "keep_image_input"})
+    tail = f"and kept for {', '.join(kept)}." if kept else "so it is not kept."
+    return (" Imagery as a direct model input is tested against the identical network "
+            "without it (" + "; ".join(parts) + "), " + tail)
+
+
+
 def write_readme(a):
     h = headline(a)
     best = h["flow_speed_kms_1h"]
@@ -1508,7 +1548,7 @@ def write_readme(a):
         "task is not forecastable from L1 state and is published as a negative result.",
         f"* AIA gate: `{a['aia']['decision']['verdict']}`; the 6-hourly corpus is "
         f"acquired separately under DEC-037 (acquisition only, no reported result "
-        f"changes).",
+        f"changes).{_aia_direct_sentence()}",
         "* CME transit time: 13.5 h MAE against a 13.7 h climatological constant — no gain, "
         "reported as a negative result.",
         "* CME-aware forecasting: adding in-transit CME features makes the 6–24 h speed "
@@ -1535,7 +1575,7 @@ def write_readme(a):
         "```",
         "configs/splits.yaml        split contract, embargo rule, horizon list",
         "src/vssc_sw/v2/            dataset, models, baselines, CME tasks, evaluation",
-        f"{_stage_span()}        dataset → baselines → trees → CME → uncertainty → CME arrival → CME-aware → seeds → extremes → manifest → ablation → selection → cross-check → deep → ceiling → AIA imagery → AIA cadence → figures → reports → verify → completion",
+        f"{_stage_span()}        dataset → baselines → trees → CME → uncertainty → CME arrival → CME-aware → seeds → extremes → manifest → ablation → selection → cross-check → deep → ceiling → AIA imagery → AIA cadence → AIA window → figures → reports → verify → completion",
         "docs/CLAIM_LEDGER.md       one row per claim, machine-checked by stage 27",
         f"docs/DECISION_LOG.md       append-only decisions (DEC-001 … {_max_decision_id()})",
         "data/manifests/            dataset hashes, row counts, model sha256 manifest",
@@ -2101,6 +2141,47 @@ def build_claim_rows(a):
                     f"material = \\|ΔMAE\\| ≥ {mt_tab['floor_pct']} % of the base arm | "
                     f"2010-05-13 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
         i += 1
+    winp = paths()["results"] / "exp_23_aia_window" / "aia_window.json"
+    if winp.exists():
+        win = json.loads(winp.read_text(encoding="utf-8"))
+        lab = {"flow_speed_kms": "Vsw", "proton_density_cm3": "Np",
+               "b_field_mag_avg_nt": "\\|B\\|", "bz_gsm_nt": "Bz"}
+        n_task = len(win["tasks"])
+        mt_tab = win["stack_vs_tabular"]["materiality"]
+        mt_sin = win["stack_vs_single"]["materiality"]
+        # stage 36 stores `aia_image.classify`'s own key (`per_param`), stage 35
+        # renamed it to `verdicts`; accept either so the row cannot break
+        vtab = win["stack_vs_tabular"].get("verdicts") or win["stack_vs_tabular"]["per_param"]
+        vsin = win["stack_vs_single"].get("verdicts") or win["stack_vs_single"]["per_param"]
+        worse_tab = ", ".join(lab.get(p, p) for p, v in vtab.items()
+                              if v["verdict_material"] == "reject_image_input")
+        kept_sin = ", ".join(lab.get(p, p) for p, v in vsin.items()
+                             if v["verdict_material"] == "keep_image_input")
+        rows.append(f"| C-{i} | The single-frame limitation of stages 34 and 35 is "
+                    f"removed and tested: a {win['design']['k']}-frame temporal window "
+                    f"of AIA imagery, three arms on one row set | "
+                    f"`results/exp_23_aia_window/aia_window.json` | tabular / single "
+                    f"frame / {win['design']['k']}-frame stack, "
+                    f"{win['compute']['fits']} fits, identical rows, features, head, "
+                    f"seeds and epoch budget; the stack shares the convolutional branch "
+                    f"and mean-pools the embeddings, so it has the same parameter count "
+                    f"as the single frame; median window span "
+                    f"{win['window']['median_span_hours']:.2f} h | "
+                    f"2010-05-13 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+        rows.append(f"| C-{i} | A temporal window of AIA frames does not rescue the "
+                    f"image input either | "
+                    f"`results/exp_23_aia_window/aia_window.json` | against tabular: "
+                    f"{mt_tab['n_wins']} material win(s), {mt_tab['n_losses']} material "
+                    f"loss(es) of {n_task} tasks"
+                    f"{' (rejected for ' + worse_tab + ')' if worse_tab else ''}; "
+                    f"against the single frame with the branch held fixed: "
+                    f"{mt_sin['n_wins']} material win(s), {mt_sin['n_losses']} material "
+                    f"loss(es)"
+                    f"{' (kept for ' + kept_sin + ')' if kept_sin else ''}; "
+                    f"material = \\|ΔMAE\\| ≥ {mt_tab['floor_pct']} % of the base arm | "
+                    f"2010-05-13 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
     rows.append("")
     return rows
 
@@ -2249,6 +2330,21 @@ def _ceiling_note() -> list[str]:
             f"tabular baseline, and {mt_day['n_wins']} / {mt_day['n_losses']} against "
             "the daily image with the branch held fixed "
             "(`reports/AIA_IMAGE_CADENCE.md`, DEC-049).")
+        lines.append("")
+    win = paths()["results"] / "exp_23_aia_window" / "aia_window.json"
+    if win.exists():
+        w = json.loads(win.read_text(encoding="utf-8"))
+        mt_tab = w["stack_vs_tabular"]["materiality"]
+        mt_sin = w["stack_vs_single"]["materiality"]
+        lines.append(
+            "**The alignment limitation is tested too:** the same ablation with a "
+            f"{w['design']['k']}-frame window instead of one frame gives "
+            f"{mt_tab['n_wins']} material win(s) and {mt_tab['n_losses']} material "
+            "loss(es) against the tabular baseline, and "
+            f"{mt_sin['n_wins']} / {mt_sin['n_losses']} against the single frame with "
+            "the branch held fixed, so the remaining explanation for the null result "
+            "is not the choice of a single alignment instant "
+            "(`reports/AIA_IMAGE_WINDOW.md`, DEC-050/051).")
         lines.append("")
     return lines
 

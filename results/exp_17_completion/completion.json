@@ -1,9 +1,9 @@
 {
-  "generated_utc": "2026-12-04T15:04:57Z",
+  "generated_utc": "2026-12-05T06:05:06Z",
   "verdict": "PASS",
-  "n_attestations": 19,
-  "n_checks": 15,
-  "n_checks_passed": 15,
+  "n_attestations": 20,
+  "n_checks": 16,
+  "n_checks_passed": 16,
   "sections": [
     "Governance",
     "Execution",
@@ -14,11 +14,11 @@
     {
       "id": "A-001",
       "section": "Governance",
-      "statement": "append-only decision log holds 49 decisions (DEC-001 to DEC-049)",
+      "statement": "append-only decision log holds 51 decisions (DEC-001 to DEC-051)",
       "value": {
-        "n_decisions": 49,
+        "n_decisions": 51,
         "first": "DEC-001",
-        "last": "DEC-049"
+        "last": "DEC-051"
       },
       "label": "VERIFIED-DATA",
       "source": "docs/DECISION_LOG.md"
@@ -37,7 +37,7 @@
     {
       "id": "A-003",
       "section": "Governance",
-      "statement": "claim ledger has 4/4 parts; Part D machine verdict PASS (105 rows, 0 drifted, 0 missing, 0 extra, 0 malformed)",
+      "statement": "claim ledger has 4/4 parts; Part D machine verdict PASS (107 rows, 0 drifted, 0 missing, 0 extra, 0 malformed)",
       "value": {
         "parts": [
           "## Part A",
@@ -46,7 +46,7 @@
           "## Part D"
         ],
         "verdict": "PASS",
-        "n_rows": 105,
+        "n_rows": 107,
         "n_drifted": 0,
         "n_missing": 0,
         "n_extra": 0,
@@ -278,29 +278,49 @@
     {
       "id": "A-018",
       "section": "Results",
-      "statement": "test suite: 114 passed, 0 failed, 0 errors",
+      "statement": "AIA temporal window is tested on 20 tasks: the three-frame stack gives 0 material win(s) and 9 loss(es) against the tabular baseline, and 1 / 2 against the single-frame arm (DEC-051)",
       "value": {
-        "passed": 114,
+        "n_tasks": 20,
+        "vs_tabular": {
+          "wins": 0,
+          "losses": 9
+        },
+        "vs_single": {
+          "wins": 1,
+          "losses": 2
+        },
+        "k": 3,
+        "fits": 120
+      },
+      "label": "VERIFIED-RESULT",
+      "source": "results/exp_23_aia_window/aia_window.json"
+    },
+    {
+      "id": "A-019",
+      "section": "Results",
+      "statement": "test suite: 124 passed, 0 failed, 0 errors",
+      "value": {
+        "passed": 124,
         "failed": 0,
         "errors": 0,
         "returncode": 0,
-        "seconds": 86.1
+        "seconds": 99.7
       },
       "label": "VERIFIED-RESULT",
       "source": "results/exp_17_completion/pytest_output.txt"
     },
     {
-      "id": "A-019",
+      "id": "A-020",
       "section": "Execution",
       "statement": "static gates: ruff exit 0, mypy exit 0",
       "value": {
         "ruff": {
           "returncode": 0,
-          "seconds": 1.4
+          "seconds": 1.5
         },
         "mypy": {
           "returncode": 0,
-          "seconds": 4.1
+          "seconds": 4.7
         }
       },
       "label": "VERIFIED-RESULT",
@@ -400,10 +420,17 @@
       "source": "results/exp_22_aia_cadence/aia_cadence.json"
     },
     {
+      "id": "K-16",
+      "name": "AIA window ablation covers every task",
+      "ok": true,
+      "detail": "20 tasks, 120 fits, k=3 window",
+      "source": "results/exp_23_aia_window/aia_window.json"
+    },
+    {
       "id": "K-11",
       "name": "test suite passes",
       "ok": true,
-      "detail": "114 passed, 0 failed, 0 errors",
+      "detail": "124 passed, 0 failed, 0 errors",
       "source": "results/exp_17_completion/pytest_output.txt"
     },
     {
@@ -447,20 +474,20 @@
     }
   ],
   "pytest": {
-    "passed": 114,
+    "passed": 124,
     "failed": 0,
     "errors": 0,
     "returncode": 0,
-    "seconds": 86.1
+    "seconds": 99.7
   },
   "static": {
     "ruff": {
       "returncode": 0,
-      "seconds": 1.4
+      "seconds": 1.5
     },
     "mypy": {
       "returncode": 0,
-      "seconds": 4.1
+      "seconds": 4.7
     },
     "ok": true
   }

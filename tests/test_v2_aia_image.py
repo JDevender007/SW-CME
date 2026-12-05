@@ -96,6 +96,77 @@ def test_fusion_arm_does_use_the_image_tensor():
     assert not torch.equal(out_a, out_b)
 
 
+def test_window_contains_the_single_frame_and_only_older_ones():
+    """DEC-050: the window is the single frame plus its predecessors, never later.
+
+    A window that included a frame after the aligned instant would be look-ahead,
+    which is the one thing the alignment rule exists to prevent.
+    """
+    img = _img_dates(10)
+    ts = pd.Series(pd.date_range("2020-01-08", periods=6, freq="h", tz="UTC"))
+    speed = np.full(len(ts), 400.0)
+
+    single = A.causal_image_index(ts, speed, img)
+    window = A.causal_window_index(ts, speed, img, k=3)
+
+    assert window.shape == (len(ts), 3)
+    assert (window[:, 0] == single).all()
+    # strictly older, and never past the end of the corpus
+    assert (window[:, 1] < window[:, 0]).all()
+    assert (window[:, 2] < window[:, 1]).all()
+    assert (window >= 0).all() and (window < len(img)).all()
+
+
+def test_window_repeats_the_first_frame_rather_than_reaching_forward():
+    img = _img_dates(10)
+    ts = pd.Series(pd.date_range("2020-01-05 12:00", periods=1, tz="UTC"))
+    # at 400 km/s the transit is ~4.33 d, so the aligned instant is 2020-01-01,
+    # the first frame: there is nothing older to add to the window
+    base = A.causal_image_index(ts, np.full(1, 400.0), img)
+    assert base[0] == 0
+    assert A.causal_window_index(ts, np.full(1, 400.0), img, k=3)[0].tolist() == [0, 0, 0]
+
+
+def test_a_row_with_no_frame_is_missing_in_every_window_column():
+    img = _img_dates(10)
+    ts = pd.Series(pd.date_range("2020-01-01", periods=2, freq="h", tz="UTC"))
+    w = A.causal_window_index(ts, np.full(2, 400.0), img, k=4)
+    assert (w == -1).all()
+
+
+def test_window_of_one_is_exactly_the_single_frame_rule():
+    img = _img_dates(20)
+    ts = pd.Series(pd.date_range("2020-01-10", periods=24, freq="h", tz="UTC"))
+    speed = np.linspace(300.0, 700.0, len(ts))
+    single = A.causal_image_index(ts, speed, img)
+    one = A.causal_window_index(ts, speed, img, k=1)
+    assert (one[:, 0] == single).all()
+
+
+def test_stack_arm_has_the_same_parameters_as_the_single_frame_arm():
+    """The window must add context, not capacity (DEC-050).
+
+    If `fusion_stack` had more parameters, a win could be explained by the extra
+    weights rather than by the extra frames, and the ablation would be confounded.
+    """
+    torch = pytest.importorskip("torch")
+    fus = A.make_model("fusion", 64, torch)
+    stack = A.make_model("fusion_stack", 64, torch)
+    assert sum(p.numel() for p in stack.parameters()) == \
+        sum(p.numel() for p in fus.parameters())
+
+
+def test_stack_arm_pools_over_the_window_and_ignores_frame_order():
+    torch = pytest.importorskip("torch")
+    net = A.make_model("fusion_stack", 8, torch)
+    net.eval()
+    x = torch.zeros(2, 8)
+    a = torch.randn(2, 3, 2, 64, 64)
+    b = a.flip(1)                       # same frames, different order
+    assert torch.allclose(net(x, a), net(x, b), atol=1e-6)
+    assert net(x, a).shape == (2,)
+
+
 def test_bootstrap_is_silent_when_the_two_arms_are_identical():
     rng = np.random.default_rng(0)
     err = np.abs(rng.standard_normal(2000))

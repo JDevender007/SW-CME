@@ -9,6 +9,8 @@ The instruction was to reach at least 98 % for every model. This file states, ta
 **Imagery as a direct input is also measured, and it does not move the ceiling:** stage 34 feeds 193 Å and 211 Å frames through a convolutional branch fused with the tabular features and compares that against the identical network without the branch. 0 of 20 tasks improve by a material amount (≥ 0.5 % of MAE) and 7 degrade, so no task reaches a threshold it did not already reach (`reports/AIA_IMAGE_INPUT.md`, DEC-048).
 **The cadence limitation is tested, not assumed:** the same ablation re-run with 6-hourly frames (22,540 against 5,625 daily) gives 0 material win(s) and 7 material loss(es) against the tabular baseline, and 2 / 0 against the daily image with the branch held fixed (`reports/AIA_IMAGE_CADENCE.md`, DEC-049).
 
+**The alignment limitation is tested too:** the same ablation with a 3-frame window instead of one frame gives 0 material win(s) and 9 material loss(es) against the tabular baseline, and 1 / 2 against the single frame with the branch held fixed, so the remaining explanation for the null result is not the choice of a single alignment instant (`reports/AIA_IMAGE_WINDOW.md`, DEC-050/051).
+
 
 ## Solar wind regression (R²)
 

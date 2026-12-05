@@ -166,7 +166,7 @@ def test_orchestrator_resume_follows_execution_order():
     # (stages 31/32 feed the figures, so they run before 20)
     i24 = m._start_index("24")
     assert labels[i24:] == ["24", "25", "26", "28", "29", "31", "32", "33", "34",
-                            "35", "20", "21", "27", "30"]
+                            "35", "36", "20", "21", "27", "30"]
 
     # labels and numbers resolve to the same place
     assert m._start_index("18b") == m._start_index("18.5")
@@ -180,7 +180,8 @@ def test_orchestrator_resume_follows_execution_order():
     # stage 30 is last; past the end is a no-op; an unknown stage is an error
     assert labels[m._start_index("30")] == "30"
     assert m._start_index("30") == len(m.STAGES) - 1
-    assert m._start_index("36") == len(m.STAGES)
+    assert m._start_index("36") == m._start_index("35") + 1
+    assert m._start_index("37") == len(m.STAGES)
     assert m._start_index("21.5") is None
 
 
@@ -194,10 +195,19 @@ def test_completion_report_rows_are_all_sourced():
     assert rep["verdict"] in {"PASS", "FAIL"}
     assert rep["verdict"] == ("PASS" if all(c["ok"] for c in rep["checks"])
                               else "FAIL")
-    assert rep["n_checks"] == len(rep["checks"]) == 15
+    # the ablation stages add one check each, and only when their artefact exists
+    # (a fresh clone has them; a partial tree may not) - the count is derived, not
+    # pinned, so the assertion tracks what stage 30 can actually attest
+    n_expected = 14 + sum(
+        1 for rel in ("exp_22_aia_cadence/aia_cadence.json",
+                      "exp_23_aia_window/aia_window.json")
+        if (ROOT / "results" / rel).exists())
+    assert rep["n_checks"] == len(rep["checks"]) == n_expected
     assert rep["n_attestations"] == len(rep["attestations"]) >= 10
     ids = {c["id"] for c in rep["checks"]}
     assert "K-12" in ids and "K-13" in ids and "K-14" in ids and "K-15" in ids
+    if (ROOT / "results" / "exp_23_aia_window" / "aia_window.json").exists():
+        assert "K-16" in ids
 
     att_ids = [a["id"] for a in rep["attestations"]]
     chk_ids = [c["id"] for c in rep["checks"]]
@@ -808,4 +818,142 @@ def test_cadence_report_escapes_the_pipe_in_the_b_field_label() -> None:
     for row in rows:
         bare = row.replace("\\|", "").count("|")
         assert bare == 9, row
+
+
+def _window_doc(wins_sin: int, kept_sin: bool, losses_sin: int = 0) -> dict:
+    """Minimal stage-36 summary: two parameters, five horizons, three arms."""
+    params = ["flow_speed_kms", "b_field_mag_avg_nt"]
+    tasks, vtab, vsin = {}, {}, {}
+    for p in params:
+        for h in (1, 3, 6, 12, 24):
+            task = f"{p}_{h}h"
+            tasks[task] = {
+                "param": p, "horizon_h": h, "n_test": 100,
+                "mae_tabular": 10.0, "mae_single": 10.1, "mae_stack": 10.0,
+                "r2_tabular": 0.9, "r2_single": 0.9, "r2_stack": 0.9,
+                "stack_vs_tabular": {"delta_mae": 0.0, "ci95": [0.0, 0.0],
+                                     "significant": False, "favours": "neither"},
+                "stack_vs_single": {"delta_mae": -0.1, "ci95": [-0.2, -0.1],
+                                    "significant": True, "favours": "stack"},
+                "epochs": {"tabular": 10.0, "single": 10.0, "stack": 10.0},
+            }
+            vtab[task] = {"param": p, "horizon_h": h, "mae_tabular": 10.0,
+                          "delta_mae": 0.0, "ci95": [0.0, 0.0],
+                          "significant": False, "favours": "neither"}
+            vsin[task] = {"param": p, "horizon_h": h, "mae_tabular": 10.1,
+                          "delta_mae": -0.1, "ci95": [-0.2, -0.1],
+                          "significant": True, "favours": "stack"}
+
+    def verdicts(wins: int, losses: int, kept: bool) -> dict:
+        out = {}
+        for i, p in enumerate(params):
+            w = wins if (i == 0 or kept) else 0
+            losses_here = losses if i == 0 else 0
+            out[p] = {"significant_wins": w, "significant_losses": losses_here,
+                      "verdict": "no_significant_gain",
+                      "material_wins": w, "material_losses": losses_here,
+                      "verdict_material": ("keep_image_input" if kept and w >= 2
+                                           else "reject_image_input" if losses_here >= 2
+                                           else "no_material_effect")}
+        return out
+
+    return {
+        "stage": 36, "decision": "DEC-050",
+        "design": {"k": 3, "seeds": [42, 43], "max_epochs": 30, "patience": 5,
+                   "batch": 512, "lr": 1e-3, "floor_pct": 0.5, "conv_params": 1,
+                   "arms": ["tabular", "single", "stack"], "row_rule": "x"},
+        "window": {"k": 3, "median_step_hours": 6.0, "median_span_hours": 12.0,
+                   "p95_span_hours": 18.0, "max_span_hours": 36.0,
+                   "share_wider_than_nominal": 0.03, "n_clamped": 2, "n_rows": 10},
+        "caches": {"daily": {"frames": 1, "first": "2020-01-01", "last": "2020-01-02"},
+                   "six_hourly": {"frames": 4, "first": "2020-01-01T00:00",
+                                  "last": "2020-01-02T18:00"}},
+        "rows": {"kept": {"train": 10, "val": 10, "test": 10},
+                 "dropped": {"train": 0, "val": 0, "test": 0}},
+        "reproduction": {"available": True, "source": "x.csv", "arm": "a",
+                         "n_matched": 4, "max_abs_delta_mae": 0.0,
+                         "median_abs_delta_mae": 0.0},
+        "tasks": tasks,
+        "stack_vs_tabular": {
+            "verdicts": verdicts(0, 0, False),
+            "materiality": {"floor_pct": 0.5, "n_wins": 0, "n_losses": 0,
+                            "tasks_wins": [], "tasks_losses": [],
+                            "max_win_pct": 0.0, "max_loss_pct": 0.0}},
+        "stack_vs_single": {
+            "verdicts": verdicts(wins_sin, losses_sin, kept_sin),
+            "materiality": {"floor_pct": 0.5, "n_wins": wins_sin,
+                            "n_losses": losses_sin, "tasks_wins": [],
+                            "tasks_losses": [],
+                            "max_win_pct": -1.0,
+                            "max_loss_pct": 1.0 if losses_sin else 0.0}},
+        "compute": {"device": "cpu", "fits": 120, "total_train_seconds": 60.0,
+                    "median_epochs": {"tabular": 10.0, "single": 10.0,
+                                      "stack": 10.0}},
+    }
+
+
+def test_window_report_says_nothing_stronger_than_the_counts(tmp_path):
+    """DEC-050/051: the verdict sentence is chosen from the measured counts."""
+    m = _script_module("36_aia_window.py")
+
+    flat = tmp_path / "flat.md"
+    m._write_report(_window_doc(wins_sin=0, kept_sin=False), flat)
+    text = flat.read_text(encoding="utf-8")
+    assert "both readings are flat" in text
+    assert "does not hold" in text
+
+    scattered = tmp_path / "scattered.md"
+    m._write_report(_window_doc(wins_sin=2, kept_sin=False), scattered)
+    text = scattered.read_text(encoding="utf-8")
+    assert "removes part of the damage without repairing it" in text
+    assert "carries the image input part of the way" not in text
+
+    kept = tmp_path / "kept.md"
+    m._write_report(_window_doc(wins_sin=3, kept_sin=True), kept)
+    assert "carries the image input part of the way" in kept.read_text(encoding="utf-8")
+
+
+def test_window_report_says_tabular_only_when_that_is_the_measurement(tmp_path):
+    """With material losses but no wins the report must not call the window helpful."""
+    m = _script_module("36_aia_window.py")
+    out = tmp_path / "loss.md"
+    m._write_report(_window_doc(wins_sin=0, kept_sin=False, losses_sin=2), out)
+    text = out.read_text(encoding="utf-8")
+    assert "both readings are negative" in text
+    assert "carries the image input" not in text
+
+
+def test_window_report_escapes_the_pipe_in_the_b_field_label(tmp_path):
+    m = _script_module("36_aia_window.py")
+    out = tmp_path / "r.md"
+    m._write_report(_window_doc(wins_sin=2, kept_sin=False), out)
+    rows = [ln for ln in out.read_text(encoding="utf-8").splitlines()
+            if ln.startswith("| ") and not ln.startswith("|---")]
+    assert rows, "no table rows written"
+    for row in rows:
+        bare = row.replace("\\|", "").count("|")
+        assert bare == 9, row
+
+
+def test_window_single_arm_reproduces_stage_35_six_hourly_arm():
+    """`single` must be stage 35's `six_hourly` arm, or `stack - single` is not a
+    window comparison (DEC-050).
+
+    A first build of this stage standardised the frames over the window's frame
+    set instead of the single-frame arm's own set, and the two arms then
+    disagreed by up to 6.5 % of MAE (Vsw +24 h). The agreement is measured in
+    the stage's own cross-check, so this test fails on a regression rather than
+    letting the report quote a stale number.
+    """
+    path = ROOT / "results" / "exp_23_aia_window" / "aia_window.json"
+    if not path.exists():
+        pytest.skip(f"missing artefact {path.relative_to(ROOT)}")
+    repro = json.loads(path.read_text(encoding="utf-8"))["reproduction"]
+    assert repro["available"], "stage 35's arm was not available to compare against"
+    assert repro["arm"] == "stage-35 six_hourly"
+    assert repro["n_matched"] == 40          # 20 tasks x 2 seeds
+    assert repro["max_abs_delta_mae"] < 1e-9, (
+        f"single arm drifted from stage 35 by {repro['max_abs_delta_mae']:.3g} of MAE"
+    )
+
 

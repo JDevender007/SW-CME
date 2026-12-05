@@ -366,6 +366,28 @@ def collect(pytest_result: dict | None = None,
               f"{n_tasks_cad} tasks, {cad['compute']['fits']} fits, three arms",
               rel(cad_path))
 
+    win_path = P["results"] / "exp_23_aia_window" / "aia_window.json"
+    if win_path.exists():
+        win = json.loads(read_text(win_path))
+        n_tasks_win = len(win["tasks"])
+        mt_tab = win["stack_vs_tabular"]["materiality"]
+        mt_sin = win["stack_vs_single"]["materiality"]
+        add("Results",
+            f"AIA temporal window is tested on {n_tasks_win} tasks: the three-frame "
+            f"stack gives {mt_tab['n_wins']} material win(s) and {mt_tab['n_losses']} "
+            f"loss(es) against the tabular baseline, and {mt_sin['n_wins']} / "
+            f"{mt_sin['n_losses']} against the single-frame arm (DEC-051)",
+            {"n_tasks": n_tasks_win,
+             "vs_tabular": {"wins": mt_tab["n_wins"], "losses": mt_tab["n_losses"]},
+             "vs_single": {"wins": mt_sin["n_wins"], "losses": mt_sin["n_losses"]},
+             "k": win["design"]["k"],
+             "fits": win["compute"]["fits"]},
+            "VERIFIED-RESULT", rel(win_path))
+        check("K-16", "AIA window ablation covers every task", n_tasks_win == 20,
+              f"{n_tasks_win} tasks, {win['compute']['fits']} fits, k="
+              f"{win['design']['k']} window",
+              rel(win_path))
+
     # ----------------------------------------------------------------------- tests
     pytest_out = P["results"] / "exp_17_completion" / "pytest_output.txt"
     if pytest_result is None:
