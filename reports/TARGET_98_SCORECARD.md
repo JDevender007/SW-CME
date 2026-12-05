@@ -15,6 +15,8 @@ The instruction was to reach at least 98 % for every model. This file states, ta
 
 **The association limitation is tested too:** instead of centring every frame on `t - 1 AU/v(t)`, which is exactly `h` hours early for a target at `t + h`, each row is re-centred on `t + h - 1 AU/v(t)` - causal because the propagation delay is at least 38.1 h against a 24 h horizon, and the estimator itself is unchanged so only the centring moves. That gives 0 material win(s) and 7 material loss(es) against the tabular baseline, and 2 / 2 against the current alignment with rows and capacity held fixed, so imagery with the corrected centring is kept for flow_speed_kms (`reports/AIA_IMAGE_ASSOCIATION.md`, DEC-054/055).
 
+**The stochastic half of association is tested too:** instead of taking the frame at the point estimate `1 AU/v(t)`, which is uncertain by days because the speed is measured at L1, each row takes it at the observed launch time of an ENLIL run associated through a Sun-to-Earth shock arrival, falling back to the point estimate exactly where stage 38 fell back so the comparison isolates the catalogue. The association requires `modelCompletionTime <= t` and `startTime <= t`, both judged at the forecast instant, and is causal (min tau 38.1 h against a 24 h horizon, max instant offset -8.0 h); 786 Earth-flagged catalogue rows reconcile to 768 distinct runs. The catalogue covers 8.0 % of kept rows and changes the frame on 93.4 % of them. That gives 0 material win(s) and 7 material loss(es) against the tabular baseline, and 1 / 2 against the point-estimate alignment with rows and capacity held fixed, so the stochastic error in the propagation delay is not what was missing (`reports/AIA_IMAGE_LAUNCH.md`, DEC-056/057).
+
 
 ## Solar wind regression (R²)
 

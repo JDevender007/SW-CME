@@ -462,6 +462,65 @@ def collect(pytest_result: dict | None = None,
               f"anchor {repro.get('max_abs_delta_mae', float('nan')):.2e}",
               rel(assoc_path))
 
+    launch_path = P["results"] / "exp_26_aia_launch" / "aia_launch.json"
+    if launch_path.exists():
+        launch = json.loads(read_text(launch_path))
+        n_tasks_launch = len(launch["tasks"])
+        mt_tab = launch["align_launch_vs_tabular"]["materiality"]
+        mt_fc = launch["align_launch_vs_align_fc"]["materiality"]
+        m_fc = launch["design"]["align_fc"]
+        m_lau = launch["design"]["align_launch"]
+        al = launch["association"]
+        audit = launch["catalogue"]["audit"]
+        same_params = m_fc["total_params"] == m_lau["total_params"]
+        causal = (bool(al["causal_all_horizons"])
+                  and al["min_tau_h"] > al["max_horizon_h"]
+                  and al["max_inst_offset_h"] <= 0.0)
+        covered = al["coverage_pct_min"] > 0.0 and al["frame_differs_pct_max"] > 0.0
+        repro = launch["reproduction"]
+        anchor_mx = repro.get("max_abs_delta_mae")
+        anchor = (bool(repro.get("available")) and anchor_mx is not None
+                  and anchor_mx < 1e-9
+                  and repro.get("index_max_rows_differing") == 0)
+        add("Results",
+            f"AIA launch-time association is tested on {n_tasks_launch} tasks: "
+            f"taking the frame at the observed CME launch gives "
+            f"{mt_tab['n_wins']} material win(s) and {mt_tab['n_losses']} "
+            f"loss(es) against the tabular baseline, and {mt_fc['n_wins']} / "
+            f"{mt_fc['n_losses']} against the point-estimate alignment "
+            f"(DEC-056). The catalogue covers {al['coverage_pct_min']:.1f} % "
+            f"of kept rows and changes the frame on "
+            f"{al['frame_differs_pct_max']:.1f} % of them; the association "
+            f"stays causal (min tau {al['min_tau_h']:.1f} h > "
+            f"{al['max_horizon_h']} h horizon, no row reads past t)",
+            {"n_tasks": n_tasks_launch,
+             "vs_tabular": {"wins": mt_tab["n_wins"],
+                            "losses": mt_tab["n_losses"]},
+             "vs_align_fc": {"wins": mt_fc["n_wins"],
+                             "losses": mt_fc["n_losses"]},
+             "same_parameter_count": same_params,
+             "causal_all_horizons": causal,
+             "min_tau_h": al["min_tau_h"],
+             "coverage_pct_min": al["coverage_pct_min"],
+             "frame_differs_pct_max": al["frame_differs_pct_max"],
+             "fallbacks_total": al["fallbacks_total"],
+             "catalogue_reconciles": bool(audit.get("reconciles")),
+             "distinct_runs": audit.get("distinct_runs"),
+             "reproduces_stage_38": anchor,
+             "fits": launch["compute"]["fits"]},
+            "VERIFIED-RESULT", rel(launch_path))
+        check("K-19", "AIA launch-time association is causal, equal-capacity, "
+              "reconciles its catalogue and reproduces stage 38",
+              n_tasks_launch == 20 and same_params and causal and covered
+              and anchor and bool(audit.get("reconciles")),
+              f"{n_tasks_launch} tasks, {launch['compute']['fits']} fits, "
+              f"{m_fc['total_params']} parameters in both arms, min tau "
+              f"{al['min_tau_h']:.1f} h, {al['fallbacks_total']} fallback(s), "
+              f"catalogue {audit.get('earth_flagged')} -> "
+              f"{audit.get('distinct_runs')} runs, anchor "
+              f"{anchor_mx if anchor_mx is not None else float('nan'):.2e}",
+              rel(launch_path))
+
     # ----------------------------------------------------------------------- tests
     pytest_out = P["results"] / "exp_17_completion" / "pytest_output.txt"
     if pytest_result is None:

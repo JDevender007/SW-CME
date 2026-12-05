@@ -1530,6 +1530,12 @@ def _aia_direct_sentence() -> str:
         parts.append(f"horizon-corrected centring: {m['n_wins']} / {m['n_losses']}")
         blocks.append(aso["align_fc_vs_tabular"].get("verdicts")
                       or aso["align_fc_vs_tabular"]["per_param"])
+    lau = load("exp_26_aia_launch/aia_launch.json")
+    if lau is not None:
+        m = lau["align_launch_vs_tabular"]["materiality"]
+        parts.append(f"catalogue launch time: {m['n_wins']} / {m['n_losses']}")
+        blocks.append(lau["align_launch_vs_tabular"].get("verdicts")
+                      or lau["align_launch_vs_tabular"]["per_param"])
 
     kept = sorted({lab.get(p, p) for verdicts in blocks
                    for p, v in verdicts.items()
@@ -2308,6 +2314,77 @@ def build_claim_rows(a):
                     f"material = \\|ΔMAE\\| ≥ {mt_tab['floor_pct']} % of the base arm | "
                     f"2010-05-13 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
         i += 1
+    laup = paths()["results"] / "exp_26_aia_launch" / "aia_launch.json"
+    if laup.exists():
+        lad = json.loads(laup.read_text(encoding="utf-8"))
+        lab = {"flow_speed_kms": "Vsw", "proton_density_cm3": "Np",
+               "b_field_mag_avg_nt": "\\|B\\|", "bz_gsm_nt": "Bz"}
+        n_task = len(lad["tasks"])
+        mt_tab = lad["align_launch_vs_tabular"]["materiality"]
+        mt_fc = lad["align_launch_vs_align_fc"]["materiality"]
+        # the same dual-key read as the stage-34..38 rows above
+        vtab = (lad["align_launch_vs_tabular"].get("verdicts")
+                or lad["align_launch_vs_tabular"]["per_param"])
+        vfc = (lad["align_launch_vs_align_fc"].get("verdicts")
+               or lad["align_launch_vs_align_fc"]["per_param"])
+        worse_tab = ", ".join(lab.get(p, p) for p, v in vtab.items()
+                              if v["verdict_material"] == "reject_image_input")
+        kept_tab = ", ".join(lab.get(p, p) for p, v in vtab.items()
+                             if v["verdict_material"] == "keep_image_input")
+        kept_fc = ", ".join(lab.get(p, p) for p, v in vfc.items()
+                            if v["verdict_material"] == "keep_image_input")
+        # the claim's own words are chosen from the measurement, so a stage whose
+        # result is positive cannot be written up as a negative one
+        if kept_tab and kept_fc:
+            title = ("Taking the frame at an observed CME launch time makes the "
+                     "image input work against the tabular baseline")
+        elif kept_fc:
+            title = ("Taking the frame at an observed CME launch beats the "
+                     "point-estimate alignment but not the tabular baseline")
+        elif kept_tab:
+            title = ("The catalogue launch time is material against the tabular "
+                     "baseline but not against the point estimate")
+        else:
+            title = ("An observed CME launch time does not rescue the image "
+                     "input either")
+        al = lad["association"]
+        audit = lad["catalogue"]["audit"]
+        m_fc = lad["design"]["align_fc"]
+        rows.append(f"| C-{i} | The stochastic half of association named by "
+                    f"stage 38 is removed and tested: the frame is taken at the "
+                    f"associated CME's observed launch time instead of the "
+                    f"point estimate 1 AU/v(t), three arms on one row set | "
+                    f"`results/exp_26_aia_launch/aia_launch.json` | "
+                    f"tabular / point estimate / launch time, "
+                    f"{lad['compute']['fits']} fits, identical rows, features, "
+                    f"head, seeds, epoch budget and standardisation, and both "
+                    f"image arms have {m_fc['total_params']} parameters because "
+                    f"they share one model kind; only the source instant moves; "
+                    f"causality requires modelCompletionTime <= t and "
+                    f"startTime <= t on every row, measured at min tau "
+                    f"{al['min_tau_h']:.1f} h against a {al['max_horizon_h']} h "
+                    f"horizon with max instant offset {al['max_inst_offset_h']:+.1f} "
+                    f"h, so no future frame or future prediction enters a row; "
+                    f"{audit['earth_flagged']} Earth-flagged catalogue rows "
+                    f"reconcile to {audit['distinct_runs']} distinct runs; "
+                    f"{al['fallbacks_total']} of {al['index_values']:,} index "
+                    f"values fall back to the point estimate | "
+                    f"2010-05-13 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+        rows.append(f"| C-{i} | {title} | "
+                    f"`results/exp_26_aia_launch/aia_launch.json` | "
+                    f"against tabular: {mt_tab['n_wins']} material win(s), "
+                    f"{mt_tab['n_losses']} material loss(es) of {n_task} tasks"
+                    f"{' (rejected for ' + worse_tab + ')' if worse_tab else ''}; "
+                    f"against the point-estimate alignment with rows and capacity "
+                    f"held fixed: {mt_fc['n_wins']} material win(s), "
+                    f"{mt_fc['n_losses']} material loss(es)"
+                    f"{' (kept for ' + kept_fc + ')' if kept_fc else ''}; "
+                    f"the catalogue covers {al['coverage_pct_min']:.1f} % of kept "
+                    f"rows; material = \\|ΔMAE\\| ≥ {mt_tab['floor_pct']} % of the "
+                    f"base arm | "
+                    f"2010-05-13 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
     rows.append("")
     return rows
 
@@ -2528,6 +2605,47 @@ def _ceiling_note() -> list[str]:
             f"{mt_now['n_wins']} / {mt_now['n_losses']} against the current "
             "alignment with rows and capacity held fixed, " + tail + " "
             "(`reports/AIA_IMAGE_ASSOCIATION.md`, DEC-054/055).")
+        lines.append("")
+    lau = paths()["results"] / "exp_26_aia_launch" / "aia_launch.json"
+    if lau.exists():
+        ld = json.loads(lau.read_text(encoding="utf-8"))
+        mt_tab = ld["align_launch_vs_tabular"]["materiality"]
+        mt_fc = ld["align_launch_vs_align_fc"]["materiality"]
+        vtab = (ld["align_launch_vs_tabular"].get("verdicts")
+                or ld["align_launch_vs_tabular"]["per_param"])
+        vfc = (ld["align_launch_vs_align_fc"].get("verdicts")
+               or ld["align_launch_vs_align_fc"]["per_param"])
+        kept = sorted({p for blk in (vtab, vfc) for p, v in blk.items()
+                       if v.get("verdict_material") == "keep_image_input"})
+        al = ld["association"]
+        audit = ld["catalogue"]["audit"]
+        # the conclusion is chosen from the measurement: a stage whose result is
+        # not yet negative must not be described as if it were
+        tail = (f"so an observed launch time is kept for {', '.join(kept)}"
+                if kept else
+                "so the stochastic error in the propagation delay is not what "
+                "was missing")
+        lines.append(
+            "**The stochastic half of association is tested too:** instead of "
+            "taking the frame at the point estimate `1 AU/v(t)`, which is "
+            "uncertain by days because the speed is measured at L1, each row "
+            "takes it at the observed launch time of an ENLIL run associated "
+            "through a Sun-to-Earth shock arrival, falling back to the point "
+            "estimate exactly where stage 38 fell back so the comparison "
+            "isolates the catalogue. The association requires "
+            "`modelCompletionTime <= t` and `startTime <= t`, both judged at the "
+            "forecast instant, and is causal (min tau "
+            f"{al['min_tau_h']:.1f} h against a {al['max_horizon_h']} h horizon, "
+            f"max instant offset {al['max_inst_offset_h']:+.1f} h); "
+            f"{audit['earth_flagged']} Earth-flagged catalogue rows reconcile to "
+            f"{audit['distinct_runs']} distinct runs. The catalogue covers "
+            f"{al['coverage_pct_min']:.1f} % of kept rows and changes the frame "
+            f"on {al['frame_differs_pct_max']:.1f} % of them. That gives "
+            f"{mt_tab['n_wins']} material win(s) and {mt_tab['n_losses']} "
+            "material loss(es) against the tabular baseline, and "
+            f"{mt_fc['n_wins']} / {mt_fc['n_losses']} against the point-estimate "
+            "alignment with rows and capacity held fixed, " + tail + " "
+            "(`reports/AIA_IMAGE_LAUNCH.md`, DEC-056/057).")
         lines.append("")
     return lines
 

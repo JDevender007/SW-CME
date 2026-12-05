@@ -1,9 +1,9 @@
 {
-  "generated_utc": "2026-12-05T09:30:40Z",
+  "generated_utc": "2026-12-05T13:16:39Z",
   "verdict": "PASS",
-  "n_attestations": 22,
-  "n_checks": 18,
-  "n_checks_passed": 18,
+  "n_attestations": 23,
+  "n_checks": 19,
+  "n_checks_passed": 19,
   "sections": [
     "Governance",
     "Execution",
@@ -14,11 +14,11 @@
     {
       "id": "A-001",
       "section": "Governance",
-      "statement": "append-only decision log holds 55 decisions (DEC-001 to DEC-055)",
+      "statement": "append-only decision log holds 57 decisions (DEC-001 to DEC-057)",
       "value": {
-        "n_decisions": 55,
+        "n_decisions": 57,
         "first": "DEC-001",
-        "last": "DEC-055"
+        "last": "DEC-057"
       },
       "label": "VERIFIED-DATA",
       "source": "docs/DECISION_LOG.md"
@@ -37,7 +37,7 @@
     {
       "id": "A-003",
       "section": "Governance",
-      "statement": "claim ledger has 4/4 parts; Part D machine verdict PASS (111 rows, 0 drifted, 0 missing, 0 extra, 0 malformed)",
+      "statement": "claim ledger has 4/4 parts; Part D machine verdict PASS (113 rows, 0 drifted, 0 missing, 0 extra, 0 malformed)",
       "value": {
         "parts": [
           "## Part A",
@@ -46,7 +46,7 @@
           "## Part D"
         ],
         "verdict": "PASS",
-        "n_rows": 111,
+        "n_rows": 113,
         "n_drifted": 0,
         "n_missing": 0,
         "n_extra": 0,
@@ -344,29 +344,57 @@
     {
       "id": "A-021",
       "section": "Results",
-      "statement": "test suite: 137 passed, 0 failed, 0 errors",
+      "statement": "AIA launch-time association is tested on 20 tasks: taking the frame at the observed CME launch gives 0 material win(s) and 7 loss(es) against the tabular baseline, and 1 / 2 against the point-estimate alignment (DEC-056). The catalogue covers 8.0 % of kept rows and changes the frame on 93.4 % of them; the association stays causal (min tau 38.1 h > 24 h horizon, no row reads past t)",
       "value": {
-        "passed": 137,
+        "n_tasks": 20,
+        "vs_tabular": {
+          "wins": 0,
+          "losses": 7
+        },
+        "vs_align_fc": {
+          "wins": 1,
+          "losses": 2
+        },
+        "same_parameter_count": true,
+        "causal_all_horizons": true,
+        "min_tau_h": 38.05399641330891,
+        "coverage_pct_min": 7.966415732959851,
+        "frame_differs_pct_max": 93.3623899028421,
+        "fallbacks_total": 25,
+        "catalogue_reconciles": true,
+        "distinct_runs": 768,
+        "reproduces_stage_38": true,
+        "fits": 120
+      },
+      "label": "VERIFIED-RESULT",
+      "source": "results/exp_26_aia_launch/aia_launch.json"
+    },
+    {
+      "id": "A-022",
+      "section": "Results",
+      "statement": "test suite: 146 passed, 0 failed, 0 errors",
+      "value": {
+        "passed": 146,
         "failed": 0,
         "errors": 0,
         "returncode": 0,
-        "seconds": 91.1
+        "seconds": 82.4
       },
       "label": "VERIFIED-RESULT",
       "source": "results/exp_17_completion/pytest_output.txt"
     },
     {
-      "id": "A-022",
+      "id": "A-023",
       "section": "Execution",
       "statement": "static gates: ruff exit 0, mypy exit 0",
       "value": {
         "ruff": {
           "returncode": 0,
-          "seconds": 1.5
+          "seconds": 1.3
         },
         "mypy": {
           "returncode": 0,
-          "seconds": 3.7
+          "seconds": 3.4
         }
       },
       "label": "VERIFIED-RESULT",
@@ -487,10 +515,17 @@
       "source": "results/exp_25_aia_association/aia_association.json"
     },
     {
+      "id": "K-19",
+      "name": "AIA launch-time association is causal, equal-capacity, reconciles its catalogue and reproduces stage 38",
+      "ok": true,
+      "detail": "20 tasks, 120 fits, 63121 parameters in both arms, min tau 38.1 h, 25 fallback(s), catalogue 786 -> 768 runs, anchor 7.11e-15",
+      "source": "results/exp_26_aia_launch/aia_launch.json"
+    },
+    {
       "id": "K-11",
       "name": "test suite passes",
       "ok": true,
-      "detail": "137 passed, 0 failed, 0 errors",
+      "detail": "146 passed, 0 failed, 0 errors",
       "source": "results/exp_17_completion/pytest_output.txt"
     },
     {
@@ -534,20 +569,20 @@
     }
   ],
   "pytest": {
-    "passed": 137,
+    "passed": 146,
     "failed": 0,
     "errors": 0,
     "returncode": 0,
-    "seconds": 91.1
+    "seconds": 82.4
   },
   "static": {
     "ruff": {
       "returncode": 0,
-      "seconds": 1.5
+      "seconds": 1.3
     },
     "mypy": {
       "returncode": 0,
-      "seconds": 3.7
+      "seconds": 3.4
     },
     "ok": true
   }

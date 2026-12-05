@@ -1,0 +1,171 @@
+======================================================================
+STAGE 39 - AIA launch-time association: observed CME launch vs 1 AU/v(t) (DEC-056)
+======================================================================
+[39] daily cache    : 5625 frames 2010-05-13T00:00 -> 2025-12-31T00:00
+[39] 6-hourly cache : 22540 frames 2010-05-13T00:00 -> 2026-01-10T18:00 (22540, 2, 64, 64)
+[39] catalogue audit: 786 earth-flagged -> 1 arrival-before-launch -> 17 exact duplicates -> 768 distinct runs
+[39] ENLIL Earth arrivals: 768 (2010-09-15 09:00:00+00:00 .. 2026-01-13 16:00:00+00:00)
+[39] transit h p5/med/p95 57.8/80.6/112.9; prediction lead h med 65.9 (99.2 % available before arrival); run completes 13.7 h after launch
+[39] train: 61,368 rows, daily 0.9446, current 0.9448
+[39] val: 26,280 rows, daily 1.0000, current 1.0000
+[39] test: 52,848 rows, daily 0.9998, current 1.0000
+[39] rows kept: {'train': 57969, 'val': 26280, 'test': 52839} (dropped {'train': 3399, 'val': 0, 'test': 9})
+[39] min tau 38.1 h > max horizon 24 h -> causal=True
+[39] h= 1 h: coverage 11,034 (8.0 % of kept), ambiguous 38.3 %, shift h p10 -13.2 / med +17.8 / p90 +47.4, frame differs 92.2 % of covered (7.4% of kept), 0 fallback(s)
+[39] h= 3 h: coverage 11,028 (8.0 % of kept), ambiguous 38.3 %, shift h p10 -13.8 / med +18.0 / p90 +47.5, frame differs 92.0 % of covered (7.4% of kept), 0 fallback(s)
+[39] h= 6 h: coverage 11,023 (8.0 % of kept), ambiguous 38.3 %, shift h p10 -14.3 / med +18.1 / p90 +48.0, frame differs 92.3 % of covered (7.4% of kept), 0 fallback(s)
+[39] h=12 h: coverage 11,013 (8.0 % of kept), ambiguous 38.3 %, shift h p10 -15.5 / med +18.1 / p90 +47.9, frame differs 93.4 % of covered (7.5% of kept), 7 fallback(s)
+[39] h=24 h: coverage 10,921 (8.0 % of kept), ambiguous 38.2 %, shift h p10 -17.0 / med +18.2 / p90 +47.5, frame differs 92.6 % of covered (7.4% of kept), 18 fallback(s)
+[39] launch-index fallbacks 25 of 685,440 index values (0.0036 %); max instant offset vs t -8.0 h
+[39] tabular (140496, 64), images (22540, 2, 64, 64)
+[39] params: both image arms 63121 (branch 38288, stride 2)
+[39] row set matches exp_25_aia_association/aia_association.json: {'train': 57969, 'val': 26280, 'test': 52839}
+[39] flow_speed_kms_1h        tabular       seed 42 MAE 8.5433 R2 +0.9807 (6 ep, 11s)
+[39] flow_speed_kms_1h        align_fc      seed 42 MAE 8.5282 R2 +0.9807 (6 ep, 17s)
+[39] flow_speed_kms_1h        align_launch  seed 42 MAE 8.5289 R2 +0.9807 (6 ep, 16s)
+[39] flow_speed_kms_1h        tabular       seed 43 MAE 8.5287 R2 +0.9807 (6 ep, 4s)
+[39] flow_speed_kms_1h        align_fc      seed 43 MAE 8.5207 R2 +0.9808 (13 ep, 33s)
+[39] flow_speed_kms_1h        align_launch  seed 43 MAE 8.5309 R2 +0.9808 (13 ep, 33s)
+[39] flow_speed_kms_1h        tab 8.5360 | fc 8.5245 | lau 8.5299 || lau-tab -0.0061 (align_launch) | lau-fc +0.0054 (align_fc) | covered 8454
+[39] flow_speed_kms_3h        tabular       seed 42 MAE 14.9443 R2 +0.9423 (16 ep, 9s)
+[39] flow_speed_kms_3h        align_fc      seed 42 MAE 15.2988 R2 +0.9404 (8 ep, 21s)
+[39] flow_speed_kms_3h        align_launch  seed 42 MAE 15.3263 R2 +0.9400 (8 ep, 20s)
+[39] flow_speed_kms_3h        tabular       seed 43 MAE 15.0494 R2 +0.9426 (22 ep, 13s)
+[39] flow_speed_kms_3h        align_fc      seed 43 MAE 15.3469 R2 +0.9404 (10 ep, 26s)
+[39] flow_speed_kms_3h        align_launch  seed 43 MAE 15.3531 R2 +0.9402 (10 ep, 25s)
+[39] flow_speed_kms_3h        tab 14.9969 | fc 15.3228 | lau 15.3397 || lau-tab +0.3428 (tabular) | lau-fc +0.0168 (neither) | covered 8448
+[39] flow_speed_kms_6h        tabular       seed 42 MAE 21.5375 R2 +0.8815 (13 ep, 7s)
+[39] flow_speed_kms_6h        align_fc      seed 42 MAE 22.8822 R2 +0.8715 (8 ep, 20s)
+[39] flow_speed_kms_6h        align_launch  seed 42 MAE 22.3519 R2 +0.8755 (6 ep, 15s)
+[39] flow_speed_kms_6h        tabular       seed 43 MAE 21.6466 R2 +0.8815 (21 ep, 12s)
+[39] flow_speed_kms_6h        align_fc      seed 43 MAE 22.7704 R2 +0.8738 (8 ep, 20s)
+[39] flow_speed_kms_6h        align_launch  seed 43 MAE 22.5620 R2 +0.8732 (8 ep, 20s)
+[39] flow_speed_kms_6h        tab 21.5921 | fc 22.8263 | lau 22.4570 || lau-tab +0.8649 (tabular) | lau-fc -0.3693 (align_launch) | covered 8443
+[39] flow_speed_kms_12h       tabular       seed 42 MAE 31.9257 R2 +0.7477 (13 ep, 7s)
+[39] flow_speed_kms_12h       align_fc      seed 42 MAE 34.3920 R2 +0.7320 (7 ep, 18s)
+[39] flow_speed_kms_12h       align_launch  seed 42 MAE 35.4608 R2 +0.7223 (7 ep, 18s)
+[39] flow_speed_kms_12h       tabular       seed 43 MAE 32.1171 R2 +0.7515 (14 ep, 8s)
+[39] flow_speed_kms_12h       align_fc      seed 43 MAE 33.6003 R2 +0.7305 (6 ep, 15s)
+[39] flow_speed_kms_12h       align_launch  seed 43 MAE 35.3519 R2 +0.7293 (7 ep, 18s)
+[39] flow_speed_kms_12h       tab 32.0214 | fc 33.9962 | lau 35.4064 || lau-tab +3.3849 (tabular) | lau-fc +1.4102 (align_fc) | covered 8433
+[39] flow_speed_kms_24h       tabular       seed 42 MAE 47.2764 R2 +0.4997 (12 ep, 7s)
+[39] flow_speed_kms_24h       align_fc      seed 42 MAE 49.9602 R2 +0.4722 (6 ep, 15s)
+[39] flow_speed_kms_24h       align_launch  seed 42 MAE 50.6006 R2 +0.4586 (6 ep, 15s)
+[39] flow_speed_kms_24h       tabular       seed 43 MAE 47.6191 R2 +0.5041 (14 ep, 8s)
+[39] flow_speed_kms_24h       align_fc      seed 43 MAE 49.9364 R2 +0.4716 (7 ep, 18s)
+[39] flow_speed_kms_24h       align_launch  seed 43 MAE 50.6936 R2 +0.4495 (7 ep, 18s)
+[39] flow_speed_kms_24h       tab 47.4478 | fc 49.9483 | lau 50.6471 || lau-tab +3.1993 (tabular) | lau-fc +0.6988 (align_fc) | covered 8350
+[39] proton_density_cm3_1h    tabular       seed 42 MAE 0.8751 R2 +0.8484 (14 ep, 8s)
+[39] proton_density_cm3_1h    align_fc      seed 42 MAE 0.8752 R2 +0.8484 (13 ep, 32s)
+[39] proton_density_cm3_1h    align_launch  seed 42 MAE 0.8744 R2 +0.8485 (8 ep, 20s)
+[39] proton_density_cm3_1h    tabular       seed 43 MAE 0.8776 R2 +0.8484 (9 ep, 5s)
+[39] proton_density_cm3_1h    align_fc      seed 43 MAE 0.8767 R2 +0.8484 (12 ep, 30s)
+[39] proton_density_cm3_1h    align_launch  seed 43 MAE 0.8768 R2 +0.8484 (11 ep, 27s)
+[39] proton_density_cm3_1h    tab 0.8763 | fc 0.8760 | lau 0.8756 || lau-tab -0.0007 (align_launch) | lau-fc -0.0004 (align_launch) | covered 8454
+[39] proton_density_cm3_3h    tabular       seed 42 MAE 1.6641 R2 +0.5399 (9 ep, 5s)
+[39] proton_density_cm3_3h    align_fc      seed 42 MAE 1.6544 R2 +0.5398 (8 ep, 20s)
+[39] proton_density_cm3_3h    align_launch  seed 42 MAE 1.6591 R2 +0.5400 (10 ep, 25s)
+[39] proton_density_cm3_3h    tabular       seed 43 MAE 1.6567 R2 +0.5401 (6 ep, 4s)
+[39] proton_density_cm3_3h    align_fc      seed 43 MAE 1.6596 R2 +0.5402 (6 ep, 15s)
+[39] proton_density_cm3_3h    align_launch  seed 43 MAE 1.6593 R2 +0.5402 (6 ep, 15s)
+[39] proton_density_cm3_3h    tab 1.6604 | fc 1.6570 | lau 1.6592 || lau-tab -0.0011 (align_launch) | lau-fc +0.0022 (align_fc) | covered 8448
+[39] proton_density_cm3_6h    tabular       seed 42 MAE 2.2884 R2 +0.2451 (6 ep, 3s)
+[39] proton_density_cm3_6h    align_fc      seed 42 MAE 2.2960 R2 +0.2446 (8 ep, 20s)
+[39] proton_density_cm3_6h    align_launch  seed 42 MAE 2.3029 R2 +0.2446 (8 ep, 20s)
+[39] proton_density_cm3_6h    tabular       seed 43 MAE 2.2913 R2 +0.2448 (6 ep, 4s)
+[39] proton_density_cm3_6h    align_fc      seed 43 MAE 2.2997 R2 +0.2448 (7 ep, 18s)
+[39] proton_density_cm3_6h    align_launch  seed 43 MAE 2.2976 R2 +0.2448 (7 ep, 18s)
+[39] proton_density_cm3_6h    tab 2.2899 | fc 2.2978 | lau 2.3003 || lau-tab +0.0104 (tabular) | lau-fc +0.0024 (align_fc) | covered 8443
+[39] proton_density_cm3_12h   tabular       seed 42 MAE 3.0006 R2 -0.0993 (12 ep, 7s)
+[39] proton_density_cm3_12h   align_fc      seed 42 MAE 2.9902 R2 -0.0939 (7 ep, 18s)
+[39] proton_density_cm3_12h   align_launch  seed 42 MAE 2.9883 R2 -0.0950 (7 ep, 18s)
+[39] proton_density_cm3_12h   tabular       seed 43 MAE 3.0017 R2 -0.0967 (6 ep, 4s)
+[39] proton_density_cm3_12h   align_fc      seed 43 MAE 3.0060 R2 -0.0975 (7 ep, 18s)
+[39] proton_density_cm3_12h   align_launch  seed 43 MAE 3.0050 R2 -0.0964 (7 ep, 18s)
+[39] proton_density_cm3_12h   tab 3.0012 | fc 2.9981 | lau 2.9967 || lau-tab -0.0045 (align_launch) | lau-fc -0.0015 (align_launch) | covered 8433
+[39] proton_density_cm3_24h   tabular       seed 42 MAE 3.7270 R2 -0.5176 (7 ep, 4s)
+[39] proton_density_cm3_24h   align_fc      seed 42 MAE 3.7539 R2 -0.5143 (6 ep, 15s)
+[39] proton_density_cm3_24h   align_launch  seed 42 MAE 3.7516 R2 -0.5156 (6 ep, 15s)
+[39] proton_density_cm3_24h   tabular       seed 43 MAE 3.7580 R2 -0.5218 (8 ep, 5s)
+[39] proton_density_cm3_24h   align_fc      seed 43 MAE 3.7561 R2 -0.5199 (6 ep, 15s)
+[39] proton_density_cm3_24h   align_launch  seed 43 MAE 3.7670 R2 -0.5216 (6 ep, 17s)
+[39] proton_density_cm3_24h   tab 3.7425 | fc 3.7550 | lau 3.7593 || lau-tab +0.0168 (tabular) | lau-fc +0.0043 (align_fc) | covered 8350
+[39] b_field_mag_avg_nt_1h    tabular       seed 42 MAE 0.4976 R2 +0.9226 (9 ep, 4s)
+[39] b_field_mag_avg_nt_1h    align_fc      seed 42 MAE 0.4975 R2 +0.9226 (9 ep, 43s)
+[39] b_field_mag_avg_nt_1h    align_launch  seed 42 MAE 0.4972 R2 +0.9226 (8 ep, 35s)
+[39] b_field_mag_avg_nt_1h    tabular       seed 43 MAE 0.4985 R2 +0.9224 (14 ep, 9s)
+[39] b_field_mag_avg_nt_1h    align_fc      seed 43 MAE 0.4982 R2 +0.9226 (6 ep, 32s)
+[39] b_field_mag_avg_nt_1h    align_launch  seed 43 MAE 0.4982 R2 +0.9226 (6 ep, 31s)
+[39] b_field_mag_avg_nt_1h    tab 0.4981 | fc 0.4979 | lau 0.4977 || lau-tab -0.0004 (align_launch) | lau-fc -0.0002 (align_launch) | covered 8454
+[39] b_field_mag_avg_nt_3h    tabular       seed 42 MAE 0.9331 R2 +0.7497 (9 ep, 4s)
+[39] b_field_mag_avg_nt_3h    align_fc      seed 42 MAE 0.9350 R2 +0.7503 (8 ep, 42s)
+[39] b_field_mag_avg_nt_3h    align_launch  seed 42 MAE 0.9349 R2 +0.7503 (8 ep, 35s)
+[39] b_field_mag_avg_nt_3h    tabular       seed 43 MAE 0.9321 R2 +0.7502 (15 ep, 9s)
+[39] b_field_mag_avg_nt_3h    align_fc      seed 43 MAE 0.9314 R2 +0.7500 (6 ep, 31s)
+[39] b_field_mag_avg_nt_3h    align_launch  seed 43 MAE 0.9311 R2 +0.7499 (6 ep, 28s)
+[39] b_field_mag_avg_nt_3h    tab 0.9326 | fc 0.9332 | lau 0.9330 || lau-tab +0.0004 (neither) | lau-fc -0.0002 (align_launch) | covered 8448
+[39] b_field_mag_avg_nt_6h    tabular       seed 42 MAE 1.3137 R2 +0.5271 (7 ep, 4s)
+[39] b_field_mag_avg_nt_6h    align_fc      seed 42 MAE 1.3202 R2 +0.5306 (9 ep, 53s)
+[39] b_field_mag_avg_nt_6h    align_launch  seed 42 MAE 1.3204 R2 +0.5301 (9 ep, 51s)
+[39] b_field_mag_avg_nt_6h    tabular       seed 43 MAE 1.3096 R2 +0.5299 (13 ep, 6s)
+[39] b_field_mag_avg_nt_6h    align_fc      seed 43 MAE 1.3198 R2 +0.5268 (6 ep, 36s)
+[39] b_field_mag_avg_nt_6h    align_launch  seed 43 MAE 1.3169 R2 +0.5266 (6 ep, 36s)
+[39] b_field_mag_avg_nt_6h    tab 1.3116 | fc 1.3200 | lau 1.3187 || lau-tab +0.0070 (tabular) | lau-fc -0.0013 (align_launch) | covered 8443
+[39] b_field_mag_avg_nt_12h   tabular       seed 42 MAE 1.7867 R2 +0.1484 (7 ep, 5s)
+[39] b_field_mag_avg_nt_12h   align_fc      seed 42 MAE 1.7978 R2 +0.1477 (7 ep, 37s)
+[39] b_field_mag_avg_nt_12h   align_launch  seed 42 MAE 1.8020 R2 +0.1493 (7 ep, 40s)
+[39] b_field_mag_avg_nt_12h   tabular       seed 43 MAE 1.7854 R2 +0.1474 (6 ep, 4s)
+[39] b_field_mag_avg_nt_12h   align_fc      seed 43 MAE 1.8112 R2 +0.1428 (6 ep, 32s)
+[39] b_field_mag_avg_nt_12h   align_launch  seed 43 MAE 1.8113 R2 +0.1429 (6 ep, 33s)
+[39] b_field_mag_avg_nt_12h   tab 1.7860 | fc 1.8045 | lau 1.8066 || lau-tab +0.0206 (tabular) | lau-fc +0.0021 (align_fc) | covered 8433
+[39] b_field_mag_avg_nt_24h   tabular       seed 42 MAE 2.3453 R2 -0.3362 (7 ep, 4s)
+[39] b_field_mag_avg_nt_24h   align_fc      seed 42 MAE 2.3560 R2 -0.3359 (7 ep, 41s)
+[39] b_field_mag_avg_nt_24h   align_launch  seed 42 MAE 2.3727 R2 -0.3525 (7 ep, 38s)
+[39] b_field_mag_avg_nt_24h   tabular       seed 43 MAE 2.3375 R2 -0.3379 (6 ep, 4s)
+[39] b_field_mag_avg_nt_24h   align_fc      seed 43 MAE 2.4044 R2 -0.3538 (6 ep, 36s)
+[39] b_field_mag_avg_nt_24h   align_launch  seed 43 MAE 2.3973 R2 -0.3564 (7 ep, 37s)
+[39] b_field_mag_avg_nt_24h   tab 2.3414 | fc 2.3802 | lau 2.3850 || lau-tab +0.0436 (tabular) | lau-fc +0.0048 (neither) | covered 8350
+[39] bz_gsm_nt_1h             tabular       seed 42 MAE 1.5152 R2 +0.4810 (12 ep, 8s)
+[39] bz_gsm_nt_1h             align_fc      seed 42 MAE 1.5149 R2 +0.4810 (14 ep, 78s)
+[39] bz_gsm_nt_1h             align_launch  seed 42 MAE 1.5149 R2 +0.4810 (17 ep, 93s)
+[39] bz_gsm_nt_1h             tabular       seed 43 MAE 1.5151 R2 +0.4810 (17 ep, 12s)
+[39] bz_gsm_nt_1h             align_fc      seed 43 MAE 1.5149 R2 +0.4810 (14 ep, 77s)
+[39] bz_gsm_nt_1h             align_launch  seed 43 MAE 1.5149 R2 +0.4810 (21 ep, 112s)
+[39] bz_gsm_nt_1h             tab 1.5151 | fc 1.5149 | lau 1.5149 || lau-tab -0.0002 (align_launch) | lau-fc -0.0000 (align_launch) | covered 8454
+[39] bz_gsm_nt_3h             tabular       seed 42 MAE 2.2694 R2 -0.0949 (6 ep, 4s)
+[39] bz_gsm_nt_3h             align_fc      seed 42 MAE 2.2690 R2 -0.0946 (9 ep, 52s)
+[39] bz_gsm_nt_3h             align_launch  seed 42 MAE 2.2691 R2 -0.0947 (13 ep, 69s)
+[39] bz_gsm_nt_3h             tabular       seed 43 MAE 2.2695 R2 -0.0949 (10 ep, 7s)
+[39] bz_gsm_nt_3h             align_fc      seed 43 MAE 2.2691 R2 -0.0947 (11 ep, 60s)
+[39] bz_gsm_nt_3h             align_launch  seed 43 MAE 2.2690 R2 -0.0947 (11 ep, 59s)
+[39] bz_gsm_nt_3h             tab 2.2695 | fc 2.2691 | lau 2.2691 || lau-tab -0.0004 (align_launch) | lau-fc +0.0000 (neither) | covered 8448
+[39] bz_gsm_nt_6h             tabular       seed 42 MAE 2.6561 R2 -0.4389 (14 ep, 10s)
+[39] bz_gsm_nt_6h             align_fc      seed 42 MAE 2.6567 R2 -0.4390 (6 ep, 34s)
+[39] bz_gsm_nt_6h             align_launch  seed 42 MAE 2.6573 R2 -0.4395 (10 ep, 54s)
+[39] bz_gsm_nt_6h             tabular       seed 43 MAE 2.6565 R2 -0.4390 (12 ep, 8s)
+[39] bz_gsm_nt_6h             align_fc      seed 43 MAE 2.6574 R2 -0.4399 (14 ep, 79s)
+[39] bz_gsm_nt_6h             align_launch  seed 43 MAE 2.6567 R2 -0.4389 (9 ep, 49s)
+[39] bz_gsm_nt_6h             tab 2.6563 | fc 2.6571 | lau 2.6570 || lau-tab +0.0007 (tabular) | lau-fc -0.0001 (neither) | covered 8443
+[39] bz_gsm_nt_12h            tabular       seed 42 MAE 2.9772 R2 -0.8084 (14 ep, 10s)
+[39] bz_gsm_nt_12h            align_fc      seed 42 MAE 2.9781 R2 -0.8095 (11 ep, 70s)
+[39] bz_gsm_nt_12h            align_launch  seed 42 MAE 2.9773 R2 -0.8084 (9 ep, 55s)
+[39] bz_gsm_nt_12h            tabular       seed 43 MAE 2.9770 R2 -0.8082 (10 ep, 7s)
+[39] bz_gsm_nt_12h            align_fc      seed 43 MAE 2.9775 R2 -0.8088 (9 ep, 50s)
+[39] bz_gsm_nt_12h            align_launch  seed 43 MAE 2.9796 R2 -0.8103 (13 ep, 70s)
+[39] bz_gsm_nt_12h            tab 2.9771 | fc 2.9778 | lau 2.9784 || lau-tab +0.0013 (tabular) | lau-fc +0.0006 (neither) | covered 8433
+[39] bz_gsm_nt_24h            tabular       seed 42 MAE 3.1205 R2 -0.9388 (14 ep, 10s)
+[39] bz_gsm_nt_24h            align_fc      seed 42 MAE 3.1199 R2 -0.9385 (6 ep, 33s)
+[39] bz_gsm_nt_24h            align_launch  seed 42 MAE 3.1200 R2 -0.9385 (6 ep, 31s)
+[39] bz_gsm_nt_24h            tabular       seed 43 MAE 3.1202 R2 -0.9386 (6 ep, 4s)
+[39] bz_gsm_nt_24h            align_fc      seed 43 MAE 3.1209 R2 -0.9391 (6 ep, 37s)
+[39] bz_gsm_nt_24h            align_launch  seed 43 MAE 3.1209 R2 -0.9386 (7 ep, 41s)
+[39] bz_gsm_nt_24h            tab 3.1203 | fc 3.1204 | lau 3.1205 || lau-tab +0.0001 (neither) | lau-fc +0.0001 (neither) | covered 8350
+[39] tabular arm vs stage-38 tabular: 40 matched fits, max |dMAE| 7.11e-15
+[39] align_fc arm vs stage-38 align_fc: 40 matched fits, max |dMAE| 3.55e-15
+[39] align_launch vs tabular: 0 material win(s), 7 material loss(es)
+[39] align_launch vs align_fc: 1 material win(s), 2 material loss(es)
+[39] vs tabular verdicts: |B| reject_image_input (0w/3l), Bz no_material_effect (0w/0l), Vsw reject_image_input (0w/4l), Np no_material_effect (0w/0l)
+[39] vs align_fc verdicts: |B| no_material_effect (0w/0l), Bz no_material_effect (0w/0l), Vsw reject_image_input (1w/2l), Np no_material_effect (0w/0l)
+[39] wrote E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\results\exp_26_aia_launch\aia_launch.json
+[39] wrote E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\reports\AIA_IMAGE_LAUNCH.md
+STAGE 39 OK

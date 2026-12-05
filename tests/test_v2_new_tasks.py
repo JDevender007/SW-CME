@@ -166,7 +166,7 @@ def test_orchestrator_resume_follows_execution_order():
     # (stages 31/32 feed the figures, so they run before 20)
     i24 = m._start_index("24")
     assert labels[i24:] == ["24", "25", "26", "28", "29", "31", "32", "33", "34",
-                            "35", "36", "37", "38", "20", "21", "27", "30"]
+                            "35", "36", "37", "38", "39", "20", "21", "27", "30"]
 
     # labels and numbers resolve to the same place
     assert m._start_index("18b") == m._start_index("18.5")
@@ -183,7 +183,8 @@ def test_orchestrator_resume_follows_execution_order():
     assert m._start_index("36") == m._start_index("35") + 1
     assert m._start_index("37") == m._start_index("36") + 1
     assert m._start_index("38") == m._start_index("37") + 1
-    assert m._start_index("39") == len(m.STAGES)
+    assert m._start_index("39") == m._start_index("38") + 1
+    assert m._start_index("40") == len(m.STAGES)
     assert m._start_index("21.5") is None
 
 
@@ -204,7 +205,8 @@ def test_completion_report_rows_are_all_sourced():
         1 for rel in ("exp_22_aia_cadence/aia_cadence.json",
                       "exp_23_aia_window/aia_window.json",
                       "exp_24_aia_resolution/aia_resolution.json",
-                      "exp_25_aia_association/aia_association.json")
+                      "exp_25_aia_association/aia_association.json",
+                      "exp_26_aia_launch/aia_launch.json")
         if (ROOT / "results" / rel).exists())
     assert rep["n_checks"] == len(rep["checks"]) == n_expected
     assert rep["n_attestations"] == len(rep["attestations"]) >= 10
@@ -1469,5 +1471,451 @@ def test_association_ablation_holds_capacity_rows_and_causality():
             "the row set moved relative to stage 37, so the two stages are not "
             "comparable"
         )
+
+
+# --------------------------------------------------------------------------
+# stage 39 - launch-time association (DEC-056)
+# --------------------------------------------------------------------------
+def _launch_doc(wins_fc: int, kept_fc: bool, losses_fc: int = 0,
+                wins_tab: int = 0, losses_tab: int = 0,
+                kept_tab: bool = False) -> dict:
+    """Minimal stage-39 summary: two parameters, five horizons, three arms."""
+    params = ["flow_speed_kms", "b_field_mag_avg_nt"]
+    tasks, vtab, vfc = {}, {}, {}
+    for p in params:
+        for h in (1, 3, 6, 12, 24):
+            task = f"{p}_{h}h"
+            tasks[task] = {
+                "param": p, "horizon_h": h, "n_test": 100,
+                "mae_tabular": 10.0, "mae_align_fc": 10.1,
+                "mae_align_launch": 10.0,
+                "r2_tabular": 0.9, "r2_align_fc": 0.9, "r2_align_launch": 0.9,
+                "align_launch_vs_tabular": {"delta_mae": 0.0, "ci95": [0.0, 0.0],
+                                            "significant": False,
+                                            "favours": "neither"},
+                "align_launch_vs_align_fc": {"delta_mae": -0.1,
+                                             "ci95": [-0.2, -0.1],
+                                             "significant": True,
+                                             "favours": "align_launch"},
+                "epochs": {"tabular": 10.0, "align_fc": 10.0,
+                           "align_launch": 10.0},
+                "covered_subset": {"n_test_covered": 8,
+                                   "mae_align_fc": 10.1,
+                                   "mae_align_launch": 9.9,
+                                   "delta_mae": -0.2,
+                                   "r2_align_fc": 0.9, "r2_align_launch": 0.91},
+            }
+            vtab[task] = {"param": p, "horizon_h": h, "mae_tabular": 10.0,
+                          "delta_mae": 0.0, "ci95": [0.0, 0.0],
+                          "significant": False, "favours": "neither"}
+            vfc[task] = {"param": p, "horizon_h": h, "mae_tabular": 10.1,
+                         "delta_mae": -0.1, "ci95": [-0.2, -0.1],
+                         "significant": True, "favours": "align_launch"}
+
+    def verdicts(wins: int, losses: int, keep: bool) -> dict:
+        """Per-parameter material counts that follow `aia_image._rule` exactly.
+
+        Same construction as stage 38's fixture: `wins` is spread one per
+        parameter unless `keep` puts two on the first, because two wins on the
+        *same* parameter is what the rule actually requires.
+        """
+        w_counts = [0] * len(params)
+        left, j = wins, (1 if keep else 0)
+        if keep and left:
+            w_counts[0] = min(left, 2)
+            left -= w_counts[0]
+        while left > 0:
+            w_counts[j % len(params)] += 1
+            left -= 1
+            j += 1
+        l_counts = [0] * len(params)
+        if losses:
+            l_counts[0] = losses
+
+        out = {}
+        for i, p in enumerate(params):
+            w_here, l_here = w_counts[i], l_counts[i]
+            if w_here >= 2 and l_here >= 2:
+                rule = "mixed"
+            elif w_here >= 2:
+                rule = "keep_image_input"
+            elif l_here >= 2:
+                rule = "reject_image_input"
+            else:
+                rule = "no_material_effect"
+            out[p] = {"significant_wins": w_here,
+                      "significant_losses": l_here,
+                      "verdict": "no_significant_gain",
+                      "material_wins": w_here, "material_losses": l_here,
+                      "verdict_material": rule}
+        return out
+
+    model = {"branch_params": 38288, "total_params": 63121, "first_filters": 16,
+             "first_kernel": 5, "first_stride": 2}
+    per_horizon = {}
+    for h in (1, 3, 6, 12, 24):
+        per_horizon[str(h)] = {
+            "coverage": 11034, "coverage_pct": 8.0, "ambiguous": 4226,
+            "ambiguous_pct": 38.3, "shift_p10_h": -14.0,
+            "shift_median_h": 18.1, "shift_p90_h": 48.0,
+            "frame_differs_pct": 92.7, "rows_moved_pct": 0.074,
+            "fallbacks": 5, "fallbacks_fc": 0, "no_association": 126054,
+        }
+    return {
+        "stage": 39, "decision": "DEC-056",
+        "design": {"question": "x", "arms": {"tabular": "a"}, "row_rule": "x",
+                   "target": "x", "seeds": [42, 43], "max_epochs": 30,
+                   "patience": 5, "batch": 512, "lr": 1e-3, "floor_pct": 0.5,
+                   "align_fc": dict(model), "align_launch": dict(model),
+                   "arms_list": ["tabular", "align_fc", "align_launch"],
+                   "alignment_fc": "x", "alignment_launch": "x",
+                   "association_rules": "x", "standardisation": "x",
+                   "comparisons": {}, "significance": "x"},
+        "catalogue": {
+            "source": "data/raw/donki/CME", "selector": "isEarthGB",
+            "n_arrivals": 768,
+            "audit": {"earth_flagged": 786, "parent_launch_missing": 0,
+                      "arrival_missing": 0, "completion_missing": 0,
+                      "arrival_not_after_launch": 1, "exact_duplicates": 17,
+                      "distinct_runs": 768, "reconciles": True},
+            "arrival_first": "2010-01-04T06:00:00+00:00",
+            "arrival_last": "2026-01-04T12:00:00+00:00",
+            "transit_h": {"p5": 57.8, "median": 80.6, "p95": 113.0},
+            "prediction_lead_h": {"p5": 12.0, "median": 65.9, "p95": 120.0},
+            "prediction_available_before_arrival_pct": 99.1,
+            "run_hours_after_launch_median": 13.7,
+            "window_h": 12.0,
+        },
+        "association": {
+            "horizons_h": [1, 3, 6, 12, 24],
+            "causal_all_horizons": True, "max_inst_offset_h": -9.8,
+            "min_tau_h": 38.1, "max_horizon_h": 24,
+            "per_horizon": per_horizon,
+            "coverage_pct_min": 8.0, "coverage_pct_max": 8.1,
+            "ambiguous_pct_max": 38.3, "frame_differs_pct_max": 93.4,
+            "shift_median_h_max_abs": 18.1,
+            "fallbacks_total": 25, "index_values": 685440,
+            "fallback_pct": 0.0036,
+        },
+        "caches": {"daily": {"frames": 5625, "first": "x", "last": "y",
+                             "pixels": 64},
+                   "six_hourly": {"frames": 22540, "first": "x", "last": "y",
+                                  "pixels": 64, "shape": [22540, 2, 64, 64]}},
+        "rows": {"kept": {"train": 57969, "val": 26280, "test": 52839},
+                 "dropped": {"train": 3399, "val": 0, "test": 9}},
+        "reproduction": {"available": True, "source": "x.csv",
+                         "index_max_rows_differing": 0, "n_matched": 80,
+                         "max_abs_delta_mae": 0.0,
+                         "arms": [{"arm": "tabular", "vs": "stage-38 tabular",
+                                   "n_matched": 40, "max_abs_delta_mae": 0.0,
+                                   "median_abs_delta_mae": 0.0},
+                                  {"arm": "align_fc", "vs": "stage-38 align_fc",
+                                   "n_matched": 40, "max_abs_delta_mae": 0.0,
+                                   "median_abs_delta_mae": 0.0}]},
+        "tasks": tasks,
+        "align_launch_vs_tabular": {
+            "per_param": verdicts(wins_tab, losses_tab, kept_tab),
+            "materiality": {"floor_pct": 0.5, "n_wins": wins_tab,
+                            "n_losses": losses_tab, "tasks_wins": [],
+                            "tasks_losses": [], "max_win_pct": 0.0,
+                            "max_loss_pct": 1.0 if losses_tab else 0.0}},
+        "align_launch_vs_align_fc": {
+            "per_param": verdicts(wins_fc, losses_fc, kept_fc),
+            "materiality": {"floor_pct": 0.5, "n_wins": wins_fc,
+                            "n_losses": losses_fc, "tasks_wins": [],
+                            "tasks_losses": [], "max_win_pct": -1.0,
+                            "max_loss_pct": 1.0 if losses_fc else 0.0}},
+        "compute": {"device": "cpu", "fits": 120, "total_train_seconds": 60.0,
+                    "median_epochs": {"tabular": 10.0, "align_fc": 10.0,
+                                      "align_launch": 10.0}},
+    }
+
+
+def test_launch_report_says_nothing_stronger_than_the_counts(tmp_path):
+    """DEC-056: the verdict sentence is chosen from the measured counts."""
+    m = _script_module("39_aia_launch.py")
+
+    flat = tmp_path / "flat.md"
+    m._write_report(_launch_doc(wins_fc=0, kept_fc=False), flat)
+    text = flat.read_text(encoding="utf-8")
+    assert "both readings are flat" in text
+    assert "does not hold" in text
+
+    neg = tmp_path / "neg.md"
+    m._write_report(_launch_doc(wins_fc=0, kept_fc=False, losses_fc=2), neg)
+    text = neg.read_text(encoding="utf-8")
+    assert "both readings are negative" in text
+    assert "rescues the image input" not in text
+
+    partial = tmp_path / "partial.md"
+    m._write_report(_launch_doc(wins_fc=2, kept_fc=False), partial)
+    text = partial.read_text(encoding="utf-8")
+    assert "removes part of the damage without repairing it" in text
+    assert "rescues the image input" not in text
+
+    # Kept against the point estimate only: imagery still loses to tabular, so
+    # the report must not claim the image input was rescued - what improved is
+    # one image arm relative to the other.
+    kept = tmp_path / "kept.md"
+    m._write_report(_launch_doc(wins_fc=2, kept_fc=True), kept)
+    text = kept.read_text(encoding="utf-8")
+    assert "helps the image arm without rescuing it" in text
+    assert "still rejected" in text
+    assert "rescues the image input" not in text
+    assert "can be made to work" not in text
+
+    # Kept against tabular as well: only then is the positive claim supported.
+    both = tmp_path / "both.md"
+    m._write_report(_launch_doc(wins_fc=2, kept_fc=True, wins_tab=2,
+                                kept_tab=True), both)
+    text = both.read_text(encoding="utf-8")
+    assert "rescues the image input" in text
+    assert "can be made to work" in text
+
+
+def test_launch_report_calls_a_net_worse_arm_worse(tmp_path):
+    """A win count alone does not say which way the arm went.
+
+    The stage-39 result is 1 material win and 2 material losses against the
+    anchor: the arm comes out *behind* the point estimate. A sentence written
+    from the win count alone would say the launch "removes part of the damage",
+    which is a claim of improvement the counts do not support.
+    """
+    m = _script_module("39_aia_launch.py")
+    out = tmp_path / "behind.md"
+    m._write_report(_launch_doc(wins_fc=1, losses_fc=2, kept_fc=False), out)
+    text = out.read_text(encoding="utf-8")
+    assert "comes out behind" in text
+    assert "removes part of the damage" not in text
+    assert "rescues the image input" not in text
+    # the counts themselves must still be on the page
+    assert "1 material wins, 2 material losses" in text
+
+
+def test_launch_report_distinguishes_a_tabular_only_reading(tmp_path):
+    """Material against tabular but not against the point estimate = say that.
+
+    The fourth branch is the easy one to get wrong: the counts look positive
+    (there are wins), so a report written from the shape of the data would call
+    the observed launch helpful. The measurement says the gain comes from
+    imagery being present at all, and the text has to say that instead.
+    """
+    m = _script_module("39_aia_launch.py")
+    out = tmp_path / "tab_only.md"
+    m._write_report(_launch_doc(wins_fc=0, kept_fc=False, wins_tab=1), out)
+    text = out.read_text(encoding="utf-8")
+    assert "material only against the tabular baseline" in text
+    assert "is not what was missing" in text
+    assert "rescues the image input" not in text
+    assert "does not hold" not in text      # it is not a flat or negative reading
+
+
+def test_launch_report_escapes_the_pipe_and_keeps_tables_ragged(tmp_path):
+    """A label of `|B|` must not split either markdown table."""
+    m = _script_module("39_aia_launch.py")
+    out = tmp_path / "r.md"
+    m._write_report(_launch_doc(wins_fc=2, kept_fc=True), out)
+    text = out.read_text(encoding="utf-8")
+    assert "\\|B\\|" in text, "the |B| label was not escaped"
+
+    tables, cur = [], []
+    for ln in text.splitlines():
+        if ln.startswith("|"):
+            cur.append(ln)
+        elif cur:
+            tables.append(cur)
+            cur = []
+    if cur:
+        tables.append(cur)
+    # horizon table, results table, covered-subset table
+    assert len(tables) >= 3, f"expected three tables, got {len(tables)}"
+    for tbl in tables:
+        counts = {row.replace("\\|", "").count("|") for row in tbl}
+        assert len(counts) == 1, f"ragged table with pipe counts {counts}"
+    # the 11-column results table must survive with all 12 of its separators
+    assert any(next(iter({r.replace("\\|", "").count("|") for r in t})) == 12
+               for t in tables), "the results table lost a column"
+
+
+def test_launch_report_renders_the_covered_subset_as_description(tmp_path):
+    """The covered-subset table is a declared mechanism reading, not a verdict.
+
+    It must appear (so the effect on the rows the catalogue covers is visible)
+    and it must be labelled as non-decisive, so a reader cannot mistake it for
+    the pre-registered all-rows verdict.
+    """
+    m = _script_module("39_aia_launch.py")
+    out = tmp_path / "cov.md"
+    m._write_report(_launch_doc(wins_fc=0, kept_fc=False), out)
+    text = out.read_text(encoding="utf-8")
+    assert "Covered rows only (descriptive, not a verdict)" in text
+    assert "does not decide the verdict" in text
+    assert "| 8 |" in text, "the covered row count is missing from the table"
+
+
+def test_launch_association_window_sits_on_the_target_but_rules_at_t():
+    """DEC-056: the window is on `t + h`; both knowability rules are at `t`.
+
+    This is the defect a single-instant signature would introduce. A run that
+    completes between `t` and `t + h` sits inside the window and would be
+    admitted by `done <= t + h`, but at `t` its prediction did not exist, so the
+    row must fall back. The window itself must also ignore an arrival near `t`
+    when `t + h` is far away, or the association is anchored on the wrong
+    instant.
+    """
+    m = _script_module("39_aia_launch.py")
+    t = np.array(["2024-06-01T00:00:00"], dtype="datetime64[ns]")
+    tgt = (pd.to_datetime(t) + pd.to_timedelta(24, unit="h")).to_numpy(
+        "datetime64[ns]")
+
+    def row(launch, arr, done):
+        return {"launch": np.datetime64(launch), "arr": np.datetime64(arr),
+                "done": np.datetime64(done)}
+
+    # completes at t+6h: inside the window on t+h, but unknown at t
+    late = pd.DataFrame([row("2024-05-29T00:00:00", "2024-06-02T00:00:00",
+                             "2024-06-01T06:00:00")])
+    launch, known, _ = m.association(t, tgt, late, 12.0)
+    assert not known[0], "a run not yet complete at t was admitted"
+
+    # the same run, completed before t: known
+    early = pd.DataFrame([row("2024-05-29T00:00:00", "2024-06-02T00:00:00",
+                              "2024-05-31T12:00:00")])
+    launch, known, _ = m.association(t, tgt, early, 12.0)
+    assert known[0], "a run complete at t was rejected"
+
+    # an arrival near t but 24 h from t+h is outside the window on the target
+    near_t = pd.DataFrame([row("2024-05-29T00:00:00", "2024-06-01T06:00:00",
+                               "2024-05-31T12:00:00")])
+    _, known, _ = m.association(t, tgt, near_t, 12.0)
+    assert not known[0], "the window sat on t instead of t + h"
+
+    # both rules at t: an eruption not yet observed is unknown even if the
+    # prediction exists
+    unobserved = pd.DataFrame([row("2024-06-01T06:00:00", "2024-06-02T00:00:00",
+                                   "2024-05-31T12:00:00")])
+    _, known, _ = m.association(t, tgt, unobserved, 12.0)
+    assert not known[0], "startTime <= t was not enforced"
+
+
+def test_launch_catalogue_audit_reconciles_every_flagged_row():
+    """786 Earth-flagged rows must account to the distinct runs actually used.
+
+    A headline count that does not reconcile with the input is an error, not a
+    detail: the reader has to be able to walk from the catalogue on disk to the
+    frame this stage associates against.
+    """
+    m = _script_module("39_aia_launch.py")
+    df, audit = m.load_enlil_arrivals(ROOT / "data" / "raw" / "donki" / "CME")
+    assert audit["reconciles"] is True, audit
+    assert (audit["earth_flagged"]
+            == audit["arrival_missing"] + audit["completion_missing"]
+            + audit["arrival_not_after_launch"] + audit["exact_duplicates"]
+            + audit["distinct_runs"])
+    assert audit["earth_flagged"] == 786
+    assert audit["distinct_runs"] == len(df) == 768
+    assert audit["arrival_not_after_launch"] == 1
+    # sorted by arrival, so `merge_asof` gets the ordering it requires
+    arr = m._ns(df["arr"])
+    assert np.all(np.diff(arr.astype("int64")) >= 0)
+    # arrival always follows the launch that produced it
+    assert np.all(m._ns(df["arr"]) > m._ns(df["launch"]))
+    # ...but `done` has no such guarantee, and the catalogue does not honour
+    # one: a handful of runs complete before their own launch or after their
+    # own predicted arrival. Neither breaks causality, because the gate is
+    # `done <= t` and `launch <= t` at the forecast instant - so the anomalies
+    # are counted in the audit and reported, not filtered out behind the
+    # reader's back (filtering would change the frame the probe registered).
+    assert audit["completion_not_after_launch"] >= 0
+    assert audit["completion_after_arrival"] >= 0
+    assert (audit["completion_not_after_launch"]
+            + audit["completion_after_arrival"]) > 0, (
+        "expected the catalogue's known ordering anomalies to be counted"
+    )
+
+
+def test_launch_arms_reproduce_stage_38_and_hold_capacity():
+    """`tabular` and `align_fc` must be stage 38's, or the delta is a re-run.
+
+    The row rule, the standardisation and the two shared arms are all copied
+    from stage 38 so that `align_launch - align_fc` isolates the catalogue. If
+    either anchor drifts, the comparison measures the drift instead.
+    """
+    path = ROOT / "results" / "exp_26_aia_launch" / "aia_launch.json"
+    if not path.exists():
+        pytest.skip(f"missing artefact {path.relative_to(ROOT)}")
+    d = json.loads(path.read_text(encoding="utf-8"))
+
+    repro = d["reproduction"]
+    assert repro["available"], "the stage-38 anchors were not compared"
+    assert {a["arm"] for a in repro["arms"]} == {"tabular", "align_fc"}
+    for a in repro["arms"]:
+        assert a["n_matched"] == 40, f"{a['arm']} did not match 20 tasks x 2 seeds"
+        assert a["max_abs_delta_mae"] < 1e-9, (
+            f"{a['arm']} drifted from stage 38 by "
+            f"{a['max_abs_delta_mae']:.3g} of MAE"
+        )
+    assert repro["n_matched"] == 80
+    assert repro["index_max_rows_differing"] == 0, (
+        "align_fc's index disagrees with stage 38's corrected_image_index"
+    )
+
+    m_fc, m_lau = d["design"]["align_fc"], d["design"]["align_launch"]
+    assert m_fc["total_params"] == m_lau["total_params"]
+    assert m_fc["branch_params"] == m_lau["branch_params"]
+    assert (m_fc["first_stride"], m_lau["first_stride"]) == (2, 2)
+    assert d["design"]["arms_list"] == ["tabular", "align_fc", "align_launch"]
+
+
+def test_launch_ablation_is_causal_fallback_counted_and_covered():
+    """The four claims DEC-056 rests on, read off the artefact rather than prose."""
+    path = ROOT / "results" / "exp_26_aia_launch" / "aia_launch.json"
+    if not path.exists():
+        pytest.skip(f"missing artefact {path.relative_to(ROOT)}")
+    d = json.loads(path.read_text(encoding="utf-8"))
+
+    assoc = d["association"]
+    # causality: the association must not read an instant after t, and the
+    # propagation delay itself must exceed the longest horizon
+    assert assoc["causal_all_horizons"] is True
+    assert assoc["max_inst_offset_h"] <= 0.0, (
+        "a row reads an instant later than the forecast time"
+    )
+    assert assoc["min_tau_h"] > assoc["max_horizon_h"]
+
+    # fallbacks counted, not absorbed, and negligible
+    assert assoc["index_values"] == sum(d["rows"]["kept"].values()) * len(
+        assoc["horizons_h"])
+    assert assoc["fallbacks_total"] <= 100
+    assert assoc["fallback_pct"] < 0.01
+
+    # the catalogue must actually cover some rows, or the stage measured nothing
+    assert assoc["coverage_pct_min"] > 0.0
+    assert assoc["coverage_pct_max"] >= assoc["coverage_pct_min"]
+    assert assoc["frame_differs_pct_max"] > 0.0, (
+        "the launch instant never changes which frame is read"
+    )
+
+    # the audit has to survive into the artefact, not just the log
+    audit = d["catalogue"]["audit"]
+    assert audit["reconciles"] is True
+    assert d["catalogue"]["n_arrivals"] == audit["distinct_runs"]
+
+    # both comparisons are present and scored under the pre-registered floor
+    for key in ("align_launch_vs_tabular", "align_launch_vs_align_fc"):
+        mt = d[key]["materiality"]
+        assert mt["floor_pct"] == 0.5
+        assert len(d[key]["per_param"]) == 4     # one entry per parameter
+
+    # the row set must not have moved relative to stage 38
+    prev_path = ROOT / "results" / "exp_25_aia_association" / "aia_association.json"
+    if prev_path.exists():
+        prev = json.loads(prev_path.read_text(encoding="utf-8"))
+        assert d["rows"]["kept"] == prev["rows"]["kept"], (
+            "the row set moved relative to stage 38, so the two stages are not "
+            "comparable"
+        )
+
+    assert d["compute"]["fits"] == 120
 
 
