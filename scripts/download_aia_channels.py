@@ -1,0 +1,432 @@
+"""Acquire additional SDO/AIA synoptic wavelengths (94/131/171/304/335 A, daily slot).
+
+Why this exists (DEC-064): every AIA probe to date (stages 34 to 42) used only the
+193 A and 211 A frames, and DEC-061/DEC-063 record wavelength as the one input-side
+question left open -- "not available in this environment" because the corpus on disk
+holds only those two channels. The JSOC synoptic archive is a static tree that carries
+the five remaining EUV channels at the same daily cadence, so this script closes the
+availability half of that question by acquisition, which is a data decision and not a
+result: no reported number changes, and the files land in their own directories
+(`raw/SWP_0171`, `raw/SWP_0304`, ...) so `vssc_sw.data.aia._discover()` -- which
+rglobs only `aia_193`/`aia_211` -- cannot pick them up, and the image stages' root
+dicts are built from the same two config keys.
+
+Layout mirrors the daily corpus exactly, down to the unpadded month/day directories:
+
+    raw/SWP_0171/171/2015/6/1/AIA20150601_0000_0171.fits
+
+URLs are deterministic (the archive is a static tree), no listing crawl needed:
+
+    https://jsoc1.stanford.edu/data/aia/synoptic/YYYY/MM/DD/H0000/AIA{YYYYMMDD}_0000_{CH}.fits
+
+Isolation rules that make this safe to run alongside anything else:
+
+* own manifest `download_manifest_channels.csv` -- `download_manifest_daily.csv`
+  (completion check K-06) and `download_manifest_6h.csv` (stage 21) are never opened
+  for writing here, and the date range still *reads* the daily manifest as its single
+  source of truth;
+* own log `logs/download_channels.log`;
+* `data/raw/` is gitignored, so a running clone's `git status` stays clean.
+
+    python scripts/download_aia_channels.py --preflight      # probe + size, write nothing
+    python scripts/download_aia_channels.py --limit 20       # smoke run
+    python scripts/download_aia_channels.py                  # full acquisition (resumable)
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import os
+import shutil
+import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import UTC, date, datetime
+from pathlib import Path
+
+import requests
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from vssc_sw.config import paths  # noqa: E402
+
+URL_BASE = "https://jsoc1.stanford.edu/data/aia/synoptic/"
+HOUR = 0                                # daily corpus slot: H0000 only
+DEFAULT_CHANNELS = ("0094", "0131", "0171", "0304", "0335")
+MANIFEST_NAME = "download_manifest_channels.csv"
+MANIFEST_COLUMNS = ["filename", "channel", "date", "url",
+                    "expected_size", "actual_size", "status", "error", "timestamp"]
+TIMEOUT = (10, 120)                     # (connect, read) seconds
+MAX_ATTEMPTS = 3
+USER_AGENT = "isw-cme-v2/1.0 (research acquisition, DEC-064)"
+
+_TLS = threading.local()
+# Politeness gap before every request. The archive stopped delivering bodies mid-run
+# on 2026-11-28 after ~11k requests / 13 GB (DEC-037), and this run issues ~28k
+# requests, so pacing is on by default rather than opt-in.
+_REQ_DELAY = 0.0
+
+
+def _log(msg: str, log_file: Path | None = None) -> None:
+    print(msg, flush=True)
+    if log_file is not None:
+        with open(log_file, "a", encoding="utf-8") as f:
+            f.write(msg + "\n")
+
+
+def url_for(d: date, channel: str) -> str:
+    """Deterministic archive URL for one daily synoptic FITS file."""
+    return (f"{URL_BASE}{d.year:04d}/{d.month:02d}/{d.day:02d}/H{HOUR:02d}00/"
+            f"AIA{d:%Y%m%d}_{HOUR:02d}00_{channel}.fits")
+
+
+def filename_for(d: date, channel: str) -> str:
+    return f"AIA{d:%Y%m%d}_{HOUR:02d}00_{channel}.fits"
+
+
+def local_path(dataset_root: Path, d: date, channel: str) -> Path:
+    """`raw/SWP_0171/171/YYYY/M/D/<file>` -- same unpadded month/day as the daily tree."""
+    ch = str(int(channel))
+    return (dataset_root / "raw" / f"SWP_{ch}" / ch
+            / f"{d.year:04d}" / str(d.month) / str(d.day) / filename_for(d, channel))
+
+
+def _session() -> requests.Session:
+    s = getattr(_TLS, "session", None)
+    if s is None:
+        s = requests.Session()
+        s.headers.update({"User-Agent": USER_AGENT})
+        _TLS.session = s
+    return s
+
+
+def fits_magic_ok(path: Path) -> bool:
+    """Cheap integrity check: a FITS file starts with a SIMPLE/XTENSION primary card."""
+    try:
+        with open(path, "rb") as f:
+            head = f.read(80)
+    except OSError:
+        return False
+    return head.startswith(b"SIMPLE  ") or head.startswith(b"XTENSION")
+
+
+def fetch_one(url: str, dest: Path) -> tuple[str, int, int, str]:
+    """Download one file. Returns (status, expected_size, actual_size, error).
+
+    status: verified | missing | failed
+    """
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if _REQ_DELAY:
+        time.sleep(_REQ_DELAY)
+    last_err = ""
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        tmp = dest.with_name(dest.name + ".part")
+        try:
+            r = _session().get(url, stream=True, timeout=TIMEOUT)
+            if r.status_code == 404:
+                r.close()
+                return "missing", 0, 0, "HTTP 404"
+            if r.status_code != 200:
+                r.close()
+                last_err = f"HTTP {r.status_code}"
+                time.sleep(min(60.0, 5.0 * attempt))
+                continue
+            expected = int(r.headers.get("Content-Length") or 0)
+            n = 0
+            with open(tmp, "wb") as f:
+                for chunk in r.iter_content(1 << 20):
+                    if chunk:
+                        f.write(chunk)
+                        n += len(chunk)
+            r.close()
+            if expected and n != expected:
+                last_err = f"short read {n} != content-length {expected}"
+                tmp.unlink(missing_ok=True)
+                time.sleep(min(60.0, 5.0 * attempt))
+                continue
+            if not fits_magic_ok(tmp):
+                last_err = "not a FITS file (magic mismatch)"
+                tmp.unlink(missing_ok=True)
+                time.sleep(min(60.0, 5.0 * attempt))
+                continue
+            os.replace(tmp, dest)
+            return "verified", expected, n, ""
+        except (requests.RequestException, OSError) as e:  # noqa: PERF203 - retry loop
+            last_err = f"{type(e).__name__}: {e}"
+            try:
+                Path(dest.with_name(dest.name + ".part")).unlink(missing_ok=True)
+            except OSError:
+                pass
+            time.sleep(min(60.0, 5.0 * attempt))
+    return "failed", 0, 0, last_err
+
+
+def load_manifest(path: Path) -> dict[str, dict]:
+    """Previous run's rows keyed by filename (the filename encodes date+channel)."""
+    if not path.exists():
+        return {}
+    with open(path, newline="", encoding="utf-8") as f:
+        return {row["filename"]: row for row in csv.DictReader(f) if row.get("filename")}
+
+
+def save_manifest(path: Path, rows: dict[str, dict]) -> None:
+    """Atomic rewrite with retry: this project's status CLI and polls read the file,
+    and a single PermissionError collision aborted a progress loop once before
+    (2026-11-29 17:00:41, see download_aia_6h.save_manifest)."""
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=MANIFEST_COLUMNS)
+        w.writeheader()
+        for name in sorted(rows):
+            w.writerow({k: rows[name].get(k, "") for k in MANIFEST_COLUMNS})
+    last = ""
+    for attempt in range(1, 11):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError as e:  # reader holds the file open
+            last = f"{type(e).__name__}: {e}"
+            time.sleep(0.5 * attempt)
+    raise PermissionError(
+        f"could not publish {path.name} after 10 attempts ({last}); "
+        f"complete manifest left at {tmp.name}")
+
+
+def daily_range(dataset_root: Path) -> tuple[date, date]:
+    """Default range = the daily manifest's own date range (single source of truth)."""
+    m = dataset_root / "download_manifest_daily.csv"
+    if not m.exists():
+        return date(2010, 5, 13), date(2025, 12, 31)
+    with open(m, newline="", encoding="utf-8") as f:
+        dates = [row["date"] for row in csv.DictReader(f) if row.get("date")]
+    return date.fromisoformat(min(dates)), date.fromisoformat(max(dates))
+
+
+def daily_bytes(dataset_root: Path) -> int:
+    """Verified bytes of the existing two-channel daily corpus (read-only)."""
+    m = dataset_root / "download_manifest_daily.csv"
+    if not m.exists():
+        return 0
+    with open(m, newline="", encoding="utf-8") as f:
+        return sum(int(r["actual_size"]) for r in csv.DictReader(f)
+                   if r.get("status") == "verified" and r.get("actual_size"))
+
+
+def daterange(start: date, end: date):
+    d = start
+    while d <= end:
+        yield d
+        d = date.fromordinal(d.toordinal() + 1)
+
+
+def build_jobs(start: date, end: date, channels: tuple[str, ...]) -> list[tuple[date, str]]:
+    return [(d, ch) for d in daterange(start, end) for ch in channels]
+
+
+def already_verified(row: dict | None, dest: Path) -> bool:
+    """True when this file needs no download (same two-branch rule as the 6h script)."""
+    try:
+        if not dest.exists():
+            return False
+        if row:
+            if row.get("status") != "verified":
+                return False
+            return dest.stat().st_size == int(row["actual_size"])
+        return dest.stat().st_size > 4096 and fits_magic_ok(dest)
+    except (OSError, ValueError):
+        return False
+
+
+def preflight(start: date, end: date, dataset_root: Path, channels: tuple[str, ...]) -> int:
+    """Probe availability at both ends + the middle, fetch one real file, print an estimate."""
+    probes = [start, date.fromordinal((start.toordinal() + end.toordinal()) // 2), end]
+    print(f"[ch] preflight: probing {len(probes)} dates x {len(channels)} channels")
+    missing = []
+    for d in probes:
+        for ch in channels:
+            url = url_for(d, ch)
+            try:
+                r = _session().head(url, timeout=TIMEOUT, allow_redirects=True)
+                if r.status_code == 404:
+                    missing.append(url)
+                elif r.status_code != 200:
+                    g = _session().get(url, stream=True, timeout=TIMEOUT)
+                    status = g.status_code
+                    g.close()
+                    if status != 200:
+                        missing.append(f"{url} (HTTP {status})")
+            except requests.RequestException as e:
+                missing.append(f"{url} ({type(e).__name__})")
+        print(f"[ch]   {d.isoformat()} probed", flush=True)
+
+    # one real download to prove the pipeline end to end
+    sample_d = probes[1]
+    sample_ch = channels[0]
+    sample_status, expected, actual, err = fetch_one(
+        url_for(sample_d, sample_ch),
+        local_path(dataset_root, sample_d, sample_ch))
+    print(f"[ch] sample download: {sample_status} {filename_for(sample_d, sample_ch)} "
+          f"expected={expected} actual={actual} {err}")
+
+    n_days = (end.toordinal() - start.toordinal()) + 1
+    n_files = n_days * len(channels)
+    # the daily corpus holds 2 channels, so one channel ~= half its verified bytes
+    est = daily_bytes(dataset_root) / 2 * len(channels)
+    free = shutil.disk_usage(dataset_root).free
+    print(f"[ch] range {start} .. {end} = {n_days} days -> {n_files} files "
+          f"({len(channels)} channels: {', '.join(channels)})")
+    print(f"[ch] size estimate {est / 1e9:.1f} GB; free on volume: {free / 1e9:.1f} GB")
+    print(f"[ch] missing probes: {len(missing)}")
+    for u in missing[:20]:
+        print(f"[ch]   MISSING {u}")
+    ok = sample_status == "verified" and not missing
+    print(f"[ch] preflight {'OK' if ok else 'PROBLEMS FOUND'}")
+    return 0 if ok else 1
+
+
+def run(args: argparse.Namespace) -> int:
+    global _REQ_DELAY
+    _REQ_DELAY = float(getattr(args, "delay", 0.0))
+    P = paths()
+    dataset_root = P["dataset_root"]
+    log_dir = dataset_root / "logs"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    log_file = log_dir / "download_channels.log"
+    manifest_path = dataset_root / MANIFEST_NAME
+    channels = tuple(args.channels)
+
+    start = date.fromisoformat(args.start) if args.start else daily_range(dataset_root)[0]
+    end = date.fromisoformat(args.end) if args.end else daily_range(dataset_root)[1]
+    if end < start:
+        print("[ch] error: --end before --start")
+        return 1
+
+    jobs = build_jobs(start, end, channels)
+    rows = load_manifest(manifest_path)
+    pending = []
+    n_skip = n_recovered = 0
+    for d, ch in jobs:
+        fn = filename_for(d, ch)
+        dest = local_path(dataset_root, d, ch)
+        if already_verified(rows.get(fn), dest):
+            n_skip += 1
+            if fn not in rows:
+                try:
+                    size = dest.stat().st_size
+                except OSError:
+                    continue
+                rows[fn] = {
+                    "filename": fn, "channel": ch, "date": d.isoformat(),
+                    "url": url_for(d, ch),
+                    "expected_size": size, "actual_size": size,
+                    "status": "verified", "error": "",
+                    "timestamp": datetime.now(UTC)
+                    .isoformat(timespec="microseconds")
+                    .replace("+00:00", "Z"),
+                }
+                n_recovered += 1
+        else:
+            pending.append((d, ch))
+    if n_recovered:
+        save_manifest(manifest_path, rows)
+    if args.limit:
+        pending = pending[: args.limit]
+
+    est = daily_bytes(dataset_root) / 2 * len(channels)
+    free = shutil.disk_usage(dataset_root).free
+    _log(f"[ch] range {start} .. {end} channels={','.join(channels)}: {len(jobs)} files, "
+         f"{n_skip} already verified, {len(pending)} to fetch; estimate {est / 1e9:.1f} GB, "
+         f"free {free / 1e9:.1f} GB", log_file)
+    if n_recovered:
+        _log(f"[ch] recovered {n_recovered} on-disk file(s) missing from the manifest",
+             log_file)
+    if free < est + 5 * (1 << 30):
+        _log("[ch] ABORT: not enough free space for the estimated corpus", log_file)
+        return 1
+    if not pending:
+        _log("[ch] nothing to do", log_file)
+        return 0
+
+    t0 = time.time()
+    n_ok = n_missing = n_failed = n_bytes = 0
+    last_flush = time.time()
+
+    def flush(force: bool = False) -> None:
+        nonlocal last_flush
+        if force or time.time() - last_flush >= 30:
+            save_manifest(manifest_path, rows)
+            last_flush = time.time()
+
+    with ThreadPoolExecutor(max_workers=args.workers) as ex:
+        futs = {}
+        for d, ch in pending:
+            fn = filename_for(d, ch)
+            futs[ex.submit(fetch_one, url_for(d, ch),
+                           local_path(dataset_root, d, ch))] = (fn, d, ch)
+
+        for i, fut in enumerate(as_completed(futs), 1):
+            fn, d, ch = futs[fut]
+            try:
+                status, expected, actual, err = fut.result()
+            except Exception as e:  # noqa: BLE001 - a worker crash must not kill the run
+                status, expected, actual, err = "failed", 0, 0, f"{type(e).__name__}: {e}"
+            stamp = datetime.now(UTC).isoformat(timespec="microseconds") \
+                .replace("+00:00", "Z")
+            rows[fn] = {"filename": fn, "channel": ch, "date": d.isoformat(),
+                        "url": url_for(d, ch),
+                        "expected_size": expected, "actual_size": actual,
+                        "status": status, "error": err, "timestamp": stamp}
+            if status == "verified":
+                n_ok += 1
+                n_bytes += actual
+            elif status == "missing":
+                n_missing += 1
+            else:
+                n_failed += 1
+                _log(f"[ch] FAILED {fn}: {err}", log_file)
+            if i % 250 == 0:
+                flush()
+                elapsed = time.time() - t0
+                rate = n_ok / elapsed if elapsed > 0 else 0.0
+                mbps = n_bytes / elapsed / 1e6 if elapsed > 0 else 0.0
+                eta_min = (len(pending) - i) / rate / 60 if rate > 0 else float("inf")
+                _log(f"[ch] {i}/{len(pending)} ok={n_ok} missing={n_missing} "
+                     f"failed={n_failed} {mbps:.1f} MB/s eta={eta_min:.1f} min", log_file)
+    flush(force=True)
+
+    elapsed = time.time() - t0
+    _log(f"[ch] DONE fetched={n_ok} missing={n_missing} failed={n_failed} "
+         f"bytes={n_bytes} ({n_bytes / 1e9:.2f} GB) elapsed={elapsed / 60:.1f} min "
+         f"manifest={manifest_path.relative_to(ROOT)}", log_file)
+    return 1 if n_failed else 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(
+        description="Download additional AIA synoptic wavelengths (DEC-064)")
+    ap.add_argument("--preflight", action="store_true",
+                    help="probe availability and estimate size; write no manifest")
+    ap.add_argument("--channels", nargs="+", default=list(DEFAULT_CHANNELS),
+                    help=f"channels to acquire (default: {' '.join(DEFAULT_CHANNELS)})")
+    ap.add_argument("--start", default=None, help="first date YYYY-MM-DD (default: daily manifest)")
+    ap.add_argument("--end", default=None, help="last date YYYY-MM-DD (default: daily manifest)")
+    ap.add_argument("--workers", type=int, default=4, help="parallel connections (default 4)")
+    ap.add_argument("--delay", type=float, default=0.1,
+                    help="seconds to wait before each request (politeness gap, default 0.1)")
+    ap.add_argument("--limit", type=int, default=0, help="stop after N pending files (smoke test)")
+    args = ap.parse_args()
+    args.channels = [f"{int(c):04d}" for c in args.channels]
+
+    dataset_root = paths()["dataset_root"]
+    start = date.fromisoformat(args.start) if args.start else daily_range(dataset_root)[0]
+    end = date.fromisoformat(args.end) if args.end else daily_range(dataset_root)[1]
+
+    if args.preflight:
+        return preflight(start, end, dataset_root, tuple(args.channels))
+    return run(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
