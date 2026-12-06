@@ -1,9 +1,9 @@
 {
-  "generated_utc": "2026-12-05T13:16:39Z",
+  "generated_utc": "2026-12-05T17:11:35Z",
   "verdict": "PASS",
-  "n_attestations": 23,
-  "n_checks": 19,
-  "n_checks_passed": 19,
+  "n_attestations": 24,
+  "n_checks": 20,
+  "n_checks_passed": 20,
   "sections": [
     "Governance",
     "Execution",
@@ -14,11 +14,11 @@
     {
       "id": "A-001",
       "section": "Governance",
-      "statement": "append-only decision log holds 57 decisions (DEC-001 to DEC-057)",
+      "statement": "append-only decision log holds 59 decisions (DEC-001 to DEC-059)",
       "value": {
-        "n_decisions": 57,
+        "n_decisions": 59,
         "first": "DEC-001",
-        "last": "DEC-057"
+        "last": "DEC-059"
       },
       "label": "VERIFIED-DATA",
       "source": "docs/DECISION_LOG.md"
@@ -37,7 +37,7 @@
     {
       "id": "A-003",
       "section": "Governance",
-      "statement": "claim ledger has 4/4 parts; Part D machine verdict PASS (113 rows, 0 drifted, 0 missing, 0 extra, 0 malformed)",
+      "statement": "claim ledger has 4/4 parts; Part D machine verdict PASS (115 rows, 0 drifted, 0 missing, 0 extra, 0 malformed)",
       "value": {
         "parts": [
           "## Part A",
@@ -46,7 +46,7 @@
           "## Part D"
         ],
         "verdict": "PASS",
-        "n_rows": 113,
+        "n_rows": 115,
         "n_drifted": 0,
         "n_missing": 0,
         "n_extra": 0,
@@ -372,29 +372,54 @@
     {
       "id": "A-022",
       "section": "Results",
-      "statement": "test suite: 146 passed, 0 failed, 0 errors",
+      "statement": "AIA content probe is tested on 20 tasks: with rows, frames, branch and seeds held fixed only the row-to-frame pairing is destroyed, giving 0 material win(s) and 6 loss(es) for the correctly-paired arm against the shuffled one, and 0 / 7 against the tabular baseline (DEC-058). The shuffle preserves each split's frame multiset and moves 99.9745 % of rows at worst",
       "value": {
-        "passed": 146,
+        "n_tasks": 20,
+        "vs_shuffle": {
+          "wins": 0,
+          "losses": 6
+        },
+        "vs_tabular": {
+          "wins": 0,
+          "losses": 7
+        },
+        "same_parameter_count": true,
+        "causal_all_horizons": true,
+        "multiset_preserved": true,
+        "changed_pct_min": 99.97446895424837,
+        "fixed_points_total": 150,
+        "reproduces_stage_39": true,
+        "fits": 120
+      },
+      "label": "VERIFIED-RESULT",
+      "source": "results/exp_27_aia_content/aia_content.json"
+    },
+    {
+      "id": "A-023",
+      "section": "Results",
+      "statement": "test suite: 153 passed, 0 failed, 0 errors",
+      "value": {
+        "passed": 153,
         "failed": 0,
         "errors": 0,
         "returncode": 0,
-        "seconds": 82.4
+        "seconds": 143.4
       },
       "label": "VERIFIED-RESULT",
       "source": "results/exp_17_completion/pytest_output.txt"
     },
     {
-      "id": "A-023",
+      "id": "A-024",
       "section": "Execution",
       "statement": "static gates: ruff exit 0, mypy exit 0",
       "value": {
         "ruff": {
           "returncode": 0,
-          "seconds": 1.3
+          "seconds": 1.9
         },
         "mypy": {
           "returncode": 0,
-          "seconds": 3.4
+          "seconds": 6.4
         }
       },
       "label": "VERIFIED-RESULT",
@@ -522,10 +547,17 @@
       "source": "results/exp_26_aia_launch/aia_launch.json"
     },
     {
+      "id": "K-20",
+      "name": "AIA content probe destroys only the pairing, is equal-capacity, causal and reproduces stage 39",
+      "ok": true,
+      "detail": "20 tasks, 120 fits, 63121 parameters in both arms, 150 fixed point(s), changed 99.9745 % at worst, anchor 7.11e-15",
+      "source": "results/exp_27_aia_content/aia_content.json"
+    },
+    {
       "id": "K-11",
       "name": "test suite passes",
       "ok": true,
-      "detail": "146 passed, 0 failed, 0 errors",
+      "detail": "153 passed, 0 failed, 0 errors",
       "source": "results/exp_17_completion/pytest_output.txt"
     },
     {
@@ -569,20 +601,20 @@
     }
   ],
   "pytest": {
-    "passed": 146,
+    "passed": 153,
     "failed": 0,
     "errors": 0,
     "returncode": 0,
-    "seconds": 82.4
+    "seconds": 143.4
   },
   "static": {
     "ruff": {
       "returncode": 0,
-      "seconds": 1.3
+      "seconds": 1.9
     },
     "mypy": {
       "returncode": 0,
-      "seconds": 3.4
+      "seconds": 6.4
     },
     "ok": true
   }

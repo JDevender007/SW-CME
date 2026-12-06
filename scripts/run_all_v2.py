@@ -48,6 +48,7 @@ STAGES = [
     (37, "37", "37_aia_resolution.py"),
     (38, "38", "38_aia_association.py"),
     (39, "39", "39_aia_launch.py"),
+    (40, "40", "40_aia_content.py"),
     (20, "20", "20_figures_v2.py"),
     (21, "21", "21_reports_v2.py"),
     (27, "27", "27_verify_claims.py"),

@@ -122,6 +122,7 @@ stage 21 overwrites them from the artefacts.
 | 37 | `results/exp_24_aia_resolution/` (`aia_resolution.csv`, `aia_resolution.json`), `reports/AIA_IMAGE_RESOLUTION.md`; rebuilds `data/processed/aia_images_6h_128.npz` from `raw/SWP_{193,211}_6h` when it is absent (≈12 min measured, 22,540 frames at 128 px, ≈1.3 GB on disk, gitignored), reuses the stage-35 caches otherwise |
 | 38 | `results/exp_25_aia_association/` (`aia_association.csv`, `aia_association.json`), `reports/AIA_IMAGE_ASSOCIATION.md`; reuses the stage-35 daily and 6-hourly 64 px caches and needs no rebuild of its own |
 | 39 | `results/exp_26_aia_launch/` (`aia_launch.csv`, `aia_launch.json`), `reports/AIA_IMAGE_LAUNCH.md`; reuses the stage-35 daily and 6-hourly 64 px caches and needs no rebuild of its own |
+| 40 | `results/exp_27_aia_content/` (`aia_content.csv`, `aia_content.json`), `reports/AIA_IMAGE_CONTENT.md`; reuses the stage-35 daily and 6-hourly 64 px caches and needs no rebuild of its own |
 
 Machine-readable metrics also land in `results/metrics/`, `results/tables/` and `results/predictions/`.
 

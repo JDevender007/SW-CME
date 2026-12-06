@@ -166,7 +166,8 @@ def test_orchestrator_resume_follows_execution_order():
     # (stages 31/32 feed the figures, so they run before 20)
     i24 = m._start_index("24")
     assert labels[i24:] == ["24", "25", "26", "28", "29", "31", "32", "33", "34",
-                            "35", "36", "37", "38", "39", "20", "21", "27", "30"]
+                            "35", "36", "37", "38", "39", "40", "20", "21", "27",
+                            "30"]
 
     # labels and numbers resolve to the same place
     assert m._start_index("18b") == m._start_index("18.5")
@@ -184,7 +185,8 @@ def test_orchestrator_resume_follows_execution_order():
     assert m._start_index("37") == m._start_index("36") + 1
     assert m._start_index("38") == m._start_index("37") + 1
     assert m._start_index("39") == m._start_index("38") + 1
-    assert m._start_index("40") == len(m.STAGES)
+    assert m._start_index("40") == m._start_index("39") + 1
+    assert m._start_index("41") == len(m.STAGES)
     assert m._start_index("21.5") is None
 
 
@@ -206,7 +208,8 @@ def test_completion_report_rows_are_all_sourced():
                       "exp_23_aia_window/aia_window.json",
                       "exp_24_aia_resolution/aia_resolution.json",
                       "exp_25_aia_association/aia_association.json",
-                      "exp_26_aia_launch/aia_launch.json")
+                      "exp_26_aia_launch/aia_launch.json",
+                      "exp_27_aia_content/aia_content.json")
         if (ROOT / "results" / rel).exists())
     assert rep["n_checks"] == len(rep["checks"]) == n_expected
     assert rep["n_attestations"] == len(rep["attestations"]) >= 10
@@ -218,6 +221,10 @@ def test_completion_report_rows_are_all_sourced():
         assert "K-17" in ids
     if (ROOT / "results" / "exp_25_aia_association" / "aia_association.json").exists():
         assert "K-18" in ids
+    if (ROOT / "results" / "exp_26_aia_launch" / "aia_launch.json").exists():
+        assert "K-19" in ids
+    if (ROOT / "results" / "exp_27_aia_content" / "aia_content.json").exists():
+        assert "K-20" in ids
 
     att_ids = [a["id"] for a in rep["attestations"]]
     chk_ids = [c["id"] for c in rep["checks"]]
@@ -1919,6 +1926,385 @@ def test_launch_ablation_is_causal_fallback_counted_and_covered():
         prev = json.loads(prev_path.read_text(encoding="utf-8"))
         assert d["rows"]["kept"] == prev["rows"]["kept"], (
             "the row set moved relative to stage 38, so the two stages are not "
+            "comparable"
+        )
+
+    assert d["compute"]["fits"] == 120
+
+
+# stage 40 - content probe, shuffle control (DEC-058)
+def _content_doc(wins_c: int, kept_c: bool, losses_c: int = 0,
+                 mixed_c: bool = False, wins_t: int = 0, losses_t: int = 0,
+                 kept_t: bool = False) -> dict:
+    """Minimal stage-40 summary: two parameters, five horizons, three arms."""
+    params = ["flow_speed_kms", "b_field_mag_avg_nt"]
+    tasks, vshu, vtab = {}, {}, {}
+    for p in params:
+        for h in (1, 3, 6, 12, 24):
+            task = f"{p}_{h}h"
+            tasks[task] = {
+                "param": p, "horizon_h": h, "n_test": 100,
+                "mae_tabular": 10.0, "mae_align_fc": 10.1,
+                "mae_shuffle": 10.2,
+                "r2_tabular": 0.9, "r2_align_fc": 0.9, "r2_shuffle": 0.9,
+                "align_fc_vs_tabular": {"delta_mae": 0.1, "ci95": [0.0, 0.2],
+                                        "significant": True,
+                                        "favours": "tabular"},
+                "align_fc_vs_shuffle": {"delta_mae": -0.1,
+                                        "ci95": [-0.2, -0.1],
+                                        "significant": True,
+                                        "favours": "align_fc"},
+                "epochs": {"tabular": 10.0, "align_fc": 10.0,
+                           "shuffle": 10.0},
+            }
+            vtab[task] = {"param": p, "horizon_h": h, "mae_tabular": 10.0,
+                          "delta_mae": 0.1, "ci95": [0.0, 0.2],
+                          "significant": True, "favours": "tabular"}
+            vshu[task] = {"param": p, "horizon_h": h, "mae_tabular": 10.2,
+                          "delta_mae": -0.1, "ci95": [-0.2, -0.1],
+                          "significant": True, "favours": "align_fc"}
+
+    def verdicts(wins: int, losses: int, keep: bool, mixed: bool = False
+                 ) -> dict:
+        """Per-parameter material counts that follow `aia_image._rule` exactly.
+
+        Two wins on the *same* parameter is what the rule actually requires, so
+        `keep` concentrates them; `mixed` forces both thresholds on the first
+        parameter, which is the branch the report has to name rather than hide.
+        """
+        w_counts = [0] * len(params)
+        left, j = wins, (1 if keep else 0)
+        if keep and left:
+            w_counts[0] = min(left, 2)
+            left -= w_counts[0]
+        while left > 0:
+            w_counts[j % len(params)] += 1
+            left -= 1
+            j += 1
+        l_counts = [0] * len(params)
+        if losses:
+            l_counts[1 if keep else 0] = losses
+
+        out = {}
+        for i, p in enumerate(params):
+            w_here, l_here = w_counts[i], l_counts[i]
+            if i == 0 and mixed:
+                w_here, l_here = 2, 2
+            if w_here >= 2 and l_here >= 2:
+                rule = "mixed"
+            elif w_here >= 2:
+                rule = "keep_image_input"
+            elif l_here >= 2:
+                rule = "reject_image_input"
+            else:
+                rule = "no_material_effect"
+            out[p] = {"significant_wins": w_here, "significant_losses": l_here,
+                      "verdict": "no_significant_gain",
+                      "material_wins": w_here, "material_losses": l_here,
+                      "verdict_material": rule}
+        return out
+
+    model = {"branch_params": 38288, "total_params": 63121, "first_filters": 16,
+             "first_kernel": 5, "first_stride": 2}
+    split = {"rows": 57969, "fixed_points": 1, "fixed_pct": 0.0017,
+             "changed_pct": 99.9983, "unique_frames": 500,
+             "unique_frames_after": 500, "multiset_preserved": True}
+    per_h = {str(h): {"per_split": {k: dict(split) for k in
+                                    ("train", "val", "test")},
+                      "rows": 137088, "fixed_points": 3, "changed_pct": 99.9978,
+                      "unique_frames_true": 21346,
+                      "unique_frames_shuffled": 21346,
+                      "multiset_preserved": True}
+             for h in (1, 3, 6, 12, 24)}
+    return {
+        "stage": 40, "decision": "DEC-058",
+        "design": {"question": "x",
+                   "arms": {"tabular": "a", "align_fc": "b", "shuffle": "c"},
+                   "row_rule": "x", "target": "x", "seeds": [42, 43],
+                   "max_epochs": 30, "patience": 5, "batch": 512, "lr": 1e-3,
+                   "floor_pct": 0.5, "align_fc": dict(model),
+                   "shuffle_model": dict(model),
+                   "arms_list": ["tabular", "align_fc", "shuffle"],
+                   "alignment_fc": "x",
+                   "shuffle": {"seed": 40, "scope": "x", "drawn_once": True,
+                               "same_for_both_model_seeds": True,
+                               "one_position_permutation_for_all_horizons":
+                                   True,
+                               "multiset_preserved": True,
+                               "fixed_points_total": 3,
+                               "changed_pct_min": 99.9962,
+                               "min_changed_pct_threshold": 99.0},
+                   "standardisation": "x", "comparisons": {},
+                   "significance": "x"},
+        "shuffle": {"seed": 40, "per_horizon": per_h,
+                    "fixed_points_total": 3, "changed_pct_min": 99.9962,
+                    "multiset_preserved_all": True, "rows_permuted": 137088},
+        "alignment": {"horizons_h": [1, 3, 6, 12, 24],
+                      "causal_all_horizons": True, "max_inst_offset_h": -14.1,
+                      "min_tau_h": 38.1, "max_horizon_h": 24,
+                      "fallbacks_total": 25, "index_values": 685440,
+                      "fallback_pct": 0.0036, "per_horizon_fallbacks": {}},
+        "caches": {"daily": {"frames": 5625, "first": "x", "last": "y",
+                             "pixels": 64},
+                   "six_hourly": {"frames": 22540, "first": "x", "last": "y",
+                                  "pixels": 64, "shape": [22540, 2, 64, 64]}},
+        "rows": {"kept": {"train": 57969, "val": 26280, "test": 52839},
+                 "dropped": {"train": 3399, "val": 0, "test": 9}},
+        "reproduction": {"available": True, "source": "x.csv",
+                         "index_max_rows_differing": 0, "n_matched": 80,
+                         "max_abs_delta_mae": 0.0,
+                         "arms": [{"arm": "tabular", "vs": "stage-39 tabular",
+                                   "n_matched": 40, "max_abs_delta_mae": 0.0,
+                                   "median_abs_delta_mae": 0.0},
+                                  {"arm": "align_fc", "vs": "stage-39 align_fc",
+                                   "n_matched": 40, "max_abs_delta_mae": 0.0,
+                                   "median_abs_delta_mae": 0.0}]},
+        "tasks": tasks,
+        "align_fc_vs_shuffle": {
+            "per_param": verdicts(wins_c, losses_c, kept_c, mixed_c),
+            "materiality": {"floor_pct": 0.5, "n_wins": wins_c,
+                            "n_losses": losses_c, "tasks_wins": [],
+                            "tasks_losses": [], "max_win_pct": -1.0,
+                            "max_loss_pct": 1.0 if losses_c else 0.0}},
+        "align_fc_vs_tabular": {
+            "per_param": verdicts(wins_t, losses_t, kept_t),
+            "materiality": {"floor_pct": 0.5, "n_wins": wins_t,
+                            "n_losses": losses_t, "tasks_wins": [],
+                            "tasks_losses": [], "max_win_pct": -1.0,
+                            "max_loss_pct": 1.0 if losses_t else 0.0}},
+        "compute": {"device": "cpu", "fits": 120, "total_train_seconds": 60.0,
+                    "median_epochs": {"tabular": 10.0, "align_fc": 10.0,
+                                      "shuffle": 10.0}},
+    }
+
+
+def test_content_report_says_nothing_stronger_than_the_counts(tmp_path):
+    """DEC-058: the verdict sentence is chosen from the measured counts.
+
+    The three readings that matter are flat (content carries nothing), negative
+    (destroying the pairing *helps*) and positive (content carries signal). A
+    report written from the shape of the experiment would call any movement
+    evidence for content; only the counts may decide.
+    """
+    m = _script_module("40_aia_content.py")
+
+    flat = tmp_path / "flat.md"
+    m._write_report(_content_doc(wins_c=0, kept_c=False), flat)
+    text = flat.read_text(encoding="utf-8")
+    assert "content probe is flat" in text
+    assert "inference into a measurement" in text
+    assert "does carry usable signal" not in text
+    assert "binding limit is the encoder" not in text
+
+    neg = tmp_path / "neg.md"
+    m._write_report(_content_doc(wins_c=0, losses_c=2, kept_c=False), neg)
+    text = neg.read_text(encoding="utf-8")
+    assert "destroying the pairing helps" in text
+    assert "opposite of usable signal" in text
+    assert "does carry usable signal" not in text
+    # the direction must follow the counts: 0 wins, 2 losses means the paired
+    # frame is the worse one on 2 tasks, never the other way round
+    assert "materially worse than a shuffled one on 2 of 10 tasks and better on 0" in text
+    assert "materially better on 2 of 10 tasks and worse on 0" in text
+
+    pos = tmp_path / "pos.md"
+    m._write_report(_content_doc(wins_c=2, kept_c=True), pos)
+    text = pos.read_text(encoding="utf-8")
+    assert "does carry usable signal" in text
+    assert "binding limit is the encoder" in text
+    assert "content probe is flat" not in text
+    assert "destroying the pairing helps" not in text
+
+
+def test_content_report_splits_the_probe_when_both_thresholds_fire(tmp_path):
+    """A parameter that wins twice and loses twice is `mixed`, not a win.
+
+    The stage-18 rule makes 2 wins and 2 losses satisfy both conditions
+    (DEC-048). The report has to name that instead of picking whichever
+    condition its branch reached first, and the parameter-level split has to be
+    visible as a split rather than flattened into one direction.
+    """
+    m = _script_module("40_aia_content.py")
+
+    split = tmp_path / "split.md"
+    m._write_report(_content_doc(wins_c=2, losses_c=2, kept_c=True), split)
+    text = split.read_text(encoding="utf-8")
+    assert "splits rather than answering" in text
+    assert "winning and losing on the same parameter" not in text
+    assert "content probe is flat" not in text
+    assert "does carry usable signal" not in text
+
+    both = tmp_path / "both.md"
+    m._write_report(_content_doc(wins_c=0, losses_c=0, kept_c=False,
+                                 mixed_c=True), both)
+    text = both.read_text(encoding="utf-8")
+    assert "splits rather than answering" in text
+    assert "winning and losing on the same parameter" in text
+
+
+def test_content_report_calls_a_one_win_probe_no_threshold(tmp_path):
+    """One material win is not a finding: no parameter reaches two."""
+    m = _script_module("40_aia_content.py")
+    out = tmp_path / "move.md"
+    m._write_report(_content_doc(wins_c=1, kept_c=False), out)
+    text = out.read_text(encoding="utf-8")
+    assert "moves some tasks but no parameter reaches" in text
+    assert "does carry usable signal" not in text
+    assert "content probe is flat" not in text
+
+
+def test_content_report_escapes_the_pipe_and_keeps_tables_ragged(tmp_path):
+    """A label of `|B|` must not split any of the three markdown tables."""
+    m = _script_module("40_aia_content.py")
+    out = tmp_path / "r.md"
+    m._write_report(_content_doc(wins_c=2, losses_c=2, kept_c=True), out)
+    text = out.read_text(encoding="utf-8")
+    assert "\\|B\\|" in text, "the |B| label was not escaped"
+
+    tables, cur = [], []
+    for ln in text.splitlines():
+        if ln.startswith("|"):
+            cur.append(ln)
+        elif cur:
+            tables.append(cur)
+            cur = []
+    if cur:
+        tables.append(cur)
+    # shuffle audit, results, comparison summary
+    assert len(tables) >= 3, f"expected three tables, got {len(tables)}"
+    for tbl in tables:
+        counts = {row.replace("\\|", "").count("|") for row in tbl}
+        assert len(counts) == 1, f"ragged table with pipe counts {counts}"
+    # the 11-column results table must survive with all 12 of its separators
+    assert any(next(iter({r.replace("\\|", "").count("|") for r in t})) == 12
+               for t in tables), "the results table lost a column"
+
+
+def test_content_shuffle_is_within_split_deterministic_and_preserves_frames():
+    """The control is only a control if the move is exactly what DEC-058 says.
+
+    Permuting globally would leak frames across the split boundary; permuting
+    the values rather than the positions would change which frames exist; a
+    fresh permutation per model seed would make the two seeds measure different
+    things. None of that may happen, and none of it needs the dataset to check.
+    """
+    m = _script_module("40_aia_content.py")
+    rng = np.random.default_rng(7)
+    sizes = {"train": 500, "val": 200, "test": 300}
+    offsets, start = {}, 0
+    for k in sizes:
+        offsets[k] = start
+        start += sizes[k]
+    kept = {k: np.arange(sizes[k]) + offsets[k] for k in sizes}
+    total = start + 50                      # 50 rows belong to no split
+    idx = rng.integers(0, 1000, size=total)
+    idx[-50:] = -1                          # unkept rows may legitimately be -1
+
+    a = m.position_permutation(kept, m.SHUFFLE_SEED)
+    b = m.position_permutation(kept, m.SHUFFLE_SEED)
+    assert all(np.array_equal(a[k], b[k]) for k in sizes), (
+        "the permutation is not deterministic")
+    assert not np.array_equal(a["train"],
+                              m.position_permutation(kept, m.SHUFFLE_SEED + 1)
+                              ["train"]), "the seed had no effect"
+
+    shuf, stats = m.apply_permutation(idx, kept, a)
+    for k in sizes:
+        rows = kept[k]
+        # same frames, same split - only the pairing moved
+        assert np.array_equal(np.sort(idx[rows]), np.sort(shuf[rows])), k
+        assert stats[k]["multiset_preserved"] is True
+        assert stats[k]["rows"] == sizes[k]
+        assert stats[k]["unique_frames"] == stats[k]["unique_frames_after"]
+        assert 0.0 <= stats[k]["changed_pct"] <= 100.0
+    assert np.array_equal(idx[-50:], shuf[-50:]), "an unkept row was permuted"
+    assert (shuf[np.concatenate([kept[k] for k in sizes])] >= 0).all(), (
+        "a kept row lost its frame")
+
+    # one position map for every horizon: applying it to a different index
+    # array must move each row to the same destination row
+    other = idx * 3
+    shuf2, _ = m.apply_permutation(other, kept, a)
+    assert np.array_equal(shuf2[kept["train"]], shuf[kept["train"]] * 3), (
+        "the position map is not shared across horizons")
+
+
+def test_content_probe_is_equal_capacity_and_reproduces_stage_39():
+    """`tabular` and `align_fc` must be stage 39's, or the delta is a re-run.
+
+    The row rule, the standardisation and the two shared arms are copied from
+    stage 39 so that `align_fc - shuffle` isolates the pairing. If either anchor
+    drifts, the content probe measures the drift instead.
+    """
+    path = ROOT / "results" / "exp_27_aia_content" / "aia_content.json"
+    if not path.exists():
+        pytest.skip(f"missing artefact {path.relative_to(ROOT)}")
+    d = json.loads(path.read_text(encoding="utf-8"))
+
+    repro = d["reproduction"]
+    assert repro["available"], "the stage-39 anchors were not compared"
+    assert {a["arm"] for a in repro["arms"]} == {"tabular", "align_fc"}
+    for a in repro["arms"]:
+        assert a["n_matched"] == 40, f"{a['arm']} did not match 20 tasks x 2 seeds"
+        assert a["max_abs_delta_mae"] < 1e-9, (
+            f"{a['arm']} drifted from stage 39 by "
+            f"{a['max_abs_delta_mae']:.3g} of MAE"
+        )
+    assert repro["n_matched"] == 80
+    assert repro["index_max_rows_differing"] == 0, (
+        "align_fc's index disagrees with stage 38's corrected_image_index"
+    )
+
+    m_fc, m_shu = d["design"]["align_fc"], d["design"]["shuffle_model"]
+    assert m_fc["total_params"] == m_shu["total_params"]
+    assert m_fc["branch_params"] == m_shu["branch_params"]
+    assert (m_fc["first_stride"], m_shu["first_stride"]) == (2, 2)
+    assert d["design"]["arms_list"] == ["tabular", "align_fc", "shuffle"]
+
+
+def test_content_ablation_is_causal_and_destroys_only_the_pairing():
+    """The four claims DEC-058 rests on, read off the artefact, not the prose."""
+    path = ROOT / "results" / "exp_27_aia_content" / "aia_content.json"
+    if not path.exists():
+        pytest.skip(f"missing artefact {path.relative_to(ROOT)}")
+    d = json.loads(path.read_text(encoding="utf-8"))
+
+    al = d["alignment"]
+    assert al["causal_all_horizons"] is True
+    assert al["max_inst_offset_h"] <= 0.0, (
+        "a row reads an instant later than the forecast time"
+    )
+    assert al["min_tau_h"] > al["max_horizon_h"]
+    assert al["fallbacks_total"] <= 100
+    assert al["fallback_pct"] < 0.01
+
+    # the control: same frames per split, pairing actually broken, counted
+    sh = d["shuffle"]
+    assert sh["multiset_preserved_all"] is True
+    threshold = d["design"]["shuffle"]["min_changed_pct_threshold"]
+    assert sh["changed_pct_min"] >= threshold
+    assert sh["fixed_points_total"] >= 0
+    assert sh["rows_permuted"] == sum(d["rows"]["kept"].values())
+    for h, s in sh["per_horizon"].items():
+        assert s["multiset_preserved"] is True, h
+        assert s["unique_frames_true"] == s["unique_frames_shuffled"], h
+        assert s["rows"] == sum(d["rows"]["kept"].values()), h
+    # the permutation is one draw, not a search
+    assert d["design"]["shuffle"]["drawn_once"] is True
+    assert d["design"]["shuffle"]["same_for_both_model_seeds"] is True
+
+    # both pre-registered comparisons are present under the 0.5 % floor
+    for key in ("align_fc_vs_shuffle", "align_fc_vs_tabular"):
+        mt = d[key]["materiality"]
+        assert mt["floor_pct"] == 0.5
+        assert len(d[key]["per_param"]) == 4     # one entry per parameter
+
+    # the row set must not have moved relative to stage 39
+    prev_path = ROOT / "results" / "exp_26_aia_launch" / "aia_launch.json"
+    if prev_path.exists():
+        prev = json.loads(prev_path.read_text(encoding="utf-8"))
+        assert d["rows"]["kept"] == prev["rows"]["kept"], (
+            "the row set moved relative to stage 39, so the two stages are not "
             "comparable"
         )
 

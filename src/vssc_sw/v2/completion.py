@@ -521,6 +521,64 @@ def collect(pytest_result: dict | None = None,
               f"{anchor_mx if anchor_mx is not None else float('nan'):.2e}",
               rel(launch_path))
 
+    content_path = P["results"] / "exp_27_aia_content" / "aia_content.json"
+    if content_path.exists():
+        content = json.loads(read_text(content_path))
+        n_tasks_content = len(content["tasks"])
+        m_fc40 = content["design"]["align_fc"]
+        m_shu40 = content["design"]["shuffle_model"]
+        al40 = content["alignment"]
+        sh = content["shuffle"]
+        same_params_40 = m_fc40["total_params"] == m_shu40["total_params"]
+        causal_40 = (bool(al40["causal_all_horizons"])
+                     and al40["min_tau_h"] > al40["max_horizon_h"]
+                     and al40["max_inst_offset_h"] <= 0.0)
+        # the control is only a control if the frames are the same set and the
+        # pairing is actually broken; both are asserted in the stage and read
+        # back here rather than trusted from the prose
+        destroyed = (bool(sh["multiset_preserved_all"])
+                     and sh["changed_pct_min"] >= content["design"]["shuffle"]
+                     ["min_changed_pct_threshold"])
+        repro40 = content["reproduction"]
+        anchor40_mx = repro40.get("max_abs_delta_mae")
+        anchor40 = (bool(repro40.get("available")) and anchor40_mx is not None
+                    and anchor40_mx < 1e-9
+                    and repro40.get("index_max_rows_differing") == 0)
+        mt_c40 = content["align_fc_vs_shuffle"]["materiality"]
+        mt_t40 = content["align_fc_vs_tabular"]["materiality"]
+        add("Results",
+            f"AIA content probe is tested on {n_tasks_content} tasks: with "
+            f"rows, frames, branch and seeds held fixed only the row-to-frame "
+            f"pairing is destroyed, giving {mt_c40['n_wins']} material win(s) "
+            f"and {mt_c40['n_losses']} loss(es) for the correctly-paired arm "
+            f"against the shuffled one, and {mt_t40['n_wins']} / "
+            f"{mt_t40['n_losses']} against the tabular baseline (DEC-058). The "
+            f"shuffle preserves each split's frame multiset and moves "
+            f"{sh['changed_pct_min']:.4f} % of rows at worst",
+            {"n_tasks": n_tasks_content,
+             "vs_shuffle": {"wins": mt_c40["n_wins"],
+                            "losses": mt_c40["n_losses"]},
+             "vs_tabular": {"wins": mt_t40["n_wins"],
+                            "losses": mt_t40["n_losses"]},
+             "same_parameter_count": same_params_40,
+             "causal_all_horizons": causal_40,
+             "multiset_preserved": bool(sh["multiset_preserved_all"]),
+             "changed_pct_min": sh["changed_pct_min"],
+             "fixed_points_total": sh["fixed_points_total"],
+             "reproduces_stage_39": anchor40,
+             "fits": content["compute"]["fits"]},
+            "VERIFIED-RESULT", rel(content_path))
+        check("K-20", "AIA content probe destroys only the pairing, is "
+              "equal-capacity, causal and reproduces stage 39",
+              n_tasks_content == 20 and same_params_40 and causal_40
+              and destroyed and anchor40,
+              f"{n_tasks_content} tasks, {content['compute']['fits']} fits, "
+              f"{m_fc40['total_params']} parameters in both arms, "
+              f"{sh['fixed_points_total']} fixed point(s), changed "
+              f"{sh['changed_pct_min']:.4f} % at worst, anchor "
+              f"{anchor40_mx if anchor40_mx is not None else float('nan'):.2e}",
+              rel(content_path))
+
     # ----------------------------------------------------------------------- tests
     pytest_out = P["results"] / "exp_17_completion" / "pytest_output.txt"
     if pytest_result is None:

@@ -1536,6 +1536,15 @@ def _aia_direct_sentence() -> str:
         parts.append(f"catalogue launch time: {m['n_wins']} / {m['n_losses']}")
         blocks.append(lau["align_launch_vs_tabular"].get("verdicts")
                       or lau["align_launch_vs_tabular"]["per_param"])
+    con = load("exp_27_aia_content/aia_content.json")
+    if con is not None:
+        # the content probe: same frames, pairing destroyed, so its materiality
+        # counts are the answer to "does the frame carry anything at all"
+        m = con["align_fc_vs_shuffle"]["materiality"]
+        parts.append(f"row-to-frame pairing destroyed: {m['n_wins']} / "
+                     f"{m['n_losses']}")
+        blocks.append(con["align_fc_vs_shuffle"].get("verdicts")
+                      or con["align_fc_vs_shuffle"]["per_param"])
 
     kept = sorted({lab.get(p, p) for verdicts in blocks
                    for p, v in verdicts.items()
@@ -2385,6 +2394,80 @@ def build_claim_rows(a):
                     f"base arm | "
                     f"2010-05-13 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
         i += 1
+    conp = paths()["results"] / "exp_27_aia_content" / "aia_content.json"
+    if conp.exists():
+        con = json.loads(conp.read_text(encoding="utf-8"))
+        lab = {"flow_speed_kms": "Vsw", "proton_density_cm3": "Np",
+               "b_field_mag_avg_nt": "\\|B\\|", "bz_gsm_nt": "Bz"}
+        n_task = len(con["tasks"])
+        mt_c = con["align_fc_vs_shuffle"]["materiality"]
+        mt_t = con["align_fc_vs_tabular"]["materiality"]
+        vc = (con["align_fc_vs_shuffle"].get("verdicts")
+              or con["align_fc_vs_shuffle"]["per_param"])
+        vt = (con["align_fc_vs_tabular"].get("verdicts")
+              or con["align_fc_vs_tabular"]["per_param"])
+        kept_c = ", ".join(lab.get(p, p) for p, v in vc.items()
+                           if v["verdict_material"] == "keep_image_input")
+        rej_c = ", ".join(lab.get(p, p) for p, v in vc.items()
+                          if v["verdict_material"] == "reject_image_input")
+        kept_t = ", ".join(lab.get(p, p) for p, v in vt.items()
+                           if v["verdict_material"] == "keep_image_input")
+        # chosen from the counts, so a positive probe cannot be written up as
+        # a negative one (and vice versa)
+        if kept_c and rej_c:
+            title = ("The frame's content matters for some parameters and not "
+                     "others: the pairing probe splits")
+        elif kept_c:
+            title = ("The frame's content carries usable signal: the "
+                     "correctly-paired frame beats a shuffled one")
+        elif rej_c:
+            title = ("Destroying the row-to-frame pairing helps, so the "
+                     "pairing is not where the signal is")
+        else:
+            title = ("The frame's content carries no usable signal for these "
+                     "targets at these horizons")
+        sh = con["shuffle"]
+        al40 = con["alignment"]
+        m_fc40 = con["design"]["align_fc"]
+        rows.append(f"| C-{i} | Stage 39's last inference - that full-disk 193 "
+                    f"and 211 A block means may carry no usable signal - is "
+                    f"measured rather than argued: three arms on one row set, "
+                    f"where the control keeps every frame and destroys only "
+                    f"the row-to-frame pairing | "
+                    f"`results/exp_27_aia_content/aia_content.json` | "
+                    f"tabular / correctly paired / shuffled, "
+                    f"{con['compute']['fits']} fits, identical rows, features, "
+                    f"frames, standardisation, branch, head, seeds, epoch "
+                    f"budget and early stopping, and both image arms have "
+                    f"{m_fc40['total_params']} parameters because they share "
+                    f"one model kind; the permutation is drawn once per split "
+                    f"from seed {sh['seed']}, preserves each split's frame "
+                    f"multiset exactly and moves "
+                    f"{sh['changed_pct_min']:.4f} % of rows at worst with "
+                    f"{sh['fixed_points_total']} fixed point(s); causality "
+                    f"measured at min tau {al40['min_tau_h']:.1f} h against a "
+                    f"{al40['max_horizon_h']} h horizon with max instant "
+                    f"offset {al40['max_inst_offset_h']:+.1f} h, so no future "
+                    f"frame enters a row; {al40['fallbacks_total']} of "
+                    f"{al40['index_values']:,} index values fall back to the "
+                    f"current instant | "
+                    f"2010-05-13 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+        rows.append(f"| C-{i} | {title} | "
+                    f"`results/exp_27_aia_content/aia_content.json` | "
+                    f"content probe (correctly paired against shuffled): "
+                    f"{mt_c['n_wins']} material win(s), "
+                    f"{mt_c['n_losses']} material loss(es) of {n_task} tasks"
+                    f"{' (kept for ' + kept_c + ')' if kept_c else ''}"
+                    f"{' (rejected for ' + rej_c + ')' if rej_c else ''}; "
+                    f"against tabular with rows and capacity held fixed: "
+                    f"{mt_t['n_wins']} material win(s), "
+                    f"{mt_t['n_losses']} material loss(es)"
+                    f"{' (kept for ' + kept_t + ')' if kept_t else ''}; "
+                    f"material = \\|ΔMAE\\| ≥ {mt_c['floor_pct']} % of the base "
+                    f"arm | "
+                    f"2010-05-13 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
     rows.append("")
     return rows
 
@@ -2646,6 +2729,44 @@ def _ceiling_note() -> list[str]:
             f"{mt_fc['n_wins']} / {mt_fc['n_losses']} against the point-estimate "
             "alignment with rows and capacity held fixed, " + tail + " "
             "(`reports/AIA_IMAGE_LAUNCH.md`, DEC-056/057).")
+        lines.append("")
+    con = paths()["results"] / "exp_27_aia_content" / "aia_content.json"
+    if con.exists():
+        cd = json.loads(con.read_text(encoding="utf-8"))
+        mt_c = cd["align_fc_vs_shuffle"]["materiality"]
+        mt_t = cd["align_fc_vs_tabular"]["materiality"]
+        vc = (cd["align_fc_vs_shuffle"].get("verdicts")
+              or cd["align_fc_vs_shuffle"]["per_param"])
+        vt = (cd["align_fc_vs_tabular"].get("verdicts")
+              or cd["align_fc_vs_tabular"]["per_param"])
+        kept_c = sorted({p for blk in (vc, vt) for p, v in blk.items()
+                         if v.get("verdict_material") == "keep_image_input"})
+        sh = cd["shuffle"]
+        # the conclusion is chosen from the measurement, never assumed
+        if kept_c:
+            tail = (f"so the frame's content is kept for {', '.join(kept_c)} "
+                    "and the remaining limit is what the encoder does with it")
+        elif mt_c["n_wins"] or mt_c["n_losses"]:
+            tail = ("so the pairing moves some tasks but no parameter reaches "
+                    "the two-win threshold")
+        else:
+            tail = ("so destroying the pairing changes nothing, which turns "
+                    "stage 39's last inference into a measurement")
+        lines.append(
+            "**The content of the frame is probed directly:** every previous "
+            "image stage kept the row reading the frame that belongs to it. "
+            "Stage 40 keeps every frame and destroys only the row-to-frame "
+            f"pairing, drawn once per split from seed {sh['seed']} and "
+            "preserving each split's frame multiset exactly "
+            f"({sh['changed_pct_min']:.4f} % of rows moved at worst, "
+            f"{sh['fixed_points_total']} fixed points), with both image arms "
+            f"at {cd['design']['align_fc']['total_params']} parameters. The "
+            "correctly-paired arm gives "
+            f"{mt_c['n_wins']} material win(s) and {mt_c['n_losses']} material "
+            "loss(es) against the shuffled one, and "
+            f"{mt_t['n_wins']} / {mt_t['n_losses']} against the tabular "
+            f"baseline, {tail} "
+            "(`reports/AIA_IMAGE_CONTENT.md`, DEC-058).")
         lines.append("")
     return lines
 
