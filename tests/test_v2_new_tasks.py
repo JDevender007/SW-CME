@@ -166,8 +166,8 @@ def test_orchestrator_resume_follows_execution_order():
     # (stages 31/32 feed the figures, so they run before 20)
     i24 = m._start_index("24")
     assert labels[i24:] == ["24", "25", "26", "28", "29", "31", "32", "33", "34",
-                            "35", "36", "37", "38", "39", "40", "20", "21", "27",
-                            "30"]
+                            "35", "36", "37", "38", "39", "40", "41", "42", "20",
+                            "21", "27", "30"]
 
     # labels and numbers resolve to the same place
     assert m._start_index("18b") == m._start_index("18.5")
@@ -186,7 +186,9 @@ def test_orchestrator_resume_follows_execution_order():
     assert m._start_index("38") == m._start_index("37") + 1
     assert m._start_index("39") == m._start_index("38") + 1
     assert m._start_index("40") == m._start_index("39") + 1
-    assert m._start_index("41") == len(m.STAGES)
+    assert m._start_index("41") == m._start_index("40") + 1
+    assert m._start_index("42") == m._start_index("41") + 1
+    assert m._start_index("43") == len(m.STAGES)
     assert m._start_index("21.5") is None
 
 
@@ -209,7 +211,9 @@ def test_completion_report_rows_are_all_sourced():
                       "exp_24_aia_resolution/aia_resolution.json",
                       "exp_25_aia_association/aia_association.json",
                       "exp_26_aia_launch/aia_launch.json",
-                      "exp_27_aia_content/aia_content.json")
+                      "exp_27_aia_content/aia_content.json",
+                      "exp_28_aia_capacity/aia_capacity.json",
+                      "exp_29_aia_fov/aia_fov.json")
         if (ROOT / "results" / rel).exists())
     assert rep["n_checks"] == len(rep["checks"]) == n_expected
     assert rep["n_attestations"] == len(rep["attestations"]) >= 10
@@ -225,6 +229,10 @@ def test_completion_report_rows_are_all_sourced():
         assert "K-19" in ids
     if (ROOT / "results" / "exp_27_aia_content" / "aia_content.json").exists():
         assert "K-20" in ids
+    if (ROOT / "results" / "exp_28_aia_capacity" / "aia_capacity.json").exists():
+        assert "K-21" in ids
+    if (ROOT / "results" / "exp_29_aia_fov" / "aia_fov.json").exists():
+        assert "K-22" in ids
 
     att_ids = [a["id"] for a in rep["attestations"]]
     chk_ids = [c["id"] for c in rep["checks"]]
@@ -2309,5 +2317,759 @@ def test_content_ablation_is_causal_and_destroys_only_the_pairing():
         )
 
     assert d["compute"]["fits"] == 120
+
+
+# stage 41 - capacity probe, wider branch (DEC-060)
+def _capacity_doc(wins_c: int = 0, kept_c: bool = False, losses_c: int = 0,
+                  mixed_c: bool = False, wins_t: int = 0, losses_t: int = 0,
+                  kept_t: bool = False, wins_a: int = 0, losses_a: int = 0
+                  ) -> dict:
+    """Minimal stage-41 summary: two parameters, five horizons, four arms.
+
+    Same shape as `_content_doc`, plus the fourth arm and the manipulation
+    check (`wide_vs_align_fc`), which is measured under the same floor but
+    must never carry a verdict (DEC-060).
+    """
+    params = ["flow_speed_kms", "b_field_mag_avg_nt"]
+    tasks, vshu, vtab, vcap = {}, {}, {}, {}
+    for p in params:
+        for h in (1, 3, 6, 12, 24):
+            task = f"{p}_{h}h"
+            tasks[task] = {
+                "param": p, "horizon_h": h, "n_test": 100,
+                "mae_tabular": 10.0, "mae_align_fc": 10.1,
+                "mae_wide": 9.9, "mae_wide_shuffle": 10.2,
+                "r2_tabular": 0.9, "r2_align_fc": 0.9, "r2_wide": 0.9,
+                "r2_wide_shuffle": 0.9,
+                "wide_vs_tabular": {"delta_mae": -0.1, "ci95": [-0.2, -0.1],
+                                    "significant": True, "favours": "wide"},
+                "wide_vs_align_fc": {"delta_mae": -0.2, "ci95": [-0.3, -0.1],
+                                     "significant": True, "favours": "wide"},
+                "wide_vs_wide_shuffle": {"delta_mae": -0.1,
+                                         "ci95": [-0.2, -0.1],
+                                         "significant": True,
+                                         "favours": "wide"},
+                "epochs": {"tabular": 10.0, "align_fc": 10.0, "wide": 10.0,
+                           "wide_shuffle": 10.0},
+            }
+            vtab[task] = {"param": p, "horizon_h": h, "mae_tabular": 10.0,
+                          "delta_mae": -0.1, "ci95": [-0.2, -0.1],
+                          "significant": True, "favours": "wide"}
+            vshu[task] = {"param": p, "horizon_h": h, "mae_tabular": 10.2,
+                          "delta_mae": -0.1, "ci95": [-0.2, -0.1],
+                          "significant": True, "favours": "wide"}
+            vcap[task] = {"param": p, "horizon_h": h, "mae_tabular": 10.1,
+                          "delta_mae": -0.2, "ci95": [-0.3, -0.1],
+                          "significant": True, "favours": "wide"}
+
+    def verdicts(wins: int, losses: int, keep: bool, mixed: bool = False
+                 ) -> dict:
+        """Per-parameter material counts that follow `aia_image._rule` exactly.
+
+        Two wins on the *same* parameter is what the rule actually requires, so
+        `keep` concentrates them; `mixed` forces both thresholds on the first
+        parameter, which is the branch the report has to name rather than hide.
+        """
+        w_counts = [0] * len(params)
+        left, j = wins, (1 if keep else 0)
+        if keep and left:
+            w_counts[0] = min(left, 2)
+            left -= w_counts[0]
+        while left > 0:
+            w_counts[j % len(params)] += 1
+            left -= 1
+            j += 1
+        l_counts = [0] * len(params)
+        if losses:
+            l_counts[1 if keep else 0] = losses
+
+        out = {}
+        for i, p in enumerate(params):
+            w_here, l_here = w_counts[i], l_counts[i]
+            if i == 0 and mixed:
+                w_here, l_here = 2, 2
+            if w_here >= 2 and l_here >= 2:
+                rule = "mixed"
+            elif w_here >= 2:
+                rule = "keep_image_input"
+            elif l_here >= 2:
+                rule = "reject_image_input"
+            else:
+                rule = "no_material_effect"
+            out[p] = {"significant_wins": w_here, "significant_losses": l_here,
+                      "verdict": "no_significant_gain",
+                      "material_wins": w_here, "material_losses": l_here,
+                      "verdict_material": rule}
+        return out
+
+    narrow = {"branch_params": 38288, "total_params": 63121,
+              "first_filters": 16, "first_kernel": 5, "first_stride": 2}
+    wide = {"branch_params": 151328, "total_params": 184353,
+            "first_filters": 32, "first_kernel": 5, "first_stride": 2}
+    split = {"rows": 57969, "fixed_points": 1, "fixed_pct": 0.0017,
+             "changed_pct": 99.9983, "unique_frames": 500,
+             "unique_frames_after": 500, "multiset_preserved": True}
+    per_h = {str(h): {"per_split": {k: dict(split) for k in
+                                    ("train", "val", "test")},
+                      "rows": 137088, "fixed_points": 3, "changed_pct": 99.9978,
+                      "unique_frames_true": 21346,
+                      "unique_frames_shuffled": 21346,
+                      "multiset_preserved": True}
+             for h in (1, 3, 6, 12, 24)}
+    return {
+        "stage": 41, "decision": "DEC-060",
+        "design": {"question": "x",
+                   "arms": {"tabular": "a", "align_fc": "b", "wide": "c",
+                            "wide_shuffle": "d"},
+                   "row_rule": "x", "target": "x", "seeds": [42, 43],
+                   "max_epochs": 30, "patience": 5, "batch": 512, "lr": 1e-3,
+                   "floor_pct": 0.5, "align_fc": dict(narrow),
+                   "wide": dict(wide), "wide_shuffle_model": dict(wide),
+                   "capacity_ratio_branch": 151328 / 38288,
+                   "capacity_ratio_total": 184353 / 63121,
+                   "arms_list": ["tabular", "align_fc", "wide",
+                                 "wide_shuffle"],
+                   "alignment_fc": "x",
+                   "shuffle": {"seed": 40, "scope": "x", "drawn_once": True,
+                               "same_for_both_model_seeds": True,
+                               "one_position_permutation_for_all_horizons":
+                                   True,
+                               "reused_from_stage_40": True,
+                               "multiset_preserved": True,
+                               "fixed_points_total": 3,
+                               "changed_pct_min": 99.9962,
+                               "min_changed_pct_threshold": 99.0},
+                   "standardisation": "x", "comparisons": {},
+                   "precedence": "x",
+                   "significance": "x"},
+        "shuffle": {"seed": 40, "per_horizon": per_h,
+                    "fixed_points_total": 3, "changed_pct_min": 99.9962,
+                    "multiset_preserved_all": True, "rows_permuted": 137088},
+        "alignment": {"horizons_h": [1, 3, 6, 12, 24],
+                      "causal_all_horizons": True, "max_inst_offset_h": -14.1,
+                      "min_tau_h": 38.1, "max_horizon_h": 24,
+                      "fallbacks_total": 25, "index_values": 685440,
+                      "fallback_pct": 0.0036, "per_horizon_fallbacks": {}},
+        "caches": {"daily": {"frames": 5625, "first": "x", "last": "y",
+                             "pixels": 64},
+                   "six_hourly": {"frames": 22540, "first": "x", "last": "y",
+                                  "pixels": 64, "shape": [22540, 2, 64, 64]}},
+        "rows": {"kept": {"train": 57969, "val": 26280, "test": 52839},
+                 "dropped": {"train": 3399, "val": 0, "test": 9}},
+        "reproduction": {"available": True, "source": "x.csv",
+                         "index_max_rows_differing": 0, "n_matched": 80,
+                         "max_abs_delta_mae": 0.0,
+                         "arms": [{"arm": "tabular", "vs": "stage-40 tabular",
+                                   "n_matched": 40, "max_abs_delta_mae": 0.0,
+                                   "median_abs_delta_mae": 0.0},
+                                  {"arm": "align_fc", "vs": "stage-40 align_fc",
+                                   "n_matched": 40, "max_abs_delta_mae": 0.0,
+                                   "median_abs_delta_mae": 0.0}]},
+        "tasks": tasks,
+        "wide_vs_wide_shuffle": {
+            "per_param": verdicts(wins_c, losses_c, kept_c, mixed_c),
+            "materiality": {"floor_pct": 0.5, "n_wins": wins_c,
+                            "n_losses": losses_c, "tasks_wins": [],
+                            "tasks_losses": [], "max_win_pct": -1.0,
+                            "max_loss_pct": 1.0 if losses_c else 0.0}},
+        "wide_vs_tabular": {
+            "per_param": verdicts(wins_t, losses_t, kept_t),
+            "materiality": {"floor_pct": 0.5, "n_wins": wins_t,
+                            "n_losses": losses_t, "tasks_wins": [],
+                            "tasks_losses": [], "max_win_pct": -1.0,
+                            "max_loss_pct": 1.0 if losses_t else 0.0}},
+        "wide_vs_align_fc": {
+            "classified": False,
+            "reason": ("measured but not classified: both arms already have "
+                       "imagery (DEC-060)"),
+            "per_param": verdicts(wins_a, losses_a, False),
+            "materiality": {"floor_pct": 0.5, "n_wins": wins_a,
+                            "n_losses": losses_a, "tasks_wins": [],
+                            "tasks_losses": [], "max_win_pct": -1.0,
+                            "max_loss_pct": 1.0 if losses_a else 0.0}},
+        "compute": {"device": "cpu", "fits": 160, "total_train_seconds": 60.0,
+                    "median_epochs": {"tabular": 10.0, "align_fc": 10.0,
+                                      "wide": 10.0, "wide_shuffle": 10.0}},
+    }
+
+
+def test_capacity_report_says_nothing_stronger_than_the_counts(tmp_path):
+    """DEC-060: the verdict sentence is chosen from the measured counts.
+
+    The three readings that matter for the content probe *at width* are flat
+    (a wider branch reads no better), negative (destroying the pairing still
+    helps) and positive (capacity was the binding limit). Only the counts may
+    decide which one the report writes.
+    """
+    m = _script_module("41_aia_capacity.py")
+
+    flat = tmp_path / "flat.md"
+    m._write_report(_capacity_doc(), flat)
+    text = flat.read_text(encoding="utf-8")
+    assert "content probe is flat at width too" in text
+    assert "encoder capacity is now excluded as an explanation" in text
+    assert "capacity was the binding limit" not in text
+    assert "does read the frames" not in text
+
+    neg = tmp_path / "neg.md"
+    m._write_report(_capacity_doc(losses_c=2, kept_c=False), neg)
+    text = neg.read_text(encoding="utf-8")
+    assert "does not rescue the content either" in text
+    assert "Capacity is therefore not the binding limit" in text
+    assert "capacity was the binding limit" not in text
+    assert "does read the frames" not in text
+
+    pos = tmp_path / "pos.md"
+    m._write_report(_capacity_doc(wins_c=2, kept_c=True), pos)
+    text = pos.read_text(encoding="utf-8")
+    assert "does read the frames" in text
+    assert "capacity was the binding limit on the content question" in text
+    assert "content probe is flat at width too" not in text
+    assert "does not rescue the content either" not in text
+
+
+def test_capacity_report_applies_the_precedence_rule_to_a_baseline_win(tmp_path):
+    """DEC-060: a `wide - tabular` win is imagery only if the probe keeps.
+
+    Without the content probe holding, the same gain is available to the
+    shuffled arm at identical capacity, and the report has to attribute it to
+    the extra parameters or the marginal distribution instead of calling it
+    row-level imagery.
+    """
+    m = _script_module("41_aia_capacity.py")
+
+    cap_only = tmp_path / "cap_only.md"
+    m._write_report(_capacity_doc(wins_t=2, kept_t=True), cap_only)
+    text = cap_only.read_text(encoding="utf-8")
+    assert "The baseline win above is **not** read as row-level imagery" in text
+    assert "Both pre-registered conditions hold" not in text
+
+    both = tmp_path / "both.md"
+    m._write_report(_capacity_doc(wins_c=2, kept_c=True, wins_t=2,
+                                  kept_t=True), both)
+    text = both.read_text(encoding="utf-8")
+    assert "Both pre-registered conditions hold" in text
+    assert "read as **row-level imagery**" in text
+    assert "is **not** read as row-level imagery" not in text
+
+    neither = tmp_path / "neither.md"
+    m._write_report(_capacity_doc(), neither)
+    text = neither.read_text(encoding="utf-8")
+    assert "Neither classified comparison keeps" in text
+
+
+def test_capacity_report_never_classifies_the_manipulation_check(tmp_path):
+    """The capacity check gets numbers and no verdict (DEC-060).
+
+    Both arms of `wide - align_fc` already have imagery, so the stage-18
+    `keep_image_input` labels would mean the image input under a heading that
+    is about branch width. The report must show the counts and stop there.
+    """
+    m = _script_module("41_aia_capacity.py")
+    out = tmp_path / "r.md"
+    m._write_report(_capacity_doc(wins_c=2, kept_c=True, wins_a=4,
+                                  losses_a=3), out)
+    text = out.read_text(encoding="utf-8")
+    assert "is **not classified**" in text
+    assert "(capacity check) | no |" in text, (
+        "the manipulation check was shown as classified")
+    assert "measured, not classified" in text
+
+    # the counting helper keeps only the materiality block, never a verdict
+    blk = m._not_classified(
+        {f"t{i}": {"param": "flow_speed_kms", "horizon_h": i + 1,
+                   "delta_mae": -0.2, "mae_tabular": 10.0,
+                   "favours": "wide"}
+         for i in range(4)}, "wide", "align_fc")
+    assert blk["classified"] is False
+    assert set(blk) == {"materiality", "classified", "reason"}
+    assert "verdict" not in json.dumps(blk)
+
+
+def test_capacity_report_escapes_the_pipe_and_keeps_tables_ragged(tmp_path):
+    """A label of `|B|` must not split any of the report's five tables."""
+    m = _script_module("41_aia_capacity.py")
+    out = tmp_path / "r.md"
+    m._write_report(_capacity_doc(wins_c=2, losses_c=2, kept_c=True), out)
+    text = out.read_text(encoding="utf-8")
+    assert "\\|B\\|" in text, "the |B| label was not escaped"
+
+    tables, cur = [], []
+    for ln in text.splitlines():
+        if ln.startswith("|"):
+            cur.append(ln)
+        elif cur:
+            tables.append(cur)
+            cur = []
+    if cur:
+        tables.append(cur)
+    # model geometry, shuffle audit, results, R2, comparison summary
+    assert len(tables) >= 5, f"expected five tables, got {len(tables)}"
+    for tbl in tables:
+        counts = {row.replace("\\|", "").count("|") for row in tbl}
+        assert len(counts) == 1, f"ragged table with pipe counts {counts}"
+    # the 10-column results table must survive with all 11 of its separators
+    assert any(next(iter({r.replace("\\|", "").count("|") for r in t})) == 11
+               for t in tables), "the results table lost a column"
+
+
+def test_capacity_probe_holds_capacity_fixed_inside_the_probe():
+    """The content probe is only a content probe if the two arms match.
+
+    `wide` and `wide_shuffle` must be identical in kind and parameter count,
+    while `wide` must differ from the `align_fc` anchor - otherwise the stage
+    either measures capacity where it claims to measure the pairing, or
+    measures nothing where it claims to measure capacity.
+    """
+    path = ROOT / "results" / "exp_28_aia_capacity" / "aia_capacity.json"
+    if not path.exists():
+        pytest.skip(f"missing artefact {path.relative_to(ROOT)}")
+    d = json.loads(path.read_text(encoding="utf-8"))
+
+    m_fc = d["design"]["align_fc"]
+    m_wide = d["design"]["wide"]
+    m_wsh = d["design"]["wide_shuffle_model"]
+    assert m_wide["total_params"] == m_wsh["total_params"]
+    assert m_wide["branch_params"] == m_wsh["branch_params"]
+    assert m_wide["total_params"] != m_fc["total_params"]
+    assert m_wide["branch_params"] > m_fc["branch_params"]
+    assert (m_fc["first_stride"], m_wide["first_stride"]) == (2, 2)
+    assert d["design"]["arms_list"] == ["tabular", "align_fc", "wide",
+                                        "wide_shuffle"]
+    assert d["design"]["shuffle"]["reused_from_stage_40"] is True
+
+    # the manipulation check is measured, never classified: counts and floor
+    # yes, per-parameter verdicts no (DEC-060) - `_not_classified` keeps only
+    # the materiality block
+    assert d["wide_vs_align_fc"]["classified"] is False
+    for key in ("wide_vs_wide_shuffle", "wide_vs_tabular"):
+        assert d[key]["materiality"]["floor_pct"] == 0.5
+        assert len(d[key]["per_param"]) == 4     # one entry per parameter
+    assert d["wide_vs_align_fc"]["materiality"]["floor_pct"] == 0.5
+    assert "per_param" not in d["wide_vs_align_fc"]
+    assert "verdict" not in json.dumps(d["wide_vs_align_fc"]), (
+        "the capacity check carries a verdict string")
+
+    # the anchors: stage 40's two arms, element for element
+    repro = d["reproduction"]
+    assert repro["available"], "the stage-40 anchors were not compared"
+    assert {a["arm"] for a in repro["arms"]} == {"tabular", "align_fc"}
+    for a in repro["arms"]:
+        assert a["n_matched"] == 40, f"{a['arm']} did not match 20 tasks x 2 seeds"
+        assert a["max_abs_delta_mae"] < 1e-9, (
+            f"{a['arm']} drifted from stage 40 by "
+            f"{a['max_abs_delta_mae']:.3g} of MAE"
+        )
+    assert repro["n_matched"] == 80
+    assert repro["index_max_rows_differing"] == 0, (
+        "align_fc's index disagrees with stage 38's corrected_image_index"
+    )
+
+
+def test_capacity_probe_is_causal_reuses_the_draw_and_keeps_the_rows():
+    """The four claims DEC-060 rests on, read off the artefact, not the prose."""
+    path = ROOT / "results" / "exp_28_aia_capacity" / "aia_capacity.json"
+    if not path.exists():
+        pytest.skip(f"missing artefact {path.relative_to(ROOT)}")
+    d = json.loads(path.read_text(encoding="utf-8"))
+
+    al = d["alignment"]
+    assert al["causal_all_horizons"] is True
+    assert al["max_inst_offset_h"] <= 0.0, (
+        "a row reads an instant later than the forecast time"
+    )
+    assert al["min_tau_h"] > al["max_horizon_h"]
+    assert al["fallbacks_total"] <= 100
+    assert al["fallback_pct"] < 0.01
+
+    # the control: stage 40's own draw, same frames per split, pairing broken
+    sh = d["shuffle"]
+    assert sh["seed"] == 40, "the permutation was redrawn instead of reused"
+    assert sh["multiset_preserved_all"] is True
+    threshold = d["design"]["shuffle"]["min_changed_pct_threshold"]
+    assert sh["changed_pct_min"] >= threshold
+    assert sh["rows_permuted"] == sum(d["rows"]["kept"].values())
+    for h, s in sh["per_horizon"].items():
+        assert s["multiset_preserved"] is True, h
+        assert s["unique_frames_true"] == s["unique_frames_shuffled"], h
+        assert s["rows"] == sum(d["rows"]["kept"].values()), h
+    assert d["design"]["shuffle"]["drawn_once"] is True
+    assert d["design"]["shuffle"]["same_for_both_model_seeds"] is True
+
+    # the row set must not have moved relative to stage 40
+    prev_path = ROOT / "results" / "exp_27_aia_content" / "aia_content.json"
+    if prev_path.exists():
+        prev = json.loads(prev_path.read_text(encoding="utf-8"))
+        assert d["rows"]["kept"] == prev["rows"]["kept"], (
+            "the row set moved relative to stage 40, so the two stages are not "
+            "comparable"
+        )
+
+    # 4 arms x 2 seeds x 20 tasks, every arm on the shared epoch budget
+    assert d["compute"]["fits"] == 160
+    assert d["design"]["max_epochs"] == 30
+    assert d["design"]["patience"] == 5
+
+
+# stage 42 - field-of-view probe, central crop (DEC-061)
+def _fov_doc(wins_f: int = 0, kept_f: bool = False, losses_f: int = 0,
+             mixed_f: bool = False, wins_t: int = 0, losses_t: int = 0,
+             kept_t: bool = False) -> dict:
+    """Minimal stage-42 summary: two parameters, five horizons, three arms.
+
+    Same shape as `_capacity_doc` minus the fourth arm and the manipulation
+    check: DEC-061 classifies exactly two comparisons, `crop - align_fc` (the
+    field-of-view effect at identical capacity) and `crop - tabular`, and has
+    no shuffle arm because stage 41 already measured the pairing question.
+    """
+    params = ["flow_speed_kms", "b_field_mag_avg_nt"]
+    tasks, vtab, vfov = {}, {}, {}
+    for p in params:
+        for h in (1, 3, 6, 12, 24):
+            task = f"{p}_{h}h"
+            tasks[task] = {
+                "param": p, "horizon_h": h, "n_test": 100,
+                "mae_tabular": 10.0, "mae_align_fc": 10.1, "mae_crop": 9.9,
+                "r2_tabular": 0.9, "r2_align_fc": 0.9, "r2_crop": 0.9,
+                "crop_vs_tabular": {"delta_mae": -0.1, "ci95": [-0.2, -0.1],
+                                    "significant": True, "favours": "crop"},
+                "crop_vs_align_fc": {"delta_mae": -0.2, "ci95": [-0.3, -0.1],
+                                     "significant": True, "favours": "crop"},
+                "epochs": {"tabular": 10.0, "align_fc": 10.0, "crop": 10.0},
+            }
+            vtab[task] = {"param": p, "horizon_h": h, "mae_tabular": 10.0,
+                          "delta_mae": -0.1, "ci95": [-0.2, -0.1],
+                          "significant": True, "favours": "crop"}
+            vfov[task] = {"param": p, "horizon_h": h, "mae_tabular": 10.1,
+                          "delta_mae": -0.2, "ci95": [-0.3, -0.1],
+                          "significant": True, "favours": "crop"}
+
+    def verdicts(wins: int, losses: int, keep: bool, mixed: bool = False
+                 ) -> dict:
+        """Per-parameter material counts that follow `aia_image._rule` exactly.
+
+        Two wins on the *same* parameter is what the rule actually requires, so
+        `keep` concentrates them; `mixed` forces both thresholds on the first
+        parameter, which is the branch the report has to name rather than hide.
+        """
+        w_counts = [0] * len(params)
+        left, j = wins, (1 if keep else 0)
+        if keep and left:
+            w_counts[0] = min(left, 2)
+            left -= w_counts[0]
+        while left > 0:
+            w_counts[j % len(params)] += 1
+            left -= 1
+            j += 1
+        l_counts = [0] * len(params)
+        if losses:
+            l_counts[1 if keep else 0] = losses
+
+        out = {}
+        for i, p in enumerate(params):
+            w_here, l_here = w_counts[i], l_counts[i]
+            if i == 0 and mixed:
+                w_here, l_here = 2, 2
+            if w_here >= 2 and l_here >= 2:
+                rule = "mixed"
+            elif w_here >= 2:
+                rule = "keep_image_input"
+            elif l_here >= 2:
+                rule = "reject_image_input"
+            else:
+                rule = "no_material_effect"
+            out[p] = {"significant_wins": w_here, "significant_losses": l_here,
+                      "verdict": "no_significant_gain",
+                      "material_wins": w_here, "material_losses": l_here,
+                      "verdict_material": rule}
+        return out
+
+    def materiality(wins: int, losses: int) -> dict:
+        return {"floor_pct": 0.5, "n_wins": wins, "n_losses": losses,
+                "tasks_wins": [], "tasks_losses": [], "max_win_pct": -1.0,
+                "max_loss_pct": 1.0 if losses else 0.0}
+
+    model = {"branch_params": 38288, "total_params": 63121,
+             "first_filters": 16, "first_kernel": 5, "first_stride": 2}
+    return {
+        "stage": 42, "decision": "DEC-061",
+        "design": {"question": "x",
+                   "arms": {"tabular": "a", "align_fc": "b", "crop": "c"},
+                   "row_rule": "x", "target": "x", "seeds": [42, 43],
+                   "max_epochs": 30, "patience": 5, "batch": 512, "lr": 1e-3,
+                   "floor_pct": 0.5, "align_fc": dict(model),
+                   "crop": dict(model), "identical_capacity": True,
+                   "arms_list": ["tabular", "align_fc", "crop"],
+                   "alignment_fc": "x", "standardisation": "x",
+                   "comparisons": {}, "precedence": "x", "significance": "x"},
+        "crop": {"out_path": "data/processed/aia_images_6h_crop64.npz",
+                 "source": "aia_images_6h_128.npz", "src_px": 128,
+                 "out_px": 64, "offset_px": 32, "raw_frame_px": 1024,
+                 "raw_px_per_model_pixel": 8,
+                 "full_disk_px_per_model_pixel": 16,
+                 "linear_resolution_ratio": 2.0, "frames": 22540,
+                 "timestamps_identical_to_alignment_cache": True,
+                 "differs_from_full_disk": True},
+        "alignment": {"horizons_h": [1, 3, 6, 12, 24],
+                      "causal_all_horizons": True, "max_inst_offset_h": -14.1,
+                      "min_tau_h": 38.1, "max_horizon_h": 24,
+                      "fallbacks_total": 25, "index_values": 685440,
+                      "fallback_pct": 0.0036, "per_horizon_fallbacks": {}},
+        "caches": {"daily": {"frames": 5625, "first": "x", "last": "y",
+                             "pixels": 64},
+                   "six_hourly": {"frames": 22540, "first": "x", "last": "y",
+                                  "pixels": 64, "shape": [22540, 2, 64, 64]},
+                   "crop": {"frames": 22540, "pixels": 64,
+                            "shape": [22540, 2, 64, 64]}},
+        "rows": {"kept": {"train": 57969, "val": 26280, "test": 52839},
+                 "dropped": {"train": 3399, "val": 0, "test": 9}},
+        "reproduction": {"available": True, "source": "x.csv",
+                         "index_max_rows_differing": 0, "n_matched": 80,
+                         "max_abs_delta_mae": 0.0,
+                         "arms": [{"arm": "tabular", "vs": "exp_27 tabular",
+                                   "n_matched": 40, "max_abs_delta_mae": 0.0,
+                                   "median_abs_delta_mae": 0.0},
+                                  {"arm": "align_fc", "vs": "exp_27 align_fc",
+                                   "n_matched": 40, "max_abs_delta_mae": 0.0,
+                                   "median_abs_delta_mae": 0.0}]},
+        "tasks": tasks,
+        "crop_vs_tabular": {
+            "per_param": verdicts(wins_t, losses_t, kept_t),
+            "materiality": materiality(wins_t, losses_t)},
+        "crop_vs_align_fc": {
+            "per_param": verdicts(wins_f, losses_f, kept_f, mixed_f),
+            "materiality": materiality(wins_f, losses_f)},
+        "compute": {"device": "cpu", "fits": 120, "total_train_seconds": 60.0,
+                    "median_epochs": {"tabular": 10.0, "align_fc": 10.0,
+                                      "crop": 10.0},
+                    "execution": {"concurrent_with_stage": 41,
+                                  "started_utc": "x", "finished_utc": "y",
+                                  "window": "concurrently with stage 41"}},
+    }
+
+
+def test_fov_report_says_nothing_stronger_than_the_counts(tmp_path):
+    """DEC-061: the verdict sentence is chosen from the measured counts.
+
+    The three readings that matter for the field-of-view question are flat
+    (cropping changes nothing), negative (the crop is worse than the full
+    disk) and positive (the crop keeps against the full disk). Only the counts
+    may decide which one the report writes.
+    """
+    m = _script_module("42_aia_fov.py")
+
+    flat = tmp_path / "flat.md"
+    m._write_report(_fov_doc(), flat)
+    text = flat.read_text(encoding="utf-8")
+    assert "field-of-view comparison is flat" in text
+    assert "field of view is now excluded as an explanation" in text
+    assert "field of view was an input-side limit" not in text
+    assert "tighter field of view helps" not in text
+
+    neg = tmp_path / "neg.md"
+    m._write_report(_fov_doc(losses_f=2, kept_f=False), neg)
+    text = neg.read_text(encoding="utf-8")
+    assert "does not help either" in text
+    assert "field of view is not where the signal is" in text
+    assert "field of view was an input-side limit" not in text
+    assert "tighter field of view helps" not in text
+
+    pos = tmp_path / "pos.md"
+    m._write_report(_fov_doc(wins_f=2, kept_f=True), pos)
+    text = pos.read_text(encoding="utf-8")
+    assert "tighter field of view helps" in text
+    assert "field of view was an input-side limit" in text
+    assert "field of view is now excluded as an explanation" not in text
+    assert "does not help either" not in text
+
+
+def test_fov_report_applies_the_precedence_rule(tmp_path):
+    """DEC-061: a `crop - tabular` win is a field-of-view win only if the crop
+    also keeps against the full disk at identical capacity.
+
+    Without that condition the same gain is available to the full-disk arm,
+    and the report has to say so instead of attributing it to the crop.
+    """
+    m = _script_module("42_aia_fov.py")
+
+    fov_only = tmp_path / "fov_only.md"
+    m._write_report(_fov_doc(wins_f=2, kept_f=True), fov_only)
+    text = fov_only.read_text(encoding="utf-8")
+    assert "carries row-level information" in text
+    assert "Both pre-registered conditions hold" not in text
+
+    tab_only = tmp_path / "tab_only.md"
+    m._write_report(_fov_doc(wins_t=2, kept_t=True), tab_only)
+    text = tab_only.read_text(encoding="utf-8")
+    assert "the gain is available to the full-disk arm" in text
+    assert "Both pre-registered conditions hold" not in text
+
+    both = tmp_path / "both.md"
+    m._write_report(_fov_doc(wins_f=2, kept_f=True, wins_t=2, kept_t=True),
+                    both)
+    text = both.read_text(encoding="utf-8")
+    assert "Both pre-registered conditions hold" in text
+    assert "reinstated pending the wavelength question" in text
+
+    neither = tmp_path / "neither.md"
+    m._write_report(_fov_doc(), neither)
+    text = neither.read_text(encoding="utf-8")
+    assert "Neither classified comparison keeps" in text
+
+
+def test_fov_report_escapes_the_pipe_and_keeps_tables_ragged(tmp_path):
+    """A label of `|B|` must not split any of the report's tables."""
+    m = _script_module("42_aia_fov.py")
+    out = tmp_path / "r.md"
+    m._write_report(_fov_doc(wins_f=2, losses_f=2, kept_f=True), out)
+    text = out.read_text(encoding="utf-8")
+    assert "\\|B\\|" in text, "the |B| label was not escaped"
+
+    tables, cur = [], []
+    for ln in text.splitlines():
+        if ln.startswith("|"):
+            cur.append(ln)
+        elif cur:
+            tables.append(cur)
+            cur = []
+    if cur:
+        tables.append(cur)
+    # model geometry, results, R2, comparison summary
+    assert len(tables) >= 4, f"expected four tables, got {len(tables)}"
+    for tbl in tables:
+        counts = {row.replace("\\|", "").count("|") for row in tbl}
+        assert len(counts) == 1, f"ragged table with pipe counts {counts}"
+    # the 8-column results table must survive with all 9 of its separators
+    assert any(next(iter({r.replace("\\|", "").count("|") for r in t})) == 9
+               for t in tables), "the results table lost a column"
+
+
+def test_crop_derivation_slices_the_central_square_and_keeps_dates():
+    """The crop is a spatial slice of the committed cache, nothing else.
+
+    `dates` must pass through untouched and the slice must be the *central*
+    square (not the corner), or the crop arm would silently read a different
+    frame set or a different region than DEC-061 states.
+    """
+    m = _script_module("42_aia_fov.py")
+    n = 3
+    dates = np.array(["2015-06-01T00:00", "2015-06-01T06:00",
+                      "2015-06-01T12:00"], dtype="datetime64[m]")
+    ramp = np.arange(128 * 128, dtype=np.float32).reshape(1, 1, 128, 128)
+    px = np.broadcast_to(ramp, (n, 2, 128, 128)).copy().astype(np.float16)
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as td:
+        srcp = Path(td) / "src.npz"
+        np.savez_compressed(srcp, dates=dates, pixels=px)
+        outp = Path(td) / "crop.npz"
+        info = m.derive_crop(srcp, outp)
+        with np.load(outp) as z:
+            dates_out, px_out = z["dates"], z["pixels"]
+        assert np.array_equal(dates_out, dates), "dates were not untouched"
+        assert px_out.shape == (n, 2, 64, 64)
+        assert np.array_equal(px_out, px[:, :, 32:96, 32:96]), (
+            "the crop is not the central 64x64 slice")
+        assert not np.array_equal(px_out, px[:, :, :64, :64]), (
+            "the crop reads the corner, not the centre")
+        assert info["offset_px"] == 32 and info["out_px"] == 64
+        assert info["frames"] == n and info["src_px"] == 128
+
+    # a cache of the wrong shape must abort rather than crop something else
+    with tempfile.TemporaryDirectory() as td:
+        bad = Path(td) / "bad.npz"
+        np.savez_compressed(bad, dates=dates,
+                            pixels=np.zeros((n, 2, 64, 64), np.float16))
+        with pytest.raises(SystemExit):
+            m.derive_crop(bad, Path(td) / "out.npz")
+
+
+def test_fov_probe_holds_capacity_fixed_and_reproduces_the_anchor():
+    """The crop comparison is only a FOV comparison if the two arms match.
+
+    `crop` and `align_fc` must be identical in kind and parameter count, the
+    crop must really read different pixels on the same frames, and both arms
+    must reproduce stage 40 - otherwise the FOV delta absorbs drift instead of
+    measuring the field of view (DEC-061).
+    """
+    path = ROOT / "results" / "exp_29_aia_fov" / "aia_fov.json"
+    if not path.exists():
+        pytest.skip(f"missing artefact {path.relative_to(ROOT)}")
+    d = json.loads(path.read_text(encoding="utf-8"))
+
+    m_fc = d["design"]["align_fc"]
+    m_crop = d["design"]["crop"]
+    assert m_crop["total_params"] == m_fc["total_params"]
+    assert m_crop["branch_params"] == m_fc["branch_params"]
+    assert d["design"]["identical_capacity"] is True
+    assert (m_fc["first_stride"], m_crop["first_stride"]) == (2, 2)
+    assert d["design"]["arms_list"] == ["tabular", "align_fc", "crop"]
+
+    crop = d["crop"]
+    assert crop["timestamps_identical_to_alignment_cache"] is True
+    assert crop["differs_from_full_disk"] is True
+    assert crop["offset_px"] == 32 and crop["out_px"] == 64
+    assert crop["src_px"] == 128 and crop["raw_frame_px"] == 1024
+    assert crop["linear_resolution_ratio"] == 2.0
+
+    # exactly two classified comparisons, floor unchanged from stages 18/34-41
+    for key in ("crop_vs_align_fc", "crop_vs_tabular"):
+        assert d[key]["materiality"]["floor_pct"] == 0.5
+        assert len(d[key]["per_param"]) == 4     # one entry per parameter
+
+    # the anchors: stage 40's two arms, element for element
+    repro = d["reproduction"]
+    assert repro["available"], "the stage-40 anchors were not compared"
+    assert "exp_27_aia_content" in repro["source"] and (
+        "aia_content.csv" in repro["source"]), (
+        "the anchor is pinned to stage 40, not to whichever stage exists")
+    assert {a["arm"] for a in repro["arms"]} == {"tabular", "align_fc"}
+    for a in repro["arms"]:
+        assert a["n_matched"] == 40, f"{a['arm']} did not match 20 tasks x 2 seeds"
+        assert a["max_abs_delta_mae"] < 1e-9, (
+            f"{a['arm']} drifted from stage 40 by "
+            f"{a['max_abs_delta_mae']:.3g} of MAE"
+        )
+    assert repro["n_matched"] == 80
+    assert repro["index_max_rows_differing"] == 0, (
+        "align_fc's index disagrees with stage 38's corrected_image_index"
+    )
+
+
+def test_fov_probe_is_causal_derives_the_crop_and_keeps_the_rows():
+    """The claims DEC-061 rests on, read off the artefact, not the prose."""
+    path = ROOT / "results" / "exp_29_aia_fov" / "aia_fov.json"
+    if not path.exists():
+        pytest.skip(f"missing artefact {path.relative_to(ROOT)}")
+    d = json.loads(path.read_text(encoding="utf-8"))
+
+    al = d["alignment"]
+    assert al["causal_all_horizons"] is True
+    assert al["max_inst_offset_h"] <= 0.0, (
+        "a row reads an instant later than the forecast time"
+    )
+    assert al["min_tau_h"] > al["max_horizon_h"]
+    assert al["fallbacks_total"] <= 100
+    assert al["fallback_pct"] < 0.01
+
+    # the row set must not have moved relative to stages 40 and 41
+    prev_path = ROOT / "results" / "exp_27_aia_content" / "aia_content.json"
+    if prev_path.exists():
+        prev = json.loads(prev_path.read_text(encoding="utf-8"))
+        assert d["rows"]["kept"] == prev["rows"]["kept"], (
+            "the row set moved relative to stage 40, so the two stages are not "
+            "comparable"
+        )
+
+    # 3 arms x 2 seeds x 20 tasks, every arm on the shared epoch budget
+    assert d["compute"]["fits"] == 120
+    assert d["design"]["max_epochs"] == 30
+    assert d["design"]["patience"] == 5
+
+    # the concurrent launch is disclosed in the artefact itself (DEC-061)
+    conc = d["compute"]["execution"]
+    assert conc["concurrent_with_stage"] == 41
+    assert conc["started_utc"] and conc["finished_utc"]
+    assert conc["window"]
 
 

@@ -36,9 +36,17 @@ AU_KM = 149597870.7
 PIXELS = 64
 TOLERANCE_DAYS = 7.0
 CHANNELS = (193, 211)
-# model kinds whose forward pass consumes imagery; `fusion_stack` takes a window
-# and `fusion128` takes a 128x128 frame through the stride-4 branch
-IMAGE_KINDS = ("fusion", "fusion_stack", "fusion128")
+# Every kind `make_model` implements, and the single source of truth for both
+# the builder's own validation and `IMAGE_KINDS`. Deriving the image set from
+# this tuple is what makes the failure mode structurally impossible: adding a
+# kind here feeds it imagery, and passing a kind that is not here raises before
+# a single fit is spent rather than training a model that silently reads no
+# pixels (stage 41).
+MODEL_KINDS = ("tabular", "fusion", "fusion_stack", "fusion128", "fusion_wide")
+# model kinds whose forward pass consumes imagery; `fusion_stack` takes a window,
+# `fusion128` a 128x128 frame through the stride-4 branch, and `fusion_wide` a
+# single 64x64 frame through a branch three times wider than `fusion`'s
+IMAGE_KINDS = tuple(k for k in MODEL_KINDS if k != "tabular")
 
 
 # ------------------------------------------------------------------ pixels
@@ -221,7 +229,8 @@ def _torch():
 
 
 def make_model(kind: str, n_tab: int, torchmod=None):
-    """`tabular`, `fusion` / `fusion128` (one frame) or `fusion_stack` (k frames).
+    """`tabular`, `fusion` / `fusion128` / `fusion_wide` (one frame) or
+    `fusion_stack` (k frames).
 
     `fusion_stack` is the same convolutional branch and the same head as `fusion`;
     the branch is applied to each frame in the window and the 64-d embeddings are
@@ -236,8 +245,21 @@ def make_model(kind: str, n_tab: int, torchmod=None):
     map, every downstream layer has the same shape, and the parameter count is
     bit-for-bit the same - only the pixel scale differs, which is what makes the
     comparison a resolution ablation rather than a capacity one.
+
+    `fusion_wide` is the capacity arm of stage 41 (DEC-060): the same two
+    convolutions and the same pooling at the same strides, with 32/64 filters
+    instead of 16/32 and a 128-wide embedding instead of 64. The branch grows
+    from 38,288 to 151,328 parameters and the whole network from 63,121 to
+    184,353 at n_tab = 64. The head keeps its exact depth and widths
+    (128 -> 64 -> 1); only its first layer widens, and only because it must
+    absorb the wider embedding. So the *branch* is the thing that changed, which
+    is what makes `fusion_wide - fusion` a capacity measurement rather than a
+    re-architecture.
     """
     torch = torchmod or _torch()
+    if kind not in MODEL_KINDS:
+        raise ValueError(f"unknown model kind {kind!r}; expected one of "
+                         f"{MODEL_KINDS}")
     nn = torch.nn
 
     class Tabular(nn.Module):  # type: ignore[name-defined]
@@ -253,20 +275,25 @@ def make_model(kind: str, n_tab: int, torchmod=None):
             return self.net(x_tab).squeeze(-1)
 
     class Fusion(nn.Module):  # type: ignore[name-defined]
-        def __init__(self, stack: bool = False, stride: int = 2) -> None:
+        def __init__(self, stack: bool = False, stride: int = 2,
+                     wide: bool = False) -> None:
             super().__init__()
             self.stack = stack
+            # 32/64/128 for `fusion_wide`, 16/32/64 otherwise. Everything else -
+            # kernel sizes, strides, pooling, the head's depth and widths - is
+            # shared, so the two differ in branch capacity and in nothing else.
+            c1, c2, emb = (32, 64, 128) if wide else (16, 32, 64)
             self.img = nn.Sequential(
                 # stride 2 on 64x64 and stride 4 on 128x128 both give 32x32, so
                 # the two resolutions share every shape and every parameter
-                nn.Conv2d(len(CHANNELS), 16, 5, stride=stride, padding=2), nn.ReLU(),
+                nn.Conv2d(len(CHANNELS), c1, 5, stride=stride, padding=2), nn.ReLU(),
                 nn.MaxPool2d(2),                       # 16 x 16
-                nn.Conv2d(16, 32, 3, stride=2, padding=1), nn.ReLU(),
+                nn.Conv2d(c1, c2, 3, stride=2, padding=1), nn.ReLU(),
                 nn.MaxPool2d(2),                       # 4 x 4
-                nn.Flatten(), nn.Linear(32 * 4 * 4, 64), nn.ReLU(),
+                nn.Flatten(), nn.Linear(c2 * 4 * 4, emb), nn.ReLU(),
             )
             self.net = nn.Sequential(
-                nn.Linear(n_tab + 64, 128), nn.ReLU(), nn.Dropout(0.1),
+                nn.Linear(n_tab + emb, 128), nn.ReLU(), nn.Dropout(0.1),
                 nn.Linear(128, 64), nn.ReLU(),
                 nn.Linear(64, 1),
             )
@@ -283,7 +310,8 @@ def make_model(kind: str, n_tab: int, torchmod=None):
     if kind == "tabular":
         return Tabular()
     return Fusion(stack=(kind == "fusion_stack"),
-                  stride=(4 if kind == "fusion128" else 2))
+                  stride=(4 if kind == "fusion128" else 2),
+                  wide=(kind == "fusion_wide"))
 
 
 def _seed_everything(torch, seed: int) -> None:

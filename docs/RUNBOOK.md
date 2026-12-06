@@ -123,6 +123,8 @@ stage 21 overwrites them from the artefacts.
 | 38 | `results/exp_25_aia_association/` (`aia_association.csv`, `aia_association.json`), `reports/AIA_IMAGE_ASSOCIATION.md`; reuses the stage-35 daily and 6-hourly 64 px caches and needs no rebuild of its own |
 | 39 | `results/exp_26_aia_launch/` (`aia_launch.csv`, `aia_launch.json`), `reports/AIA_IMAGE_LAUNCH.md`; reuses the stage-35 daily and 6-hourly 64 px caches and needs no rebuild of its own |
 | 40 | `results/exp_27_aia_content/` (`aia_content.csv`, `aia_content.json`), `reports/AIA_IMAGE_CONTENT.md`; reuses the stage-35 daily and 6-hourly 64 px caches and needs no rebuild of its own |
+| 41 | `results/exp_28_aia_capacity/` (`aia_capacity.csv`, `aia_capacity.json`), `reports/AIA_IMAGE_CAPACITY.md`; reuses the stage-35 daily and 6-hourly 64 px caches and needs no rebuild of its own |
+| 42 | `results/exp_29_aia_fov/` (`aia_fov.csv`, `aia_fov.json`), `reports/AIA_IMAGE_FOV.md`; derives `data/processed/aia_images_6h_crop64.npz` as a central spatial slice of the stage-37 `aia_images_6h_128.npz` when it is absent (seconds, no FITS re-read, gitignored like the rest of `data/processed/`), reuses the stage-35 caches otherwise |
 
 Machine-readable metrics also land in `results/metrics/`, `results/tables/` and `results/predictions/`.
 

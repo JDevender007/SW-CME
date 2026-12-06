@@ -579,6 +579,150 @@ def collect(pytest_result: dict | None = None,
               f"{anchor40_mx if anchor40_mx is not None else float('nan'):.2e}",
               rel(content_path))
 
+    capacity_path = P["results"] / "exp_28_aia_capacity" / "aia_capacity.json"
+    if capacity_path.exists():
+        cap = json.loads(read_text(capacity_path))
+        n_tasks_cap = len(cap["tasks"])
+        m_fc41 = cap["design"]["align_fc"]
+        m_wide41 = cap["design"]["wide"]
+        m_wsh41 = cap["design"]["wide_shuffle_model"]
+        al41 = cap["alignment"]
+        sh41 = cap["shuffle"]
+        # the content probe is only a content probe if its two arms have the
+        # same capacity, and the capacity probe only exists if the wide arm
+        # really is wider - both read back from the artefact, not from prose
+        equal_in_probe = (m_wide41["total_params"] == m_wsh41["total_params"]
+                          and m_wide41["branch_params"] == m_wsh41["branch_params"])
+        varied = (m_wide41["total_params"] != m_fc41["total_params"]
+                  and m_wide41["branch_params"] > m_fc41["branch_params"])
+        causal_41 = (bool(al41["causal_all_horizons"])
+                     and al41["min_tau_h"] > al41["max_horizon_h"]
+                     and al41["max_inst_offset_h"] <= 0.0)
+        destroyed_41 = (bool(sh41["multiset_preserved_all"])
+                        and sh41["changed_pct_min"] >= cap["design"]["shuffle"]
+                        ["min_changed_pct_threshold"])
+        repro41 = cap["reproduction"]
+        anchor41_mx = repro41.get("max_abs_delta_mae")
+        anchor41 = (bool(repro41.get("available")) and anchor41_mx is not None
+                    and anchor41_mx < 1e-9
+                    and repro41.get("index_max_rows_differing") == 0)
+        mt_c41 = cap["wide_vs_wide_shuffle"]["materiality"]
+        mt_t41 = cap["wide_vs_tabular"]["materiality"]
+        mt_a41 = cap["wide_vs_align_fc"]["materiality"]
+        not_classified_41 = cap["wide_vs_align_fc"].get("classified") is False
+        add("Results",
+            f"AIA capacity probe is tested on {n_tasks_cap} tasks with a branch "
+            f"{m_wide41['branch_params'] / m_fc41['branch_params']:.2f}x wider "
+            f"({m_fc41['branch_params']} -> {m_wide41['branch_params']} "
+            f"parameters): content probe at width "
+            f"{mt_c41['n_wins']} material win(s) / {mt_c41['n_losses']} "
+            f"loss(es), capacity check (measured, not classified) "
+            f"{mt_a41['n_wins']} / {mt_a41['n_losses']}, against tabular "
+            f"{mt_t41['n_wins']} / {mt_t41['n_losses']} (DEC-060). The two arms "
+            f"of the content probe share one model kind and "
+            f"{m_wide41['total_params']} parameters, and the shuffle preserves "
+            f"each split's frame multiset while moving "
+            f"{sh41['changed_pct_min']:.4f} % of rows at worst",
+            {"n_tasks": n_tasks_cap,
+             "vs_shuffle": {"wins": mt_c41["n_wins"],
+                            "losses": mt_c41["n_losses"]},
+             "vs_align_fc": {"wins": mt_a41["n_wins"],
+                             "losses": mt_a41["n_losses"]},
+             "vs_tabular": {"wins": mt_t41["n_wins"],
+                            "losses": mt_t41["n_losses"]},
+             "capacity_check_classified": bool(
+                 cap["wide_vs_align_fc"].get("classified")),
+             "branch_params_narrow": m_fc41["branch_params"],
+             "branch_params_wide": m_wide41["branch_params"],
+             "same_parameter_count_within_probe": equal_in_probe,
+             "capacity_varied": varied,
+             "causal_all_horizons": causal_41,
+             "multiset_preserved": bool(sh41["multiset_preserved_all"]),
+             "changed_pct_min": sh41["changed_pct_min"],
+             "reproduces_stage_40": anchor41,
+             "fits": cap["compute"]["fits"]},
+            "VERIFIED-RESULT", rel(capacity_path))
+        check("K-21", "AIA capacity probe holds capacity fixed inside its "
+              "content probe, varies it against the anchor, is causal and "
+              "reproduces stage 40",
+              n_tasks_cap == 20 and equal_in_probe and varied and causal_41
+              and destroyed_41 and anchor41 and not_classified_41,
+              f"{n_tasks_cap} tasks, {cap['compute']['fits']} fits, "
+              f"{m_wide41['total_params']} parameters in both probe arms "
+              f"against {m_fc41['total_params']} in the anchor, capacity check "
+              f"classified = {not_classified_41}, min tau "
+              f"{al41['min_tau_h']:.1f} h, {sh41['fixed_points_total']} fixed "
+              f"point(s), changed {sh41['changed_pct_min']:.4f} % at worst, "
+              f"anchor {anchor41_mx if anchor41_mx is not None else float('nan'):.2e}",
+              rel(capacity_path))
+
+    fov_path = P["results"] / "exp_29_aia_fov" / "aia_fov.json"
+    if fov_path.exists():
+        fov = json.loads(read_text(fov_path))
+        n_tasks_fov = len(fov["tasks"])
+        m_fc42 = fov["design"]["align_fc"]
+        m_crop42 = fov["design"]["crop"]
+        al42 = fov["alignment"]
+        crop42 = fov["crop"]
+        # the FOV comparison only measures the field of view if the two image
+        # arms have the same capacity, and the crop only exists if it really
+        # reads different pixels on the same frames - both read back from the
+        # artefact, not from prose
+        equal_in_fov = (fov["design"]["identical_capacity"]
+                        and m_crop42["total_params"] == m_fc42["total_params"]
+                        and m_crop42["branch_params"] == m_fc42["branch_params"])
+        crop_real = (bool(crop42["timestamps_identical_to_alignment_cache"])
+                     and bool(crop42["differs_from_full_disk"])
+                     and crop42["offset_px"] == 32 and crop42["out_px"] == 64)
+        causal_42 = (bool(al42["causal_all_horizons"])
+                     and al42["min_tau_h"] > al42["max_horizon_h"]
+                     and al42["max_inst_offset_h"] <= 0.0)
+        repro42 = fov["reproduction"]
+        anchor42_mx = repro42.get("max_abs_delta_mae")
+        anchor42 = (bool(repro42.get("available")) and anchor42_mx is not None
+                    and anchor42_mx < 1e-9
+                    and repro42.get("index_max_rows_differing") == 0)
+        mt_f42 = fov["crop_vs_align_fc"]["materiality"]
+        mt_t42 = fov["crop_vs_tabular"]["materiality"]
+        add("Results",
+            f"AIA field-of-view probe is tested on {n_tasks_fov} tasks with a "
+            f"central crop at {crop42['linear_resolution_ratio']:.2f}x the "
+            f"linear resolution over the central quarter-area, both image arms "
+            f"sharing one model kind and {m_crop42['total_params']} parameters: "
+            f"field of view against the full disk "
+            f"{mt_f42['n_wins']} material win(s) / {mt_f42['n_losses']} "
+            f"loss(es), against tabular "
+            f"{mt_t42['n_wins']} / {mt_t42['n_losses']} (DEC-061). The crop is "
+            f"a spatial slice of the committed `{crop42['source']}` with "
+            f"`dates` untouched, timestamps identical to the alignment cache "
+            f"and frames asserted to differ from the full disk",
+            {"n_tasks": n_tasks_fov,
+             "vs_align_fc": {"wins": mt_f42["n_wins"],
+                             "losses": mt_f42["n_losses"]},
+             "vs_tabular": {"wins": mt_t42["n_wins"],
+                            "losses": mt_t42["n_losses"]},
+             "identical_capacity": bool(equal_in_fov),
+             "crop_differs_from_full_disk": bool(crop_real),
+             "linear_resolution_ratio": crop42["linear_resolution_ratio"],
+             "causal_all_horizons": causal_42,
+             "reproduces_stage_40": anchor42,
+             "fits": fov["compute"]["fits"]},
+            "VERIFIED-RESULT", rel(fov_path))
+        check("K-22", "AIA field-of-view probe holds capacity fixed between "
+              "its two image arms, reads a crop that differs from the full "
+              "disk on identical frames, is causal and reproduces stage 40",
+              n_tasks_fov == 20 and equal_in_fov and crop_real and causal_42
+              and anchor42,
+              f"{n_tasks_fov} tasks, {fov['compute']['fits']} fits, "
+              f"{m_crop42['total_params']} parameters in both image arms "
+              f"against {m_fc42['total_params']} in the anchor, crop offset "
+              f"{crop42['offset_px']} px with timestamps identical = "
+              f"{crop42['timestamps_identical_to_alignment_cache']}, min tau "
+              f"{al42['min_tau_h']:.1f} h, "
+              f"{al42['fallbacks_total']} fallback(s), "
+              f"anchor {anchor42_mx if anchor42_mx is not None else float('nan'):.2e}",
+              rel(fov_path))
+
     # ----------------------------------------------------------------------- tests
     pytest_out = P["results"] / "exp_17_completion" / "pytest_output.txt"
     if pytest_result is None:

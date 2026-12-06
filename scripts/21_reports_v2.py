@@ -1545,6 +1545,27 @@ def _aia_direct_sentence() -> str:
                      f"{m['n_losses']}")
         blocks.append(con["align_fc_vs_shuffle"].get("verdicts")
                       or con["align_fc_vs_shuffle"]["per_param"])
+    cap = load("exp_28_aia_capacity/aia_capacity.json")
+    if cap is not None:
+        # the capacity probe: the same question asked with a wider branch, so
+        # its counts say whether encoder width was the reason the probe was flat
+        m = cap["wide_vs_wide_shuffle"]["materiality"]
+        parts.append(f"wider branch: {m['n_wins']} / {m['n_losses']}")
+        blocks.append(cap["wide_vs_wide_shuffle"].get("verdicts")
+                      or cap["wide_vs_wide_shuffle"]["per_param"])
+    fov = load("exp_29_aia_fov/aia_fov.json")
+    if fov is not None:
+        # the field-of-view probe: the same frames through a central crop, so
+        # both of its pre-registered comparisons are shown - the effect against
+        # the full disk (what DEC-061 asks) and the image-against-baseline
+        # counts at this field of view (what the `kept` tail below reads)
+        m_f = fov["crop_vs_align_fc"]["materiality"]
+        m_t = fov["crop_vs_tabular"]["materiality"]
+        parts.append(f"central-crop field of view: {m_f['n_wins']} / "
+                     f"{m_f['n_losses']} vs full disk, {m_t['n_wins']} / "
+                     f"{m_t['n_losses']} vs tabular")
+        blocks.append(fov["crop_vs_tabular"].get("verdicts")
+                      or fov["crop_vs_tabular"]["per_param"])
 
     kept = sorted({lab.get(p, p) for verdicts in blocks
                    for p, v in verdicts.items()
@@ -2465,6 +2486,208 @@ def build_claim_rows(a):
                     f"{mt_t['n_losses']} material loss(es)"
                     f"{' (kept for ' + kept_t + ')' if kept_t else ''}; "
                     f"material = \\|ΔMAE\\| ≥ {mt_c['floor_pct']} % of the base "
+                    f"arm | "
+                    f"2010-05-13 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+    capp = paths()["results"] / "exp_28_aia_capacity" / "aia_capacity.json"
+    if capp.exists():
+        cap = json.loads(capp.read_text(encoding="utf-8"))
+        lab = {"flow_speed_kms": "Vsw", "proton_density_cm3": "Np",
+               "b_field_mag_avg_nt": "\\|B\\|", "bz_gsm_nt": "Bz"}
+        n_task = len(cap["tasks"])
+        mt_c = cap["wide_vs_wide_shuffle"]["materiality"]
+        mt_t = cap["wide_vs_tabular"]["materiality"]
+        mt_a = cap["wide_vs_align_fc"]["materiality"]
+        # the same dual-key read as the stage-34..40 rows above
+        vc = (cap["wide_vs_wide_shuffle"].get("verdicts")
+              or cap["wide_vs_wide_shuffle"]["per_param"])
+        vt = (cap["wide_vs_tabular"].get("verdicts")
+              or cap["wide_vs_tabular"]["per_param"])
+        kept_c = ", ".join(lab.get(p, p) for p, v in vc.items()
+                           if v["verdict_material"] == "keep_image_input")
+        rej_c = ", ".join(lab.get(p, p) for p, v in vc.items()
+                          if v["verdict_material"] == "reject_image_input")
+        kept_t = ", ".join(lab.get(p, p) for p, v in vt.items()
+                           if v["verdict_material"] == "keep_image_input")
+        m_fc = cap["design"]["align_fc"]
+        m_wide = cap["design"]["wide"]
+        sh41 = cap["shuffle"]
+        al41 = cap["alignment"]
+        ratio = m_wide["branch_params"] / m_fc["branch_params"]
+        # the claim's own words are chosen from the measurement, so a stage
+        # whose result is positive cannot be written up as a negative one
+        if kept_c and rej_c:
+            title = ("A wider branch splits the content question: some "
+                     "parameters keep and others reject")
+        elif kept_c:
+            title = ("A wider branch reads the frames, so capacity was the "
+                     "binding limit on the content question")
+        elif rej_c:
+            title = ("A wider branch does not rescue the content either, so "
+                     "capacity is not the binding limit")
+        elif mt_c["n_wins"] or mt_c["n_losses"]:
+            title = ("A wider branch moves some content tasks but keeps "
+                     "nothing at the two-win threshold")
+        else:
+            title = ("Encoder capacity is excluded: a wider branch reads "
+                     "these frames no better than a narrow one")
+        rows.append(f"| C-{i} | Stage 40's first named limit - capacity - is "
+                    f"removed and tested: the content question is re-asked "
+                    f"with a convolutional branch {ratio:.2f}x wider while "
+                    f"rows, frames, alignment, seeds and the epoch budget are "
+                    f"held fixed | "
+                    f"`results/exp_28_aia_capacity/aia_capacity.json` | "
+                    f"tabular / align_fc / wide / wide_shuffle, "
+                    f"{cap['compute']['fits']} fits, identical rows, features, "
+                    f"frames, standardisation, seeds, epoch budget and early "
+                    f"stopping; the two arms of the content probe share one "
+                    f"model kind and {m_wide['total_params']} parameters, of "
+                    f"which {m_wide['branch_params']} are in the branch against "
+                    f"{m_fc['branch_params']} for the anchor, so the probe "
+                    f"cannot be explained by capacity while the wide-against-"
+                    f"anchor comparison is unequal by design and both counts "
+                    f"are reported; the permutation is stage 40's own draw from "
+                    f"seed {sh41['seed']}, preserves each split's frame "
+                    f"multiset exactly and moves "
+                    f"{sh41['changed_pct_min']:.4f} % of rows at worst; "
+                    f"causality measured at min tau {al41['min_tau_h']:.1f} h "
+                    f"against a {al41['max_horizon_h']} h horizon with max "
+                    f"instant offset {al41['max_inst_offset_h']:+.1f} h, so no "
+                    f"future frame enters a row; {al41['fallbacks_total']} of "
+                    f"{al41['index_values']:,} index values fall back to the "
+                    f"current instant; the capacity check is measured but "
+                    f"deliberately not classified, because both its arms "
+                    f"already have imagery | "
+                    f"2010-05-13 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+        # DEC-060's precedence rule, applied to the baseline win: without the
+        # content probe keeping, the same gain is available to the shuffled arm
+        precedence = ""
+        if kept_t and not kept_c:
+            precedence = ("; the tabular win is attributed to the extra "
+                          "parameters or to the frames' marginal distribution "
+                          "rather than to row-level imagery, because the "
+                          "content probe did not keep (DEC-060 precedence)")
+        rows.append(f"| C-{i} | {title} | "
+                    f"`results/exp_28_aia_capacity/aia_capacity.json` | "
+                    f"content probe at width (wide against wide_shuffle): "
+                    f"{mt_c['n_wins']} material win(s), "
+                    f"{mt_c['n_losses']} material loss(es) of {n_task} tasks"
+                    f"{' (kept for ' + kept_c + ')' if kept_c else ''}"
+                    f"{' (rejected for ' + rej_c + ')' if rej_c else ''}; "
+                    f"capacity check against align_fc, measured but not "
+                    f"classified: {mt_a['n_wins']} material win(s), "
+                    f"{mt_a['n_losses']} material loss(es); against tabular: "
+                    f"{mt_t['n_wins']} material win(s), "
+                    f"{mt_t['n_losses']} material loss(es)"
+                    f"{' (kept for ' + kept_t + ')' if kept_t else ''}"
+                    f"{precedence}; "
+                    f"material = \\|ΔMAE\\| ≥ {mt_c['floor_pct']} % of the base "
+                    f"arm | "
+                    f"2010-05-13 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+    fovp = paths()["results"] / "exp_29_aia_fov" / "aia_fov.json"
+    if fovp.exists():
+        fov = json.loads(fovp.read_text(encoding="utf-8"))
+        lab = {"flow_speed_kms": "Vsw", "proton_density_cm3": "Np",
+               "b_field_mag_avg_nt": "\\|B\\|", "bz_gsm_nt": "Bz"}
+        n_task = len(fov["tasks"])
+        mt_f = fov["crop_vs_align_fc"]["materiality"]
+        mt_t = fov["crop_vs_tabular"]["materiality"]
+        # the same dual-key read as the stage-34..41 rows above
+        vf = (fov["crop_vs_align_fc"].get("verdicts")
+              or fov["crop_vs_align_fc"]["per_param"])
+        vt = (fov["crop_vs_tabular"].get("verdicts")
+              or fov["crop_vs_tabular"]["per_param"])
+        kept_f = ", ".join(lab.get(p, p) for p, v in vf.items()
+                           if v["verdict_material"] == "keep_image_input")
+        rej_f = ", ".join(lab.get(p, p) for p, v in vf.items()
+                          if v["verdict_material"] == "reject_image_input")
+        kept_t = ", ".join(lab.get(p, p) for p, v in vt.items()
+                           if v["verdict_material"] == "keep_image_input")
+        crop = fov["crop"]
+        al42 = fov["alignment"]
+        m_fc = fov["design"]["align_fc"]
+        m_crop = fov["design"]["crop"]
+        # DEC-061's three-branch precedence, applied to the baseline win
+        precedence = ""
+        if kept_f and kept_t:
+            precedence = ("; both pre-registered conditions hold, so field of "
+                          "view was the binding input-side limit and the image "
+                          "input is reinstated pending the wavelength question "
+                          "(DEC-061 precedence)")
+        elif kept_t and not kept_f:
+            precedence = ("; the tabular win is not attributable to the crop, "
+                          "because the full-disk arm at identical capacity did "
+                          "not keep against it (DEC-061 precedence)")
+        # the claim's own words are chosen from the measurement, so a stage
+        # whose result is positive cannot be written up as a negative one
+        if kept_f and kept_t:
+            title = ("A central crop keeps against both arms, so field of view "
+                     "was the binding input-side limit")
+        elif kept_f and rej_f:
+            title = ("The central crop splits the field-of-view question: some "
+                     "parameters keep and others reject")
+        elif kept_f:
+            title = ("A central crop beats the full disk at identical capacity, "
+                     "but does not clear the tabular baseline")
+        elif rej_f:
+            title = ("Field of view is excluded: a central crop at 2x the "
+                     "linear resolution does not beat the full disk")
+        elif mt_f["n_wins"] or mt_f["n_losses"]:
+            title = ("The central crop moves some tasks but keeps nothing at "
+                     "the two-win threshold")
+        else:
+            title = ("Field of view is excluded: the central crop and the full "
+                     "disk are indistinguishable at identical capacity")
+        rows.append(f"| C-{i} | Stages 34 to 41 varied cadence, window, "
+                    f"resolution, centring, source instant, pairing and branch "
+                    f"capacity while keeping one field of view fixed; this "
+                    f"stage varies it instead - the encoder reads the central "
+                    f"{crop['src_px'] - 2 * crop['offset_px']}x"
+                    f"{crop['src_px'] - 2 * crop['offset_px']} of the same "
+                    f"frame (the central 512x512 of the raw "
+                    f"{crop['raw_frame_px']}x{crop['raw_frame_px']}, "
+                    f"{crop['linear_resolution_ratio']:.2f}x the linear "
+                    f"resolution over the central quarter-area) block-averaged "
+                    f"to the same 64x64, at an identical pixel count | "
+                    f"`results/exp_29_aia_fov/aia_fov.json` | "
+                    f"tabular / align_fc / crop, {fov['compute']['fits']} fits, "
+                    f"identical rows, features, frames, alignment, seeds and "
+                    f"epoch budget; both image arms share one model kind and "
+                    f"{m_crop['total_params']} parameters, of which "
+                    f"{m_crop['branch_params']} are in the branch, matching the "
+                    f"anchor's {m_fc['total_params']} / "
+                    f"{m_fc['branch_params']} exactly, so "
+                    f"`crop - align_fc` holds capacity fixed by construction and "
+                    f"the stage aborts if the counts differ; the crop is a "
+                    f"spatial slice of the committed `{crop['source']}` with "
+                    f"`dates` untouched, its timestamps are asserted identical "
+                    f"to the alignment cache's and its frames are asserted to "
+                    f"differ from the full disk's; causality measured at min tau "
+                    f"{al42['min_tau_h']:.1f} h against a "
+                    f"{al42['max_horizon_h']} h horizon with max instant offset "
+                    f"{al42['max_inst_offset_h']:+.1f} h; "
+                    f"{al42['fallbacks_total']} of {al42['index_values']:,} "
+                    f"index values fall back to the current instant; "
+                    f"`align_fc - tabular` is deliberately not classified a "
+                    f"third time and there is no shuffle arm, because stage 41 "
+                    f"already measured the pairing question at full disk | "
+                    f"2010-05-13 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+        rows.append(f"| C-{i} | {title} | "
+                    f"`results/exp_29_aia_fov/aia_fov.json` | "
+                    f"field-of-view effect (crop against align_fc, identical "
+                    f"capacity): {mt_f['n_wins']} material win(s), "
+                    f"{mt_f['n_losses']} material loss(es) of {n_task} tasks"
+                    f"{' (kept for ' + kept_f + ')' if kept_f else ''}"
+                    f"{' (rejected for ' + rej_f + ')' if rej_f else ''}; "
+                    f"against tabular with rows, frames and capacity held "
+                    f"fixed: {mt_t['n_wins']} material win(s), "
+                    f"{mt_t['n_losses']} material loss(es)"
+                    f"{' (kept for ' + kept_t + ')' if kept_t else ''}"
+                    f"{precedence}; "
+                    f"material = \\|ΔMAE\\| ≥ {mt_f['floor_pct']} % of the base "
                     f"arm | "
                     f"2010-05-13 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
         i += 1

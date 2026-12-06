@@ -414,3 +414,96 @@ def test_a_timestamp_missing_one_channel_is_dropped_not_misaligned(tmp_path):
     assert made["n_frames"] == 1
     dates, _ = A.load_cache(out)
     assert [str(d) for d in dates] == ["2020-01-01T06:00"]
+
+
+# ------------------------------------------------------------------ wide arm
+# stage 41, DEC-060: `fusion_wide` exists to re-ask the content question with a
+# branch that is deliberately *not* the same capacity as the one stages 34-40
+# used, so the tests below pin both halves of that: it is wider, and it is
+# wider in the branch alone.
+def _img_geometry(net) -> list:
+    """The branch's shape-determining modules, as comparable tuples."""
+    return [(type(m).__name__, getattr(m, "kernel_size", None),
+             getattr(m, "stride", None)) for m in net.img]
+
+
+def _head_widths(net, torch) -> list:
+    return [m.out_features for m in net.net
+            if isinstance(m, torch.nn.Linear)]
+
+
+def test_wide_arm_is_wider_in_the_branch_and_in_nothing_else():
+    """The head keeps its depth and widths; only the branch grows (DEC-060).
+
+    If the head had also been deepened or widened, `fusion_wide - fusion` would
+    measure a re-architecture rather than branch capacity, and stage 41's
+    capacity probe would not be interpretable as one thing.
+    """
+    torch = pytest.importorskip("torch")
+    fus = A.make_model("fusion", 64, torch)
+    wide = A.make_model("fusion_wide", 64, torch)
+
+    n_fus = sum(p.numel() for p in fus.parameters())
+    n_wide = sum(p.numel() for p in wide.parameters())
+    b_fus = sum(p.numel() for p in fus.img.parameters())
+    b_wide = sum(p.numel() for p in wide.img.parameters())
+    assert (b_fus, n_fus) == (38288, 63121), "the narrow arm changed shape"
+    assert (b_wide, n_wide) == (151328, 184353), (
+        "the wide arm is not the geometry DEC-060 pre-registers")
+    assert b_wide > b_fus and n_wide > n_fus
+
+    # same convolutions, same strides, same pooling - only channel counts move
+    assert _img_geometry(wide) == _img_geometry(fus)
+    assert _head_widths(wide, torch) == _head_widths(fus, torch) == [128, 64, 1]
+    # the head's first layer widens only because the embedding it absorbs does
+    assert wide.net[0].in_features - fus.net[0].in_features == 64
+
+
+def test_the_capacity_delta_does_not_depend_on_the_feature_count():
+    """The widening is a property of the branch, not of `n_tab`.
+
+    Both heads grow by one input unit per embedding unit, so the wide-minus-
+    narrow gap must be identical whatever the tabular width is. A gap that moved
+    with `n_tab` would mean the two arms differ in something other than capacity.
+    """
+    torch = pytest.importorskip("torch")
+    gaps = set()
+    for n_tab in (8, 64, 200):
+        fus = A.make_model("fusion", n_tab, torch)
+        wide = A.make_model("fusion_wide", n_tab, torch)
+        gaps.add(sum(p.numel() for p in wide.parameters())
+                 - sum(p.numel() for p in fus.parameters()))
+    assert gaps == {121232}, f"the capacity gap varies with n_tab: {gaps}"
+
+
+def test_wide_arm_is_registered_to_feed_and_does_read_the_frames():
+    """Forgetting `fusion_wide` in the image-kind set would train it blind.
+
+    `train_one` and `predict` decide whether to gather pixels from
+    `IMAGE_KINDS`. That set is derived from `MODEL_KINDS`, so it cannot drift
+    from the builder - but the point is asserted anyway, because a wide arm that
+    quietly consumed no imagery would look exactly like a negative result.
+    """
+    torch = pytest.importorskip("torch")
+    assert A.IMAGE_KINDS == tuple(k for k in A.MODEL_KINDS if k != "tabular")
+    assert "fusion_wide" in A.IMAGE_KINDS
+
+    net = A.make_model("fusion_wide", 8, torch)
+    net.eval()                          # dropout off: the point is the argument
+    x = torch.zeros(4, 8)
+    assert not torch.equal(net(x, torch.zeros(4, 2, 64, 64)),
+                           net(x, torch.ones(4, 2, 64, 64)))
+
+
+def test_an_unregistered_kind_raises_before_a_fit_is_spent():
+    """An unknown kind must fail loudly, not fall through to the narrow branch.
+
+    Before `MODEL_KINDS` existed, any string that was not literally `tabular`
+    built a `fusion`, so a typo would have produced a model of the wrong
+    capacity and the stage's central measurement would have been wrong rather
+    than missing.
+    """
+    torch = pytest.importorskip("torch")
+    for bad in ("fusion_wide2", "FUSION", "tabular2", ""):
+        with pytest.raises(ValueError):
+            A.make_model(bad, 64, torch)

@@ -1,9 +1,9 @@
 {
-  "generated_utc": "2026-12-05T17:11:35Z",
+  "generated_utc": "2026-12-06T09:00:43Z",
   "verdict": "PASS",
-  "n_attestations": 24,
-  "n_checks": 20,
-  "n_checks_passed": 20,
+  "n_attestations": 26,
+  "n_checks": 22,
+  "n_checks_passed": 22,
   "sections": [
     "Governance",
     "Execution",
@@ -14,11 +14,11 @@
     {
       "id": "A-001",
       "section": "Governance",
-      "statement": "append-only decision log holds 59 decisions (DEC-001 to DEC-059)",
+      "statement": "append-only decision log holds 63 decisions (DEC-001 to DEC-063)",
       "value": {
-        "n_decisions": 59,
+        "n_decisions": 63,
         "first": "DEC-001",
-        "last": "DEC-059"
+        "last": "DEC-063"
       },
       "label": "VERIFIED-DATA",
       "source": "docs/DECISION_LOG.md"
@@ -37,7 +37,7 @@
     {
       "id": "A-003",
       "section": "Governance",
-      "statement": "claim ledger has 4/4 parts; Part D machine verdict PASS (115 rows, 0 drifted, 0 missing, 0 extra, 0 malformed)",
+      "statement": "claim ledger has 4/4 parts; Part D machine verdict PASS (119 rows, 0 drifted, 0 missing, 0 extra, 0 malformed)",
       "value": {
         "parts": [
           "## Part A",
@@ -46,7 +46,7 @@
           "## Part D"
         ],
         "verdict": "PASS",
-        "n_rows": 115,
+        "n_rows": 119,
         "n_drifted": 0,
         "n_missing": 0,
         "n_extra": 0,
@@ -397,29 +397,85 @@
     {
       "id": "A-023",
       "section": "Results",
-      "statement": "test suite: 153 passed, 0 failed, 0 errors",
+      "statement": "AIA capacity probe is tested on 20 tasks with a branch 3.95x wider (38288 -> 151328 parameters): content probe at width 1 material win(s) / 11 loss(es), capacity check (measured, not classified) 1 / 5, against tabular 0 / 9 (DEC-060). The two arms of the content probe share one model kind and 184353 parameters, and the shuffle preserves each split's frame multiset while moving 99.9745 % of rows at worst",
       "value": {
-        "passed": 153,
+        "n_tasks": 20,
+        "vs_shuffle": {
+          "wins": 1,
+          "losses": 11
+        },
+        "vs_align_fc": {
+          "wins": 1,
+          "losses": 5
+        },
+        "vs_tabular": {
+          "wins": 0,
+          "losses": 9
+        },
+        "capacity_check_classified": false,
+        "branch_params_narrow": 38288,
+        "branch_params_wide": 151328,
+        "same_parameter_count_within_probe": true,
+        "capacity_varied": true,
+        "causal_all_horizons": true,
+        "multiset_preserved": true,
+        "changed_pct_min": 99.97446895424837,
+        "reproduces_stage_40": true,
+        "fits": 160
+      },
+      "label": "VERIFIED-RESULT",
+      "source": "results/exp_28_aia_capacity/aia_capacity.json"
+    },
+    {
+      "id": "A-024",
+      "section": "Results",
+      "statement": "AIA field-of-view probe is tested on 20 tasks with a central crop at 2.00x the linear resolution over the central quarter-area, both image arms sharing one model kind and 63121 parameters: field of view against the full disk 1 material win(s) / 5 loss(es), against tabular 0 / 11 (DEC-061). The crop is a spatial slice of the committed `aia_images_6h_128.npz` with `dates` untouched, timestamps identical to the alignment cache and frames asserted to differ from the full disk",
+      "value": {
+        "n_tasks": 20,
+        "vs_align_fc": {
+          "wins": 1,
+          "losses": 5
+        },
+        "vs_tabular": {
+          "wins": 0,
+          "losses": 11
+        },
+        "identical_capacity": true,
+        "crop_differs_from_full_disk": true,
+        "linear_resolution_ratio": 2.0,
+        "causal_all_horizons": true,
+        "reproduces_stage_40": true,
+        "fits": 120
+      },
+      "label": "VERIFIED-RESULT",
+      "source": "results/exp_29_aia_fov/aia_fov.json"
+    },
+    {
+      "id": "A-025",
+      "section": "Results",
+      "statement": "test suite: 169 passed, 0 failed, 0 errors",
+      "value": {
+        "passed": 169,
         "failed": 0,
         "errors": 0,
         "returncode": 0,
-        "seconds": 143.4
+        "seconds": 79.9
       },
       "label": "VERIFIED-RESULT",
       "source": "results/exp_17_completion/pytest_output.txt"
     },
     {
-      "id": "A-024",
+      "id": "A-026",
       "section": "Execution",
       "statement": "static gates: ruff exit 0, mypy exit 0",
       "value": {
         "ruff": {
           "returncode": 0,
-          "seconds": 1.9
+          "seconds": 1.2
         },
         "mypy": {
           "returncode": 0,
-          "seconds": 6.4
+          "seconds": 3.5
         }
       },
       "label": "VERIFIED-RESULT",
@@ -554,10 +610,24 @@
       "source": "results/exp_27_aia_content/aia_content.json"
     },
     {
+      "id": "K-21",
+      "name": "AIA capacity probe holds capacity fixed inside its content probe, varies it against the anchor, is causal and reproduces stage 40",
+      "ok": true,
+      "detail": "20 tasks, 160 fits, 184353 parameters in both probe arms against 63121 in the anchor, capacity check classified = True, min tau 38.1 h, 150 fixed point(s), changed 99.9745 % at worst, anchor 7.11e-15",
+      "source": "results/exp_28_aia_capacity/aia_capacity.json"
+    },
+    {
+      "id": "K-22",
+      "name": "AIA field-of-view probe holds capacity fixed between its two image arms, reads a crop that differs from the full disk on identical frames, is causal and reproduces stage 40",
+      "ok": true,
+      "detail": "20 tasks, 120 fits, 63121 parameters in both image arms against 63121 in the anchor, crop offset 32 px with timestamps identical = True, min tau 38.1 h, 25 fallback(s), anchor 7.11e-15",
+      "source": "results/exp_29_aia_fov/aia_fov.json"
+    },
+    {
       "id": "K-11",
       "name": "test suite passes",
       "ok": true,
-      "detail": "153 passed, 0 failed, 0 errors",
+      "detail": "169 passed, 0 failed, 0 errors",
       "source": "results/exp_17_completion/pytest_output.txt"
     },
     {
@@ -601,20 +671,20 @@
     }
   ],
   "pytest": {
-    "passed": 153,
+    "passed": 169,
     "failed": 0,
     "errors": 0,
     "returncode": 0,
-    "seconds": 143.4
+    "seconds": 79.9
   },
   "static": {
     "ruff": {
       "returncode": 0,
-      "seconds": 1.9
+      "seconds": 1.2
     },
     "mypy": {
       "returncode": 0,
-      "seconds": 6.4
+      "seconds": 3.5
     },
     "ok": true
   }
