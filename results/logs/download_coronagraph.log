@@ -1,0 +1,7 @@
+[coronagraph] tier 1: 11708 planned, 0 already verified, 11708 to do
+  would fetch lasco_c2 2010-01-01 (https://api.helioviewer.org/v2/getClosestImage/?date=2010-01-01T00:00:00Z&sourceId=4)
+  would fetch lasco_c2 2010-01-02 (https://api.helioviewer.org/v2/getClosestImage/?date=2010-01-02T00:00:00Z&sourceId=4)
+  would fetch lasco_c2 2010-01-03 (https://api.helioviewer.org/v2/getClosestImage/?date=2010-01-03T00:00:00Z&sourceId=4)
+  would fetch lasco_c2 2010-01-04 (https://api.helioviewer.org/v2/getClosestImage/?date=2010-01-04T00:00:00Z&sourceId=4)
+  would fetch lasco_c2 2010-01-05 (https://api.helioviewer.org/v2/getClosestImage/?date=2010-01-05T00:00:00Z&sourceId=4)
+[coronagraph] dry run: 11708 samples would be fetched

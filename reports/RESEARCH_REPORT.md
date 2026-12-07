@@ -10,7 +10,7 @@ Generated from artefacts on disk. Dataset: 64 causal features, horizons 1/3/6/12
 | T1-B Vsw/Np/\|B\|/Bz at 1–24 h | complete | `results/exp_03_trees/` |
 | T1-C CME catalogues | CDAW complete, DONKI acquired (9,003 records), cross-checked under DEC-041 (8,129 matched pairs) | `data/raw/cme/`, `data/raw/donki/`, `results/exp_18_cdaw_donki/` |
 | T1-M CDAW↔DONKI cross-check | complete (DEC-041) | `results/exp_18_cdaw_donki/` |
-| T1-N deep sequence models | complete (DEC-040: deep beats the selected tree in 3/20 tasks under the all-seed gate) | `results/exp_19_deep/` |
+| T1-N deep sequence models | complete (DEC-040: deep beats the selected tree in 3/20 tasks under the all-seed gate); five families incl. CNN-LSTM (DEC-069) | `results/exp_19_deep/` |
 | T1-D CME occurrence | complete | `results/exp_04_cme_occurrence/` |
 | T1-E CME parameters | complete (attribution baseline) | `results/exp_05_cme_parameters/` |
 | T1-O Earth-directed CME classification (Task C) | complete (DEC-068): forecast arm only weakly above base, nowcast arm adds eruption-time catalogue quantities | `results/exp_31_earth_directed/` |
@@ -447,9 +447,48 @@ Accuracy is shown next to PR-AUC, never instead of it: with base rates from 0.11
 
 Median absolute error is robust to the occasional very large miss that inflates MAE; both are computed from the predictions on disk, so no model was re-fitted to produce this table.
 
-### 2.15 Deep sequence models: CNN-LSTM (stage 45)
+### 2.15 Deep sequence models: CNN-LSTM (stage 45, DEC-069)
 
-_Stage 45 has not been run; no CNN-LSTM number may be quoted._
+Artefact: `results/exp_32_cnn_lstm/`. The prompt's model list requires CNN-LSTM and it was the only one of the five families missing (audit row N-03). It is fitted as a fifth candidate — a causal 1-D convolution (kernel 3, 64 channels) in front of the same 2-layer LSTM — under the DEC-040 protocol unchanged: same splits, seeds, validation-MAE selection and one test read per fit. The families compared are GRU/LSTM/TCN/TRANSFORMER/CNN-LSTM.
+
+25 CNN-LSTM fits were trained and 152 earlier fits were re-read from cache rather than retrained. CNN-LSTM is selected in 0 of 20 base tasks and 0 of 5 multimodal horizons; against the four-family counterfactual the selection would have changed in 0 + 0 cells. Under the five-family selection the deep models beat the selected trees in 3 of 20 tasks (the DEC-040(e) all-seed gate).
+
+Base arm (20 tasks, seed 42):
+
+| Task | Selected (5 families) | Selected (4, counterfactual) | Changed | CNN-LSTM val MAE | Rank |
+|---|---|---|---|---|---|
+| b_field_mag_avg_nt_12h | transformer | transformer | no | 1.4519 | 4/5 |
+| b_field_mag_avg_nt_1h | gru | gru | no | 0.4808 | 4/5 |
+| b_field_mag_avg_nt_24h | gru | gru | no | 1.6993 | 4/5 |
+| b_field_mag_avg_nt_3h | gru | gru | no | 0.8229 | 3/5 |
+| b_field_mag_avg_nt_6h | transformer | transformer | no | 1.1010 | 2/5 |
+| bz_gsm_nt_12h | transformer | transformer | no | 1.5541 | 5/5 |
+| bz_gsm_nt_1h | gru | gru | no | 1.1386 | 5/5 |
+| bz_gsm_nt_24h | transformer | transformer | no | 1.5481 | 2/5 |
+| bz_gsm_nt_3h | transformer | transformer | no | 1.4489 | 2/5 |
+| bz_gsm_nt_6h | transformer | transformer | no | 1.5240 | 2/5 |
+| flow_speed_kms_12h | gru | gru | no | 28.3988 | 4/5 |
+| flow_speed_kms_1h | gru | gru | no | 7.3488 | 3/5 |
+| flow_speed_kms_24h | transformer | transformer | no | 45.4232 | 5/5 |
+| flow_speed_kms_3h | transformer | transformer | no | 13.4854 | 3/5 |
+| flow_speed_kms_6h | transformer | transformer | no | 19.4157 | 4/5 |
+| proton_density_cm3_12h | transformer | transformer | no | 2.3477 | 3/5 |
+| proton_density_cm3_1h | lstm | lstm | no | 0.8618 | 4/5 |
+| proton_density_cm3_24h | transformer | transformer | no | 2.5353 | 4/5 |
+| proton_density_cm3_3h | gru | gru | no | 1.5452 | 4/5 |
+| proton_density_cm3_6h | transformer | transformer | no | 1.9423 | 3/5 |
+
+Multimodal arm (5 Vsw horizons, seed 42):
+
+| Task | Selected (5 families) | Selected (4, counterfactual) | Changed | CNN-LSTM val MAE | Rank |
+|---|---|---|---|---|---|
+| 12h | transformer | transformer | no | 29.3288 | 4/5 |
+| 1h | gru | gru | no | 7.6107 | 4/5 |
+| 24h | transformer | transformer | no | 45.3233 | 4/5 |
+| 3h | transformer | transformer | no | 13.8922 | 2/5 |
+| 6h | transformer | transformer | no | 20.3310 | 4/5 |
+
+The counterfactual column is validation-only by construction: re-reading the test block of a family that lost selection would be a second look at test data. Per-fit test metrics for CNN-LSTM are recorded in the artefact and never used to choose anything; the authoritative deep-versus-tree claim is the one stage 32 recomputed under the five-family selection.
 
 ## 3. Honest statement on the 98 % target
 

@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-07T16:43:13Z",
+  "generated_utc": "2026-12-07T17:09:01Z",
   "verdict": "PASS",
   "n_attestations": 26,
   "n_checks": 22,
@@ -14,11 +14,11 @@
     {
       "id": "A-001",
       "section": "Governance",
-      "statement": "append-only decision log holds 69 decisions (DEC-001 to DEC-069)",
+      "statement": "append-only decision log holds 70 decisions (DEC-001 to DEC-070)",
       "value": {
-        "n_decisions": 69,
+        "n_decisions": 70,
         "first": "DEC-001",
-        "last": "DEC-069"
+        "last": "DEC-070"
       },
       "label": "VERIFIED-DATA",
       "source": "docs/DECISION_LOG.md"
@@ -37,7 +37,7 @@
     {
       "id": "A-003",
       "section": "Governance",
-      "statement": "claim ledger has 4/4 parts; Part D machine verdict PASS (123 rows, 0 drifted, 0 missing, 0 extra, 0 malformed)",
+      "statement": "claim ledger has 4/4 parts; Part D machine verdict PASS (124 rows, 0 drifted, 0 missing, 0 extra, 0 malformed)",
       "value": {
         "parts": [
           "## Part A",
@@ -46,7 +46,7 @@
           "## Part D"
         ],
         "verdict": "PASS",
-        "n_rows": 123,
+        "n_rows": 124,
         "n_drifted": 0,
         "n_missing": 0,
         "n_extra": 0,
@@ -173,12 +173,12 @@
     {
       "id": "A-010",
       "section": "Data",
-      "statement": "artefact manifest pins 965 model and prediction files (20.0 GB) by sha256; 0 paths do not resolve, 0 hashes malformed",
+      "statement": "artefact manifest pins 1015 model and prediction files (20.1 GB) by sha256; 0 paths do not resolve, 0 hashes malformed",
       "value": {
-        "n_files": 965,
+        "n_files": 1015,
         "n_models": 164,
-        "n_predictions": 801,
-        "total_gb": 20.045,
+        "n_predictions": 851,
+        "total_gb": 20.085,
         "missing_paths": 0,
         "bad_sha": 0
       },
@@ -453,13 +453,13 @@
     {
       "id": "A-025",
       "section": "Results",
-      "statement": "test suite: 188 passed, 0 failed, 0 errors",
+      "statement": "test suite: 203 passed, 0 failed, 0 errors",
       "value": {
-        "passed": 188,
+        "passed": 203,
         "failed": 0,
         "errors": 0,
         "returncode": 0,
-        "seconds": 130.7
+        "seconds": 86.8
       },
       "label": "VERIFIED-RESULT",
       "source": "results/exp_17_completion/pytest_output.txt"
@@ -471,11 +471,11 @@
       "value": {
         "ruff": {
           "returncode": 0,
-          "seconds": 1.5
+          "seconds": 1.3
         },
         "mypy": {
           "returncode": 0,
-          "seconds": 6.8
+          "seconds": 3.5
         }
       },
       "label": "VERIFIED-RESULT",
@@ -529,7 +529,7 @@
       "id": "K-07",
       "name": "model manifest hashes every pinned artefact",
       "ok": true,
-      "detail": "965 files, 0 missing, 0 bad sha",
+      "detail": "1015 files, 0 missing, 0 bad sha",
       "source": "data/manifests/model_manifest.json"
     },
     {
@@ -627,7 +627,7 @@
       "id": "K-11",
       "name": "test suite passes",
       "ok": true,
-      "detail": "188 passed, 0 failed, 0 errors",
+      "detail": "203 passed, 0 failed, 0 errors",
       "source": "results/exp_17_completion/pytest_output.txt"
     },
     {
@@ -671,20 +671,20 @@
     }
   ],
   "pytest": {
-    "passed": 188,
+    "passed": 203,
     "failed": 0,
     "errors": 0,
     "returncode": 0,
-    "seconds": 130.7
+    "seconds": 86.8
   },
   "static": {
     "ruff": {
       "returncode": 0,
-      "seconds": 1.5
+      "seconds": 1.3
     },
     "mypy": {
       "returncode": 0,
-      "seconds": 6.8
+      "seconds": 3.5
     },
     "ok": true
   }

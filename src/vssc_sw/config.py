@@ -139,6 +139,9 @@ def paths() -> dict:
         # The API key is read from the NASA_API_KEY environment variable only
         # and is never written into this directory or any tracked file.
         "donki_dir": _resolve(p["donki_dir"]),
+        # Coronagraph acquisition (DEC-070): Helioviewer JP2 frames stored as
+        # received + download_manifest_coronagraph.csv. Keyless by design.
+        "coronagraph_dir": _resolve(p["coronagraph_dir"]),
         "processed": _resolve(p["processed"]),
         "models": _resolve(p["models"]),
         "results": _resolve(p["results"]),
@@ -152,7 +155,7 @@ def paths() -> dict:
     }
     for key in ("processed", "models", "results", "logs", "metrics",
                 "predictions", "figures", "tables", "docs", "reports",
-                "cme_dir", "donki_dir"):
+                "cme_dir", "donki_dir", "coronagraph_dir"):
         out[key].mkdir(parents=True, exist_ok=True)
     return out
 

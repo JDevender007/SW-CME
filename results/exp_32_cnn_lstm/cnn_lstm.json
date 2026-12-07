@@ -1,0 +1,507 @@
+{
+  "stage": 45,
+  "decision": "DEC-069",
+  "runs": "scripts/32_deep_models_v2.py re-run through its own harness (cached fits re-read; only new candidates trained)",
+  "design": {
+    "decision": "DEC-040",
+    "decisions": [
+      "DEC-040",
+      "DEC-069"
+    ],
+    "config": {
+      "lookback": 24,
+      "hidden": 64,
+      "layers": 2,
+      "dropout": 0.1,
+      "lr": 0.001,
+      "batch": 256,
+      "max_epochs": 50,
+      "patience": 5,
+      "tcn_kernel": 3,
+      "tcn_dilations": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "transformer_heads": 4,
+      "transformer_ff": 128,
+      "cnn_kernel": 3,
+      "cnn_channels": 64
+    },
+    "architectures": [
+      "gru",
+      "lstm",
+      "tcn",
+      "transformer",
+      "cnn_lstm"
+    ],
+    "seeds": [
+      42,
+      7,
+      2024
+    ],
+    "arms": {
+      "base": 64,
+      "multimodal": 116
+    },
+    "selection": "validation MAE only; test evaluated once per fit",
+    "significance": "paired moving-block bootstrap, block 24 h, 500 resamples, seed 42; claim requires the 95 % CI to exclude 0 in the same direction at all seeds"
+  },
+  "counts": {
+    "fits_before": 152,
+    "fits_after": 177,
+    "fits_cnn_lstm": 25,
+    "fits_reused": 152,
+    "base": {
+      "tasks": 20,
+      "cnn_lstm_selected": 0,
+      "selections_changed": 0
+    },
+    "mm": {
+      "tasks": 5,
+      "cnn_lstm_selected": 0,
+      "selections_changed": 0
+    },
+    "deep_beats_tree": 3,
+    "multimodal_better": 0
+  },
+  "base_rows": [
+    {
+      "task": "b_field_mag_avg_nt_12h",
+      "selected_5arch": "transformer",
+      "selected_4arch": "transformer",
+      "selection_changed": false,
+      "cnn_lstm_val_mae": 1.4518851797954213,
+      "cnn_lstm_rank_of_5": 4,
+      "best_val_mae": 1.3889515752638537,
+      "val_mae_all": {
+        "cnn_lstm": 1.4518851797954213,
+        "gru": 1.437113002845599,
+        "lstm": 1.4518040355460216,
+        "tcn": 1.4635738045652198,
+        "transformer": 1.3889515752638537
+      }
+    },
+    {
+      "task": "b_field_mag_avg_nt_1h",
+      "selected_5arch": "gru",
+      "selected_4arch": "gru",
+      "selection_changed": false,
+      "cnn_lstm_val_mae": 0.4808304738525673,
+      "cnn_lstm_rank_of_5": 4,
+      "best_val_mae": 0.4673497979615892,
+      "val_mae_all": {
+        "cnn_lstm": 0.4808304738525673,
+        "gru": 0.4673497979615892,
+        "lstm": 0.4676009534808805,
+        "tcn": 0.48679480135463943,
+        "transformer": 0.47759750278495877
+      }
+    },
+    {
+      "task": "b_field_mag_avg_nt_24h",
+      "selected_5arch": "gru",
+      "selected_4arch": "gru",
+      "selection_changed": false,
+      "cnn_lstm_val_mae": 1.699347466309936,
+      "cnn_lstm_rank_of_5": 4,
+      "best_val_mae": 1.6555907630464808,
+      "val_mae_all": {
+        "cnn_lstm": 1.699347466309936,
+        "gru": 1.6555907630464808,
+        "lstm": 1.7284187818289818,
+        "tcn": 1.6559157512845006,
+        "transformer": 1.6665239542487134
+      }
+    },
+    {
+      "task": "b_field_mag_avg_nt_3h",
+      "selected_5arch": "gru",
+      "selected_4arch": "gru",
+      "selection_changed": false,
+      "cnn_lstm_val_mae": 0.8229155282599581,
+      "cnn_lstm_rank_of_5": 3,
+      "best_val_mae": 0.8180135709494255,
+      "val_mae_all": {
+        "cnn_lstm": 0.8229155282599581,
+        "gru": 0.8180135709494255,
+        "lstm": 0.8261546057858292,
+        "tcn": 0.8396125520936714,
+        "transformer": 0.8222494209021344
+      }
+    },
+    {
+      "task": "b_field_mag_avg_nt_6h",
+      "selected_5arch": "transformer",
+      "selected_4arch": "transformer",
+      "selection_changed": false,
+      "cnn_lstm_val_mae": 1.1009876879896086,
+      "cnn_lstm_rank_of_5": 2,
+      "best_val_mae": 1.072668815361205,
+      "val_mae_all": {
+        "cnn_lstm": 1.1009876879896086,
+        "gru": 1.1019698617115137,
+        "lstm": 1.1209763078512671,
+        "tcn": 1.1105204828943434,
+        "transformer": 1.072668815361205
+      }
+    },
+    {
+      "task": "bz_gsm_nt_12h",
+      "selected_5arch": "transformer",
+      "selected_4arch": "transformer",
+      "selection_changed": false,
+      "cnn_lstm_val_mae": 1.5540551754166732,
+      "cnn_lstm_rank_of_5": 5,
+      "best_val_mae": 1.5471999710855264,
+      "val_mae_all": {
+        "cnn_lstm": 1.5540551754166732,
+        "gru": 1.5508718434808308,
+        "lstm": 1.5533175394067968,
+        "tcn": 1.550669382944773,
+        "transformer": 1.5471999710855264
+      }
+    },
+    {
+      "task": "bz_gsm_nt_1h",
+      "selected_5arch": "gru",
+      "selected_4arch": "gru",
+      "selection_changed": false,
+      "cnn_lstm_val_mae": 1.1386016802836592,
+      "cnn_lstm_rank_of_5": 5,
+      "best_val_mae": 1.123794026121373,
+      "val_mae_all": {
+        "cnn_lstm": 1.1386016802836592,
+        "gru": 1.123794026121373,
+        "lstm": 1.1268098008914682,
+        "tcn": 1.1368517166704548,
+        "transformer": 1.1269193937954647
+      }
+    },
+    {
+      "task": "bz_gsm_nt_24h",
+      "selected_5arch": "transformer",
+      "selected_4arch": "transformer",
+      "selection_changed": false,
+      "cnn_lstm_val_mae": 1.5480638675055105,
+      "cnn_lstm_rank_of_5": 2,
+      "best_val_mae": 1.5438084566822508,
+      "val_mae_all": {
+        "cnn_lstm": 1.5480638675055105,
+        "gru": 1.5485939001040492,
+        "lstm": 1.5691751036738115,
+        "tcn": 1.5604272975422107,
+        "transformer": 1.5438084566822508
+      }
+    },
+    {
+      "task": "bz_gsm_nt_3h",
+      "selected_5arch": "transformer",
+      "selected_4arch": "transformer",
+      "selection_changed": false,
+      "cnn_lstm_val_mae": 1.4489356955531045,
+      "cnn_lstm_rank_of_5": 2,
+      "best_val_mae": 1.4469840633230822,
+      "val_mae_all": {
+        "cnn_lstm": 1.4489356955531045,
+        "gru": 1.4515586390377408,
+        "lstm": 1.453594696416283,
+        "tcn": 1.4585026838584865,
+        "transformer": 1.4469840633230822
+      }
+    },
+    {
+      "task": "bz_gsm_nt_6h",
+      "selected_5arch": "transformer",
+      "selected_4arch": "transformer",
+      "selection_changed": false,
+      "cnn_lstm_val_mae": 1.523956142896945,
+      "cnn_lstm_rank_of_5": 2,
+      "best_val_mae": 1.5111006611511142,
+      "val_mae_all": {
+        "cnn_lstm": 1.523956142896945,
+        "gru": 1.5332907389430392,
+        "lstm": 1.527495526350265,
+        "tcn": 1.5400908458703255,
+        "transformer": 1.5111006611511142
+      }
+    },
+    {
+      "task": "flow_speed_kms_12h",
+      "selected_5arch": "gru",
+      "selected_4arch": "gru",
+      "selection_changed": false,
+      "cnn_lstm_val_mae": 28.39882218670165,
+      "cnn_lstm_rank_of_5": 4,
+      "best_val_mae": 27.64568910314204,
+      "val_mae_all": {
+        "cnn_lstm": 28.39882218670165,
+        "gru": 27.64568910314204,
+        "lstm": 28.879282004543324,
+        "tcn": 28.16692451578433,
+        "transformer": 27.797031121454154
+      }
+    },
+    {
+      "task": "flow_speed_kms_1h",
+      "selected_5arch": "gru",
+      "selected_4arch": "gru",
+      "selection_changed": false,
+      "cnn_lstm_val_mae": 7.348832746882577,
+      "cnn_lstm_rank_of_5": 3,
+      "best_val_mae": 7.10761503169937,
+      "val_mae_all": {
+        "cnn_lstm": 7.348832746882577,
+        "gru": 7.10761503169937,
+        "lstm": 7.1747312613801855,
+        "tcn": 7.694561331097741,
+        "transformer": 7.400636214479036
+      }
+    },
+    {
+      "task": "flow_speed_kms_24h",
+      "selected_5arch": "transformer",
+      "selected_4arch": "transformer",
+      "selection_changed": false,
+      "cnn_lstm_val_mae": 45.42319652074986,
+      "cnn_lstm_rank_of_5": 5,
+      "best_val_mae": 42.87869759183292,
+      "val_mae_all": {
+        "cnn_lstm": 45.42319652074986,
+        "gru": 42.98373988533029,
+        "lstm": 45.351555639419594,
+        "tcn": 43.58251941345648,
+        "transformer": 42.87869759183292
+      }
+    },
+    {
+      "task": "flow_speed_kms_3h",
+      "selected_5arch": "transformer",
+      "selected_4arch": "transformer",
+      "selection_changed": false,
+      "cnn_lstm_val_mae": 13.485441417469149,
+      "cnn_lstm_rank_of_5": 3,
+      "best_val_mae": 13.156969856295493,
+      "val_mae_all": {
+        "cnn_lstm": 13.485441417469149,
+        "gru": 13.336002899730179,
+        "lstm": 13.714503922810065,
+        "tcn": 13.918858856753252,
+        "transformer": 13.156969856295493
+      }
+    },
+    {
+      "task": "flow_speed_kms_6h",
+      "selected_5arch": "transformer",
+      "selected_4arch": "transformer",
+      "selection_changed": false,
+      "cnn_lstm_val_mae": 19.415749072616528,
+      "cnn_lstm_rank_of_5": 4,
+      "best_val_mae": 18.726356831561326,
+      "val_mae_all": {
+        "cnn_lstm": 19.415749072616528,
+        "gru": 19.012197984620485,
+        "lstm": 19.832490161605737,
+        "tcn": 19.304828323924788,
+        "transformer": 18.726356831561326
+      }
+    },
+    {
+      "task": "proton_density_cm3_12h",
+      "selected_5arch": "transformer",
+      "selected_4arch": "transformer",
+      "selection_changed": false,
+      "cnn_lstm_val_mae": 2.347732889265127,
+      "cnn_lstm_rank_of_5": 3,
+      "best_val_mae": 2.2591799129734342,
+      "val_mae_all": {
+        "cnn_lstm": 2.347732889265127,
+        "gru": 2.304931932611533,
+        "lstm": 2.3737408352577654,
+        "tcn": 2.3851735767000712,
+        "transformer": 2.2591799129734342
+      }
+    },
+    {
+      "task": "proton_density_cm3_1h",
+      "selected_5arch": "lstm",
+      "selected_4arch": "lstm",
+      "selection_changed": false,
+      "cnn_lstm_val_mae": 0.861816688195908,
+      "cnn_lstm_rank_of_5": 4,
+      "best_val_mae": 0.8356959455481272,
+      "val_mae_all": {
+        "cnn_lstm": 0.861816688195908,
+        "gru": 0.8378865521806093,
+        "lstm": 0.8356959455481272,
+        "tcn": 0.8861810029358759,
+        "transformer": 0.853607401017675
+      }
+    },
+    {
+      "task": "proton_density_cm3_24h",
+      "selected_5arch": "transformer",
+      "selected_4arch": "transformer",
+      "selection_changed": false,
+      "cnn_lstm_val_mae": 2.5352896777175213,
+      "cnn_lstm_rank_of_5": 4,
+      "best_val_mae": 2.5013794268053577,
+      "val_mae_all": {
+        "cnn_lstm": 2.5352896777175213,
+        "gru": 2.5108740406118786,
+        "lstm": 2.550539043389876,
+        "tcn": 2.5259937792235916,
+        "transformer": 2.5013794268053577
+      }
+    },
+    {
+      "task": "proton_density_cm3_3h",
+      "selected_5arch": "gru",
+      "selected_4arch": "gru",
+      "selection_changed": false,
+      "cnn_lstm_val_mae": 1.5451994849073043,
+      "cnn_lstm_rank_of_5": 4,
+      "best_val_mae": 1.5088124976862927,
+      "val_mae_all": {
+        "cnn_lstm": 1.5451994849073043,
+        "gru": 1.5088124976862927,
+        "lstm": 1.5335390526781059,
+        "tcn": 1.6026493686147927,
+        "transformer": 1.5267671495501642
+      }
+    },
+    {
+      "task": "proton_density_cm3_6h",
+      "selected_5arch": "transformer",
+      "selected_4arch": "transformer",
+      "selection_changed": false,
+      "cnn_lstm_val_mae": 1.94227208839057,
+      "cnn_lstm_rank_of_5": 3,
+      "best_val_mae": 1.92892529921842,
+      "val_mae_all": {
+        "cnn_lstm": 1.94227208839057,
+        "gru": 1.933089190884288,
+        "lstm": 1.9670173829914777,
+        "tcn": 2.0278071688380943,
+        "transformer": 1.92892529921842
+      }
+    }
+  ],
+  "multimodal_rows": [
+    {
+      "task": "12h",
+      "selected_5arch": "transformer",
+      "selected_4arch": "transformer",
+      "selection_changed": false,
+      "cnn_lstm_val_mae": 29.328780002328557,
+      "cnn_lstm_rank_of_5": 4,
+      "best_val_mae": 28.063940512258494,
+      "val_mae_all": {
+        "cnn_lstm": 29.328780002328557,
+        "gru": 29.149624116477142,
+        "lstm": 30.39014497145756,
+        "tcn": 28.637624284442506,
+        "transformer": 28.063940512258494
+      }
+    },
+    {
+      "task": "1h",
+      "selected_5arch": "gru",
+      "selected_4arch": "gru",
+      "selection_changed": false,
+      "cnn_lstm_val_mae": 7.6106534591164605,
+      "cnn_lstm_rank_of_5": 4,
+      "best_val_mae": 7.393003325426224,
+      "val_mae_all": {
+        "cnn_lstm": 7.6106534591164605,
+        "gru": 7.393003325426224,
+        "lstm": 7.540402591283773,
+        "tcn": 7.817160660456875,
+        "transformer": 7.581127334476493
+      }
+    },
+    {
+      "task": "24h",
+      "selected_5arch": "transformer",
+      "selected_4arch": "transformer",
+      "selection_changed": false,
+      "cnn_lstm_val_mae": 45.323280708454924,
+      "cnn_lstm_rank_of_5": 4,
+      "best_val_mae": 43.212339570942845,
+      "val_mae_all": {
+        "cnn_lstm": 45.323280708454924,
+        "gru": 43.99850065008962,
+        "lstm": 50.684718985337796,
+        "tcn": 45.06176670009526,
+        "transformer": 43.212339570942845
+      }
+    },
+    {
+      "task": "3h",
+      "selected_5arch": "transformer",
+      "selected_4arch": "transformer",
+      "selection_changed": false,
+      "cnn_lstm_val_mae": 13.892160469904711,
+      "cnn_lstm_rank_of_5": 2,
+      "best_val_mae": 13.467645205501467,
+      "val_mae_all": {
+        "cnn_lstm": 13.892160469904711,
+        "gru": 14.200984539117337,
+        "lstm": 15.808578886705009,
+        "tcn": 14.038708952834554,
+        "transformer": 13.467645205501467
+      }
+    },
+    {
+      "task": "6h",
+      "selected_5arch": "transformer",
+      "selected_4arch": "transformer",
+      "selection_changed": false,
+      "cnn_lstm_val_mae": 20.33096702732264,
+      "cnn_lstm_rank_of_5": 4,
+      "best_val_mae": 19.042263797766473,
+      "val_mae_all": {
+        "cnn_lstm": 20.33096702732264,
+        "gru": 20.121598348339056,
+        "lstm": 21.174661559748568,
+        "tcn": 19.609146941748065,
+        "transformer": 19.042263797766473
+      }
+    }
+  ],
+  "test_mae_base": {
+    "b_field_mag_avg_nt_12h": 1.6275238109016985,
+    "b_field_mag_avg_nt_1h": 0.5149943549315318,
+    "b_field_mag_avg_nt_24h": 1.975707221375809,
+    "b_field_mag_avg_nt_3h": 0.9979315760361612,
+    "b_field_mag_avg_nt_6h": 1.255740676920397,
+    "bz_gsm_nt_12h": 2.2479268189072443,
+    "bz_gsm_nt_1h": 1.4639666798433209,
+    "bz_gsm_nt_24h": 2.2475952829105896,
+    "bz_gsm_nt_3h": 1.9737795067192323,
+    "bz_gsm_nt_6h": 2.178779669137878,
+    "flow_speed_kms_12h": 32.42098348634141,
+    "flow_speed_kms_1h": 9.38641189679021,
+    "flow_speed_kms_24h": 47.90168105825771,
+    "flow_speed_kms_3h": 16.829543552344074,
+    "flow_speed_kms_6h": 23.024339938262276,
+    "proton_density_cm3_12h": 2.4302729373941503,
+    "proton_density_cm3_1h": 0.9137853715551943,
+    "proton_density_cm3_24h": 2.6570331412844497,
+    "proton_density_cm3_3h": 1.5846716318528151,
+    "proton_density_cm3_6h": 2.007584036923379
+  },
+  "test_mae_mm": {
+    "12h": 33.8383205503141,
+    "1h": 9.743298315302976,
+    "24h": 51.57893124732914,
+    "3h": 17.928421035506446,
+    "6h": 25.06464917793297
+  },
+  "protocol": "selection by validation MAE only; test scored once per fit and never used to choose; counterfactual is validation-only",
+  "artefacts": {
+    "deep_summary": "results/exp_19_deep/deep_summary.json",
+    "deep_results": "results/exp_19_deep/deep_results.csv"
+  }
+}

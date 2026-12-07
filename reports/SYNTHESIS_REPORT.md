@@ -1,6 +1,6 @@
 # ISW-CME v2 -- Synthesis Report
 
-_Generated 2026-12-07T16:43:15Z by `scripts/make_synthesis_report.py` from the committed artefacts under `results/` and `docs/`. Every number below is read from an artefact at generation time; none is typed in. Evidence labels (`[VERIFIED-RESULT]`, `[VERIFIED-DATA]`, `[VERIFIED-MODEL]`, `[VERIFIED-CODE]`, `[LITERATURE]`, `[INFERRED]`, `[ASSUMED]`, `[NOT-AVAILABLE]`) mark how each statement is supported._
+_Generated 2026-12-07T17:09:02Z by `scripts/make_synthesis_report.py` from the committed artefacts under `results/` and `docs/`. Every number below is read from an artefact at generation time; none is typed in. Evidence labels (`[VERIFIED-RESULT]`, `[VERIFIED-DATA]`, `[VERIFIED-MODEL]`, `[VERIFIED-CODE]`, `[LITERATURE]`, `[INFERRED]`, `[ASSUMED]`, `[NOT-AVAILABLE]`) mark how each statement is supported._
 
 This is the cross-document view. `RESEARCH_REPORT.md` carries the task-by-task status, `PROJECT_COMPLETION_REPORT.md` the stage-30 attestation, `TARGET_98_SCORECARD.md` the 98 % scorecard and `ACCURACY_CEILING.md` the ceiling study; this report joins them into one arc and does not restate them.
 
@@ -18,7 +18,7 @@ Imagery input: daily SDO/AIA synoptic FITS at 193 A and 211 A only (`[VERIFIED-C
 
 ## 3. Methods, in one paragraph
 
-LightGBM residual models selected on validation MAE only, with persistence / recurrence-27 d / climatology baselines, bootstrap CIs, multi-seed robustness, feature-family ablation, selection-sensitivity sweeps, conformal intervals, CME-aware and extreme-event variants, a deep (LSTM/transformer) arm, and a CDAW/DONKI cross-check. Test split is read once, at the end. `[VERIFIED-CODE]` (`scripts/run_all_v2.py`, 35 stages; `docs/DECISION_LOG.md` 69 pre-registrations)
+LightGBM residual models selected on validation MAE only, with persistence / recurrence-27 d / climatology baselines, bootstrap CIs, multi-seed robustness, feature-family ablation, selection-sensitivity sweeps, conformal intervals, CME-aware and extreme-event variants, a deep (LSTM/transformer) arm, and a CDAW/DONKI cross-check. Test split is read once, at the end. `[VERIFIED-CODE]` (`scripts/run_all_v2.py`, 35 stages; `docs/DECISION_LOG.md` 70 pre-registrations)
 
 ## 4. Results -- the 20 tasks
 
@@ -53,7 +53,7 @@ LightGBM residual models selected on validation MAE only, with persistence / rec
 
 The gate that decided whether to keep the image input returned `keep_daily_cadence` -- absolute AIA wins 0, losses 4 across 4 horizons, so daily cadence was kept and the 6 h upgrade was not justified (`download_6h_justified=false`). `[VERIFIED-RESULT]` (`results/exp_07_aia_gate/aia_gate.json`)
 
-Deep arm: 152 fits over 20 tasks; deep beat the tree on 3 and the multimodal variant was better on 0. `[VERIFIED-RESULT]` (`results/exp_19_deep/deep_summary.json`)
+Deep arm: 177 fits over 20 tasks; deep beat the tree on 3 and the multimodal variant was better on 0. `[VERIFIED-RESULT]` (`results/exp_19_deep/deep_summary.json`)
 
 ## 6. Robustness and verification
 
@@ -71,7 +71,7 @@ CDAW/DONKI cross-check: 8,129 events matched of 24,191 CDAW and 9,003 DONKI (Jac
 
 ## 7. What is verified, and what is open
 
-Ledger: 135 claims; decisions: 69 pre-registrations (DEC-001..DEC-069); completion: verdict `PASS`, 22/22 checks, 5 documented gaps. `[VERIFIED-RESULT]` (`docs/CLAIM_LEDGER.md`, `docs/DECISION_LOG.md`, `results/exp_17_completion/completion.json`)
+Ledger: 136 claims; decisions: 70 pre-registrations (DEC-001..DEC-070); completion: verdict `PASS`, 22/22 checks, 5 documented gaps. `[VERIFIED-RESULT]` (`docs/CLAIM_LEDGER.md`, `docs/DECISION_LOG.md`, `results/exp_17_completion/completion.json`)
 
 **Open items.** (1) Wavelength question: training uses 193/211 A only and the five additional channels sit in isolated `raw/SWP_<ch>` trees with their own manifest; DEC-065 gates any training use of another channel on a measured accuracy gain, and that measurement is the stage-43 probe (DEC-066, three arms on one seven-channel cache), run on 2026-12-07; its adoption verdict is recorded in `reports/AIA_CHANNELS.md`. (2) The 17 `UNREACHABLE` tasks are bounded by the target's own noise floor -- no model change can close them. (3) The 6 h imagery upgrade stayed unjustified by the gate and was not pursued.
 

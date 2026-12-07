@@ -20,6 +20,7 @@ paths:
   aia_335: "raw/SWP_335"                    # under roots.dataset — same, DEC-064/DEC-066
   cme_dir: "data/raw/cme"                    # under project root (copied CDAW inputs)
   donki_dir: "data/raw/donki"                # under project root — NASA DONKI API JSON (DEC-012/DEC-039); never contains the API key
+  coronagraph_dir: "data/raw/coronagraph"    # under project root — Helioviewer JP2 frames + manifest (DEC-070); raw bytes as received
   processed: "data/processed"                # under project root (new derived data)
   models: "models"
   results: "results"
