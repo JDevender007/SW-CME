@@ -13,6 +13,7 @@ Generated from artefacts on disk. Dataset: 64 causal features, horizons 1/3/6/12
 | T1-N deep sequence models | complete (DEC-040: deep beats the selected tree in 3/20 tasks under the all-seed gate) | `results/exp_19_deep/` |
 | T1-D CME occurrence | complete | `results/exp_04_cme_occurrence/` |
 | T1-E CME parameters | complete (attribution baseline) | `results/exp_05_cme_parameters/` |
+| T1-O Earth-directed CME classification (Task C) | complete (DEC-068): forecast arm only weakly above base, nowcast arm adds eruption-time catalogue quantities | `results/exp_31_earth_directed/` |
 | T1-F uncertainty | complete for T1-B and T1-D | `results/exp_06_uncertainty/` |
 | T1-G literature + reproducibility | complete | `docs/LITERATURE_TABLE.csv`, `requirements.txt` |
 | T1-H CME transit time | complete (negative vs climatology) | `results/exp_10_cme_arrival/` |
@@ -370,6 +371,82 @@ The magnitude is small. The largest absolute effect is 0.158 km/s in Vsw +12 h a
 
 One methodological wrinkle is worth recording rather than burying: recomputing every candidate's validation MAE on the shared rows changes the validation winner in **1 of 20 tasks** (Vsw +24 h, where `lightgbm` would have pipped the `random_forest_res` that stage 14 selected). In that same task the stage-14 choice is still the test-best model, so no published number moves; the discrepancy is logged as COR-05 with the measurement rather than silently corrected by re-running stage 14 and churning every downstream artefact for a nil impact.
 
+### 2.13 Earth-directed CME classification (Task C)
+
+Artefact: `results/exp_31_earth_directed/`. One sample per catalogued CME from 2010 (24,489 events; 12,955/1,787/9,747 chronological train/validation/test), label = CDAW `is_halo`, pre-registered in DEC-068. Candidates are logistic regression and LightGBM, selected on validation PR-AUC only, with the classification threshold fixed on validation by maximum F1 and then frozen.
+
+| Arm | Model | n test | PR-AUC | ROC-AUC | Brier | Base rate | Threshold | Accuracy | Precision | Recall | F1 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| forecast | logistic | 9747 | 0.1018 | 0.5533 | 0.0849 | 0.0913 | 0.0323 | 0.2757 | 0.0994 | 0.8596 | 0.1781 |
+| forecast | lightgbm | 9747 | 0.1087 | 0.5742 | 0.0867 | 0.0913 | 0.0298 | 0.5899 | 0.1117 | 0.5022 | 0.1828 |
+| forecast | climatology (no skill) | 9747 | 0.0913 | 0.5000 | 0.0832 | 0.0913 | n/a | n/a | n/a | n/a | n/a |
+| nowcast | logistic | 9747 | 0.4814 | 0.8442 | 0.0627 | 0.0913 | 0.2397 | 0.9194 | 0.5765 | 0.4404 | 0.4994 |
+| nowcast | lightgbm | 9747 | 0.5040 | 0.8450 | 0.0651 | 0.0913 | 0.2652 | 0.9087 | 0.5000 | 0.5652 | 0.5306 |
+| nowcast | climatology (no skill) | 9747 | 0.0913 | 0.5000 | 0.0832 | 0.0913 | n/a | n/a | n/a | n/a | n/a |
+
+Confusion matrix on the test block at the validation-frozen threshold:
+
+| Arm | Model | TP | FP | FN | TN |
+|---|---|---|---|---|---|
+| forecast | logistic | 765 | 6935 | 125 | 1922 |
+| forecast | lightgbm | 447 | 3554 | 443 | 5303 |
+| nowcast | logistic | 392 | 288 | 498 | 8569 |
+| nowcast | lightgbm | 503 | 503 | 387 | 8354 |
+
+Selection is by validation PR-AUC only and the threshold by validation F1, both frozen before the test block is scored (DEC-006, DEC-068); accuracy and the confusion matrix are reported for completeness and never select anything.
+
+The nowcast arm adds the eruption-time speed, acceleration and mass but excludes angular width and position angle, because CDAW derives `is_halo` from apparent width and position angle — a model reading them would decode the label rather than predict it.
+
+A climatological forecast (constant train base rate) scores PR-AUC equal to the test base rate by definition; a model at or below that line carries no usable signal.
+
+The **forecast arm** (75 pre-eruption features: the trailing 6 h L1 window, the previous day's AIA summary, month sin/cos) reaches test PR-AUC 0.1087 (95 % CI [0.0978, 0.1215]) against a test base rate of 0.0913 and ROC-AUC 0.5742 — weakly but detectably above no skill (the PR-AUC interval clears the base rate, the ROC-AUC interval clears 0.5), and only 4 % of the nowcast arm's lift over the same base rate. Where a CME goes is not knowable from the state of the solar wind before it erupts, which is the same causal story as the occurrence task in section 2.2.
+
+The **nowcast arm** (80 features: the same set plus the eruption-time catalogue quantities `linear_speed_kms`, `speed2_final_kms`, `speed2_20rs_kms`, `accel_mss`, `mass_g`) reaches test PR-AUC 0.5040 (95 % CI [0.4639, 0.5424]) and ROC-AUC 0.8450 at the same base rate: halo CMEs are fast and massive, and the first coronagraph appearance carries that information. Angular width and position angle are **excluded** from this arm because CDAW derives the halo flag from them — a model reading them would decode the label rather than predict it (the circularity guard is asserted in `tests/test_v2_stage44.py`).
+
+The validation block is a deep solar minimum (base rate 0.0196 against 0.0913 on test), so the validation-frozen threshold is far lower than a test-optimal one would be; precision on test is depressed by that regime shift and is reported as measured rather than re-tuned (DEC-006).
+
+### 2.14 Section-8 metric supplement: accuracy, confusion matrix, MedAE
+
+Artefact: `results/exp_31_earth_directed/supplement_metrics.json`. The prompt asks for classification accuracy and confusion matrices and for the median absolute error of the CME parameter regressions; all three are computed here from predictions already on disk — no model is re-fitted, no selection is redone and no test block is read for the first time.
+
+### Classification accuracy and confusion matrix (stage 15, saved thresholds)
+
+| Label | Window | Model | Threshold | Accuracy | Base rate | TP | FP | FN | TN |
+|---|---|---|---|---|---|---|---|---|---|
+| any | 6h | lightgbm | 0.3055 | 0.6286 | 0.6290 | 33189 | 19574 | 53 | 32 |
+| any | 6h | logistic | 0.5758 | 0.6287 | 0.6290 | 33217 | 19596 | 25 | 10 |
+| any | 12h | lightgbm | 0.3878 | 0.8316 | 0.8318 | 43938 | 8878 | 22 | 10 |
+| any | 12h | logistic | 0.3295 | 0.8318 | 0.8318 | 43959 | 8888 | 1 | 0 |
+| any | 24h | lightgbm | 0.5645 | 0.9450 | 0.9468 | 49937 | 2805 | 100 | 6 |
+| any | 24h | logistic | 0.4218 | 0.9468 | 0.9468 | 50036 | 2811 | 1 | 0 |
+| halo | 6h | lightgbm | 0.0410 | 0.2161 | 0.1175 | 5588 | 40807 | 621 | 5832 |
+| halo | 6h | logistic | 0.0712 | 0.1346 | 0.1175 | 6056 | 45580 | 153 | 1059 |
+| halo | 12h | lightgbm | 0.1015 | 0.3312 | 0.2145 | 9650 | 33657 | 1686 | 7855 |
+| halo | 12h | logistic | 0.1769 | 0.3050 | 0.2145 | 9736 | 35127 | 1600 | 6385 |
+| halo | 24h | lightgbm | 0.2266 | 0.4577 | 0.3602 | 15324 | 24949 | 3713 | 8862 |
+| halo | 24h | logistic | 0.4238 | 0.6346 | 0.3602 | 3124 | 3399 | 15913 | 30412 |
+
+Accuracy is shown next to PR-AUC, never instead of it: with base rates from 0.117 to 0.947 an always-yes classifier scores high while carrying no information.
+
+### CME parameter regression: median absolute error (stage 16, saved predictions)
+
+| Target | Model | MedAE | MAE | n |
+|---|---|---|---|---|
+| y_pa_cos | lightgbm | 0.4646 | 0.5022 | 9,747 |
+| y_pa_sin | lightgbm | 0.8187 | 0.7712 | 9,747 |
+| y_speed | lightgbm | 127.6617 | 167.3223 | 9,747 |
+| y_width | lightgbm | 25.4286 | 33.8396 | 9,747 |
+| y_pa_cos | median | 0.4605 | 0.4952 | 9,747 |
+| y_pa_sin | median | 0.8829 | 0.7671 | 9,747 |
+| y_speed | median | 116.0000 | 168.5434 | 9,747 |
+| y_width | median | 19.0000 | 33.5016 | 9,747 |
+| y_pa_cos | ridge | 0.4612 | 0.4942 | 9,747 |
+| y_pa_sin | ridge | 0.8640 | 0.7677 | 9,747 |
+| y_speed | ridge | 122.6084 | 163.9855 | 9,747 |
+| y_width | ridge | 23.0983 | 32.3437 | 9,747 |
+
+Median absolute error is robust to the occasional very large miss that inflates MAE; both are computed from the predictions on disk, so no model was re-fitted to produce this table.
+
 ## 3. Honest statement on the 98 % target
 
 The instruction was to reach at least 98 % for every model. That is met for Vsw at +1 h in R² terms and is reported; it is **not** met — and cannot be met without leakage — for Np, |B|, Bz at longer horizons, CME occurrence, or CME parameters. Every table above reports the achieved value, its CI, and the physical reason. No number was adjusted to approach the target.
@@ -387,6 +464,7 @@ The instruction was to reach at least 98 % for every model. That is met for Vsw 
 9. CME transit time cannot beat a climatological constant with eruption-time catalogue quantities only.
 10. Adding in-transit CME features makes the L1 forecast worse; the negative result is reported (X-001).
 11. The model is worse than persistence in quiet conditions beyond +3 h.
+12. Task C labels are CDAW's halo flag, a proxy for Earth direction: the catalogues' halo calls agree barely beyond chance (κ 0.06, DEC-041), and no coronagraph imagery is held, so the nowcast arm reads eruption-time catalogue quantities rather than images.
 
 ## 5. Reproduce
 

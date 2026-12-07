@@ -52,6 +52,7 @@ STAGES = [
     (41, "41", "41_aia_capacity.py"),
     (42, "42", "42_aia_fov.py"),
     (43, "43", "43_aia_channels.py"),
+    (44, "44", "44_earth_directed.py"),
     (20, "20", "20_figures_v2.py"),
     (21, "21", "21_reports_v2.py"),
     (27, "27", "27_verify_claims.py"),

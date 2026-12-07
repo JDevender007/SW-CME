@@ -31,8 +31,8 @@ section 4 order; the status column is updated as each step finishes._
 | §4 | separate model per horizon; Vsw 1/3/6/12/24 h + Np + Bz | COMPLETE | `[VERIFIED-RESULT]` RESEARCH_REPORT §2 (20 tasks, 4 parameters) |
 | §5 Task A | CME occurrence 6/12/24 h | COMPLETE | `[VERIFIED-RESULT]` `results/exp_04_cme_occurrence/` (PR-AUC/ROC-AUC/Brier + precision/recall/F1) |
 | §5 Task B | CME speed, width, PA | COMPLETE (negative: R² < 0 vs climatology) | `[VERIFIED-RESULT]` `results/exp_05_cme_parameters/` |
-| §5 Task B | CME classification output | PARTIAL — width/halo classes reported, no dedicated classifier | `[INFERRED]` |
-| §5 Task C | Earth-directed probability / classification | NOT BUILT as a task | `[NOT-AVAILABLE]` no `earth_directed` label anywhere in `src/` |
+| §5 Task B | CME classification output | COMPLETE (halo classifier delivered as Task C, stage 44; width/PA targets in stage 16) | `[VERIFIED-RESULT]` `results/exp_31_earth_directed/`, `results/exp_05_cme_parameters/` |
+| §5 Task C | Earth-directed probability / classification | COMPLETE (DEC-068) — forecast arm 75 pre-eruption features, nowcast arm adds eruption-time catalogue quantities | `[VERIFIED-RESULT]` `results/exp_31_earth_directed/earth_directed.json`: 24,489 events, test PR-AUC 0.1087 (forecast) / 0.5040 (nowcast) vs base 0.0913, ROC-AUC 0.8450 |
 | §5 Task D | arrival time: physical vs ML comparison | COMPLETE | `[VERIFIED-RESULT]` `results/exp_10_cme_arrival/` physics 29.0 h vs learned 13.5 h vs median 13.7 h (89 events) |
 | §5 Task D | travel time, arrival speed | travel time COMPLETE; arrival speed NOT BUILT | `[VERIFIED-RESULT]`/`[NOT-AVAILABLE]` |
 | §6 | chronological split, train-only normalization, leakage prevention | COMPLETE | `[VERIFIED-RESULT]` split years 2016/2019/2026, embargo, per-fit scalers, stage-12 checks |
@@ -42,27 +42,27 @@ section 4 order; the status column is updated as each step finishes._
 | §7 | CME catalogue + coronagraph inputs, attention, 5 separate output heads | NOT BUILT | `[NOT-AVAILABLE]` |
 | §8 | SW: MAE, RMSE, R², persistence skill | COMPLETE | `[VERIFIED-RESULT]` RESEARCH_REPORT §2 + scorecard |
 | §8 | classification: precision, recall, F1, PR-AUC, ROC-AUC | COMPLETE (occurrence) | `[VERIFIED-RESULT]` RESEARCH_REPORT §2.2 |
-| §8 | classification: accuracy, confusion matrix | NOT REPORTED | `[NOT-AVAILABLE]` (accuracy deliberately not headline — high base rate) |
+| §8 | classification: accuracy, confusion matrix | COMPLETE (reported beside PR-AUC, never instead of it) | `[VERIFIED-RESULT]` `results/exp_31_earth_directed/supplement_metrics.json` + RESEARCH_REPORT §2.14 (12 label/window/model cells at the frozen validation thresholds) |
 | §8 | CME regression: MAE, RMSE, R² | COMPLETE | `[VERIFIED-RESULT]` RESEARCH_REPORT §2.3 |
-| §8 | CME regression: median absolute error | NOT REPORTED | `[NOT-AVAILABLE]` |
+| §8 | CME regression: median absolute error | COMPLETE (all four targets × three models) | `[VERIFIED-RESULT]` `results/exp_31_earth_directed/supplement_metrics.json`, RESEARCH_REPORT §2.14 (e.g. y_speed MedAE 116.0 km/s for the climatological median vs 127.7 for LightGBM) |
 | §8 | arrival-time error in hours | COMPLETE | `[VERIFIED-RESULT]` 13.74 h MAE, 56 % within ±12 h |
 | §8 | uncertainty, actual-vs-predicted, error analysis | COMPLETE | `[VERIFIED-RESULT]` stage 17 conformal coverage tables; figures; extreme-event/regime analysis |
 | §9 | full input-to-output workflow | COMPLETE as a chain, with the gaps below bolted on | `[VERIFIED-CODE]` `scripts/run_all_v2.py` |
 | §10 | outputs 1,2,3,4,6,8,9,10,12,13,14,15 | COMPLETE | `[VERIFIED-RESULT]` reports/, results/figures, figure_index.json, model_manifest |
-| §10.5 | Earth-directed classification output | MISSING (Task C) | `[NOT-AVAILABLE]` |
+| §10.5 | Earth-directed classification output | COMPLETE (DEC-068) | `[VERIFIED-RESULT]` `results/exp_31_earth_directed/` + RESEARCH_REPORT §2.13 |
 | §10.7 | expected CME-associated solar-wind disturbance output | MISSING | `[NOT-AVAILABLE]` no disturbance artefact |
 | §10.11 | feature importance + explainability | COMPLETE | `[VERIFIED-CODE]` `src/vssc_sw/evaluation/importance.py` (SHAP `TreeExplainer`) + stage-28 family ablation |
-| §11 | staged development, tests, RTX 3050, no fabrication, honest limitations | COMPLETE | `[VERIFIED-RESULT]` `check_all` 173 tests green; limitations list in RESEARCH_REPORT §4 |
+| §11 | staged development, tests, RTX 3050, no fabrication, honest limitations | COMPLETE | `[VERIFIED-RESULT]` `check_all` green (181 tests as of step S-03); limitations list in RESEARCH_REPORT §4 |
 
 ## 2. Non-completed progress (the work to finish)
 
 | ID | Gap | Prompt ref | Approach |
 |---|---|---|---|
 | N-01 | **Coronagraph images** — LASCO C2/C3 + STEREO COR1/COR2 never acquired | §1.5, §2, §3, §5D input, §7 | bounded daily-cadence FITS acquisition from official archives with a manifest (same discipline as DEC-037/064), then preprocessing + features |
-| N-02 | **Task C — Earth-directed CME classification** | §5C, §10.5 | new stage on existing catalogues (CDAW halo + front-side position angle as the label; DONKI chunks as downloaded carry no `isEarthDirected` field — verified 2026-12-07) |
+| N-02 | **Task C — Earth-directed CME classification** — **CLOSED by steps S-02/S-03 (07.12.2026)** | §5C, §10.5 | stage 44 on the existing CDAW catalogue (label `is_halo`; DONKI chunks carry no `isEarthDirected` field — verified 2026-12-07), artefact `results/exp_31_earth_directed/` |
 | N-03 | **CNN-LSTM** in the model comparison | §4 | new stage reusing the deep-stage harness, pre-registered |
 | N-04 | **Integrated multimodal model** — CME + coronagraph inputs, attention, separate heads (SW / occurrence / parameters / arrival / disturbance) | §7 | new stage after N-01 and N-02 exist |
-| N-05 | **Classification accuracy + confusion matrix; CME median absolute error** | §8 | add to the evaluation layer (reported alongside, not replacing, PR-AUC — high base rate documented) |
+| N-05 | **Classification accuracy + confusion matrix; CME median absolute error** — **CLOSED by step S-03 (07.12.2026)** | §8 | `results/exp_31_earth_directed/supplement_metrics.json` renders all three from predictions already on disk (stage 15 thresholds, stage 16 test predictions); reported beside, never instead of, PR-AUC |
 | N-06 | **Arrival-speed estimate** ("when supported") | §5D | add to stage-22 outputs where the propagation model yields it |
 | N-07 | **CME-associated solar-wind disturbance expectation** | §7 head, §10.7 | derived output joining stage-22 arrival predictions with the L1 forecast |
 | N-08 | Rate-of-change features; active-region/coronal-hole features | §3 | rate-of-change is cheap (new experiment → pre-register); AR/CH needs a new catalogue — document as limitation if not acquired |
@@ -75,29 +75,29 @@ section 4 order; the status column is updated as each step finishes._
 |---|---|---|
 | Raw datasets | OMNI, AIA 193/211, DONKI, CDAW on disk; **coronagraph absent** | S-05…S-07 (N-01) |
 | Data validation | stage 12 quality report + download manifests | S-06 (coronagraph manifest/validation joins it) |
-| Data preprocessing | OMNI/AIA/CME done | S-06, S-08 (coronagraph FITS → features) |
-| Timestamp alignment | merge_asof + causality checks done | S-08 (coronagraph join) |
-| Feature engineering | OMNI/AIA/CME done; rate-of-change and coronagraph missing | S-04 (rate-of-change), S-08 (coronagraph features) |
-| Training sample generation | done for all current tasks | S-09 (Task C samples), S-11 (multimodal samples) |
+| Data preprocessing | OMNI/AIA/CME done | S-07 (coronagraph FITS → features) |
+| Timestamp alignment | merge_asof + causality checks done | S-07 (coronagraph join) |
+| Feature engineering | OMNI/AIA/CME done; rate-of-change and coronagraph missing | S-07 (coronagraph features), S-15 (rate-of-change, optional) |
+| Training sample generation | done for all current tasks (incl. Task C, stage 44) | S-09 (multimodal samples) |
 | Train/val/test splitting | done, frozen | reuse everywhere (no new split) |
-| Model training | trees/deep/fusion done; CNN-LSTM, Task C, multimodal missing | S-03 (CNN-LSTM), S-09 (Task C), S-11 (multimodal) |
-| Model validation | validation-MAE-only selection (DEC-006) done | reuse |
+| Model training | trees/deep/fusion done; CNN-LSTM and multimodal missing | S-04 (CNN-LSTM), S-09 (multimodal); Task C closed at stage 44 |
+| Model validation | validation-MAE/PR-AUC-only selection (DEC-006, DEC-068) done | reuse |
 | Model testing | test read once per experiment done | reuse |
-| Model comparison | done for current model set | S-10 (add CNN-LSTM + Task C columns) |
-| Best model selection | done | S-10, S-12 |
-| Multimodal fusion | OMNI+AIA only | S-11 (N-04) |
-| Final predictions | SW + occurrence + parameters + arrival done | S-09, S-11, S-13 (disturbance) |
-| Evaluation | metrics done except accuracy/confusion/MedAE/arrival speed | S-10 (N-05), S-13 (N-06/N-07) |
-| Scientific visualizations | figure_index.json pipeline done | S-14 (new figures join the index) |
-| Research documentation | reports current at DEC-067 | S-14, S-15 (cascade + completion) |
+| Model comparison | done for current model set | S-11 (CNN-LSTM joins the comparison tables) |
+| Best model selection | done | S-11, S-12 |
+| Multimodal fusion | OMNI+AIA only | S-09 (N-04) |
+| Final predictions | SW + occurrence + parameters + arrival + Earth-directed done | S-09, S-10 (disturbance) |
+| Evaluation | metrics done except arrival speed and disturbance | S-10 (N-06/N-07); accuracy/confusion/MedAE closed at stage 44 |
+| Scientific visualizations | figure_index.json pipeline done | S-11 (new figures join the index) |
+| Research documentation | reports current at DEC-068 | S-12, S-13 (cascade + completion) |
 
 ## 4. Steps (one by one — deadline 2026-12-20)
 
 | # | Step | Closes | Due | Status |
 |---|---|---|---|---|
 | S-01 | Write this audit + plan; commit | — | 07.12 | done (this file) |
-| S-02 | Pre-register **DEC-068** (stage 44: Task C + classification metrics) and implement `scripts/44_earth_directed.py` + tests | N-02, N-05 | 07.12 | pending |
-| S-03 | Run stage 44; verify metrics; report cascade `21→27→30` if claims change | N-02, N-05 | 08.12 | pending |
+| S-02 | Pre-register **DEC-068** (stage 44: Task C + classification metrics) and implement `scripts/44_earth_directed.py` + tests | N-02, N-05 | 07.12 | **done** 07.12 — DEC-068, `src/vssc_sw/v2/earth_directed.py`, `tests/test_v2_stage44.py` (8 tests) |
+| S-03 | Run stage 44; verify metrics; report cascade `21→27→30` if claims change | N-02, N-05 | 08.12 | **done** 07.12 — stage 44 OK (24,489 events), claims 123/123, `check_all` green (181 tests) |
 | S-04 | Pre-register **DEC-069** (stage 45: CNN-LSTM in the deep comparison) + implement + run | N-03 | 08.12 | pending |
 | S-05 | Coronagraph source prototype: probe SOHO/LASCO and STEREO archive URLs, measure file size/rate, fix the bounded scope (cadence, window, instruments) | N-01 | 09.12 | pending |
 | S-06 | Pre-register **DEC-070** (coronagraph acquisition scope) + acquire with manifest + verify (throttled, resumable) | N-01 | 10–12.12 | pending |
@@ -118,3 +118,36 @@ would invalidate committed AIA results and is documented as limitation G-02 inst
 
 _Updated as steps complete; each entry records what ran, what it produced, and the gate
 state after it._
+
+**2026-12-07 — S-01.** Repository audited against the prompt section by section; this
+file written (sections 1–4) and committed (`e49e71f`). Evidence labels applied to every
+completed row; every gap became a section-2 row and a section-4 step.
+
+**2026-12-07 — S-02.** DEC-068 appended to `docs/DECISION_LOG.md` (68 rows, 7 cells each,
+sequential ids; log validator green). It pre-registers stage 44: one sample per CDAW CME
+from 2010 (24,489 events after the same row filter as the parameter table), label
+`is_halo`, two arms (forecast = pre-event L1 6 h window + previous-day AIA + month
+sin/cos; nowcast = adds `linear_speed_kms`, `speed2_final_kms`, `speed2_20rs_kms`,
+`accel_mss`, `mass_g`, excluding `width_deg`/`central_pa_deg`/`mpa_deg` for circularity),
+candidates logistic + LightGBM, split 2010-16/2017-19/2020-26, selection by validation
+PR-AUC, threshold by validation max-F1 then frozen, test read once. Implemented as
+`src/vssc_sw/v2/earth_directed.py` + `scripts/44_earth_directed.py` +
+`tests/test_v2_stage44.py` (8 tests, `[VERIFIED-CODE]`), registered in
+`scripts/run_all_v2.py` before stage 20. AIA features were re-extracted first
+(`scripts/04_extract_aia.py` → 11,300 rows, 0 failures, `[VERIFIED-DATA]`) because stage
+16/44 both read `data/processed/aia_features.parquet`.
+
+**2026-12-07 — S-03.** Stage 44 run: `STAGE 44 OK`, `results/exp_31_earth_directed/`
+(`earth_directed.json`, `supplement_metrics.json`, two markdown tables, plus
+`data/processed/v2/earth_directed_table.parquet`). `[VERIFIED-RESULT]` forecast arm
+selected LightGBM, test PR-AUC 0.1087 (95 % CI [0.0978, 0.1215]) against base 0.0913,
+ROC-AUC 0.5742; nowcast arm selected LightGBM, test PR-AUC 0.5040 (95 % CI
+[0.4639, 0.5424]), ROC-AUC 0.8450, accuracy 0.9087, F1 0.5306 at the validation-frozen
+threshold 0.2652 (TP 503 / FP 503 / FN 387 / TN 8,354). The section-8 supplement renders
+stage-15 accuracy + confusion (12 label/window/model cells) and stage-16 MedAE (12
+target/model pairs) from predictions already on disk — no re-fit, no re-selection.
+Report cascade run: `21_reports_v2.py` (new RESEARCH_REPORT §2.13/§2.14, T1-O row,
+limitation 12, 4 new claim rows) → `27_verify_claims.py` 123/123 matched, 0 drifted →
+`30_completion_report_v2.py` (26 attestations, 22 checks passed, 5 documented gaps) →
+`make_synthesis_report.py` (claims 135, decisions 68). Gate: `check_all` lint PASS,
+types PASS, **181 passed**. Committed with stage 44 and the TODO update.

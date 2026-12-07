@@ -17,6 +17,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from vssc_sw.config import paths  # noqa: E402
+from vssc_sw.v2.earth_directed import (  # noqa: E402
+    earth_directed_markdown,
+    supplement_markdown,
+)
 
 P_LABEL = {"flow_speed_kms": "Vsw", "proton_density_cm3": "Np",
            "b_field_mag_avg_nt": "|B|", "bz_gsm_nt": "Bz"}
@@ -237,6 +241,9 @@ def load_artifacts():
     a["xchk"] = _maybe_json(r / "exp_18_cdaw_donki" / "crosscheck.json")
     a["deep"] = _maybe_json(r / "exp_19_deep" / "deep_summary.json")
     a["deep_tab"] = _maybe_csv(r / "exp_19_deep" / "deep_results.csv")
+    # stage 44 (DEC-068): Task C plus the section-8 metric supplement
+    a["ed"] = _maybe_json(r / "exp_31_earth_directed" / "earth_directed.json")
+    a["edsupp"] = _maybe_json(r / "exp_31_earth_directed" / "supplement_metrics.json")
     return a
 
 
@@ -1029,6 +1036,76 @@ def write_model_card(a):
     (paths()["docs"] / "MODEL_CARD.md").write_text("\n".join(lines), encoding="utf-8")
 
 
+def earth_directed_section(a) -> list[str]:
+    """Sections 2.13/2.14: Task C and the section-8 metric supplement (DEC-068).
+
+    Every number is read from the stage-44 artefacts, so the prose cannot describe a
+    run that did not happen — with the artefact absent the section says exactly that.
+    """
+    ed, sup = a.get("ed"), a.get("edsupp")
+    if ed is None:
+        return ["### 2.13 Earth-directed CME classification (Task C)", "",
+                "_Stage 44 has not been run; no Task C number may be quoted._", ""]
+
+    def ci_txt(c) -> str:
+        if not c or c[0] is None:
+            return "CI not defined"
+        return f"95 % CI [{c[0]:.4f}, {c[1]:.4f}]"
+
+    fc, nw = ed["arms"]["forecast"], ed["arms"]["nowcast"]
+    fr, nr = fc["models"][fc["selected"]], nw["models"][nw["selected"]]
+    n_total = sum(ed["n"].values())
+    base = ed["base_rate"]["test"]
+    lines = [
+        "### 2.13 Earth-directed CME classification (Task C)", "",
+        f"Artefact: `results/exp_31_earth_directed/`. One sample per catalogued CME "
+        f"from 2010 ({n_total:,} events; {ed['n']['train']:,}/"
+        f"{ed['n']['val']:,}/{ed['n']['test']:,} chronological train/validation/test), "
+        "label = CDAW `is_halo`, pre-registered in DEC-068. Candidates are logistic "
+        "regression and LightGBM, selected on validation PR-AUC only, with the "
+        "classification threshold fixed on validation by maximum F1 and then frozen.", "",
+        earth_directed_markdown(ed), "",
+        f"The **forecast arm** ({fc['n_features']} pre-eruption features: the trailing "
+        f"6 h L1 window, the previous day's AIA summary, month sin/cos) reaches test "
+        f"PR-AUC {fr['test']['pr_auc']:.4f} ({ci_txt(fr['test_ci']['pr_auc'])}) "
+        f"against a test base rate of {base:.4f} and ROC-AUC "
+        f"{fr['test']['roc_auc']:.4f} — weakly but detectably above no skill "
+        "(the PR-AUC interval clears the base rate, the ROC-AUC interval clears "
+        f"0.5), and only {100 * (fr['test']['pr_auc'] - base) / (nr['test']['pr_auc'] - base):.0f} % "
+        "of the nowcast arm's lift over the same base rate. Where a CME "
+        "goes is not knowable from the state of the solar wind before it erupts, which "
+        "is the same causal story as the occurrence task in section 2.2.", "",
+        f"The **nowcast arm** ({nw['n_features']} features: the same set plus the "
+        "eruption-time catalogue quantities `linear_speed_kms`, `speed2_final_kms`, "
+        f"`speed2_20rs_kms`, `accel_mss`, `mass_g`) reaches test PR-AUC "
+        f"{nr['test']['pr_auc']:.4f} ({ci_txt(nr['test_ci']['pr_auc'])}) and ROC-AUC "
+        f"{nr['test']['roc_auc']:.4f} at the same base rate: halo CMEs are fast and "
+        "massive, and the first coronagraph appearance carries that information. "
+        "Angular width and position angle are **excluded** from this arm because CDAW "
+        "derives the halo flag from them — a model reading them would decode the label "
+        "rather than predict it (the circularity guard is asserted in "
+        "`tests/test_v2_stage44.py`).", "",
+        f"The validation block is a deep solar minimum (base rate "
+        f"{ed['base_rate']['val']:.4f} against {ed['base_rate']['test']:.4f} on test), "
+        "so the validation-frozen threshold is far lower than a test-optimal one would "
+        "be; precision on test is depressed by that regime shift and is reported as "
+        "measured rather than re-tuned (DEC-006).", "",
+    ]
+    if sup is not None:
+        lines += [
+            "### 2.14 Section-8 metric supplement: accuracy, confusion matrix, MedAE",
+            "",
+            "Artefact: `results/exp_31_earth_directed/supplement_metrics.json`. The "
+            "prompt asks for classification accuracy and confusion matrices and for the "
+            "median absolute error of the CME parameter regressions; all three are "
+            "computed here from predictions already on disk — no model is re-fitted, no "
+            "selection is redone and no test block is read for the first time.", "",
+            supplement_markdown(sup["occurrence_accuracy_confusion"],
+                                sup["parameter_medae"]), "",
+        ]
+    return lines
+
+
 def write_research_report(a):
     ds = a["ds"]
     dec = a["aia"]["decision"]
@@ -1044,6 +1121,10 @@ def write_research_report(a):
                f"the all-seed gate)")
     else:
         t1n = "complete (DEC-040: no all-seed deep win in any task)"
+    _t1o = ("complete (DEC-068): forecast arm only weakly above base, nowcast arm "
+            "adds eruption-time catalogue quantities"
+            if a.get("ed") is not None else
+            "pre-registered (DEC-068), stage 44 pending")
     lines = [
         "# RESEARCH REPORT — ISW-CME Forecasting System v2", "",
         f"Generated from artefacts on disk. Dataset: {ds['n_features']} causal features, "
@@ -1062,6 +1143,8 @@ def write_research_report(a):
         f"| T1-N deep sequence models | {t1n} | `results/exp_19_deep/` |",
         "| T1-D CME occurrence | complete | `results/exp_04_cme_occurrence/` |",
         "| T1-E CME parameters | complete (attribution baseline) | `results/exp_05_cme_parameters/` |",
+        f"| T1-O Earth-directed CME classification (Task C) | {_t1o} | "
+        f"`results/exp_31_earth_directed/` |",
         "| T1-F uncertainty | complete for T1-B and T1-D | `results/exp_06_uncertainty/` |",
         "| T1-G literature + reproducibility | complete | `docs/LITERATURE_TABLE.csv`, `requirements.txt` |",
         "| T1-H CME transit time | complete (negative vs climatology) | `results/exp_10_cme_arrival/` |",
@@ -1229,6 +1312,7 @@ def write_research_report(a):
         "is still the test-best model, so no published number moves; the discrepancy is "
         "logged as COR-05 with the measurement rather than silently corrected by re-running "
         "stage 14 and churning every downstream artefact for a nil impact.", "",
+        *earth_directed_section(a),
         "## 3. Honest statement on the 98 % target", "",
         "The instruction was to reach at least 98 % for every model. That is met for Vsw at "
         "+1 h in R² terms and is reported; it is **not** met — and cannot be met without "
@@ -1267,6 +1351,15 @@ def write_research_report(a):
         "10. Adding in-transit CME features makes the L1 forecast worse; the negative result "
         "is reported (X-001).",
         "11. The model is worse than persistence in quiet conditions beyond +3 h.",
+        (f"12. Task C labels are CDAW's halo flag, a proxy for Earth direction: the "
+         f"catalogues' halo calls agree barely beyond chance (κ "
+         f"{xchk_stats()['kappa60']:.2f}, DEC-041), and no coronagraph imagery is held, "
+         f"so the nowcast arm reads eruption-time catalogue quantities rather than "
+         f"images."
+         if xchk_stats()["present"] else
+         "12. Task C labels are CDAW's halo flag, a proxy for Earth direction; no "
+         "coronagraph imagery is held, so the nowcast arm reads eruption-time "
+         "catalogue quantities rather than images."),
         "", "## 5. Reproduce", "",
         "```bash",
         "python scripts/run_all_v2.py",
@@ -2692,6 +2785,52 @@ def build_claim_rows(a):
                     f"2010-05-13 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
         i += 1
     rows.append("")
+    # ---- Task C (stage 44, DEC-068) + the section-8 metric supplement ----
+    ed = a.get("ed")
+    if ed is not None:
+        for arm in ("forecast", "nowcast"):
+            d = ed["arms"][arm]
+            r = d["models"][d["selected"]]
+            t, ci = r["test"], r["test_ci"]["pr_auc"]
+            ci_txt = (f"95 % CI [{ci[0]:.4f}, {ci[1]:.4f}]"
+                      if ci and ci[0] is not None else "CI undefined")
+            rows.append(
+                f"| C-{i} | Task C, {arm} arm: `{d['selected']}` scores test "
+                f"PR-AUC {t['pr_auc']:.4f} against a base rate of "
+                f"{t['base_rate']:.4f} | "
+                f"`results/exp_31_earth_directed/earth_directed.json` | "
+                f"PR-AUC {t['pr_auc']:.4f} ({ci_txt}), ROC-AUC "
+                f"{t['roc_auc']:.4f}, Brier {t['brier']:.4f}, accuracy "
+                f"{t['accuracy']:.4f}, F1 {t['f1']:.4f} at threshold "
+                f"{r['threshold']:.4f} (TP {t['tp']}, FP {t['fp']}, FN {t['fn']}, "
+                f"TN {t['tn']}, n_test {ed['n']['test']:,}) | 2020-01-01 → "
+                f"2026-07-31 | `[VERIFIED-RESULT]` | VERIFIED |")
+            i += 1
+    sup = a.get("edsupp")
+    if sup is not None:
+        occ = sup["occurrence_accuracy_confusion"]
+        rows.append(
+            f"| C-{i} | Classification accuracy and confusion matrices for the "
+            f"occurrence task are reported beside PR-AUC, at the frozen "
+            f"validation thresholds | "
+            f"`results/exp_31_earth_directed/supplement_metrics.json` | "
+            f"{sum(len(v) for d2 in occ.values() for v in d2.values())} "
+            f"label/window/model rows; accuracy from "
+            f"{min(r2['accuracy'] for d2 in occ.values() for v in d2.values() for r2 in v.values()):.4f} "
+            f"to {max(r2['accuracy'] for d2 in occ.values() for v in d2.values() for r2 in v.values()):.4f} "
+            f"at base rates that differ by cell | 2020-01-01 → 2026-01-10 | "
+            f"`[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+        med = sup["parameter_medae"]
+        rows.append(
+            f"| C-{i} | CME parameter regressions are scored by median absolute "
+            f"error as well as MAE | "
+            f"`results/exp_31_earth_directed/supplement_metrics.json` | "
+            f"MedAE over {len(med)} target/model pairs, from "
+            f"{min(r2['medae'] for r2 in med.values()):.2f} to "
+            f"{max(r2['medae'] for r2 in med.values()):.2f} in each target's own "
+            f"units | 2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
     return rows
 
 
