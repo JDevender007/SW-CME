@@ -126,11 +126,17 @@ def deep_stats() -> dict:
     except (FileNotFoundError, json.JSONDecodeError):
         return {"present": False, "deep_beats_tree": 0, "tasks": 20,
                 "multimodal_better": 0, "horizons": 5,
-                "implemented": implemented}
+                "implemented": implemented, "architectures": []}
     c = d["counts"]
     return {"present": True, "deep_beats_tree": c["deep_beats_tree"],
             "tasks": c["tasks"], "multimodal_better": c["multimodal_better"],
-            "horizons": len(d["multimodal_ablation"]), "implemented": True}
+            "horizons": len(d["multimodal_ablation"]), "implemented": True,
+            "architectures": d.get("design", {}).get("architectures", [])}
+
+
+def arch_names(archs: list) -> str:
+    """Display form of the architecture list read from an artefact."""
+    return "/".join(a.upper() if a != "cnn_lstm" else "CNN-LSTM" for a in archs)
 
 
 def _aia6h_row() -> str:
@@ -244,6 +250,8 @@ def load_artifacts():
     # stage 44 (DEC-068): Task C plus the section-8 metric supplement
     a["ed"] = _maybe_json(r / "exp_31_earth_directed" / "earth_directed.json")
     a["edsupp"] = _maybe_json(r / "exp_31_earth_directed" / "supplement_metrics.json")
+    # stage 45 (DEC-069): CNN-LSTM in the deep comparison
+    a["cnn"] = _maybe_json(r / "exp_32_cnn_lstm" / "cnn_lstm.json")
     return a
 
 
@@ -902,7 +910,8 @@ def write_reference_docs(a):
         deep_status = [
             "## What v2 now does (DEC-040, stage 32)", "",
             f"A deep stage is trained and reported under the pre-registered DEC-040 "
-            f"protocol: lookback 24 hourly steps, GRU/LSTM/TCN/Transformer, the same "
+            f"protocol: lookback 24 hourly steps, "
+            f"{arch_names(dstat['architectures']) or 'GRU/LSTM/TCN/Transformer'}, the same "
             f"chronological splits, the same paired moving-block bootstrap and the "
             f"same three-seed rule as the trees. "
             f"{dstat['deep_beats_tree']} of {dstat['tasks']} tasks pass the all-seed "
@@ -1106,6 +1115,62 @@ def earth_directed_section(a) -> list[str]:
     return lines
 
 
+def cnn_section(a) -> list[str]:
+    """Section 2.15: CNN-LSTM, the fifth deep family (DEC-069, stage 45).
+
+    Every number is read from the stage-45 artefact; with the artefact absent the
+    section says exactly that instead of describing a run that did not happen.
+    """
+    c = a.get("cnn")
+    if c is None:
+        return ["### 2.15 Deep sequence models: CNN-LSTM (stage 45)", "",
+                "_Stage 45 has not been run; no CNN-LSTM number may be quoted._", ""]
+    cc, cfg = c["counts"], c["design"].get("config", {})
+    archs = arch_names(c["design"].get("architectures", []))
+
+    def tbl(rows: list[dict]) -> str:
+        out = ["| Task | Selected (5 families) | Selected (4, counterfactual) "
+               "| Changed | CNN-LSTM val MAE | Rank |",
+               "|---|---|---|---|---|---|"]
+        for r in rows:
+            out.append(f"| {r['task']} | {r['selected_5arch']} | "
+                       f"{r['selected_4arch']} | "
+                       f"{'yes' if r['selection_changed'] else 'no'} | "
+                       f"{r['cnn_lstm_val_mae']:.4f} | "
+                       f"{r['cnn_lstm_rank_of_5']}/5 |")
+        return "\n".join(out)
+
+    return [
+        "### 2.15 Deep sequence models: CNN-LSTM (stage 45, DEC-069)", "",
+        f"Artefact: `results/exp_32_cnn_lstm/`. The prompt's model list requires "
+        f"CNN-LSTM and it was the only one of the five families missing (audit row "
+        f"N-03). It is fitted as a fifth candidate — a causal 1-D convolution "
+        f"(kernel {cfg.get('cnn_kernel')}, {cfg.get('cnn_channels')} channels) in "
+        f"front of the same 2-layer LSTM — under the DEC-040 protocol unchanged: "
+        f"same splits, seeds, validation-MAE selection and one test read per fit. "
+        f"The families compared are {archs}.", "",
+        f"{cc['fits_cnn_lstm']} CNN-LSTM fits were trained and "
+        f"{cc['fits_reused']} earlier fits were re-read from cache rather than "
+        f"retrained. CNN-LSTM is selected in {cc['base']['cnn_lstm_selected']} of "
+        f"{cc['base']['tasks']} base tasks and {cc['mm']['cnn_lstm_selected']} of "
+        f"{cc['mm']['tasks']} multimodal horizons; against the four-family "
+        f"counterfactual the selection would have changed in "
+        f"{cc['base']['selections_changed']} + {cc['mm']['selections_changed']} "
+        f"cells. Under the five-family selection the deep models beat the selected "
+        f"trees in {cc['deep_beats_tree']} of {cc['base']['tasks']} tasks "
+        f"(the DEC-040(e) all-seed gate).", "",
+        "Base arm (20 tasks, seed 42):", "",
+        tbl(c["base_rows"]), "",
+        "Multimodal arm (5 Vsw horizons, seed 42):", "",
+        tbl(c["multimodal_rows"]), "",
+        "The counterfactual column is validation-only by construction: re-reading "
+        "the test block of a family that lost selection would be a second look at "
+        "test data. Per-fit test metrics for CNN-LSTM are recorded in the artefact "
+        "and never used to choose anything; the authoritative deep-versus-tree "
+        "claim is the one stage 32 recomputed under the five-family selection.", "",
+    ]
+
+
 def write_research_report(a):
     ds = a["ds"]
     dec = a["aia"]["decision"]
@@ -1125,6 +1190,8 @@ def write_research_report(a):
             "adds eruption-time catalogue quantities"
             if a.get("ed") is not None else
             "pre-registered (DEC-068), stage 44 pending")
+    if a.get("cnn") is not None:
+        t1n = f"{t1n}; five families incl. CNN-LSTM (DEC-069)"
     lines = [
         "# RESEARCH REPORT — ISW-CME Forecasting System v2", "",
         f"Generated from artefacts on disk. Dataset: {ds['n_features']} causal features, "
@@ -1313,6 +1380,7 @@ def write_research_report(a):
         "logged as COR-05 with the measurement rather than silently corrected by re-running "
         "stage 14 and churning every downstream artefact for a nil impact.", "",
         *earth_directed_section(a),
+        *cnn_section(a),
         "## 3. Honest statement on the 98 % target", "",
         "The instruction was to reach at least 98 % for every model. That is met for Vsw at "
         "+1 h in R² terms and is reported; it is **not** met — and cannot be met without "
@@ -2149,8 +2217,9 @@ def build_claim_rows(a):
                     f"`results/exp_19_deep/deep_summary.json` | "
                     f"{win} of {n} tasks show a 95 % "
                     f"paired-block-bootstrap CI excluding 0 in favour of deep at "
-                    f"all three seeds (DEC-040(e)); lookback 24 h, GRU/LSTM/TCN/"
-                    f"Transformer | 2020-01-01 → 2026-01-10 | "
+                    f"all three seeds (DEC-040(e)); lookback 24 h, "
+                    f"{arch_names(d['design'].get('architectures', []))} | "
+                    f"2020-01-01 → 2026-01-10 | "
                     f"`[VERIFIED-RESULT]` | VERIFIED |")
         i += 1
         head2 = ("Adding cycle-removed AIA features to the deep models is a "
@@ -2171,6 +2240,23 @@ def build_claim_rows(a):
                     f"{d['design']['selection']}; significance = "
                     f"{d['design']['significance']} | 2020-01-01 → 2026-01-10 | "
                     f"`[VERIFIED-CODE]` | VERIFIED |")
+        i += 1
+    cnn = a.get("cnn")
+    if cnn is not None:
+        cc = cnn["counts"]
+        rows.append(
+            f"| C-{i} | CNN-LSTM joins the deep comparison as a fifth family "
+            f"under the unchanged DEC-040 protocol | "
+            f"`results/exp_32_cnn_lstm/cnn_lstm.json` | "
+            f"{cc['fits_cnn_lstm']} new fits over {cc['base']['tasks']} base tasks "
+            f"and {cc['mm']['tasks']} multimodal horizons; selected in "
+            f"{cc['base']['cnn_lstm_selected']} base and "
+            f"{cc['mm']['cnn_lstm_selected']} multimodal cells, which would have "
+            f"changed {cc['base']['selections_changed']} + "
+            f"{cc['mm']['selections_changed']} selections against the four-arch "
+            f"counterfactual (validation only); deep beats tree in "
+            f"{cc['deep_beats_tree']}/{cc['base']['tasks']} tasks after the "
+            f"re-run | 2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
         i += 1
     ceilp = paths()["results"] / "exp_20_ceiling" / "ceiling.json"
     if ceilp.exists():

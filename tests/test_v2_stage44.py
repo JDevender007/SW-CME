@@ -211,5 +211,5 @@ def test_stage_44_is_registered_before_the_reports():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     labels = [lab for _, lab, _ in mod.STAGES]
-    assert labels[labels.index("44") + 1] == "20"
+    assert labels[labels.index("44") + 1] == "45"
     assert mod._start_index("44") < mod._start_index("20")

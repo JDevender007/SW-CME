@@ -212,7 +212,9 @@ def test_deep_config_matches_the_pre_registered_dec_040_row():
     assert D.CONFIG["batch"] == 256
     assert D.CONFIG["max_epochs"] == 50
     assert D.CONFIG["patience"] == 5
-    assert D.ARCHS == ("gru", "lstm", "tcn", "transformer")
+    # DEC-040 froze four; DEC-069 added cnn_lstm as the fifth under the same
+    # protocol (the prompt's section 4 requires it) - order preserved
+    assert D.ARCHS == ("gru", "lstm", "tcn", "transformer", "cnn_lstm")
     assert D.SEEDS == (42, 7, 2024)
     # and the pre-registered claim rule is the one implemented
     assert "eval.block_bootstrap_ci" in row

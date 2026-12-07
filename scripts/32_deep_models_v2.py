@@ -2,10 +2,12 @@
 
 Executes DEC-040 exactly as written before any training code existed:
 
-  grid A   4 architectures x 20 tasks (4 params x 5 horizons), seed 42, base arm
+  grid A   len(deep.ARCHS) architectures x 20 tasks (4 params x 5 horizons),
+           seed 42, base arm -- four under DEC-040, five after DEC-069 adds
+           cnn_lstm (stage 45 re-runs this stage; cached fits are re-read)
   select   per task: smallest validation MAE (validation only, DEC-006)
   grid B   selected architecture re-fit at seeds 7 and 2024 (DEC-028 protocol)
-  grid C   multimodal arm: 4 architectures x 5 Vsw horizons, seed 42
+  grid C   multimodal arm: len(deep.ARCHS) architectures x 5 Vsw horizons, seed 42
   select   per horizon: smallest validation MAE (multimodal arm)
   grid D   selected multimodal architecture at seeds 7/2024, plus the *same*
            (architecture, seed) base fits so the ablation is paired
@@ -115,7 +117,8 @@ class Stage:
         preds["val"].to_parquet(pv, index=False)
         preds["test"].to_parquet(pt, index=False)
         meta = {"arm": arm, "param": param, "horizon_h": h, "arch": arch,
-                "seed": seed, "decision": "DEC-040"}
+                "seed": seed,
+                "decision": "DEC-069" if arch == "cnn_lstm" else "DEC-040"}
         D.save_fit(net, meta, self.model_dir / f"{tag(arm, param, h, arch, seed)}.pt")
         with open(fp, "w", encoding="utf-8") as f:
             json.dump(res, f, indent=2)
@@ -275,7 +278,8 @@ def main() -> int:
             f"{k}={v:,}" for k, v in n.items()), flush=True)
 
     # ---------------------------------------------------------------- grid A
-    print("[32] grid A: base arm, 4 archs x 20 tasks, seed 42", flush=True)
+    print(f"[32] grid A: base arm, {len(D.ARCHS)} archs x {len(PARAMS) * len(HORIZONS_T1)} "
+          "tasks, seed 42", flush=True)
     fits = {}
     for param in PARAMS:
         for h in HORIZONS_T1:
@@ -306,8 +310,8 @@ def main() -> int:
                 arms["base"]["tensors"], arms["base"]["frames"])
 
     # ---------------------------------------------------------------- grid C
-    print("[32] grid C: multimodal arm, 4 archs x 5 Vsw horizons, seed 42",
-          flush=True)
+    print(f"[32] grid C: multimodal arm, {len(D.ARCHS)} archs x {len(HORIZONS_T1)} "
+          "Vsw horizons, seed 42", flush=True)
     v = "flow_speed_kms"
     for h in HORIZONS_T1:
         for arch in D.ARCHS:
@@ -401,6 +405,8 @@ def main() -> int:
     summary = {
         "design": {
             "decision": "DEC-040",
+            "decisions": ["DEC-040"] + (["DEC-069"] if "cnn_lstm" in D.ARCHS
+                                        else []),
             "config": {k: (list(v) if isinstance(v, tuple) else v)
                        for k, v in D.CONFIG.items()},
             "architectures": list(D.ARCHS),

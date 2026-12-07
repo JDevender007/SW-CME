@@ -447,6 +447,10 @@ Accuracy is shown next to PR-AUC, never instead of it: with base rates from 0.11
 
 Median absolute error is robust to the occasional very large miss that inflates MAE; both are computed from the predictions on disk, so no model was re-fitted to produce this table.
 
+### 2.15 Deep sequence models: CNN-LSTM (stage 45)
+
+_Stage 45 has not been run; no CNN-LSTM number may be quoted._
+
 ## 3. Honest statement on the 98 % target
 
 The instruction was to reach at least 98 % for every model. That is met for Vsw at +1 h in R² terms and is reported; it is **not** met — and cannot be met without leakage — for Np, |B|, Bz at longer horizons, CME occurrence, or CME parameters. Every table above reports the achieved value, its CI, and the physical reason. No number was adjusted to approach the target.

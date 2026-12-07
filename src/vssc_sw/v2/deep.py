@@ -10,9 +10,9 @@ Pre-registered constants (a change requires a new DEC row):
 * lookback  L = 24 hourly steps ending at t (inclusive); a window must lie
   entirely inside one split **and** be hourly-regular -- windows that straddle
   an OMNI gap, or the first L-1 rows of a split, do not exist;
-* architectures GRU / LSTM / TCN / Transformer, hidden 64, 2 layers,
-  dropout 0.1, Adam lr 1e-3, batch 256, max 50 epochs, early stopping
-  patience 5 on validation MAE, MSE loss;
+* architectures GRU / LSTM / TCN / Transformer (DEC-040) and CNN-LSTM
+  (DEC-069), hidden 64, 2 layers, dropout 0.1, Adam lr 1e-3, batch 256,
+  max 50 epochs, early stopping patience 5 on validation MAE, MSE loss;
 * median imputation and z-score scaling fit on the **train** split only
   (features and target), never on val/test;
 * test split is evaluated once, after early stopping has locked the weights.
@@ -62,8 +62,11 @@ CONFIG: dict[str, Any] = {
     "tcn_dilations": (1, 2, 4, 8),
     "transformer_heads": 4,
     "transformer_ff": 128,
+    # DEC-069: the cnn_lstm front-end, fixed before its first fit
+    "cnn_kernel": 3,
+    "cnn_channels": 64,
 }
-ARCHS = ("gru", "lstm", "tcn", "transformer")
+ARCHS = ("gru", "lstm", "tcn", "transformer", "cnn_lstm")
 SEEDS = (42, 7, 2024)
 
 
@@ -241,6 +244,37 @@ def make_net(arch: str, n_features: int):
                 h = self.enc(h)
                 return self.fc(self.drop(h[:, -1])).squeeze(-1)
         return TransNet()
+
+    if arch == "cnn_lstm":
+        class CNNLSTMNet(nn.Module):
+            def __init__(self):
+                super().__init__()
+                k = int(CONFIG["cnn_kernel"])
+                # declared so the environment flag set below is a bool, not an
+                # nn.Module.__getattr__ buffer lookup (mypy sees the latter as
+                # Tensor | Module)
+                self._cudnn_unsafe = False
+                self.k = k
+                self.conv = nn.Conv1d(n_features, int(CONFIG["cnn_channels"]), k)
+                self.drop = nn.Dropout(DO)
+                self.rnn = nn.LSTM(int(CONFIG["cnn_channels"]), H, num_layers=L,
+                                   batch_first=True,
+                                   dropout=DO if L > 1 else 0.0)
+                self.fc = nn.Linear(H, 1)
+
+            def forward(self, x):            # (B, T, F) -> (B,)
+                h = x.transpose(1, 2)        # (B, F, T)
+                # left pad only: position t reads inputs at or before t, so the
+                # front-end adds no future information (same rule as the TCN)
+                h = torch.relu(self.conv(nn.functional.pad(h, (self.k - 1, 0))))
+                h = h.transpose(1, 2)        # (B, T, C) - length preserved
+                o, _ = self.rnn(h)
+                return self.fc(self.drop(o[:, -1])).squeeze(-1)
+        cnet = CNNLSTMNet()
+        # same environment workaround as the gru/lstm arms: this net runs a
+        # cuDNN LSTM kernel, which crashes this driver at teardown
+        cnet._cudnn_unsafe = True
+        return cnet
 
     raise ValueError(f"unknown architecture {arch!r}")
 
