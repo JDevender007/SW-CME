@@ -136,10 +136,12 @@ if ch_manifest.exists():
         ch_rows = list(csv.DictReader(fh))
     ch_ver = sum(1 for r in ch_rows if r.get("status") == "verified")
     ch_note = (f"`download_manifest_channels.csv` holds {len(ch_rows):,} rows, "
-               f"{ch_ver:,} verified at generation time (the acquisition is "
-               f"resumable and still running)")
+               f"{ch_ver:,} verified at generation time (acquisition resumed "
+               f"and completed 2026-12-07 per DEC-066; the download script is "
+               f"resumable)")
 else:
-    ch_note = "the channel manifest is not present yet (acquisition not started)"
+    ch_note = ("the channel manifest is not present in this checkout "
+               "(gitignored; acquisition completed 2026-12-07 per DEC-066)")
 
 # ---------------------------------------------------------------- report
 gen = datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
@@ -194,12 +196,15 @@ A(f"OMNI hourly, {splits['train']['start'][:10]} to {splits['test']['end'][:10]}
   f"`[VERIFIED-DATA]` (`results/exp_01_dataset/summary.json`, "
   f"`leakage_checks_stage12.json`)")
 A("")
-A(f"Imagery input: daily SDO/AIA synoptic FITS at 193 A and 211 A only. "
-  f"The other five EUV channels are `[NOT-AVAILABLE]` on disk "
+A(f"Imagery input: daily SDO/AIA synoptic FITS at 193 A and 211 A only "
   f"(`[VERIFIED-CODE]` -- `vssc_sw.data.aia._discover()` rglobs only the "
-  f"`aia_193`/`aia_211` roots); acquisition of all five was directed on "
-  f"2026-12-06 and is in progress: {ch_note}. `[VERIFIED-DATA]` "
-  f"(`docs/DECISION_LOG.md` DEC-064)")
+  f"`aia_193`/`aia_211` roots, so the tabular feature path cannot see the "
+  f"other five channels; stage 43's pre-registered wavelength probe "
+  f"(DEC-066) is their only reader); acquisition of all five was directed on "
+  f"2026-12-06 (DEC-064) and halted on 2026-12-07 (DEC-065), which keeps "
+  f"training on 193/211 and gates any further acquisition on a measured "
+  f"accuracy gain: {ch_note}. `[VERIFIED-DATA]` (`docs/DECISION_LOG.md` "
+  f"DEC-064, DEC-065, DEC-066)")
 A("")
 
 A("## 3. Methods, in one paragraph")
@@ -317,11 +322,13 @@ A(f"Ledger: {n_claims} claims; decisions: {n_dec} pre-registrations "
   f"documented gaps. `[VERIFIED-RESULT]` (`docs/CLAIM_LEDGER.md`, "
   f"`docs/DECISION_LOG.md`, `results/exp_17_completion/completion.json`)")
 A("")
-A("**Open items.** (1) Wavelength availability: only 193/211 A are on disk, so "
-  "the input-side wavelength question is `[NOT-AVAILABLE]` until the "
-  "acquisition lands; the five channels are being fetched into isolated "
-  "`raw/SWP_<ch>` trees with their own manifest, which changes no reported "
-  "number (DEC-064). (2) The 17 `UNREACHABLE` tasks are bounded by the "
+A("**Open items.** (1) Wavelength question: training uses 193/211 A only and "
+  "the five additional channels sit in isolated `raw/SWP_<ch>` trees with "
+  "their own manifest; DEC-065 gates any training use of another channel on a "
+  "measured accuracy gain, and that measurement is the stage-43 probe "
+  "(DEC-066, three arms on one seven-channel cache), run on 2026-12-07; its "
+  "adoption verdict is recorded in `reports/AIA_CHANNELS.md`. (2) The 17 "
+  "`UNREACHABLE` tasks are bounded by the "
   "target's own noise floor -- no model change can close them. (3) The 6 h "
   "imagery upgrade stayed unjustified by the gate and was not pursued.")
 A("")

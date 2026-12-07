@@ -1,0 +1,69 @@
+{
+  "workers": 2,
+  "comment": "Remaining pipeline, two slots: the two GPU jobs already running occupy both slots; each chain auto-fills as its predecessor finishes. Edit this file freely - the runner re-reads it on every scheduling pass.",
+  "jobs": [
+    {
+      "id": "stage43",
+      "kind": "external",
+      "pid": 5020,
+      "label": "stage 43 wavelength gate: 7-ch cache + 120 fits (GPU, already running)"
+    },
+    {
+      "id": "repro_runall",
+      "kind": "external",
+      "pid": 28268,
+      "label": "repro run_all_v2 resume: stages 41,42,20,21,27,30 (GPU, already running)"
+    },
+    {
+      "id": "reports21",
+      "kind": "cmd",
+      "deps": ["stage43"],
+      "cmd": ["python", "scripts/21_reports_v2.py"],
+      "label": "reports: README + DATA_SOURCES + MODEL_CARD (post DEC-066)"
+    },
+    {
+      "id": "claims27",
+      "kind": "cmd",
+      "deps": ["reports21"],
+      "cmd": ["python", "scripts/27_verify_claims.py"],
+      "label": "claim-ledger verification"
+    },
+    {
+      "id": "completion30",
+      "kind": "cmd",
+      "deps": ["claims27"],
+      "cmd": ["python", "scripts/30_completion_report_v2.py"],
+      "label": "completion report (runs the full test suite internally)"
+    },
+    {
+      "id": "synthesis",
+      "kind": "cmd",
+      "deps": ["completion30"],
+      "cmd": ["python", "scripts/make_synthesis_report.py"],
+      "label": "regenerate SYNTHESIS_REPORT (stage-43 verdict wording)"
+    },
+    {
+      "id": "gate",
+      "kind": "cmd",
+      "deps": ["synthesis"],
+      "cmd": ["python", "scripts/check_all.py"],
+      "label": "final gate: lint + types + tests"
+    },
+    {
+      "id": "compare_exact",
+      "kind": "cmd",
+      "deps": ["repro_runall"],
+      "cwd": "E:/isw_repro_736f0e1",
+      "cmd": ["python", "scripts/compare_results.py"],
+      "label": "repro comparison, exact (DEC-044 verdict)"
+    },
+    {
+      "id": "compare_tol",
+      "kind": "cmd",
+      "deps": ["repro_runall"],
+      "cwd": "E:/isw_repro_736f0e1",
+      "cmd": ["python", "scripts/compare_results.py", "--tolerance", "1e-12"],
+      "label": "repro comparison, DEC-045 tolerance (14-cell attribution)"
+    }
+  ]
+}

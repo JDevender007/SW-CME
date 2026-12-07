@@ -1,0 +1,4 @@
+wrote reports\SYNTHESIS_REPORT.md (78 lines)
+  tasks=20 ge90=3 verdicts={'REACHABLE': 3, 'UNREACHABLE': 17}
+  probe files=11 tally={'reject_image_input': 35, 'keep_image_input': 11, 'no_significant_gain': 8, 'mixed': 10}
+  claims=131 decisions=66 stages=33 figures=20

@@ -98,8 +98,16 @@ def _read_frame(job: tuple[np.datetime64, list[str], int]
 
 
 def build_cache(aia_roots: dict[int, Path], out_path: Path,
-                workers: int | None = None, pixels: int = PIXELS) -> dict:
-    """Write every timestamp with both channels to one .npz; report coverage.
+                workers: int | None = None, pixels: int = PIXELS,
+                channels: tuple[int, ...] = CHANNELS) -> dict:
+    """Write every timestamp holding **all** `channels` to one .npz.
+
+    `channels` is the stack order and the completeness gate together: a
+    timestamp enters the cache only when every requested channel has a readable
+    frame, and plane `i` of the stored stack is channel `channels[i]`. The
+    default `(193, 211)` is exactly the behaviour stages 34 to 42 were
+    validated under; stage 43 passes the seven-channel tuple of DEC-066 and
+    reads the order back from the file's own `channels` key.
 
     Grouping is by timestamp, not by day, so the identical code builds the daily
     corpus (one frame per day) and the 6-hourly corpus (four frames per day) and
@@ -112,8 +120,8 @@ def build_cache(aia_roots: dict[int, Path], out_path: Path,
     """
     found = _discover(aia_roots)
     stamps = sorted({t for (t, ch) in found
-                     if all((t, c) in found for c in CHANNELS)})
-    jobs = [(t, [found[(t, c)] for c in CHANNELS], pixels) for t in stamps]
+                     if all((t, c) in found for c in channels)})
+    jobs = [(t, [found[(t, c)] for c in channels], pixels) for t in stamps]
 
     frames: list[np.ndarray] = []
     kept: list[np.datetime64] = []
@@ -131,9 +139,10 @@ def build_cache(aia_roots: dict[int, Path], out_path: Path,
                 print(f"[cache] {n:,}/{total:,} frames read", flush=True)
 
     arr = (np.stack(frames) if frames
-           else np.zeros((0, len(CHANNELS), pixels, pixels), dtype=np.float16))
+           else np.zeros((0, len(channels), pixels, pixels), dtype=np.float16))
     dates = np.array(kept, dtype="datetime64[m]")
-    np.savez_compressed(out_path, dates=dates, pixels=arr)
+    np.savez_compressed(out_path, dates=dates, pixels=arr,
+                        channels=np.asarray(channels, dtype=np.int64))
     cadence_min = (float(np.median(np.diff(dates).astype("timedelta64[m]").astype(int))) / 60.0
                    if len(dates) > 1 else 0.0)
     # log1p keeps the dynamic range of the corona usable for standardisation
@@ -144,6 +153,7 @@ def build_cache(aia_roots: dict[int, Path], out_path: Path,
         "first": str(kept[0]) if kept else None,
         "last": str(kept[-1]) if kept else None,
         "shape": list(arr.shape),
+        "channels": list(channels),
         "path": str(out_path),
         "bytes": out_path.stat().st_size if out_path.exists() else 0,
     }
@@ -228,9 +238,15 @@ def _torch():
     return torch
 
 
-def make_model(kind: str, n_tab: int, torchmod=None):
+def make_model(kind: str, n_tab: int, torchmod=None,
+               channels: tuple[int, ...] = CHANNELS):
     """`tabular`, `fusion` / `fusion128` / `fusion_wide` (one frame) or
     `fusion_stack` (k frames).
+
+    `channels` sets the convolution's input planes and nothing else: the
+    default is the project's two-channel corpus, and a caller with a
+    wider cache (stage 43, DEC-066) passes its own tuple so the branch grows
+    only by `len(channels) x 16 x 25` weights in the first convolution.
 
     `fusion_stack` is the same convolutional branch and the same head as `fusion`;
     the branch is applied to each frame in the window and the 64-d embeddings are
@@ -286,7 +302,7 @@ def make_model(kind: str, n_tab: int, torchmod=None):
             self.img = nn.Sequential(
                 # stride 2 on 64x64 and stride 4 on 128x128 both give 32x32, so
                 # the two resolutions share every shape and every parameter
-                nn.Conv2d(len(CHANNELS), c1, 5, stride=stride, padding=2), nn.ReLU(),
+                nn.Conv2d(len(channels), c1, 5, stride=stride, padding=2), nn.ReLU(),
                 nn.MaxPool2d(2),                       # 16 x 16
                 nn.Conv2d(c1, c2, 3, stride=2, padding=1), nn.ReLU(),
                 nn.MaxPool2d(2),                       # 4 x 4
@@ -335,11 +351,14 @@ def train_one(kind: str, x_tab: np.ndarray, img_idx: np.ndarray,
               images: np.ndarray, y: np.ndarray,
               tr: np.ndarray, va: np.ndarray, seed: int,
               max_epochs: int = 30, patience: int = 5, batch: int = 512,
-              lr: float = 1e-3) -> tuple[object, dict]:
+              lr: float = 1e-3,
+              channels: tuple[int, ...] = CHANNELS) -> tuple[object, dict]:
     """Fit one arm on `tr`, early-stop on `va` (validation MAE).
 
     Returns the fitted network and the statistics needed to score new rows.
     Test rows are never passed in, so no test information can reach training.
+    `channels` reaches `make_model` unchanged, so a wider image cache trains a
+    wider first convolution and nothing else (DEC-066).
     """
     torch = _torch()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -353,7 +372,7 @@ def train_one(kind: str, x_tab: np.ndarray, img_idx: np.ndarray,
     imgs_host = torch.from_numpy(images)                      # CPU, gathered per batch
     idx_all = torch.from_numpy(img_idx)
 
-    net = make_model(kind, x_tab.shape[1], torch).to(device)
+    net = make_model(kind, x_tab.shape[1], torch, channels=channels).to(device)
     opt = torch.optim.Adam(net.parameters(), lr=lr)
     lossf = torch.nn.MSELoss()
 

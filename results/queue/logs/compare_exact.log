@@ -1,0 +1,98 @@
+======================================================================
+COMPARE RESULTS - working tree vs HEAD
+======================================================================
+[compare] 589 tracked artefacts under results data/manifests
+[compare] 60 file(s) differ:
+            results/exp_03_trees/tree_models.csv: 74 cell(s)
+            results/exp_16_selection_sensitivity/selection_sensitivity.csv: 49 cell(s)
+            results/exp_17_completion/completion.json: 19 cell(s)
+            results/exp_03_trees/per_model/random_forest_b_field_mag_avg_nt_24h.json: 7 cell(s)
+            results/exp_03_trees/per_model/random_forest_flow_speed_kms_1h.json: 7 cell(s)
+            results/exp_03_trees/per_model/random_forest_flow_speed_kms_12h.json: 6 cell(s)
+            results/exp_03_trees/per_model/random_forest_flow_speed_kms_3h.json: 6 cell(s)
+            results/exp_03_trees/per_model/random_forest_proton_density_cm3_12h.json: 6 cell(s)
+            results/exp_03_trees/per_model/random_forest_proton_density_cm3_6h.json: 6 cell(s)
+            results/exp_03_trees/per_model/random_forest_res_proton_density_cm3_12h.json: 6 cell(s)
+            data/manifests/model_manifest.json: 5 cell(s)
+            results/exp_03_trees/per_model/random_forest_res_b_field_mag_avg_nt_24h.json: 5 cell(s)
+            results/exp_03_trees/per_model/random_forest_res_proton_density_cm3_3h.json: 5 cell(s)
+            results/exp_12_seed_robustness/seed_robustness.csv: 5 cell(s)
+            results/exp_12_seed_robustness/seed_robustness.json: 5 cell(s)
+            results/exp_03_trees/per_model/random_forest_b_field_mag_avg_nt_12h.json: 4 cell(s)
+            results/exp_03_trees/per_model/random_forest_proton_density_cm3_3h.json: 4 cell(s)
+            results/exp_06_uncertainty/conformal.csv: 4 cell(s)
+            results/exp_06_uncertainty/conformal.json: 4 cell(s)
+            results/exp_16_selection_sensitivity/selection_sensitivity.json: 4 cell(s)
+[compare] counted differences by field: Bias x60, MAE x17, MAPE x17, val_Bias x17, test_Bias x17, RMSE x14, selection_effect_vs_margin x11, delta_mae x11
+[compare] ignored run-time metadata: 1669 cell(s) (elapsed_s, fit_seconds, generated_utc, predict_seconds, run_utc, runtime_s, seconds, timestamp_utc_run, train_seconds, wall_seconds)
+            rows: <rows>: 965 -> 544
+            changed: n_files: 965 -> 544
+            changed: total_bytes: 20044800322 -> 19726856657
+            changed: total_gb: 20.045 -> 19.727
+            changed: n_predictions: 801 -> 380
+            rows: files: 965 -> 544
+            changed: splits.val.MAE: 1.51561731994931 -> 1.5156173199493093
+            changed: splits.val.RMSE: 2.0790579790841908 -> 2.079057979084191
+            changed: splits.val.R2: 0.12060429775881798 -> 0.12060429775881776
+            changed: splits.test.Bias: -0.15000168252926147 -> -0.15000168252926152
+            changed: splits.train.Bias: 0.0008639077690914121 -> 0.0008639077690914123
+            changed: splits.test.Bias: -0.02803004962168185 -> -0.028030049621681846
+            changed: splits.train.MAE: 0.3981662896794431 -> 0.3981662896794432
+            changed: splits.train.Bias: 0.011633774876341676 -> 0.011633774876341681
+            changed: splits.train.MAPE: 7.777352891150331 -> 7.777352891150333
+            changed: splits.test.MAE: 1.9877314924877922 -> 1.9877314924877925
+            changed: splits.test.RMSE: 3.0547785163254666 -> 3.054778516325466
+            changed: splits.test.R2: 0.09072102353822209 -> 0.0907210235382222
+            changed: splits.test.Bias: -0.26948014041204177 -> -0.2694801404120417
+            changed: splits.train.Bias: 0.005291998969337281 -> 0.0052919989693372815
+[compare] VERDICT: DRIFT - 305 cell(s) differ (kinds: {'changed': 303, 'rows': 2})
+[COMPARE FAILED]
+======================================================================
+COMPARE RESULTS - working tree vs HEAD
+======================================================================
+[compare] 589 tracked artefacts under results data/manifests
+[compare] 60 file(s) differ:
+            results/exp_03_trees/tree_models.csv: 74 cell(s)
+            results/exp_16_selection_sensitivity/selection_sensitivity.csv: 49 cell(s)
+            results/exp_17_completion/completion.json: 19 cell(s)
+            results/exp_03_trees/per_model/random_forest_b_field_mag_avg_nt_24h.json: 7 cell(s)
+            results/exp_03_trees/per_model/random_forest_flow_speed_kms_1h.json: 7 cell(s)
+            results/exp_03_trees/per_model/random_forest_flow_speed_kms_12h.json: 6 cell(s)
+            results/exp_03_trees/per_model/random_forest_flow_speed_kms_3h.json: 6 cell(s)
+            results/exp_03_trees/per_model/random_forest_proton_density_cm3_12h.json: 6 cell(s)
+            results/exp_03_trees/per_model/random_forest_proton_density_cm3_6h.json: 6 cell(s)
+            results/exp_03_trees/per_model/random_forest_res_proton_density_cm3_12h.json: 6 cell(s)
+            data/manifests/model_manifest.json: 5 cell(s)
+            results/exp_03_trees/per_model/random_forest_res_b_field_mag_avg_nt_24h.json: 5 cell(s)
+            results/exp_03_trees/per_model/random_forest_res_proton_density_cm3_3h.json: 5 cell(s)
+            results/exp_12_seed_robustness/seed_robustness.csv: 5 cell(s)
+            results/exp_12_seed_robustness/seed_robustness.json: 5 cell(s)
+            results/exp_03_trees/per_model/random_forest_b_field_mag_avg_nt_12h.json: 4 cell(s)
+            results/exp_03_trees/per_model/random_forest_proton_density_cm3_3h.json: 4 cell(s)
+            results/exp_06_uncertainty/conformal.csv: 4 cell(s)
+            results/exp_06_uncertainty/conformal.json: 4 cell(s)
+            results/exp_16_selection_sensitivity/selection_sensitivity.json: 4 cell(s)
+[compare] counted differences by field: Bias x60, MAE x17, MAPE x17, val_Bias x17, test_Bias x17, RMSE x14, selection_effect_vs_margin x11, delta_mae x11
+[compare] ignored run-time metadata: 1669 cell(s) (elapsed_s, fit_seconds, generated_utc, predict_seconds, run_utc, runtime_s, seconds, timestamp_utc_run, train_seconds, wall_seconds)
+            rows: <rows>: 965 -> 544
+            changed: n_files: 965 -> 544
+            changed: total_bytes: 20044800322 -> 19726856657
+            changed: total_gb: 20.045 -> 19.727
+            changed: n_predictions: 801 -> 380
+            rows: files: 965 -> 544
+            changed: splits.val.MAE: 1.51561731994931 -> 1.5156173199493093
+            changed: splits.val.RMSE: 2.0790579790841908 -> 2.079057979084191
+            changed: splits.val.R2: 0.12060429775881798 -> 0.12060429775881776
+            changed: splits.test.Bias: -0.15000168252926147 -> -0.15000168252926152
+            changed: splits.train.Bias: 0.0008639077690914121 -> 0.0008639077690914123
+            changed: splits.test.Bias: -0.02803004962168185 -> -0.028030049621681846
+            changed: splits.train.MAE: 0.3981662896794431 -> 0.3981662896794432
+            changed: splits.train.Bias: 0.011633774876341676 -> 0.011633774876341681
+            changed: splits.train.MAPE: 7.777352891150331 -> 7.777352891150333
+            changed: splits.test.MAE: 1.9877314924877922 -> 1.9877314924877925
+            changed: splits.test.RMSE: 3.0547785163254666 -> 3.054778516325466
+            changed: splits.test.R2: 0.09072102353822209 -> 0.0907210235382222
+            changed: splits.test.Bias: -0.26948014041204177 -> -0.2694801404120417
+            changed: splits.train.Bias: 0.005291998969337281 -> 0.0052919989693372815
+[compare] VERDICT: DRIFT - 305 cell(s) differ (kinds: {'changed': 303, 'rows': 2})
+[COMPARE FAILED]

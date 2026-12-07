@@ -1,0 +1,22 @@
+
+[gate] lint: ruff check . -- frozen archive/ and reports/project_audit/ excluded
+All checks passed!
+[gate] lint: PASS in 0.5s
+
+[gate] types: mypy src/vssc_sw
+Success: no issues found in 39 source files
+[gate] types: PASS in 3.8s
+
+[gate] tests: pytest tests -q
+........................................................................ [ 41%]
+........................................................................ [ 83%]
+.............................                                            [100%]
+173 passed in 76.95s (0:01:16)
+[gate] tests: PASS in 85.6s
+
+[summary]
+  lint   PASS     0.5s
+  types  PASS     3.8s
+  tests  PASS    85.6s
+
+[CHECK_ALL OK]

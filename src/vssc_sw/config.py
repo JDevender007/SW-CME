@@ -124,6 +124,16 @@ def paths() -> dict:
         # cannot pick these up and mix four observations per date into the daily set.
         "aia_193_6h": dataset / p["aia_193_6h"],
         "aia_211_6h": dataset / p["aia_211_6h"],
+        # five further EUV channels (DEC-064), read only by the stage-43
+        # wavelength probe (DEC-066). `vssc_sw.data.aia._discover()` above is
+        # hardcoded to aia_193/aia_211, so the tabular feature set cannot see
+        # them, and DEC-065 keeps them out of training until the probe's
+        # pre-registered gate is met.
+        "aia_94": dataset / p["aia_94"],
+        "aia_131": dataset / p["aia_131"],
+        "aia_171": dataset / p["aia_171"],
+        "aia_304": dataset / p["aia_304"],
+        "aia_335": dataset / p["aia_335"],
         "cme_dir": _resolve(p["cme_dir"]),
         # NASA DONKI acquisition (DEC-012/DEC-039): raw API JSON + manifest.
         # The API key is read from the NASA_API_KEY environment variable only

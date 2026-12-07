@@ -166,8 +166,8 @@ def test_orchestrator_resume_follows_execution_order():
     # (stages 31/32 feed the figures, so they run before 20)
     i24 = m._start_index("24")
     assert labels[i24:] == ["24", "25", "26", "28", "29", "31", "32", "33", "34",
-                            "35", "36", "37", "38", "39", "40", "41", "42", "20",
-                            "21", "27", "30"]
+                            "35", "36", "37", "38", "39", "40", "41", "42", "43",
+                            "20", "21", "27", "30"]
 
     # labels and numbers resolve to the same place
     assert m._start_index("18b") == m._start_index("18.5")
@@ -177,6 +177,11 @@ def test_orchestrator_resume_follows_execution_order():
     assert labels[m._start_index("31")] == "31"
     assert labels[m._start_index("32")] == "32"
     assert m._start_index("31") < m._start_index("20")
+    # stage 43 (DEC-066 wavelength gate) joins the plan before the reports, so a
+    # resume that reaches 20 also re-runs it and no report can cite a plan
+    # without it
+    assert labels[m._start_index("43")] == "43"
+    assert m._start_index("43") < m._start_index("20")
 
     # stage 30 is last; past the end is a no-op; an unknown stage is an error
     assert labels[m._start_index("30")] == "30"
@@ -188,7 +193,9 @@ def test_orchestrator_resume_follows_execution_order():
     assert m._start_index("40") == m._start_index("39") + 1
     assert m._start_index("41") == m._start_index("40") + 1
     assert m._start_index("42") == m._start_index("41") + 1
-    assert m._start_index("43") == len(m.STAGES)
+    # a number past the newest stage still resolves past the end (43 is now a
+    # real stage, so the probe moves to 44)
+    assert m._start_index("44") == len(m.STAGES)
     assert m._start_index("21.5") is None
 
 

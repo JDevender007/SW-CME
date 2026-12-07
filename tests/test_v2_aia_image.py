@@ -507,3 +507,84 @@ def test_an_unregistered_kind_raises_before_a_fit_is_spent():
     for bad in ("fusion_wide2", "FUSION", "tabular2", ""):
         with pytest.raises(ValueError):
             A.make_model(bad, 64, torch)
+
+
+# ------------------------------------------------------------------ channels
+# stage 43, DEC-066: `channels` threads through build_cache / make_model /
+# train_one. The default must stay (193, 211) so stages 34-42 keep exactly the
+# behaviour they were validated under, and a wider tuple may change the first
+# convolution's input planes and nothing else - or a channel win would be a
+# capacity win in disguise.
+
+
+def test_the_default_channel_pair_is_untouched():
+    assert A.CHANNELS == (193, 211)
+
+
+def test_build_cache_stacks_requested_channels_in_order_and_gates_on_all(tmp_path):
+    """Plane order follows `channels`, and one absent channel drops the stamp."""
+    data = tmp_path / "raw"
+    for root in ("a", "b", "c"):
+        (data / root).mkdir(parents=True)
+    # 06:00 has all three; 12:00 lacks 211 and must be dropped, not paired
+    _write_flat_fits(data / "a" / "AIA20200101_0600_0094.fits", 1.0)
+    _write_flat_fits(data / "b" / "AIA20200101_0600_0193.fits", 2.0)
+    _write_flat_fits(data / "c" / "AIA20200101_0600_0211.fits", 3.0)
+    _write_flat_fits(data / "a" / "AIA20200101_1200_0094.fits", 4.0)
+    _write_flat_fits(data / "b" / "AIA20200101_1200_0193.fits", 5.0)
+    roots = {94: data / "a", 193: data / "b", 211: data / "c"}
+    out = tmp_path / "cache.npz"
+    made = A.build_cache(roots, out, channels=(94, 193, 211))
+    assert made["n_frames"] == 1
+    assert made["channels"] == [94, 193, 211]
+    with np.load(out) as z:
+        assert list(z["channels"]) == [94, 193, 211]
+        assert z["pixels"].shape == (1, 3, A.PIXELS, A.PIXELS)
+    # plane i is channel i: log1p of each written constant, in request order
+    _, px = A.load_cache(out)
+    want = np.log1p(np.array([1.0, 2.0, 3.0], dtype=np.float32))
+    assert np.allclose(px[0].mean(axis=(1, 2)), want, atol=1e-3)
+
+
+def test_custom_channels_change_only_the_first_convolution():
+    """The DEC-066 capacity bound: five planes cost exactly 2,000 weights."""
+    torch = pytest.importorskip("torch")
+    ch7 = (94, 131, 171, 193, 211, 304, 335)
+    fus2 = A.make_model("fusion", 64, torch)                # default pair
+    fus7 = A.make_model("fusion", 64, torch, channels=ch7)
+    assert fus2.img[0].in_channels == 2
+    assert fus7.img[0].in_channels == 7
+    n2 = sum(p.numel() for p in fus2.parameters())
+    n7 = sum(p.numel() for p in fus7.parameters())
+    assert n2 == 63121                      # the shape stage 34 validated
+    assert n7 - n2 == 5 * 16 * 25 == 2000   # planes x filters x 5x5 kernel
+    # the branch grows; geometry and head do not
+    assert _img_geometry(fus7) == _img_geometry(fus2)
+    assert _head_widths(fus7, torch) == _head_widths(fus2, torch) == [128, 64, 1]
+    # the seven-plane branch reads seven planes and refuses two
+    fus7.eval()
+    out = fus7(torch.zeros(2, 64), torch.zeros(2, 7, 64, 64))
+    assert out.shape == (2,)
+    with pytest.raises(RuntimeError):
+        fus7(torch.zeros(2, 64), torch.zeros(2, 2, 64, 64))
+
+
+def test_train_one_feeds_the_fitted_net_the_requested_planes():
+    """`channels` must reach the fitted net, or the stage would train blind."""
+    pytest.importorskip("torch")
+    rng = np.random.default_rng(0)
+    x_tab = rng.standard_normal((64, 8)).astype(np.float32)
+    images = rng.random((5, 7, 64, 64)).astype(np.float32)
+    idx = np.arange(64) % 5
+    y = rng.standard_normal(64)
+    tr, va, te = np.arange(40), np.arange(40, 52), np.arange(52, 64)
+    ch7 = (94, 131, 171, 193, 211, 304, 335)
+    net, stats = A.train_one("fusion", x_tab, idx, images, y, tr, va, seed=0,
+                             max_epochs=1, batch=32, channels=ch7)
+    assert net.img[0].in_channels == 7
+    pred = A.predict("fusion", net, x_tab, idx, images, te, stats, batch=16)
+    assert pred.shape == (12,)
+    # the default path still builds the two-plane branch
+    net2, _ = A.train_one("fusion", x_tab, idx, images[:, :2], y, tr, va,
+                          seed=0, max_epochs=1, batch=32)
+    assert net2.img[0].in_channels == 2

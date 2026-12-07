@@ -1,6 +1,6 @@
 # ISW-CME v2 -- Synthesis Report
 
-_Generated 2026-12-06T15:25:28Z by `scripts/make_synthesis_report.py` from the committed artefacts under `results/` and `docs/`. Every number below is read from an artefact at generation time; none is typed in. Evidence labels (`[VERIFIED-RESULT]`, `[VERIFIED-DATA]`, `[VERIFIED-MODEL]`, `[VERIFIED-CODE]`, `[LITERATURE]`, `[INFERRED]`, `[ASSUMED]`, `[NOT-AVAILABLE]`) mark how each statement is supported._
+_Generated 2026-12-07T08:47:24Z by `scripts/make_synthesis_report.py` from the committed artefacts under `results/` and `docs/`. Every number below is read from an artefact at generation time; none is typed in. Evidence labels (`[VERIFIED-RESULT]`, `[VERIFIED-DATA]`, `[VERIFIED-MODEL]`, `[VERIFIED-CODE]`, `[LITERATURE]`, `[INFERRED]`, `[ASSUMED]`, `[NOT-AVAILABLE]`) mark how each statement is supported._
 
 This is the cross-document view. `RESEARCH_REPORT.md` carries the task-by-task status, `PROJECT_COMPLETION_REPORT.md` the stage-30 attestation, `TARGET_98_SCORECARD.md` the 98 % scorecard and `ACCURACY_CEILING.md` the ceiling study; this report joins them into one arc and does not restate them.
 
@@ -14,11 +14,11 @@ The imagery half of the question was tested directly and rejected on evidence: a
 
 OMNI hourly, 2010-01-01 to 2026-01-10, 64 features after excluding the geomagnetic indices (`kp_index, kp_times_10, dst_index_nt, ap_index_nt, ae_index_nt`) because they are downstream of the target. Chronological split, no shuffle: train 61,368 (2010-01-01..2016-12-31), val 26,280 (2017-01-01..2019-12-31), test 52,848 (2020-01-01..2026-01-10). Leakage gate: 12 checks, 0 failed. `[VERIFIED-DATA]` (`results/exp_01_dataset/summary.json`, `leakage_checks_stage12.json`)
 
-Imagery input: daily SDO/AIA synoptic FITS at 193 A and 211 A only. The other five EUV channels are `[NOT-AVAILABLE]` on disk (`[VERIFIED-CODE]` -- `vssc_sw.data.aia._discover()` rglobs only the `aia_193`/`aia_211` roots); acquisition of all five was directed on 2026-12-06 and is in progress: `download_manifest_channels.csv` holds 1,021 rows, 972 verified at generation time (the acquisition is resumable and still running). `[VERIFIED-DATA]` (`docs/DECISION_LOG.md` DEC-064)
+Imagery input: daily SDO/AIA synoptic FITS at 193 A and 211 A only (`[VERIFIED-CODE]` -- `vssc_sw.data.aia._discover()` rglobs only the `aia_193`/`aia_211` roots, so the tabular feature path cannot see the other five channels; stage 43's pre-registered wavelength probe (DEC-066) is their only reader); acquisition of all five was directed on 2026-12-06 (DEC-064) and halted on 2026-12-07 (DEC-065), which keeps training on 193/211 and gates any further acquisition on a measured accuracy gain: `download_manifest_channels.csv` holds 28,560 rows, 28,319 verified at generation time (acquisition resumed and completed 2026-12-07 per DEC-066; the download script is resumable). `[VERIFIED-DATA]` (`docs/DECISION_LOG.md` DEC-064, DEC-065, DEC-066)
 
 ## 3. Methods, in one paragraph
 
-LightGBM residual models selected on validation MAE only, with persistence / recurrence-27 d / climatology baselines, bootstrap CIs, multi-seed robustness, feature-family ablation, selection-sensitivity sweeps, conformal intervals, CME-aware and extreme-event variants, a deep (LSTM/transformer) arm, and a CDAW/DONKI cross-check. Test split is read once, at the end. `[VERIFIED-CODE]` (`scripts/run_all_v2.py`, 32 stages; `docs/DECISION_LOG.md` 64 pre-registrations)
+LightGBM residual models selected on validation MAE only, with persistence / recurrence-27 d / climatology baselines, bootstrap CIs, multi-seed robustness, feature-family ablation, selection-sensitivity sweeps, conformal intervals, CME-aware and extreme-event variants, a deep (LSTM/transformer) arm, and a CDAW/DONKI cross-check. Test split is read once, at the end. `[VERIFIED-CODE]` (`scripts/run_all_v2.py`, 33 stages; `docs/DECISION_LOG.md` 66 pre-registrations)
 
 ## 4. Results -- the 20 tasks
 
@@ -49,7 +49,7 @@ LightGBM residual models selected on validation MAE only, with persistence / rec
 
 ## 5. What the imagery probes found
 
-10 image-experiment result files across 10 experiments (07 aia gate, 21 aia image, 22 aia cadence, 23 aia window, 24 aia resolution, 25 aia association, 26 aia launch, 27 aia content, 28 aia capacity, 29 aia fov). Verdict cells tally to: `keep_image_input` 11, `mixed` 10, `no_significant_gain` 8, `reject_image_input` 35. `[VERIFIED-RESULT]` (`results/exp_2*_aia_*/aia_*.json`)
+11 image-experiment result files across 11 experiments (07 aia gate, 21 aia image, 22 aia cadence, 23 aia window, 24 aia resolution, 25 aia association, 26 aia launch, 27 aia content, 28 aia capacity, 29 aia fov, 30 aia channels). Verdict cells tally to: `keep_image_input` 11, `mixed` 10, `no_significant_gain` 8, `reject_image_input` 35. `[VERIFIED-RESULT]` (`results/exp_2*_aia_*/aia_*.json`)
 
 The gate that decided whether to keep the image input returned `keep_daily_cadence` -- absolute AIA wins 0, losses 4 across 4 horizons, so daily cadence was kept and the 6 h upgrade was not justified (`download_6h_justified=false`). `[VERIFIED-RESULT]` (`results/exp_07_aia_gate/aia_gate.json`)
 
@@ -71,8 +71,8 @@ CDAW/DONKI cross-check: 8,129 events matched of 24,191 CDAW and 9,003 DONKI (Jac
 
 ## 7. What is verified, and what is open
 
-Ledger: 131 claims; decisions: 64 pre-registrations (DEC-001..DEC-064); completion: verdict `PASS`, 22/22 checks, 5 documented gaps. `[VERIFIED-RESULT]` (`docs/CLAIM_LEDGER.md`, `docs/DECISION_LOG.md`, `results/exp_17_completion/completion.json`)
+Ledger: 131 claims; decisions: 66 pre-registrations (DEC-001..DEC-066); completion: verdict `PASS`, 22/22 checks, 5 documented gaps. `[VERIFIED-RESULT]` (`docs/CLAIM_LEDGER.md`, `docs/DECISION_LOG.md`, `results/exp_17_completion/completion.json`)
 
-**Open items.** (1) Wavelength availability: only 193/211 A are on disk, so the input-side wavelength question is `[NOT-AVAILABLE]` until the acquisition lands; the five channels are being fetched into isolated `raw/SWP_<ch>` trees with their own manifest, which changes no reported number (DEC-064). (2) The 17 `UNREACHABLE` tasks are bounded by the target's own noise floor -- no model change can close them. (3) The 6 h imagery upgrade stayed unjustified by the gate and was not pursued.
+**Open items.** (1) Wavelength question: training uses 193/211 A only and the five additional channels sit in isolated `raw/SWP_<ch>` trees with their own manifest; DEC-065 gates any training use of another channel on a measured accuracy gain, and that measurement is the stage-43 probe (DEC-066, three arms on one seven-channel cache), run on 2026-12-07; its adoption verdict is recorded in `reports/AIA_CHANNELS.md`. (2) The 17 `UNREACHABLE` tasks are bounded by the target's own noise floor -- no model change can close them. (3) The 6 h imagery upgrade stayed unjustified by the gate and was not pursued.
 
 _End of synthesis. Regenerate with `python scripts/make_synthesis_report.py`._

@@ -1,0 +1,225 @@
+{
+ "jobs": {
+  "stage43": {
+   "status": "done",
+   "started": "2026-12-07T08:02:52Z",
+   "ended": "2026-12-07T08:45:38Z",
+   "exit": null,
+   "pid": 5020,
+   "log": null,
+   "attempts": 0,
+   "note": "external process exited (exit code not tracked)"
+  },
+  "repro_runall": {
+   "status": "done",
+   "started": "2026-12-07T08:02:52Z",
+   "ended": "2026-12-07T09:38:03Z",
+   "exit": null,
+   "pid": 28268,
+   "log": null,
+   "attempts": 0,
+   "note": "external process exited (exit code not tracked)"
+  },
+  "reports21": {
+   "status": "done",
+   "started": "2026-12-07T08:45:38Z",
+   "ended": "2026-12-07T08:45:42Z",
+   "exit": 0,
+   "pid": 28704,
+   "log": "results/queue/logs/reports21.log",
+   "attempts": 1,
+   "note": ""
+  },
+  "claims27": {
+   "status": "done",
+   "started": "2026-12-07T08:45:43Z",
+   "ended": "2026-12-07T08:45:45Z",
+   "exit": 0,
+   "pid": 29924,
+   "log": "results/queue/logs/claims27.log",
+   "attempts": 1,
+   "note": ""
+  },
+  "completion30": {
+   "status": "done",
+   "started": "2026-12-07T08:45:45Z",
+   "ended": "2026-12-07T08:47:23Z",
+   "exit": 0,
+   "pid": 21768,
+   "log": "results/queue/logs/completion30.log",
+   "attempts": 1,
+   "note": ""
+  },
+  "synthesis": {
+   "status": "done",
+   "started": "2026-12-07T08:47:24Z",
+   "ended": "2026-12-07T08:47:26Z",
+   "exit": 0,
+   "pid": 28708,
+   "log": "results/queue/logs/synthesis.log",
+   "attempts": 1,
+   "note": ""
+  },
+  "gate": {
+   "status": "done",
+   "started": "2026-12-07T08:47:26Z",
+   "ended": "2026-12-07T08:48:56Z",
+   "exit": 0,
+   "pid": 30944,
+   "log": "results/queue/logs/gate.log",
+   "attempts": 1,
+   "note": ""
+  },
+  "compare_exact": {
+   "status": "failed",
+   "started": "2026-12-07T09:44:14Z",
+   "ended": "2026-12-07T09:46:07Z",
+   "exit": 1,
+   "pid": 30080,
+   "log": "results/queue/logs/compare_exact.log",
+   "attempts": 2,
+   "note": ""
+  },
+  "compare_tol": {
+   "status": "failed",
+   "started": "2026-12-07T09:44:15Z",
+   "ended": "2026-12-07T09:46:09Z",
+   "exit": 1,
+   "pid": 31504,
+   "log": "results/queue/logs/compare_tol.log",
+   "attempts": 1,
+   "note": ""
+  }
+ },
+ "history": [
+  {
+   "ts": "2026-12-07T08:45:38Z",
+   "job": "stage43",
+   "event": "done",
+   "detail": "external process exited (exit code not tracked)"
+  },
+  {
+   "ts": "2026-12-07T08:45:38Z",
+   "job": "reports21",
+   "event": "start",
+   "detail": "pid 28704: C:\\Users\\ROG STRIX\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/21_reports_v2.py"
+  },
+  {
+   "ts": "2026-12-07T08:45:42Z",
+   "job": "reports21",
+   "event": "done",
+   "detail": "exit=0"
+  },
+  {
+   "ts": "2026-12-07T08:45:43Z",
+   "job": "claims27",
+   "event": "start",
+   "detail": "pid 29924: C:\\Users\\ROG STRIX\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/27_verify_claims.py"
+  },
+  {
+   "ts": "2026-12-07T08:45:45Z",
+   "job": "claims27",
+   "event": "done",
+   "detail": "exit=0"
+  },
+  {
+   "ts": "2026-12-07T08:45:45Z",
+   "job": "completion30",
+   "event": "start",
+   "detail": "pid 21768: C:\\Users\\ROG STRIX\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/30_completion_report_v2.py"
+  },
+  {
+   "ts": "2026-12-07T08:47:23Z",
+   "job": "completion30",
+   "event": "done",
+   "detail": "exit=0"
+  },
+  {
+   "ts": "2026-12-07T08:47:24Z",
+   "job": "synthesis",
+   "event": "start",
+   "detail": "pid 28708: C:\\Users\\ROG STRIX\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/make_synthesis_report.py"
+  },
+  {
+   "ts": "2026-12-07T08:47:26Z",
+   "job": "synthesis",
+   "event": "done",
+   "detail": "exit=0"
+  },
+  {
+   "ts": "2026-12-07T08:47:26Z",
+   "job": "gate",
+   "event": "start",
+   "detail": "pid 30944: C:\\Users\\ROG STRIX\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/check_all.py"
+  },
+  {
+   "ts": "2026-12-07T08:48:56Z",
+   "job": "gate",
+   "event": "done",
+   "detail": "exit=0"
+  },
+  {
+   "ts": "2026-12-07T09:38:03Z",
+   "job": "repro_runall",
+   "event": "done",
+   "detail": "external process exited (exit code not tracked)"
+  },
+  {
+   "ts": "2026-12-07T09:38:03Z",
+   "job": "compare_exact",
+   "event": "start",
+   "detail": "pid 18896: C:\\Users\\ROG STRIX\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/compare_results.py"
+  },
+  {
+   "ts": "2026-12-07T09:39:29Z",
+   "job": "compare_exact",
+   "event": "failed",
+   "detail": "exit=1"
+  },
+  {
+   "ts": "2026-12-07T09:39:29Z",
+   "job": "compare_tol",
+   "event": "blocked",
+   "detail": "a dependency did not finish"
+  },
+  {
+   "ts": "2026-12-07T09:44:14Z",
+   "job": "compare_exact",
+   "event": "re-queued",
+   "detail": "--retry-failed"
+  },
+  {
+   "ts": "2026-12-07T09:44:14Z",
+   "job": "compare_tol",
+   "event": "re-queued",
+   "detail": "--retry-failed"
+  },
+  {
+   "ts": "2026-12-07T09:44:14Z",
+   "job": "compare_exact",
+   "event": "start",
+   "detail": "pid 30080: C:\\Users\\ROG STRIX\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/compare_results.py"
+  },
+  {
+   "ts": "2026-12-07T09:44:15Z",
+   "job": "compare_tol",
+   "event": "start",
+   "detail": "pid 31504: C:\\Users\\ROG STRIX\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/compare_results.py --tolerance 1e-12"
+  },
+  {
+   "ts": "2026-12-07T09:46:07Z",
+   "job": "compare_exact",
+   "event": "failed",
+   "detail": "exit=1"
+  },
+  {
+   "ts": "2026-12-07T09:46:09Z",
+   "job": "compare_tol",
+   "event": "failed",
+   "detail": "exit=1"
+  }
+ ],
+ "updated": "2026-12-07T09:46:09Z",
+ "workers": 2,
+ "running": []
+}
