@@ -1,0 +1,260 @@
+﻿======================================================================
+COMPARE RESULTS - working tree vs HEAD
+======================================================================
+[compare] 589 tracked artefacts under results data/manifests
+[compare] 51 file(s) differ:
+            results/exp_03_trees/tree_models.csv: 74 cell(s)
+            results/exp_16_selection_sensitivity/selection_sensitivity.csv: 49 cell(s)
+            results/exp_17_completion/completion.json: 19 cell(s)
+            results/exp_03_trees/per_model/random_forest_b_field_mag_avg_nt_24h.json: 7 cell(s)
+            results/exp_03_trees/per_model/random_forest_flow_speed_kms_1h.json: 7 cell(s)
+            results/exp_03_trees/per_model/random_forest_flow_speed_kms_12h.json: 6 cell(s)
+            results/exp_03_trees/per_model/random_forest_flow_speed_kms_3h.json: 6 cell(s)
+            results/exp_03_trees/per_model/random_forest_proton_density_cm3_12h.json: 6 cell(s)
+            results/exp_03_trees/per_model/random_forest_proton_density_cm3_6h.json: 6 cell(s)
+            results/exp_03_trees/per_model/random_forest_res_proton_density_cm3_12h.json: 6 cell(s)
+            data/manifests/model_manifest.json: 5 cell(s)
+            results/exp_03_trees/per_model/random_forest_res_b_field_mag_avg_nt_24h.json: 5 cell(s)
+            results/exp_03_trees/per_model/random_forest_res_proton_density_cm3_3h.json: 5 cell(s)
+            results/exp_12_seed_robustness/seed_robustness.csv: 5 cell(s)
+            results/exp_12_seed_robustness/seed_robustness.json: 5 cell(s)
+            results/exp_03_trees/per_model/random_forest_b_field_mag_avg_nt_12h.json: 4 cell(s)
+            results/exp_03_trees/per_model/random_forest_proton_density_cm3_3h.json: 4 cell(s)
+            results/exp_06_uncertainty/conformal.csv: 4 cell(s)
+            results/exp_06_uncertainty/conformal.json: 4 cell(s)
+            results/exp_16_selection_sensitivity/selection_sensitivity.json: 4 cell(s)
+            results/exp_03_trees/per_model/random_forest_bz_gsm_nt_24h.json: 3 cell(s)
+            results/exp_03_trees/per_model/random_forest_proton_density_cm3_1h.json: 3 cell(s)
+            results/exp_03_trees/per_model/random_forest_res_b_field_mag_avg_nt_6h.json: 3 cell(s)
+            results/exp_03_trees/per_model/random_forest_res_bz_gsm_nt_12h.json: 3 cell(s)
+            results/exp_03_trees/per_model/random_forest_res_bz_gsm_nt_3h.json: 3 cell(s)
+            results/exp_03_trees/per_model/random_forest_res_flow_speed_kms_1h.json: 3 cell(s)
+            results/exp_03_trees/per_model/random_forest_res_flow_speed_kms_24h.json: 3 cell(s)
+            results/exp_03_trees/per_model/random_forest_res_proton_density_cm3_24h.json: 3 cell(s)
+            results/exp_03_trees/per_model/random_forest_res_proton_density_cm3_6h.json: 3 cell(s)
+            results/exp_19_deep/deep_comparisons.csv: 3 cell(s)
+            results/exp_19_deep/deep_summary.json: 3 cell(s)
+            results/exp_03_trees/per_model/random_forest_b_field_mag_avg_nt_1h.json: 2 cell(s)
+            results/exp_03_trees/per_model/random_forest_b_field_mag_avg_nt_3h.json: 2 cell(s)
+            results/exp_03_trees/per_model/random_forest_b_field_mag_avg_nt_6h.json: 2 cell(s)
+            results/exp_03_trees/per_model/random_forest_bz_gsm_nt_1h.json: 2 cell(s)
+            results/exp_03_trees/per_model/random_forest_bz_gsm_nt_6h.json: 2 cell(s)
+            results/exp_03_trees/per_model/random_forest_flow_speed_kms_24h.json: 2 cell(s)
+            results/exp_03_trees/per_model/random_forest_flow_speed_kms_6h.json: 2 cell(s)
+            results/exp_03_trees/per_model/random_forest_res_b_field_mag_avg_nt_1h.json: 2 cell(s)
+            results/exp_03_trees/per_model/random_forest_res_bz_gsm_nt_24h.json: 2 cell(s)
+            results/exp_03_trees/per_model/random_forest_res_proton_density_cm3_1h.json: 2 cell(s)
+            data/manifests/model_manifest.csv: 1 cell(s)
+            results/exp_03_trees/per_model/random_forest_bz_gsm_nt_12h.json: 1 cell(s)
+            results/exp_03_trees/per_model/random_forest_bz_gsm_nt_3h.json: 1 cell(s)
+            results/exp_03_trees/per_model/random_forest_proton_density_cm3_24h.json: 1 cell(s)
+            results/exp_03_trees/per_model/random_forest_res_b_field_mag_avg_nt_12h.json: 1 cell(s)
+            results/exp_03_trees/per_model/random_forest_res_b_field_mag_avg_nt_3h.json: 1 cell(s)
+            results/exp_03_trees/per_model/random_forest_res_bz_gsm_nt_1h.json: 1 cell(s)
+            results/exp_03_trees/per_model/random_forest_res_flow_speed_kms_12h.json: 1 cell(s)
+            results/exp_03_trees/per_model/random_forest_res_flow_speed_kms_3h.json: 1 cell(s)
+            results/exp_03_trees/per_model/random_forest_res_flow_speed_kms_6h.json: 1 cell(s)
+[compare] counted differences by field: Bias x60, MAE x17, MAPE x17, val_Bias x17, test_Bias x17, RMSE x14, selection_effect_vs_margin x11, delta_mae x11
+[compare] ignored run-time metadata: 1680 cell(s) (elapsed_s, finished_utc, fit_seconds, generated_utc, predict_seconds, run_utc, runtime_s, seconds, started_utc, timestamp_utc_run, total_train_seconds, train_seconds, wall_seconds)
+            rows: <rows>: 965 -> 544
+            changed: n_files: 965 -> 544
+            changed: total_bytes: 20044800322 -> 19726856657
+            changed: total_gb: 20.045 -> 19.727
+            changed: n_predictions: 801 -> 380
+            rows: files: 965 -> 544
+            changed: splits.val.MAE: 1.51561731994931 -> 1.5156173199493093
+            changed: splits.val.RMSE: 2.0790579790841908 -> 2.079057979084191
+            changed: splits.val.R2: 0.12060429775881798 -> 0.12060429775881776
+            changed: splits.test.Bias: -0.15000168252926147 -> -0.15000168252926152
+            changed: splits.train.Bias: 0.0008639077690914121 -> 0.0008639077690914123
+            changed: splits.test.Bias: -0.02803004962168185 -> -0.028030049621681846
+            changed: splits.train.MAE: 0.3981662896794431 -> 0.3981662896794432
+            changed: splits.train.Bias: 0.011633774876341676 -> 0.011633774876341681
+            changed: splits.train.MAPE: 7.777352891150331 -> 7.777352891150333
+            changed: splits.test.MAE: 1.9877314924877922 -> 1.9877314924877925
+            changed: splits.test.RMSE: 3.0547785163254666 -> 3.054778516325466
+            changed: splits.test.R2: 0.09072102353822209 -> 0.0907210235382222
+            changed: splits.test.Bias: -0.26948014041204177 -> -0.2694801404120417
+            changed: splits.train.Bias: 0.005291998969337281 -> 0.0052919989693372815
+            changed: splits.test.MAPE: 15.676124388188233 -> 15.676124388188237
+            changed: splits.train.RMSE: 0.6490346096106184 -> 0.6490346096106185
+            changed: splits.train.Bias: 0.008837529880856891 -> 0.008837529880856898
+            changed: splits.train.Bias: 0.001147846014759057 -> 0.0011478460147590589
+            changed: splits.train.Bias: -0.0004481461187684336 -> -0.00044814611876843586
+            changed: splits.test.Bias: 0.03848035732664083 -> 0.038480357326640825
+            changed: splits.train.Bias: -0.0006367632598343491 -> -0.0006367632598343495
+            changed: splits.test.Bias: 0.07369613132119421 -> 0.07369613132119422
+            changed: splits.test.MAPE: 683992.2226095708 -> 683992.2226095707
+            changed: splits.train.MAE: 0.6599500109382973 -> 0.6599500109382974
+            changed: splits.train.Bias: -0.0008890988493746207 -> -0.0008890988493746212
+            changed: splits.val.Bias: 0.06026646608230283 -> 0.060266466082302815
+            changed: splits.train.MAE: 7.657624640718152 -> 7.6576246407181525
+            changed: splits.train.Bias: 0.14357279297020956 -> 0.1435727929702095
+            changed: splits.val.MAE: 27.615293533286902 -> 27.615293533286906
+            changed: splits.test.MAE: 32.658353729190125 -> 32.65835372919012
+            changed: splits.test.Bias: 2.9045976243431766 -> 2.904597624343177
+            changed: splits.test.MAPE: 7.5256496542098335 -> 7.525649654209834
+            changed: splits.train.MAE: 3.119165332906931 -> 3.1191653329069315
+            changed: splits.train.RMSE: 5.124211143752777 -> 5.1242111437527775
+            changed: splits.train.Bias: 0.05851737110174074 -> 0.05851737110174066
+            changed: splits.val.MAE: 6.980221617424927 -> 6.980221617424928
+            changed: splits.val.RMSE: 10.389315458901631 -> 10.389315458901633
+            changed: splits.val.Bias: -0.5885746297623128 -> -0.5885746297623125
+            changed: splits.test.Bias: 0.06154685026602304 -> 0.06154685026602199
+            changed: splits.train.Bias: 0.14304909302358648 -> 0.14304909302358593
+            changed: splits.val.Bias: -2.116999194013924 -> -2.1169991940139234
+            changed: splits.train.MAE: 4.916165390157249 -> 4.916165390157248
+            changed: splits.train.Bias: 0.12068180981737121 -> 0.12068180981737082
+            changed: splits.train.MAPE: 1.147887005605654 -> 1.1478870056056543
+            changed: splits.val.Bias: -1.4821851163995288 -> -1.4821851163995294
+            changed: splits.test.Bias: 0.8592588222120232 -> 0.8592588222120228
+            changed: splits.test.MAPE: 3.5863100560154724 -> 3.5863100560154715
+            changed: splits.train.Bias: 0.13296391200640478 -> 0.13296391200640434
+            changed: splits.val.Bias: -2.4169575338228992 -> -2.416957533822898
+            changed: splits.train.MAE: 0.6093730063502975 -> 0.6093730063502976
+            changed: splits.train.RMSE: 1.2551102367331473 -> 1.2551102367331475
+            changed: splits.train.R2: 0.9335940517113721 -> 0.933594051711372
+            changed: splits.train.Bias: 0.028604236715078963 -> 0.028604236715078953
+            changed: splits.val.Bias: -0.034375226282247914 -> -0.034375226282247984
+            changed: splits.test.Bias: -0.1344858581012956 -> -0.13448585810129554
+            changed: splits.train.Bias: 0.008529337691929638 -> 0.008529337691929642
+            changed: splits.val.Bias: 0.0031970744976035402 -> 0.003197074497603549
+            changed: splits.test.MAE: 0.8762402049406375 -> 0.8762402049406376
+            changed: splits.val.R2: 0.21025424458594288 -> 0.210254244585943
+            changed: splits.val.Bias: 0.01172032830770913 -> 0.011720328307709103
+            changed: splits.val.MAPE: 23.037605952568295 -> 23.037605952568292
+            changed: splits.test.Bias: 0.02051888257547406 -> 0.020518882575474077
+            changed: splits.test.MAPE: 27.02937443319662 -> 27.02937443319661
+            changed: splits.train.MAE: 0.5954510113424778 -> 0.5954510113424777
+            changed: splits.train.RMSE: 1.2730745821817897 -> 1.2730745821817895
+            changed: splits.train.MAPE: 11.295661925118164 -> 11.295661925118162
+            changed: splits.val.MAE: 1.9936443377974016 -> 1.9936443377974014
+            changed: splits.val.Bias: 0.007067600857022691 -> 0.007067600857022726
+            changed: splits.val.MAPE: 31.751879652433736 -> 31.751879652433747
+            changed: splits.test.Bias: -0.13413125021953567 -> -0.1341312502195357
+            changed: splits.train.Bias: 0.0007429605930296492 -> 0.0007429605930296499
+            changed: splits.val.Bias: 0.06606983725785395 -> 0.06606983725785397
+            changed: splits.train.Bias: 0.01649066706302674 -> 0.016490667063026744
+            changed: splits.val.RMSE: 2.378388610043885 -> 2.3783886100438854
+            changed: splits.val.R2: -0.1504849461836153 -> -0.15048494618361552
+            changed: splits.test.R2: 0.08504793133191058 -> 0.08504793133191069
+            changed: splits.test.Bias: -0.2533147805366611 -> -0.25331478053666107
+            changed: splits.test.Bias: -0.045357061666651946 -> -0.045357061666651925
+            changed: splits.train.RMSE: 0.6310185145872682 -> 0.6310185145872681
+            changed: splits.train.Bias: 0.00842585171040028 -> 0.008425851710400278
+            changed: splits.train.MAPE: 6.419213913363529 -> 6.419213913363528
+            changed: splits.val.R2: -0.017533512497581727 -> -0.017533512497581505
+            changed: splits.val.Bias: 0.0657536036699018 -> 0.06575360366990178
+            changed: splits.test.Bias: 0.08484726828580463 -> 0.08484726828580459
+            changed: splits.train.Bias: 8.387093594591892e-05 -> 8.387093594591984e-05
+            changed: splits.train.Bias: 0.0005629959435089048 -> 0.000562995943508903
+            changed: splits.test.Bias: 0.07813190883101298 -> 0.078131908831013
+            changed: splits.train.MAE: 0.6756243999817598 -> 0.6756243999817597
+            changed: splits.train.Bias: -0.00019781955210644318 -> -0.00019781955210644364
+            changed: splits.test.Bias: 0.07299774961456033 -> 0.07299774961456035
+            changed: splits.val.Bias: -2.1870334638610887 -> -2.187033463861089
+            changed: splits.train.Bias: 0.05303949670066122 -> 0.0530394967006613
+            changed: splits.train.MAPE: 0.7109260121016407 -> 0.7109260121016409
+            changed: splits.val.MAPE: 1.5646924939284343 -> 1.5646924939284348
+            changed: splits.train.RMSE: 14.517406033580615 -> 14.517406033580613
+            changed: splits.train.R2: 0.9750376227650411 -> 0.9750376227650412
+            changed: splits.val.Bias: -0.8172449192566293 -> -0.8172449192566291
+            changed: splits.train.Bias: 0.11742418195819485 -> 0.11742418195819489
+            changed: splits.train.Bias: 0.13234170336714604 -> 0.132341703367146
+            changed: splits.train.Bias: 0.031615545437259196 -> 0.03161554543725919
+            changed: splits.train.MAPE: 13.267636685118786 -> 13.267636685118788
+            changed: splits.val.RMSE: 3.8821833460315838 -> 3.8821833460315833
+            changed: splits.val.Bias: -0.05462112447142229 -> -0.054621124471422304
+            changed: splits.test.RMSE: 4.168661946186897 -> 4.168661946186896
+            changed: splits.test.R2: 0.33040050742873295 -> 0.33040050742873306
+            changed: splits.val.RMSE: 1.7039731176997304 -> 1.7039731176997306
+            changed: splits.val.Bias: -0.012298209500961006 -> -0.012298209500961008
+            changed: splits.train.MAPE: 15.514620077996257 -> 15.514620077996256
+            changed: splits.val.R2: 0.22721783822002273 -> 0.22721783822002284
+            changed: splits.test.MAPE: 56.83899476249509 -> 56.8389947624951
+            changed: splits.train.MAE: 0.49743477420029436 -> 0.4974347742002944
+            changed: splits.train.Bias: 0.01802965597523447 -> 0.018029655975234475
+            changed: splits.val.RMSE: 2.8579479286909746 -> 2.857947928690975
+            changed: splits.val.Bias: -0.005260501474245395 -> -0.005260501474245408
+            changed: splits.test.MAPE: 26.690299716006706 -> 26.6902997160067
+            changed: splits.val.MAE: 1.974513449655022 -> 1.9745134496550216
+            changed: splits.val.Bias: -0.013377998658445037 -> -0.013377998658445028
+            changed: splits.test.Bias: -0.017127255223380163 -> -0.017127255223380197
+            changed: val_MAE[row 42]: '6.980221617424927' -> '6.980221617424928'
+            changed: val_RMSE[row 42]: '10.389315458901631' -> '10.389315458901633'
+            changed: val_Bias[row 42]: '-0.5885746297623128' -> '-0.5885746297623125'
+            changed: test_Bias[row 42]: '0.06154685026602304' -> '0.06154685026602199'
+            changed: val_Bias[row 43]: '-1.4821851163995288' -> '-1.4821851163995294'
+            changed: test_Bias[row 43]: '0.8592588222120232' -> '0.8592588222120228'
+            changed: test_MAPE[row 43]: '3.5863100560154724' -> '3.5863100560154715'
+            changed: val_Bias[row 44]: '-2.4169575338228992' -> '-2.416957533822898'
+            changed: val_MAE[row 45]: '27.615293533286902' -> '27.615293533286906'
+            changed: test_MAE[row 45]: '32.658353729190125' -> '32.65835372919012'
+            changed: test_Bias[row 45]: '2.9045976243431766' -> '2.904597624343177'
+            changed: test_MAPE[row 45]: '7.5256496542098335' -> '7.525649654209834'
+            changed: skill_vs_persistence[row 45]: '0.0578036440862959' -> '0.057803644086296124'
+            changed: skill_vs_best_nonlearned[row 45]: '0.0578036440862959' -> '0.057803644086296124'
+            changed: val_Bias[row 46]: '-2.116999194013924' -> '-2.1169991940139234'
+            changed: val_Bias[row 47]: '0.0031970744976035402' -> '0.003197074497603549'
+            changed: test_MAE[row 47]: '0.8762402049406375' -> '0.8762402049406376'
+            changed: skill_vs_persistence[row 47]: '0.005639291716130979' -> '0.0056392917161307565'
+            changed: skill_vs_best_nonlearned[row 47]: '0.005639291716130979' -> '0.0056392917161307565'
+            changed: val_Bias[row 48]: '0.01172032830770913' -> '0.011720328307709103'
+            changed: val_MAPE[row 48]: '23.037605952568295' -> '23.037605952568292'
+            changed: test_Bias[row 48]: '0.02051888257547406' -> '0.020518882575474077'
+            changed: test_MAPE[row 48]: '27.02937443319662' -> '27.02937443319661'
+            changed: val_MAE[row 49]: '1.9936443377974016' -> '1.9936443377974014'
+            changed: val_Bias[row 49]: '0.007067600857022691' -> '0.007067600857022726'
+            changed: val_MAPE[row 49]: '31.751879652433736' -> '31.751879652433747'
+            changed: val_Bias[row 50]: '-0.034375226282247914' -> '-0.034375226282247984'
+            changed: test_Bias[row 50]: '-0.1344858581012956' -> '-0.13448585810129554'
+            changed: val_R2[row 51]: '0.21025424458594288' -> '0.210254244585943'
+            changed: test_Bias[row 52]: '-0.02803004962168185' -> '-0.028030049621681846'
+            changed: test_MAPE[row 53]: '15.676124388188233' -> '15.676124388188237'
+            changed: val_MAE[row 55]: '1.51561731994931' -> '1.5156173199493093'
+            changed: val_RMSE[row 55]: '2.0790579790841908' -> '2.079057979084191'
+            changed: val_R2[row 55]: '0.12060429775881798' -> '0.12060429775881776'
+            changed: test_Bias[row 55]: '-0.15000168252926147' -> '-0.15000168252926152'
+            changed: test_MAE[row 56]: '1.9877314924877922' -> '1.9877314924877925'
+            changed: test_RMSE[row 56]: '3.0547785163254666' -> '3.054778516325466'
+            changed: test_R2[row 56]: '0.09072102353822209' -> '0.0907210235382222'
+            changed: test_Bias[row 56]: '-0.26948014041204177' -> '-0.2694801404120417'
+            changed: skill_vs_persistence[row 56]: '0.17808144406903037' -> '0.17808144406903026'
+            changed: skill_vs_best_nonlearned[row 56]: '0.0678371099192906' -> '0.06783710991929048'
+            changed: test_Bias[row 57]: '0.03848035732664083' -> '0.038480357326640825'
+            changed: val_Bias[row 59]: '0.06026646608230283' -> '0.060266466082302815'
+            changed: test_Bias[row 61]: '0.07369613132119421' -> '0.07369613132119422'
+            changed: test_MAPE[row 61]: '683992.2226095708' -> '683992.2226095707'
+            changed: val_MAPE[row 102]: '1.5646924939284343' -> '1.5646924939284348'
+            changed: val_Bias[row 105]: '-2.1870334638610887' -> '-2.187033463861089'
+            changed: val_Bias[row 106]: '-0.8172449192566293' -> '-0.8172449192566291'
+            changed: val_RMSE[row 107]: '1.7039731176997304' -> '1.7039731176997306'
+            changed: val_Bias[row 107]: '-0.012298209500961006' -> '-0.012298209500961008'
+            changed: val_RMSE[row 108]: '2.8579479286909746' -> '2.857947928690975'
+            changed: val_Bias[row 108]: '-0.005260501474245395' -> '-0.005260501474245408'
+            changed: test_MAPE[row 108]: '26.690299716006706' -> '26.6902997160067'
+            changed: val_MAE[row 109]: '1.974513449655022' -> '1.9745134496550216'
+            changed: val_Bias[row 109]: '-0.013377998658445037' -> '-0.013377998658445028'
+            changed: test_Bias[row 109]: '-0.017127255223380163' -> '-0.017127255223380197'
+            changed: val_RMSE[row 110]: '3.8821833460315838' -> '3.8821833460315833'
+            changed: val_Bias[row 110]: '-0.05462112447142229' -> '-0.054621124471422304'
+            changed: test_RMSE[row 110]: '4.168661946186897' -> '4.168661946186896'
+            changed: test_R2[row 110]: '0.33040050742873295' -> '0.33040050742873306'
+            changed: val_R2[row 111]: '0.22721783822002273' -> '0.22721783822002284'
+            changed: test_MAPE[row 111]: '56.83899476249509' -> '56.8389947624951'
+            changed: val_Bias[row 112]: '0.06606983725785395' -> '0.06606983725785397'
+            changed: test_Bias[row 113]: '-0.045357061666651946' -> '-0.045357061666651925'
+            changed: test_Bias[row 115]: '-0.13413125021953567' -> '-0.1341312502195357'
+            changed: val_RMSE[row 116]: '2.378388610043885' -> '2.3783886100438854'
+            changed: val_R2[row 116]: '-0.1504849461836153' -> '-0.15048494618361552'
+            changed: test_R2[row 116]: '0.08504793133191058' -> '0.08504793133191069'
+            changed: test_Bias[row 116]: '-0.2533147805366611' -> '-0.25331478053666107'
+            changed: test_Bias[row 118]: '0.07299774961456033' -> '0.07299774961456035'
+            changed: val_R2[row 120]: '-0.017533512497581727' -> '-0.017533512497581505'
+            changed: val_Bias[row 120]: '0.0657536036699018' -> '0.06575360366990178'
+            changed: test_Bias[row 120]: '0.08484726828580463' -> '0.08484726828580459'
+            changed: test_Bias[row 121]: '0.07813190883101298' -> '0.078131908831013'
+            changed: q[row 72]: '2.338036904761905' -> '2.3380369047619047'
+            changed: mean_width[row 72]: '4.676073809523812' -> '4.676073809523809'
+[compare] VERDICT: DRIFT - 294 cell(s) differ (kinds: {'changed': 292, 'rows': 2})
+[COMPARE FAILED]

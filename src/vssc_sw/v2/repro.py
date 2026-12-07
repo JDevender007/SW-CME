@@ -29,6 +29,7 @@ from typing import Any, Final
 #: Keys whose value is machine speed or wall-clock time, not a result.
 IGNORED_KEYS: Final = frozenset({
     "train_seconds",
+    "total_train_seconds",
     "fit_seconds",
     "predict_seconds",
     "elapsed_s",
@@ -38,6 +39,8 @@ IGNORED_KEYS: Final = frozenset({
     "generated_utc",
     "run_utc",
     "timestamp_utc_run",
+    "started_utc",
+    "finished_utc",
 })
 
 

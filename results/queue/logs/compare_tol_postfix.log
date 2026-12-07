@@ -1,0 +1,42 @@
+﻿======================================================================
+COMPARE RESULTS - working tree vs HEAD
+======================================================================
+[compare] 589 tracked artefacts under results data/manifests
+[compare] 4 file(s) differ:
+            results/exp_17_completion/completion.json: 19 cell(s)
+            data/manifests/model_manifest.json: 5 cell(s)
+            results/exp_12_seed_robustness/seed_robustness.csv: 4 cell(s)
+            data/manifests/model_manifest.csv: 1 cell(s)
+[compare] counted differences by field: source x3, n_files x2, total_gb x2, n_predictions x2, mae_by_seed x2, skill_by_seed x2, statement x2, passed x2
+[compare] ignored run-time metadata: 1680 cell(s) (elapsed_s, finished_utc, fit_seconds, generated_utc, predict_seconds, run_utc, runtime_s, seconds, started_utc, timestamp_utc_run, total_train_seconds, train_seconds, wall_seconds)
+            rows: <rows>: 965 -> 544
+            changed: n_files: 965 -> 544
+            changed: total_bytes: 20044800322 -> 19726856657
+            changed: total_gb: 20.045 -> 19.727
+            changed: n_predictions: 801 -> 380
+            rows: files: 965 -> 544
+            changed: mae_by_seed[row 6]: '{42: 46.726800360013115, 7: 46.8438620426017, 2024: 46.77328026076726}' -> '{42: 46.726800360013115, 7: 46.8438620426017, 2024: 46.773280260767265}'
+            changed: skill_by_seed[row 6]: '{42: 0.10583707222861793, 7: 0.1035969826862827, 2024: 0.10494763396576579}' -> '{42: 0.10583707222861793, 7: 0.1035969826862827, 2024: 0.10494763396576567}'
+            changed: mae_by_seed[row 21]: '{42: 2.271034367131441, 7: 2.271772293645536, 2024: 2.2711740362116375}' -> '{42: 2.271034367131441, 7: 2.271772293645536, 2024: 2.271174036211638}'
+            changed: skill_by_seed[row 21]: '{42: 0.2763119204118536, 7: 0.2760767726617396, 2024: 0.2762674134462664}' -> '{42: 0.2763119204118536, 7: 0.2760767726617396, 2024: 0.27626741344626626}'
+            changed: verdict: 'PASS' -> 'FAIL'
+            changed: n_checks_passed: 22 -> 21
+            changed: attestations[7].source: 'data/raw/SDO_AIA_Daily_Dataset/download_manifest_daily.csv' -> 'download_manifest_daily.csv'
+            changed: attestations[8].source: 'data/raw/SDO_AIA_Daily_Dataset/download_manifest_6h.csv' -> 'download_manifest_6h.csv'
+            changed: attestations[9].statement: 'artefact manifest pins 965 model and prediction files (20.0 GB) by sha256; 0 paths do not resolve, 0 hashes malformed' -> 'artefact manifest pins 544 model and prediction files (19.7 GB) by sha256; 0 paths do not resolve, 0 hashes malformed'
+            changed: attestations[9].value.n_files: 965 -> 544
+            changed: attestations[9].value.n_predictions: 801 -> 380
+            changed: attestations[9].value.total_gb: 20.045 -> 19.727
+            changed: attestations[24].statement: 'test suite: 169 passed, 0 failed, 0 errors' -> 'test suite: 166 passed, 3 failed, 0 errors'
+            changed: attestations[24].value.passed: 169 -> 166
+            changed: attestations[24].value.failed: 0 -> 3
+            changed: attestations[24].value.returncode: 0 -> 1
+            changed: checks[5].source: 'data/raw/SDO_AIA_Daily_Dataset/download_manifest_daily.csv' -> 'download_manifest_daily.csv'
+            changed: checks[6].detail: '965 files, 0 missing, 0 bad sha' -> '544 files, 0 missing, 0 bad sha'
+            changed: checks[20].ok: True -> False
+            changed: checks[20].detail: '169 passed, 0 failed, 0 errors' -> '166 passed, 3 failed, 0 errors'
+            changed: pytest.passed: 169 -> 166
+            changed: pytest.failed: 0 -> 3
+            changed: pytest.returncode: 0 -> 1
+[compare] VERDICT: DRIFT - 29 cell(s) differ (kinds: {'changed': 27, 'rows': 2})
+[COMPARE FAILED]

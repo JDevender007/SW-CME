@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-07T08:47:21Z",
+  "generated_utc": "2026-12-07T11:40:06Z",
   "verdict": "PASS",
   "n_attestations": 26,
   "n_checks": 22,
@@ -14,11 +14,11 @@
     {
       "id": "A-001",
       "section": "Governance",
-      "statement": "append-only decision log holds 66 decisions (DEC-001 to DEC-066)",
+      "statement": "append-only decision log holds 67 decisions (DEC-001 to DEC-067)",
       "value": {
-        "n_decisions": 66,
+        "n_decisions": 67,
         "first": "DEC-001",
-        "last": "DEC-066"
+        "last": "DEC-067"
       },
       "label": "VERIFIED-DATA",
       "source": "docs/DECISION_LOG.md"
@@ -459,7 +459,7 @@
         "failed": 0,
         "errors": 0,
         "returncode": 0,
-        "seconds": 88.4
+        "seconds": 116.6
       },
       "label": "VERIFIED-RESULT",
       "source": "results/exp_17_completion/pytest_output.txt"
@@ -471,11 +471,11 @@
       "value": {
         "ruff": {
           "returncode": 0,
-          "seconds": 1.3
+          "seconds": 1.4
         },
         "mypy": {
           "returncode": 0,
-          "seconds": 3.8
+          "seconds": 5.7
         }
       },
       "label": "VERIFIED-RESULT",
@@ -675,16 +675,16 @@
     "failed": 0,
     "errors": 0,
     "returncode": 0,
-    "seconds": 88.4
+    "seconds": 116.6
   },
   "static": {
     "ruff": {
       "returncode": 0,
-      "seconds": 1.3
+      "seconds": 1.4
     },
     "mypy": {
       "returncode": 0,
-      "seconds": 3.8
+      "seconds": 5.7
     },
     "ok": true
   }
