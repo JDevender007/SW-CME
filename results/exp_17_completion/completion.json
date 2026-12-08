@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-08T14:10:08Z",
+  "generated_utc": "2026-12-08T18:21:06Z",
   "verdict": "PASS",
   "n_attestations": 26,
   "n_checks": 22,
@@ -14,11 +14,11 @@
     {
       "id": "A-001",
       "section": "Governance",
-      "statement": "append-only decision log holds 71 decisions (DEC-001 to DEC-071)",
+      "statement": "append-only decision log holds 72 decisions (DEC-001 to DEC-072)",
       "value": {
-        "n_decisions": 71,
+        "n_decisions": 72,
         "first": "DEC-001",
-        "last": "DEC-071"
+        "last": "DEC-072"
       },
       "label": "VERIFIED-DATA",
       "source": "docs/DECISION_LOG.md"
@@ -37,7 +37,7 @@
     {
       "id": "A-003",
       "section": "Governance",
-      "statement": "claim ledger has 4/4 parts; Part D machine verdict PASS (124 rows, 0 drifted, 0 missing, 0 extra, 0 malformed)",
+      "statement": "claim ledger has 4/4 parts; Part D machine verdict PASS (126 rows, 0 drifted, 0 missing, 0 extra, 0 malformed)",
       "value": {
         "parts": [
           "## Part A",
@@ -46,7 +46,7 @@
           "## Part D"
         ],
         "verdict": "PASS",
-        "n_rows": 124,
+        "n_rows": 126,
         "n_drifted": 0,
         "n_missing": 0,
         "n_extra": 0,
@@ -453,13 +453,13 @@
     {
       "id": "A-025",
       "section": "Results",
-      "statement": "test suite: 203 passed, 0 failed, 0 errors",
+      "statement": "test suite: 233 passed, 0 failed, 0 errors",
       "value": {
-        "passed": 203,
+        "passed": 233,
         "failed": 0,
         "errors": 0,
         "returncode": 0,
-        "seconds": 141.3
+        "seconds": 109.9
       },
       "label": "VERIFIED-RESULT",
       "source": "results/exp_17_completion/pytest_output.txt"
@@ -471,11 +471,11 @@
       "value": {
         "ruff": {
           "returncode": 0,
-          "seconds": 1.6
+          "seconds": 1.4
         },
         "mypy": {
           "returncode": 0,
-          "seconds": 6.1
+          "seconds": 4.0
         }
       },
       "label": "VERIFIED-RESULT",
@@ -627,7 +627,7 @@
       "id": "K-11",
       "name": "test suite passes",
       "ok": true,
-      "detail": "203 passed, 0 failed, 0 errors",
+      "detail": "233 passed, 0 failed, 0 errors",
       "source": "results/exp_17_completion/pytest_output.txt"
     },
     {
@@ -671,20 +671,20 @@
     }
   ],
   "pytest": {
-    "passed": 203,
+    "passed": 233,
     "failed": 0,
     "errors": 0,
     "returncode": 0,
-    "seconds": 141.3
+    "seconds": 109.9
   },
   "static": {
     "ruff": {
       "returncode": 0,
-      "seconds": 1.6
+      "seconds": 1.4
     },
     "mypy": {
       "returncode": 0,
-      "seconds": 6.1
+      "seconds": 4.0
     },
     "ok": true
   }

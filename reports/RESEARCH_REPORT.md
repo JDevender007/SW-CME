@@ -231,6 +231,14 @@ The CME has already erupted, so transit time is causally well-posed. The label s
 
 Constant-speed propagation (`1 AU / v`) is a poor transit model here: MAE 29.0 h against a climatological constant of 13.7 h. The learned models reach 13.5–14.9 h, which is close to the constant but not better than it — the eruption-time catalogue quantities simply do not carry enough information to beat a typical transit time. Reporting 53 % "skill versus physics" would be true but misleading, which is why the median baseline is in the same table.
 
+### 2.7b Coronagraph frames in the arrival model (DEC-072)
+
+Stage 46 turns the DEC-070 LASCO C2 frames into contrast features (ring, sector and frame-difference statistics) and stage 22 joins them causally: an event may only use the latest frame at or before its eruption, and only if that frame is at most 48 h old. The four a-priori models above are unchanged; this is a separate arm with the same two learned forms and the same hyperparameters, compared by a paired MAE difference on the events that actually have a frame.
+
+Frame coverage of the primary test events is 0 % (0 of 89). The acquisition stopped at a fixed date, so the later part of the test period has no frames at all; those events are excluded from the paired comparison rather than filled with a stale frame.
+
+**The arm is not estimable on the pre-registered test split**: no primary test event has a frame at or before its eruption, so no ΔMAE is quoted here. The table below reports the coverage, which is the honest outcome of running the arm on the acquired corpus; the arm becomes estimable once the acquisition reaches the test period.
+
 ### 2.8 CME-aware solar wind (blocked claim X-001)
 
 Five causal in-transit CME features were added to the 64 L1 features: the count of CMEs in transit, the halo count, and the time, speed and width of the next halo CME. A CME is visible only after a 6 h reporting delay and its arrival is the stage 22 prediction, so no future information enters the features.

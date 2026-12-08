@@ -273,8 +273,11 @@ def test_download_script_is_standalone_and_free_of_drive_letters():
     scripts = [s for _, _, s in mod.STAGES]
     assert "download_coronagraph.py" not in scripts
     assert "download_donki.py" not in scripts
-    # while the stage that *consumes* the frames will be registered (S-07)
-    assert not any("coronagraph" in s for s in scripts)
+    # the stage that *consumes* the frames is registered (S-07 / DEC-072), while
+    # the downloader above stays a manual, resumable acquisition step
+    assert "46_coronagraph_features.py" in scripts
+    assert scripts.index("46_coronagraph_features.py") < scripts.index(
+        "22_cme_arrival_v2.py")
 
 
 def test_paths_config_exposes_coronagraph_dir():

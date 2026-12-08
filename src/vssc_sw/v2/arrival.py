@@ -45,6 +45,7 @@ import pandas as pd
 
 from . import eval as E
 from .cme_tasks import _pre_event_features
+from .coronagraph import MAX_AGE_HOURS, join_causal
 
 AU_KM = 149_597_870.7
 MIN_SPEED_KMS = 50.0
@@ -155,8 +156,46 @@ def _score(y, p, ref=None) -> dict:
     return m
 
 
-def run_arrival(cme_dir, omni, out_dir, label_set: str = "primary", model_dir=None) -> dict:
-    """Fit the four a-priori models and score them on validation and test."""
+def _paired_delta(y, pred_a, pred_b, seed: int = 42, n_boot: int = 1000) -> dict:
+    """Paired MAE difference on a common event set (positive = B better than A).
+
+    The same events are scored twice, so the comparison is paired: the quantity
+    is ``mean(|y - a|) - mean(|y - b|)`` and its bootstrap interval resamples
+    events, not rows of two unrelated samples.
+    """
+    y = np.asarray(y, dtype=float)
+    a = np.asarray(pred_a, dtype=float)
+    b = np.asarray(pred_b, dtype=float)
+    ok = np.isfinite(y) & np.isfinite(a) & np.isfinite(b)
+    if ok.sum() < 5:
+        return {"n": int(ok.sum()),
+                "mae_without_coronagraph": float("nan"),
+                "mae_with_coronagraph": float("nan"),
+                "delta_mae": float("nan"),
+                "ci": [float("nan"), float("nan")]}
+    ea, eb = np.abs(y[ok] - a[ok]), np.abs(y[ok] - b[ok])
+    rng = np.random.default_rng(seed)
+    diffs = ea - eb
+    boot = np.array([diffs[rng.integers(0, len(diffs), len(diffs))].mean()
+                     for _ in range(n_boot)])
+    return {"n": int(ok.sum()),
+            "mae_without_coronagraph": float(ea.mean()),
+            "mae_with_coronagraph": float(eb.mean()),
+            "delta_mae": float(diffs.mean()),
+            "ci": [float(np.percentile(boot, 2.5)), float(np.percentile(boot, 97.5))]}
+
+
+def run_arrival(cme_dir, omni, out_dir, label_set: str = "primary", model_dir=None,
+                coronagraph_table=None) -> dict:
+    """Fit the four a-priori models and score them on validation and test.
+
+    ``coronagraph_table`` (stage 46) switches on the **coronagraph arm** frozen in
+    DEC-072: the same two learned forms, the same hyperparameters and the same
+    events, with the causally joined frame features appended. The four a-priori
+    models and their numbers do not change; the arm is judged by the paired MAE
+    difference on the events that actually have a frame, and the covered count
+    travels with it so an uncovered period cannot be mistaken for a result.
+    """
     import joblib
     from sklearn.impute import SimpleImputer
     from sklearn.linear_model import Ridge
@@ -237,4 +276,83 @@ def run_arrival(cme_dir, omni, out_dir, label_set: str = "primary", model_dir=No
               f"CI [{lo:6.2f},{hi:6.2f}]  R2={t['R2']:+.3f}  "
               f"within12h={t['within_12h']:.2f}  "
               f"skill_vs_physics={t['skill_vs_physics']:+.3f}", flush=True)
+
+    if coronagraph_table is not None and len(coronagraph_table):
+        res["coronagraph_arm"] = _coronagraph_arm(
+            df, X, y, idx, fitted, preds, out_dir, label_set, coronagraph_table)
     return res
+
+
+def _coronagraph_arm(df: pd.DataFrame, X: pd.DataFrame, y: np.ndarray, idx: dict,
+                     fitted: dict, preds: dict, out_dir, label_set: str,
+                     table) -> dict:
+    """DEC-072 arm: same forms, same hyperparameters, frame features appended."""
+    import joblib
+    from lightgbm import LGBMRegressor
+    from sklearn.impute import SimpleImputer
+    from sklearn.linear_model import Ridge
+    from sklearn.pipeline import Pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    joined = join_causal(table, df["t"], max_age_h=MAX_AGE_HOURS)
+    feats = [c for c in joined.columns if c != "coro_age_hours"]
+    # a column with no value at all in train cannot be imputed; it is dropped and
+    # named rather than left to poison the scaler with NaN
+    all_nan = [c for c in feats if not joined[c].iloc[idx["train"]].notna().any()]
+    feats = [c for c in feats if c not in all_nan]
+    Xb = pd.concat([X.reset_index(drop=True), joined.reset_index(drop=True)], axis=1)
+
+    covered = joined["coro_age_hours"].notna().to_numpy()
+    n_covered = {s: int(covered[idx[s]].sum()) for s in ("train", "val", "test")}
+    age = joined["coro_age_hours"].to_numpy(dtype=float)
+
+    ridge = Pipeline([("imp", SimpleImputer(strategy="median")),
+                      ("sc", StandardScaler()),
+                      ("m", Ridge(alpha=1.0))])
+    lgbm = LGBMRegressor(n_estimators=300, learning_rate=0.05, num_leaves=15,
+                         min_child_samples=10, subsample=0.8, colsample_bytree=0.8,
+                         random_state=42, n_jobs=-1, verbosity=-1)
+    arm = {}
+    for name, model in (("ridge", ridge), ("lightgbm", lgbm)):
+        model.fit(Xb.iloc[idx["train"]], y[idx["train"]])
+        joblib.dump(model, out_dir / f"arrival_{label_set}_{name}_coronagraph.joblib")
+        p = model.predict(Xb)
+        rec = {"val": _score(y[idx["val"]], p[idx["val"]]),
+               "test": _score(y[idx["test"]], p[idx["test"]])}
+        rec["test"]["skill_vs_physics"] = E.skill_score(
+            y[idx["test"]], p[idx["test"]], preds["physics"]["all"][idx["test"]])
+        arm[name] = rec
+        # paired test comparison on the events that actually have a frame
+        te = idx["test"][covered[idx["test"]]]
+        base = preds[name]["all"]
+        arm[name]["paired_test"] = _paired_delta(y[te], base[te], p[te])
+        if len(te):
+            pd.DataFrame({"timestamp": df["t"].to_numpy()[te],
+                          "y_true": y[te], "y_pred_base": base[te],
+                          "y_pred_coronagraph": p[te],
+                          "frame_age_hours": age[te]}).to_parquet(
+                out_dir / f"arrival_{label_set}_{name}_coronagraph_test.parquet",
+                index=False)
+        d = arm[name]["paired_test"]
+        print(f"[arrival {label_set} {name:8s} +coronagraph] n={d['n']:3d} "
+              f"MAE {d['mae_without_coronagraph']:.2f} -> "
+              f"{d['mae_with_coronagraph']:.2f} h "
+              f"(delta {d['delta_mae']:+.2f} h, CI {d['ci'][0]:+.2f}..{d['ci'][1]:+.2f})",
+              flush=True)
+
+    return {
+        "arm": "coronagraph (DEC-072)",
+        "n_features_added": len(feats),
+        "features": feats,
+        "dropped_all_nan_features": all_nan,
+        "n_covered": n_covered,
+        "coverage_frac": {s: (n_covered[s] / len(idx[s]) if len(idx[s]) else float("nan"))
+                          for s in ("train", "val", "test")},
+        "max_age_hours": MAX_AGE_HOURS,
+        "note": ("The four a-priori models above are unchanged. This arm adds the "
+                 "causally joined frame features to the same forms and is compared "
+                 "by a paired MAE difference on the test events that have a frame "
+                 "at or before the eruption (max age "
+                 f"{MAX_AGE_HOURS:.0f} h)."),
+        "models": arm,
+    }

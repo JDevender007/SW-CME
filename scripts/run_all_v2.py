@@ -32,6 +32,9 @@ STAGES = [
     (18, "18", "18_aia_gate.py"),
     (18.5, "18b", "18b_aia_seed_robustness.py"),
     (19, "19", "19_geomag_ablation.py"),
+    # stage 46 builds the coronagraph feature table that stage 22 consumes, so it
+    # runs first even though its number is higher (DEC-072)
+    (46, "46", "46_coronagraph_features.py"),
     (22, "22", "22_cme_arrival_v2.py"),
     (23, "23", "23_cme_aware_v2.py"),
     (24, "24", "24_seed_robustness_v2.py"),

@@ -19,6 +19,7 @@ Each stage is a separate process; a failure leaves earlier artefacts intact. `--
 | 7 | 18 | `18_aia_gate.py` | `results/exp_07_aia_gate/` |
 | 8 | 18b | `18b_aia_seed_robustness.py` | `seed_robustness*.csv` |
 | 9 | 19 | `19_geomag_ablation.py` | `results/exp_08_geomag_ablation/` |
+| 9b | 46 | `46_coronagraph_features.py` | `data/processed/coronagraph_features.parquet`, `results/exp_33_coronagraph/` |
 | 10 | 22 | `22_cme_arrival_v2.py` | `results/exp_10_cme_arrival/` |
 | 11 | 23 | `23_cme_aware_v2.py` | `results/exp_11_cme_aware/` |
 | 12 | 24 | `24_seed_robustness_v2.py` | `results/exp_12_seed_robustness/` |

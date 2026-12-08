@@ -157,6 +157,7 @@ def _run_all_module():
 def test_orchestrator_resume_follows_execution_order():
     m = _run_all_module()
     labels = [lab for _, lab, _ in m.STAGES]
+    scripts = [s for _, _, s in m.STAGES]
     # `--from 20` is a regenerate-the-outputs resume: figures, reports, ledger
     # check, completion report
     i20 = m._start_index("20")
@@ -194,15 +195,20 @@ def test_orchestrator_resume_follows_execution_order():
     assert m._start_index("41") == m._start_index("40") + 1
     assert m._start_index("42") == m._start_index("41") + 1
     # stage 44 (DEC-068 Task C) and stage 45 (DEC-069 CNN-LSTM) join the plan
-    # before the reports too, and the past-the-end probe moves to 46
+    # before the reports too, and the past-the-end probe moves to 47
     assert labels[m._start_index("44")] == "44"
     assert m._start_index("44") == m._start_index("43") + 1
     assert m._start_index("44") < m._start_index("20")
     assert labels[m._start_index("45")] == "45"
     assert m._start_index("45") == m._start_index("44") + 1
     assert m._start_index("45") < m._start_index("20")
+    # stage 46 (DEC-072 coronagraph features) sits before stage 22 because the
+    # arrival model joins its table; a resume that reaches 22 must rebuild it first
+    assert labels[m._start_index("46")] == "46"
+    assert scripts[m._start_index("46")] == "46_coronagraph_features.py"
+    assert m._start_index("46") < m._start_index("22")
     # a number past the newest stage still resolves past the end
-    assert m._start_index("46") == len(m.STAGES)
+    assert m._start_index("47") == len(m.STAGES)
     assert m._start_index("21.5") is None
 
 

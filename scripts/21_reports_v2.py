@@ -230,6 +230,7 @@ def load_artifacts():
     # stage 22-25 artefacts (absent only if those stages have not been run)
     a["arrival"] = _maybe_json(r / "exp_10_cme_arrival" / "arrival.json")
     a["arrival_tab"] = _maybe_csv(r / "exp_10_cme_arrival" / "arrival_test.csv")
+    a["arrival_coro_tab"] = _maybe_csv(r / "exp_10_cme_arrival" / "arrival_coronagraph_test.csv")
     a["cmew"] = _maybe_json(r / "exp_11_cme_aware" / "cme_aware.json")
     a["cmew_tab"] = _maybe_csv(r / "exp_11_cme_aware" / "cme_aware_test.csv")
     a["seedrob"] = _maybe_json(r / "exp_12_seed_robustness" / "seed_robustness.json")
@@ -478,6 +479,73 @@ def table_arrival(a) -> str:
     return md_table(pd.DataFrame(rows))
 
 
+def table_arrival_coronagraph(a) -> str:
+    if a.get("arrival_coro_tab") is None:
+        return "_the coronagraph arm has not been run_"
+    d = a["arrival_coro_tab"]
+    rows = []
+    for _, r in d.iterrows():
+        rows.append({
+            "Label set": r["label_set"], "Model": r["model"],
+            "Frames covered (test)": (f"{int(r['n_test'])} of {int(r['n_test_total'])} "
+                                      f"({100 * r['coverage_test']:.0f}%)"),
+            "n paired": f"{int(r['n_paired'])}",
+            "MAE without (h)": f"{r['MAE_without_coronagraph']:.2f}",
+            "MAE with (h)": f"{r['MAE_with_coronagraph']:.2f}",
+            "ΔMAE (h)": f"{r['delta_MAE']:+.2f}",
+            "95% CI": f"[{r['delta_ci_low']:+.2f}, {r['delta_ci_high']:+.2f}]",
+        })
+    return md_table(pd.DataFrame(rows))
+
+
+def coronagraph_paragraph(a) -> list[str]:
+    """§2.7b text, computed from the written CSV so the wording cannot drift."""
+    d = a.get("arrival_coro_tab")
+    if d is None or not len(d):
+        return []
+    prim = d[d["label_set"] == "primary"]
+    if not len(prim):
+        return []
+    cov = float(prim["coverage_test"].max())
+    paired_max = int(prim["n_paired"].max())
+    n_cov = int(prim["n_test"].max())
+    n_all = int(prim["n_test_total"].max()) if "n_test_total" in prim.columns else n_cov
+    lines = ["### 2.7b Coronagraph frames in the arrival model (DEC-072)", "",
+             "Stage 46 turns the DEC-070 LASCO C2 frames into contrast features (ring, "
+             "sector and frame-difference statistics) and stage 22 joins them causally: "
+             "an event may only use the latest frame at or before its eruption, and only "
+             "if that frame is at most 48 h old. The four a-priori models above are "
+             "unchanged; this is a separate arm with the same two learned forms and the "
+             "same hyperparameters, compared by a paired MAE difference on the events "
+             "that actually have a frame.", "",
+             f"Frame coverage of the primary test events is {100 * cov:.0f} % "
+             f"({n_cov} of {n_all}). The "
+             "acquisition stopped at a fixed date, so the later part of the test period "
+             "has no frames at all; those events are excluded from the paired comparison "
+             "rather than filled with a stale frame.", ""]
+    if paired_max < 5:
+        lines += ["**The arm is not estimable on the pre-registered test split**: no "
+                  "primary test event has a frame at or before its eruption, so no ΔMAE "
+                  "is quoted here. The table below reports the coverage, which is the "
+                  "honest outcome of running the arm on the acquired corpus; the arm "
+                  "becomes estimable once the acquisition reaches the test period.", ""]
+        return lines
+    lines += [table_arrival_coronagraph(a), ""]
+    for _, r in prim.iterrows():
+        lo, hi = float(r["delta_ci_low"]), float(r["delta_ci_high"])
+        if not np.isfinite(lo):
+            continue
+        crosses = lo <= 0.0 <= hi
+        lines.append(
+            f"`{r['model']}`: ΔMAE {r['delta_MAE']:+.2f} h on {int(r['n_paired'])} paired "
+            f"events, 95 % CI [{lo:+.2f}, {hi:+.2f}] — "
+            + ("the interval straddles zero, so the frames do not change the forecast "
+               "measurably on this subset." if crosses else
+               ("the frames help." if r["delta_MAE"] > 0 else "the frames hurt.")))
+    lines.append("")
+    return lines
+
+
 def table_cme_aware(a) -> str:
     if a.get("cmew_tab") is None:
         return "_stage 23 has not been run_"
@@ -720,6 +788,8 @@ def write_reference_docs(a):
         "| 7 | 18 | `18_aia_gate.py` | `results/exp_07_aia_gate/` |",
         "| 8 | 18b | `18b_aia_seed_robustness.py` | `seed_robustness*.csv` |",
         "| 9 | 19 | `19_geomag_ablation.py` | `results/exp_08_geomag_ablation/` |",
+        "| 9b | 46 | `46_coronagraph_features.py` | "
+        "`data/processed/coronagraph_features.parquet`, `results/exp_33_coronagraph/` |",
         "| 10 | 22 | `22_cme_arrival_v2.py` | `results/exp_10_cme_arrival/` |",
         "| 11 | 23 | `23_cme_aware_v2.py` | `results/exp_11_cme_aware/` |",
         "| 12 | 24 | `24_seed_robustness_v2.py` | `results/exp_12_seed_robustness/` |",
@@ -1298,6 +1368,7 @@ def write_research_report(a):
         "catalogue quantities simply do not carry enough information to beat a typical "
         "transit time. Reporting 53 % \"skill versus physics\" would be true but misleading, "
         "which is why the median baseline is in the same table.", "",
+        *coronagraph_paragraph(a),
         "### 2.8 CME-aware solar wind (blocked claim X-001)", "",
         "Five causal in-transit CME features were added to the 64 L1 features: the count of "
         "CMEs in transit, the halo count, and the time, speed and width of the next halo "
@@ -1820,6 +1891,9 @@ def write_project_guide(a):
         "| 18 | `18_aia_gate.py` | `results/exp_07_aia_gate/` |",
         "| 18b | `18b_aia_seed_robustness.py` | `results/exp_07_aia_gate/seed_robustness*.csv` |",
         "| 19 | `19_geomag_ablation.py` | `results/exp_08_geomag_ablation/` |",
+        "| 46 | `46_coronagraph_features.py` | "
+        "`data/processed/coronagraph_features.parquet`, `results/exp_33_coronagraph/` "
+        "(DEC-072) |",
         "| 22 | `22_cme_arrival_v2.py` | `results/exp_10_cme_arrival/` |",
         "| 23 | `23_cme_aware_v2.py` | `results/exp_11_cme_aware/` |",
         "| 24 | `24_seed_robustness_v2.py` | `results/exp_12_seed_robustness/` |",
@@ -2033,6 +2107,29 @@ def build_claim_rows(a):
                     f"{best['model']} MAE {best['MAE']:.2f} h | 2020-01-01 → 2026-01-10 | "
                     f"`[VERIFIED-RESULT]` | VERIFIED |")
         i += 1
+    if a.get("arrival_coro_tab") is not None:
+        coro = a["arrival_coro_tab"]
+        for _, r in coro[coro["label_set"] == "primary"].iterrows():
+            if not np.isfinite(float(r["delta_MAE"])):
+                # the arm ran and produced a coverage statement, not a delta
+                rows.append(f"| C-{i} | Coronagraph frames in the transit model, "
+                            f"{r['model']}: **not estimable** | "
+                            f"`results/exp_10_cme_arrival/arrival_coronagraph_test.csv` | "
+                            f"{int(r['n_test'])} of {int(r['n_test_total'])} primary test "
+                            f"events have a frame within 48 h before eruption (coverage "
+                            f"{100 * r['coverage_test']:.0f}%); no ΔMAE is quoted | "
+                            f"2020-01-01 → 2026-01-10 | "
+                            f"`[VERIFIED-RESULT]` | VERIFIED (negative) |")
+                i += 1
+                continue
+            rows.append(f"| C-{i} | Coronagraph frames in the transit model, {r['model']} | "
+                        f"`results/exp_10_cme_arrival/arrival_coronagraph_test.csv` | paired "
+                        f"ΔMAE {r['delta_MAE']:+.2f} h on {int(r['n_paired'])} covered test "
+                        f"events (95% CI [{r['delta_ci_low']:+.2f}, "
+                        f"{r['delta_ci_high']:+.2f}]), frame coverage "
+                        f"{100 * r['coverage_test']:.0f}% | 2020-01-01 → 2026-01-10 | "
+                        f"`[VERIFIED-RESULT]` | VERIFIED |")
+            i += 1
     if a.get("cmew_tab") is not None:
         cw = a["cmew_tab"]
         for _, r in cw[cw["param"] == "flow_speed_kms"].sort_values("horizon_h").iterrows():

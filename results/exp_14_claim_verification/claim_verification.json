@@ -1,6 +1,6 @@
 {
-  "n_claim_rows": 124,
-  "n_matched": 124,
+  "n_claim_rows": 126,
+  "n_matched": 126,
   "n_drifted": 0,
   "n_missing_from_file": 0,
   "n_extra_in_file": 0,
@@ -13,6 +13,6 @@
   "prose_header_matches": true,
   "ids_contiguous": true,
   "first_id": "C-100",
-  "last_id": "C-223",
+  "last_id": "C-225",
   "verdict": "PASS"
 }
