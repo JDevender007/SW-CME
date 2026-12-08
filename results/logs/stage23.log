@@ -1,7 +1,7 @@
 ======================================================================
-STAGE 23 — CME-aware solar-wind forecasting
+STAGE 23 â€” CME-aware solar-wind forecasting
 ======================================================================
-E:\isw_fullchain\src\vssc_sw\v2\cme_aware.py:70: PerformanceWarning: Adding/subtracting object-dtype array to TimedeltaArray not vectorized.
+E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\src\vssc_sw\v2\cme_aware.py:70: PerformanceWarning: Adding/subtracting object-dtype array to TimedeltaArray not vectorized.
   "pred_arrival": cat["t"].to_numpy() + pd.to_timedelta(tau, unit="h"),
 [cme-aware] catalog CMEs with predicted transit: 25,117
 [cme-aware] hours with >=1 CME in transit: 0.998

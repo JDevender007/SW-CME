@@ -1,5 +1,5 @@
 ======================================================================
-STAGE 18b — seed robustness of the AIA gate
+STAGE 18b â€” seed robustness of the AIA gate
 ======================================================================
 [seed   42] +24h core= 47.311 rel= 48.888 delta= +1.577 [+0.877,+2.333] sig=True
 [seed    7] +24h core= 47.195 rel= 48.875 delta= +1.680 [+1.025,+2.437] sig=True

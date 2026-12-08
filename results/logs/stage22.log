@@ -1,5 +1,5 @@
 ======================================================================
-STAGE 22 — CME transit-time forecasting
+STAGE 22 â€” CME transit-time forecasting
 ======================================================================
 [arrival primary] events train=79 val=9 test=89
 [arrival primary median  ] test MAE= 13.74 h CI [ 11.40, 16.13]  R2=-0.066  within12h=0.55  skill_vs_physics=+0.526

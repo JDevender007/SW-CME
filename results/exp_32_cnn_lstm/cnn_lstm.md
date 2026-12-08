@@ -1,6 +1,6 @@
 ## CNN-LSTM in the deep comparison (stage 45, DEC-069)
 
-Artefact: `results/exp_32_cnn_lstm/cnn_lstm.json`. The comparison is the stage-32 grid re-run with `ARCHS` extended to five families; 25 CNN-LSTM fits were trained and the 152 earlier fits were re-read from cache, not retrained. Selection is unchanged: validation MAE, test scored once per fit and never used to choose anything.
+Artefact: `results/exp_32_cnn_lstm/cnn_lstm.json`. The comparison is the stage-32 grid re-run with `ARCHS` extended to five families. The grid holds 177 fits, 25 of them CNN-LSTM: a cold run trains the candidates that are missing and a warm run re-reads every fit from cache, so the numbers below do not depend on which. Selection is unchanged: validation MAE, test scored once per fit and never used to choose anything.
 
 ### Base arm (20 tasks, seed 42)
 

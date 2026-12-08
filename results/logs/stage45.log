@@ -1,0 +1,50 @@
+======================================================================
+STAGE 45 - CNN-LSTM, the fifth deep architecture (DEC-069)
+======================================================================
+======================================================================
+STAGE 32 - deep sequence models (DEC-040)
+======================================================================
+[32] splits: train=61,368, val=26,280, test=52,848
+[32] multimodal arm: 64 core + 52 cycle-removed AIA features
+[32] arm base: windows train=61,345, val=26,257, test=52,825
+[32] arm mm: windows train=61,345, val=26,257, test=52,825
+[32] grid A: base arm, 5 archs x 20 tasks, seed 42
+[32] select flow_speed_kms +1h -> gru (val MAE 7.1076)
+[32] select flow_speed_kms +3h -> transformer (val MAE 13.1570)
+[32] select flow_speed_kms +6h -> transformer (val MAE 18.7264)
+[32] select flow_speed_kms +12h -> gru (val MAE 27.6457)
+[32] select flow_speed_kms +24h -> transformer (val MAE 42.8787)
+[32] select proton_density_cm3 +1h -> lstm (val MAE 0.8357)
+[32] select proton_density_cm3 +3h -> gru (val MAE 1.5088)
+[32] select proton_density_cm3 +6h -> transformer (val MAE 1.9289)
+[32] select proton_density_cm3 +12h -> transformer (val MAE 2.2592)
+[32] select proton_density_cm3 +24h -> transformer (val MAE 2.5014)
+[32] select b_field_mag_avg_nt +1h -> gru (val MAE 0.4673)
+[32] select b_field_mag_avg_nt +3h -> gru (val MAE 0.8180)
+[32] select b_field_mag_avg_nt +6h -> transformer (val MAE 1.0727)
+[32] select b_field_mag_avg_nt +12h -> transformer (val MAE 1.3890)
+[32] select b_field_mag_avg_nt +24h -> gru (val MAE 1.6556)
+[32] select bz_gsm_nt +1h -> gru (val MAE 1.1238)
+[32] select bz_gsm_nt +3h -> transformer (val MAE 1.4470)
+[32] select bz_gsm_nt +6h -> transformer (val MAE 1.5111)
+[32] select bz_gsm_nt +12h -> transformer (val MAE 1.5472)
+[32] select bz_gsm_nt +24h -> transformer (val MAE 1.5438)
+[32] grid B: base selected arch, seeds 7/2024
+[32] grid C: multimodal arm, 5 archs x 5 Vsw horizons, seed 42
+[32] select multimodal +1h -> gru (val MAE 7.3930)
+[32] select multimodal +3h -> transformer (val MAE 13.4676)
+[32] select multimodal +6h -> transformer (val MAE 19.0423)
+[32] select multimodal +12h -> transformer (val MAE 28.0639)
+[32] select multimodal +24h -> transformer (val MAE 43.2123)
+[32] grid D: multimodal seeds 7/2024 + paired base fits
+[32] comparisons: deep vs tree (20 tasks x 3 seeds)
+[32] comparisons: multimodal vs base (5 horizons x 3 seeds)
+[32] deep beats tree in 3/20 tasks; multimodal better in 0/5 horizons
+[32] wrote E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\results\exp_19_deep
+STAGE 32 OK
+[45] fits 177 -> 177 (+0 trained this run, 177 reused)
+[45] base: cnn_lstm selected in 0/20, selections changed 0
+[45] multimodal: cnn_lstm selected in 0/5, selections changed 0
+[45] deep beats tree in 3/20 tasks
+[45] wrote E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\results\exp_32_cnn_lstm\cnn_lstm.json
+STAGE 45 OK

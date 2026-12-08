@@ -1,5 +1,5 @@
 ======================================================================
-STAGE 16 — CME parameter regression
+STAGE 16 â€” CME parameter regression
 ======================================================================
 [table] events=24489 features=75
 [cme-param y_speed  ] selected=ridge     val MAE=108.784 test MAE=163.985 R2=-0.0488 n=9747

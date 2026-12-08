@@ -97,11 +97,13 @@ def markdown(res: dict) -> str:
     lines = [
         "## CNN-LSTM in the deep comparison (stage 45, DEC-069)", "",
         f"Artefact: `results/exp_32_cnn_lstm/cnn_lstm.json`. The comparison is the "
-        f"stage-32 grid re-run with `ARCHS` extended to five families; "
-        f"{res['counts']['fits_cnn_lstm']} CNN-LSTM fits were trained and the "
-        f"{res['counts']['fits_reused']} earlier fits were re-read from cache, not "
-        f"retrained. Selection is unchanged: validation MAE, test scored once per "
-        f"fit and never used to choose anything.", "",
+        f"stage-32 grid re-run with `ARCHS` extended to five families. The grid "
+        f"holds {res['counts']['fits_grid']} fits, "
+        f"{res['counts']['fits_cnn_lstm']} of them CNN-LSTM: a cold run trains the "
+        f"candidates that are missing and a warm run re-reads every fit from cache, "
+        f"so the numbers below do not depend on which. Selection is unchanged: "
+        f"validation MAE, test scored once per fit and never used to choose "
+        f"anything.", "",
         "### Base arm (20 tasks, seed 42)", "",
         _table(b, res["test_mae_base"]), "",
         f"CNN-LSTM is selected in {res['counts']['base']['cnn_lstm_selected']} of "
@@ -168,10 +170,12 @@ def main() -> int:
                 "(cached fits re-read; only new candidates trained)",
         "design": summary["design"],
         "counts": {
-            "fits_before": fits_before,
-            "fits_after": fits_after,
-            "fits_cnn_lstm": fits_after - fits_before,
-            "fits_reused": fits_before,
+            # run-invariant (DEC-071): what the grid holds, not what this run did
+            "fits_grid": int(len(tab)),
+            "fits_cnn_lstm": int((tab["arch"] == NEW_ARCH).sum()),
+            # run metadata: a cold run trains, a warm run re-reads (never a result)
+            "fits_trained_this_run": fits_after - fits_before,
+            "fits_reused_this_run": fits_before,
             "base": base_counts,
             "mm": mm_counts,
             "deep_beats_tree": summary["counts"].get("deep_beats_tree"),
@@ -195,8 +199,9 @@ def main() -> int:
     (exp / "cnn_lstm.md").write_text(markdown(res), encoding="utf-8")
 
     c = res["counts"]
-    print(f"[45] fits {c['fits_before']} -> {c['fits_after']} "
-          f"(+{c['fits_cnn_lstm']} CNN-LSTM, {c['fits_reused']} reused)", flush=True)
+    print(f"[45] fits {fits_before} -> {fits_after} "
+          f"(+{c['fits_trained_this_run']} trained this run, "
+          f"{c['fits_reused_this_run']} reused)", flush=True)
     print(f"[45] base: cnn_lstm selected in {c['base']['cnn_lstm_selected']}/"
           f"{c['base']['tasks']}, selections changed "
           f"{c['base']['selections_changed']}", flush=True)

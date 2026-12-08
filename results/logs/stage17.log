@@ -1,5 +1,5 @@
 ======================================================================
-STAGE 17 — conformal uncertainty, calibration, explainability
+STAGE 17 â€” conformal uncertainty, calibration, explainability
 ======================================================================
 [conformal] flow_speed_kms         + 1h lightgbm_res    90% cov=0.851 (rolling 0.839) width=31.21
 [conformal] flow_speed_kms         + 3h lightgbm_res    90% cov=0.861 (rolling 0.847) width=55.77

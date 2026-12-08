@@ -49,10 +49,10 @@
     "significance": "paired moving-block bootstrap, block 24 h, 500 resamples, seed 42; claim requires the 95 % CI to exclude 0 in the same direction at all seeds"
   },
   "counts": {
-    "fits_before": 152,
-    "fits_after": 177,
+    "fits_grid": 177,
     "fits_cnn_lstm": 25,
-    "fits_reused": 152,
+    "fits_trained_this_run": 0,
+    "fits_reused_this_run": 177,
     "base": {
       "tasks": 20,
       "cnn_lstm_selected": 0,

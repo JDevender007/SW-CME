@@ -5,7 +5,7 @@
   "target": "target_bz_gsm_nt_3h",
   "residual_target": false,
   "n_features": 64,
-  "train_seconds": 96.7,
+  "train_seconds": 88.38,
   "n_train": 61364,
   "splits": {
     "train": {
@@ -19,8 +19,8 @@
     "val": {
       "n": 26245,
       "MAE": 1.4402439898132395,
-      "RMSE": 2.0149272596913,
-      "R2": 0.14432287929776177,
+      "RMSE": 2.0149272596913006,
+      "R2": 0.14432287929776166,
       "Bias": 0.07724487737035937,
       "MAPE": 1110930.297417944
     },

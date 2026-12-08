@@ -451,7 +451,7 @@ Median absolute error is robust to the occasional very large miss that inflates 
 
 Artefact: `results/exp_32_cnn_lstm/`. The prompt's model list requires CNN-LSTM and it was the only one of the five families missing (audit row N-03). It is fitted as a fifth candidate — a causal 1-D convolution (kernel 3, 64 channels) in front of the same 2-layer LSTM — under the DEC-040 protocol unchanged: same splits, seeds, validation-MAE selection and one test read per fit. The families compared are GRU/LSTM/TCN/TRANSFORMER/CNN-LSTM.
 
-25 CNN-LSTM fits were trained and 152 earlier fits were re-read from cache rather than retrained. CNN-LSTM is selected in 0 of 20 base tasks and 0 of 5 multimodal horizons; against the four-family counterfactual the selection would have changed in 0 + 0 cells. Under the five-family selection the deep models beat the selected trees in 3 of 20 tasks (the DEC-040(e) all-seed gate).
+The grid holds 177 fits, 25 of them CNN-LSTM: a cold run trains the candidates that are missing and a warm run re-reads every fit from cache, so the numbers below do not depend on which (DEC-071). CNN-LSTM is selected in 0 of 20 base tasks and 0 of 5 multimodal horizons; against the four-family counterfactual the selection would have changed in 0 + 0 cells. Under the five-family selection the deep models beat the selected trees in 3 of 20 tasks (the DEC-040(e) all-seed gate).
 
 Base arm (20 tasks, seed 42):
 

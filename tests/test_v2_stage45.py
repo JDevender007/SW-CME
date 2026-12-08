@@ -129,8 +129,8 @@ def test_markdown_tables_are_rectangular_and_escape_nothing():
 
     rows, counts = m.score_block(_selections())
     res = {
-        "counts": {"base": counts, "mm": counts, "fits_cnn_lstm": 25,
-                   "fits_reused": 152, "deep_beats_tree": 3},
+        "counts": {"base": counts, "mm": counts, "fits_grid": 177,
+                   "fits_cnn_lstm": 25, "deep_beats_tree": 3},
         "base_rows": rows,
         "multimodal_rows": rows,
         "test_mae_base": {"flow_speed_kms_1h": 7.4},
@@ -143,7 +143,7 @@ def test_markdown_tables_are_rectangular_and_escape_nothing():
     assert shapes == {8}, f"unexpected table shapes: {shapes}"     # 7 columns
     # a task without a recorded test metric still renders a full row
     assert "| 13.6000 | 4/5 | n/a |" in md
-    assert "152 earlier fits were re-read from cache" in md
+    assert "177 fits, 25 of them CNN-LSTM" in md
 
 
 def test_the_written_artefact_is_strict_and_self_consistent():
@@ -158,7 +158,11 @@ def test_the_written_artefact_is_strict_and_self_consistent():
     assert r["stage"] == 45 and r["decision"] == "DEC-069"
     assert r["counts"]["base"]["tasks"] == 20
     assert r["counts"]["mm"]["tasks"] == 5
-    assert r["counts"]["fits_cnn_lstm"] > 0
+    # run-invariant (DEC-071): the count describes the grid, not this invocation,
+    # so a warm re-run writes the same artefact as a cold one
+    assert r["counts"]["fits_grid"] == 177
+    assert r["counts"]["fits_cnn_lstm"] == 25
+    assert r["counts"]["fits_trained_this_run"] >= 0
     # every row carries the five-arch record and a legacy counterfactual
     for row in r["base_rows"] + r["multimodal_rows"]:
         assert set(row["val_mae_all"]) == {"gru", "lstm", "tcn", "transformer",

@@ -1149,9 +1149,10 @@ def cnn_section(a) -> list[str]:
         f"front of the same 2-layer LSTM — under the DEC-040 protocol unchanged: "
         f"same splits, seeds, validation-MAE selection and one test read per fit. "
         f"The families compared are {archs}.", "",
-        f"{cc['fits_cnn_lstm']} CNN-LSTM fits were trained and "
-        f"{cc['fits_reused']} earlier fits were re-read from cache rather than "
-        f"retrained. CNN-LSTM is selected in {cc['base']['cnn_lstm_selected']} of "
+        f"The grid holds {cc['fits_grid']} fits, {cc['fits_cnn_lstm']} of them "
+        f"CNN-LSTM: a cold run trains the candidates that are missing and a warm "
+        f"run re-reads every fit from cache, so the numbers below do not depend on "
+        f"which (DEC-071). CNN-LSTM is selected in {cc['base']['cnn_lstm_selected']} of "
         f"{cc['base']['tasks']} base tasks and {cc['mm']['cnn_lstm_selected']} of "
         f"{cc['mm']['tasks']} multimodal horizons; against the four-family "
         f"counterfactual the selection would have changed in "

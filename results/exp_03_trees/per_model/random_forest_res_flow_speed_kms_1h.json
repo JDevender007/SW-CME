@@ -5,7 +5,7 @@
   "target": "target_flow_speed_kms_1h",
   "residual_target": true,
   "n_features": 64,
-  "train_seconds": 89.66,
+  "train_seconds": 109.88,
   "n_train": 61354,
   "splits": {
     "train": {
@@ -13,8 +13,8 @@
       "MAE": 3.0478132938173097,
       "RMSE": 4.986425345381761,
       "R2": 0.9970560909332878,
-      "Bias": 0.05303949670066122,
-      "MAPE": 0.7109260121016407
+      "Bias": 0.053039496700661305,
+      "MAPE": 0.7109260121016409
     },
     "val": {
       "n": 26272,

@@ -7,5 +7,5 @@ STAGE 31 - CDAW <-> DONKI catalogue cross-check (DEC-041)
 [31] halo half_angle_60: n=8,064 agreement 0.764 kappa 0.059
 [31] halo half_angle_90: n=8,064 agreement 0.754 kappa 0.002
 [31] jaccard 0.324; sensitivity: +/-1 h -> 6,797, +/-6 h -> 8,129, +/-12 h -> 8,455
-[31] wrote E:\isw_fullchain\results\exp_18_cdaw_donki
+[31] wrote E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\results\exp_18_cdaw_donki
 STAGE 31 OK

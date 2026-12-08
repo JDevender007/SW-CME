@@ -1,6 +1,6 @@
 {
   "n_files": 1015,
-  "total_bytes": 20084630000,
+  "total_bytes": 20084629986,
   "total_gb": 20.085,
   "n_models": 164,
   "n_predictions": 851,
@@ -14,1148 +14,1148 @@
       "path": "models/v2/arrival/arrival_all_lightgbm.joblib",
       "sha256": "8ff9d40178f10164f66e0b0f8fec19712560b041f7414ac5ed0e78a0523f5689",
       "bytes": 441856,
-      "modified_utc": "2026-12-03T12:47:40+00:00",
+      "modified_utc": "2026-12-08T12:07:53+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/arrival/arrival_all_ridge.joblib",
       "sha256": "f598f72f75cb15a86ae06a65fd90b9f7d89e2840fda32714b5bc80464a726d78",
       "bytes": 3513,
-      "modified_utc": "2026-12-03T12:47:39+00:00",
+      "modified_utc": "2026-12-08T12:07:53+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/arrival/arrival_primary_lightgbm.joblib",
       "sha256": "c6a87522b909b4479a7d4660646d5a218b7b082259fbf7e7e401b049e6e583bb",
       "bytes": 231735,
-      "modified_utc": "2026-12-03T12:47:39+00:00",
+      "modified_utc": "2026-12-08T12:07:52+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/arrival/arrival_primary_ridge.joblib",
       "sha256": "bc550b409e3b7d5e4d8fb28e9774d4280c4e52cd016da854819183bfa228a823",
       "bytes": 3513,
-      "modified_utc": "2026-12-03T12:47:39+00:00",
+      "modified_utc": "2026-12-08T12:07:52+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/ridge_b_field_mag_avg_nt_12h.joblib",
       "sha256": "4c453ce377454ac195c0777b301473898ce8032a6176bf3243e91b7b87f71fe5",
       "bytes": 5665,
-      "modified_utc": "2026-12-03T09:17:36+00:00",
+      "modified_utc": "2026-12-08T09:59:55+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/ridge_b_field_mag_avg_nt_1h.joblib",
       "sha256": "ad53fef5e58fd6a98d9dbc243f8d942c4dbde50057a1ab5ac1e7992eb42ad6cb",
       "bytes": 5665,
-      "modified_utc": "2026-12-03T09:17:33+00:00",
+      "modified_utc": "2026-12-08T09:59:52+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/ridge_b_field_mag_avg_nt_24h.joblib",
       "sha256": "6eccbf1450cda6c2088bb193e9036ee20dadd4e5759616dc1fa4ef210e4f624c",
       "bytes": 5665,
-      "modified_utc": "2026-12-03T09:17:37+00:00",
+      "modified_utc": "2026-12-08T09:59:57+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/ridge_b_field_mag_avg_nt_3h.joblib",
       "sha256": "75458a66a6fa9223f43308cd073ba0ede67cd8ef2586e3271128ec2a59170647",
       "bytes": 5665,
-      "modified_utc": "2026-12-03T09:17:34+00:00",
+      "modified_utc": "2026-12-08T09:59:53+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/ridge_b_field_mag_avg_nt_6h.joblib",
       "sha256": "4e46f3d06c46403113720da754cc682a09974de236bedbada78751a568ece475",
       "bytes": 5665,
-      "modified_utc": "2026-12-03T09:17:35+00:00",
+      "modified_utc": "2026-12-08T09:59:54+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/ridge_bz_gsm_nt_12h.joblib",
       "sha256": "33d74190049f5e2f92b45e8650b2edfbd977f1d10bca3fac02d64be1353fbcbd",
       "bytes": 5665,
-      "modified_utc": "2026-12-03T09:17:41+00:00",
+      "modified_utc": "2026-12-08T10:00:02+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/ridge_bz_gsm_nt_1h.joblib",
       "sha256": "9e0dad2cbe3d92db9a6796d40ce7474c14339013ec32acefaeacf7d4842fcf0a",
       "bytes": 5665,
-      "modified_utc": "2026-12-03T09:17:38+00:00",
+      "modified_utc": "2026-12-08T09:59:58+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/ridge_bz_gsm_nt_24h.joblib",
       "sha256": "84a1dd78c1fb6dc0eaa3c2a4ed03e1b8274e6197a56d67b16e70476177877c76",
       "bytes": 5665,
-      "modified_utc": "2026-12-03T09:17:42+00:00",
+      "modified_utc": "2026-12-08T10:00:03+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/ridge_bz_gsm_nt_3h.joblib",
       "sha256": "0bf183c702688b9fbee086bba3ad98b0062a481b8162c89b445614f931252f54",
       "bytes": 5665,
-      "modified_utc": "2026-12-03T09:17:39+00:00",
+      "modified_utc": "2026-12-08T09:59:59+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/ridge_bz_gsm_nt_6h.joblib",
       "sha256": "8d5377ea3da3ea688ddf28d9647bca3e063565c2407e15b988b8ba9603baa143",
       "bytes": 5665,
-      "modified_utc": "2026-12-03T09:17:40+00:00",
+      "modified_utc": "2026-12-08T10:00:00+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/ridge_flow_speed_kms_12h.joblib",
       "sha256": "3cc7e09511411ac6c9622d1050c6e1913565b2f50b3ceb0cf913b0e731ce4a36",
       "bytes": 5665,
-      "modified_utc": "2026-12-03T09:17:26+00:00",
+      "modified_utc": "2026-12-08T09:59:43+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/ridge_flow_speed_kms_1h.joblib",
       "sha256": "eb393a0b73d4bed17b9993f3a6017a439d9b70e3e3605516df009d58e371a8cc",
       "bytes": 5665,
-      "modified_utc": "2026-12-03T09:17:23+00:00",
+      "modified_utc": "2026-12-08T09:59:39+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/ridge_flow_speed_kms_24h.joblib",
       "sha256": "acac0a62311fb2a0d7faad6a27a91c717aa50c09219e66726156602d99c95ae2",
       "bytes": 5665,
-      "modified_utc": "2026-12-03T09:17:27+00:00",
+      "modified_utc": "2026-12-08T09:59:44+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/ridge_flow_speed_kms_3h.joblib",
       "sha256": "31171bffe36c538c5ecb97afce21ebaef8d6ae89fa6a2451756bc94006f3d94c",
       "bytes": 5665,
-      "modified_utc": "2026-12-03T09:17:24+00:00",
+      "modified_utc": "2026-12-08T09:59:41+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/ridge_flow_speed_kms_6h.joblib",
       "sha256": "2303aaa93475c2cc4544a056af0d2b31f72a4f95bc100f4036dc615367e72c50",
       "bytes": 5665,
-      "modified_utc": "2026-12-03T09:17:25+00:00",
+      "modified_utc": "2026-12-08T09:59:42+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/ridge_proton_density_cm3_12h.joblib",
       "sha256": "eccfb3dcddc34514456942a9f0bce5f89d3a3d70e69d7279900b1f8a16d07190",
       "bytes": 5665,
-      "modified_utc": "2026-12-03T09:17:31+00:00",
+      "modified_utc": "2026-12-08T09:59:49+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/ridge_proton_density_cm3_1h.joblib",
       "sha256": "bcb6cedf72bdaee948175d1eafcc7b0c42201a3aa1f3fdaa187c462321dd7263",
       "bytes": 5665,
-      "modified_utc": "2026-12-03T09:17:28+00:00",
+      "modified_utc": "2026-12-08T09:59:46+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/ridge_proton_density_cm3_24h.joblib",
       "sha256": "f24fca1045cbdf412be8968bd041a112d056b450a8695f1968a3d005a3895af4",
       "bytes": 5665,
-      "modified_utc": "2026-12-03T09:17:32+00:00",
+      "modified_utc": "2026-12-08T09:59:51+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/ridge_proton_density_cm3_3h.joblib",
       "sha256": "041cd353d541e19b7ca23f10859133bfd394053d26b01beaefa7e9c7fe010eae",
       "bytes": 5665,
-      "modified_utc": "2026-12-03T09:17:29+00:00",
+      "modified_utc": "2026-12-08T09:59:47+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/ridge_proton_density_cm3_6h.joblib",
       "sha256": "33313434d6e7c67ed6c74c887e4ee821e773e244f4858ee39145db6e5fe573fe",
       "bytes": 5665,
-      "modified_utc": "2026-12-03T09:17:30+00:00",
+      "modified_utc": "2026-12-08T09:59:48+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/svr_b_field_mag_avg_nt_12h.joblib",
       "sha256": "b041bb0d51f0c4e8d80f744ff2cb9193ede22d1022242dac952226f93dfbe416",
       "bytes": 3143515,
-      "modified_utc": "2026-12-03T09:33:33+00:00",
+      "modified_utc": "2026-12-08T10:22:59+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/svr_b_field_mag_avg_nt_1h.joblib",
       "sha256": "964cb1facef975703ebd5e740c99db27ed04bd91a93a3ee01e7a2e0c5843e6ba",
       "bytes": 3053603,
-      "modified_utc": "2026-12-03T09:30:13+00:00",
+      "modified_utc": "2026-12-08T10:18:13+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/svr_b_field_mag_avg_nt_24h.joblib",
       "sha256": "ed93e8dd31826bffb4ef4d9cca9e74e7ab8f5b9c11cc995b803bb3da3a7174b7",
       "bytes": 3158929,
-      "modified_utc": "2026-12-03T09:34:39+00:00",
+      "modified_utc": "2026-12-08T10:24:32+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/svr_b_field_mag_avg_nt_3h.joblib",
       "sha256": "80ad2fae2f7b5ec3a452ec41181690708fe2a03494c5beffb1db918fa5e7f2cd",
       "bytes": 3102547,
-      "modified_utc": "2026-12-03T09:31:19+00:00",
+      "modified_utc": "2026-12-08T10:19:56+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/svr_b_field_mag_avg_nt_6h.joblib",
       "sha256": "8d9c6bb67e9d381dcd17feb4f4801ac031316d9a49e421667c0ac734aedd3134",
       "bytes": 3132339,
-      "modified_utc": "2026-12-03T09:32:27+00:00",
+      "modified_utc": "2026-12-08T10:21:33+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/svr_bz_gsm_nt_12h.joblib",
       "sha256": "c42929ae0a1773c16506ef5db0ffff1580465bb15346ab24d322b5ea021edb83",
       "bytes": 3166385,
-      "modified_utc": "2026-12-03T09:38:51+00:00",
+      "modified_utc": "2026-12-08T10:30:37+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/svr_bz_gsm_nt_1h.joblib",
       "sha256": "d34e6c26dd1ac06a54ee44fe34e87066db62b5c29a3a6466145c68e40941c792",
       "bytes": 3148825,
-      "modified_utc": "2026-12-03T09:35:43+00:00",
+      "modified_utc": "2026-12-08T10:26:11+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/svr_bz_gsm_nt_24h.joblib",
       "sha256": "097e433cf0248ddd948c665df2454dc7096a2843750543e061021a074bdd3c6d",
       "bytes": 3169049,
-      "modified_utc": "2026-12-03T09:39:51+00:00",
+      "modified_utc": "2026-12-08T10:32:02+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/svr_bz_gsm_nt_3h.joblib",
       "sha256": "17943dcd865fb492e5654623784879e3aeecf97fa92bbb4d253a286edf93cb9f",
       "bytes": 3155209,
-      "modified_utc": "2026-12-03T09:36:47+00:00",
+      "modified_utc": "2026-12-08T10:27:46+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/svr_bz_gsm_nt_6h.joblib",
       "sha256": "c6ca43024f0929e103c948f0145b57ce3493bad8eb1774bb49cf588013bd3a53",
       "bytes": 3158929,
-      "modified_utc": "2026-12-03T09:37:50+00:00",
+      "modified_utc": "2026-12-08T10:29:12+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/svr_flow_speed_kms_12h.joblib",
       "sha256": "a52688eedde22c3b04eeafc970782f7a8effffa946cfa600d30197e3384a13ee",
       "bytes": 3111595,
-      "modified_utc": "2026-12-03T09:22:12+00:00",
+      "modified_utc": "2026-12-08T10:06:32+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/svr_flow_speed_kms_1h.joblib",
       "sha256": "7a24d15d90a17d83fd4136de660e8c925a9ea36bbba83d83ce4cabfb8376e92a",
       "bytes": 2971667,
-      "modified_utc": "2026-12-03T09:18:48+00:00",
+      "modified_utc": "2026-12-08T10:01:37+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/svr_flow_speed_kms_24h.joblib",
       "sha256": "3cabab64dfbbc9a7d7fe873278ea55be40c2ed6b68e678b0d70781016c5ee7fc",
       "bytes": 3135003,
-      "modified_utc": "2026-12-03T09:23:21+00:00",
+      "modified_utc": "2026-12-08T10:08:06+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/svr_flow_speed_kms_3h.joblib",
       "sha256": "51bb738122e80bc59aa7cb92bcf0c51c3266df8bb20393d64f89209153dafea7",
       "bytes": 3046683,
-      "modified_utc": "2026-12-03T09:19:59+00:00",
+      "modified_utc": "2026-12-08T10:03:15+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/svr_flow_speed_kms_6h.joblib",
       "sha256": "c662ab63a78339c598b9b7c09f829c7dcfa18a01ce829e9503bec677b04e3a51",
       "bytes": 3077547,
-      "modified_utc": "2026-12-03T09:21:06+00:00",
+      "modified_utc": "2026-12-08T10:04:51+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/svr_proton_density_cm3_12h.joblib",
       "sha256": "a8a9c9207ba61d0ac535b96ce47a0ede31b61f99291e5b8d403d46992206a588",
       "bytes": 3129139,
-      "modified_utc": "2026-12-03T09:27:57+00:00",
+      "modified_utc": "2026-12-08T10:14:48+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/svr_proton_density_cm3_1h.joblib",
       "sha256": "f5994bd0a13a6b493d81cd7cbd0eff06f357d0c8ec1160922e8fed5a9b11d9ef",
       "bytes": 3022739,
-      "modified_utc": "2026-12-03T09:24:29+00:00",
+      "modified_utc": "2026-12-08T10:09:40+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/svr_proton_density_cm3_24h.joblib",
       "sha256": "bbb8fae0e51b43edecac38f3ea9aadfa19b3dc08e304dd3fd229649ebf68da3e",
       "bytes": 3127545,
-      "modified_utc": "2026-12-03T09:29:03+00:00",
+      "modified_utc": "2026-12-08T10:16:28+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/svr_proton_density_cm3_3h.joblib",
       "sha256": "8e0e087ce7431a3fbde6a1e98f5cee016e43c4f41e6ecd83df412f8a12db0e0a",
       "bytes": 3090315,
-      "modified_utc": "2026-12-03T09:25:37+00:00",
+      "modified_utc": "2026-12-08T10:11:28+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/linear/svr_proton_density_cm3_6h.joblib",
       "sha256": "dd3c9e06641731a7d072d7e1741650ff593083cceb3ffc8e5bf91b912526313e",
       "bytes": 3110523,
-      "modified_utc": "2026-12-03T09:26:43+00:00",
+      "modified_utc": "2026-12-08T10:13:06+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_b_field_mag_avg_nt_12h.joblib",
       "sha256": "3f220367222af11c6275423894ca7534398d18a8dc95b4f1e378c4180cf26660",
       "bytes": 1731329,
-      "modified_utc": "2026-12-03T11:33:30+00:00",
+      "modified_utc": "2026-12-08T10:33:22+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_b_field_mag_avg_nt_1h.joblib",
       "sha256": "94186320b1a9323cd77f1b1a74cf407bd0983c9ac9d80f500dafddae04163ff1",
       "bytes": 1734362,
-      "modified_utc": "2026-12-03T11:33:18+00:00",
+      "modified_utc": "2026-12-08T10:33:10+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_b_field_mag_avg_nt_24h.joblib",
       "sha256": "f62a4d1cc88b429ca1d1465a89c452ddedad03f171ac4bc750ecf6cd7c236e9f",
       "bytes": 1734887,
-      "modified_utc": "2026-12-03T11:33:35+00:00",
+      "modified_utc": "2026-12-08T10:33:27+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_b_field_mag_avg_nt_3h.joblib",
       "sha256": "510d0beff4095c0c2da922306946a587b580bf28430ec0e0487a3a5907db73cd",
       "bytes": 1732841,
-      "modified_utc": "2026-12-03T11:33:22+00:00",
+      "modified_utc": "2026-12-08T10:33:14+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_b_field_mag_avg_nt_6h.joblib",
       "sha256": "3230649443f032c56ced7b9ac28f99afd3b97ac9b67874f837a6b1c2386a9597",
       "bytes": 1730722,
-      "modified_utc": "2026-12-03T11:33:26+00:00",
+      "modified_utc": "2026-12-08T10:33:19+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_bz_gsm_nt_12h.joblib",
       "sha256": "9978f617f3c9890af6c34ae4b97e5a538918d886f3dbd319d1dc06ce6913b424",
       "bytes": 1723556,
-      "modified_utc": "2026-12-03T11:33:49+00:00",
+      "modified_utc": "2026-12-08T10:33:43+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_bz_gsm_nt_1h.joblib",
       "sha256": "f9b35efec6e94eb23e95f9d7066e273670984a4ad4b7db1e98a55013d310b283",
       "bytes": 1719749,
-      "modified_utc": "2026-12-03T11:33:39+00:00",
+      "modified_utc": "2026-12-08T10:33:31+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_bz_gsm_nt_24h.joblib",
       "sha256": "f8b7f85edddc0c08a2ff92c86f043a0c63446c3f35fa33d7d4e2817f01a352a6",
       "bytes": 1728384,
-      "modified_utc": "2026-12-03T11:33:52+00:00",
+      "modified_utc": "2026-12-08T10:33:47+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_bz_gsm_nt_3h.joblib",
       "sha256": "ea05a7c44250cf6a229fae3fea8d22c98dfd13f7ca002454e389d35cb850244e",
       "bytes": 1719489,
-      "modified_utc": "2026-12-03T11:33:42+00:00",
+      "modified_utc": "2026-12-08T10:33:35+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_bz_gsm_nt_6h.joblib",
       "sha256": "997c6eb009ccd05b5a602afe93b976cbf1e5c472c9dc74adab104f09c9bdc5bb",
       "bytes": 1721720,
-      "modified_utc": "2026-12-03T11:33:45+00:00",
+      "modified_utc": "2026-12-08T10:33:39+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_flow_speed_kms_12h.joblib",
       "sha256": "9d35197bc627fa1227386b502319382b6a1113bab29b33d671e6b5158143c4be",
       "bytes": 1690125,
-      "modified_utc": "2026-12-03T11:32:50+00:00",
+      "modified_utc": "2026-12-08T10:32:35+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_flow_speed_kms_1h.joblib",
       "sha256": "d09660cd0c76994bfa97699019915b52519e36a3c9af09d617857ca8026feff8",
       "bytes": 1702527,
-      "modified_utc": "2026-12-03T11:32:38+00:00",
+      "modified_utc": "2026-12-08T10:32:18+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_flow_speed_kms_24h.joblib",
       "sha256": "919d73e89126fc8cf892e1c4f4c516d47d3458484f0e153361b51a7d67efbed3",
       "bytes": 1684932,
-      "modified_utc": "2026-12-03T11:32:54+00:00",
+      "modified_utc": "2026-12-08T10:32:40+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_flow_speed_kms_3h.joblib",
       "sha256": "570cbf3a72808f8f36e38575f8afac7379bd4740eacf1c4da6352898c3b5db4f",
       "bytes": 1696424,
-      "modified_utc": "2026-12-03T11:32:42+00:00",
+      "modified_utc": "2026-12-08T10:32:24+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_flow_speed_kms_6h.joblib",
       "sha256": "b8801d256598c30ea4404ff6e35745abf822a803a0e5584e54beb2a328c72a1e",
       "bytes": 1693785,
-      "modified_utc": "2026-12-03T11:32:46+00:00",
+      "modified_utc": "2026-12-08T10:32:29+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_proton_density_cm3_12h.joblib",
       "sha256": "1c1e568ee6b49dd3fdca6125ddb13f3d6065cecf30f5dc3800cd1112521f6c80",
       "bytes": 1721861,
-      "modified_utc": "2026-12-03T11:33:11+00:00",
+      "modified_utc": "2026-12-08T10:33:01+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_proton_density_cm3_1h.joblib",
       "sha256": "5e60d998996dca6f004ee86e7b19e5ab5cc739be381382498301a6d5e41c40bc",
       "bytes": 1719014,
-      "modified_utc": "2026-12-03T11:32:58+00:00",
+      "modified_utc": "2026-12-08T10:32:46+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_proton_density_cm3_24h.joblib",
       "sha256": "4da809893e0d0740a3cca92fb57f7dfb72bbf3b7018524d4cf05992485538dc0",
       "bytes": 1724523,
-      "modified_utc": "2026-12-03T11:33:14+00:00",
+      "modified_utc": "2026-12-08T10:33:06+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_proton_density_cm3_3h.joblib",
       "sha256": "4986251cdc1bae935471b7a47b8852bc06f5deab548d83865bb0653594d34649",
       "bytes": 1715127,
-      "modified_utc": "2026-12-03T11:33:03+00:00",
+      "modified_utc": "2026-12-08T10:32:51+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_proton_density_cm3_6h.joblib",
       "sha256": "a82c628e276b38ff611fd75d5db80f52894c1f521d0d8bc1655b85b338440d7b",
       "bytes": 1717579,
-      "modified_utc": "2026-12-03T11:33:07+00:00",
+      "modified_utc": "2026-12-08T10:32:56+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_res_b_field_mag_avg_nt_12h.joblib",
       "sha256": "0c8904e47fa6b58c19838c1b342e2f632d2cf763006d6565dcb57f9c731f1eac",
       "bytes": 1730543,
-      "modified_utc": "2026-12-03T12:03:33+00:00",
+      "modified_utc": "2026-12-08T11:10:32+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_res_b_field_mag_avg_nt_1h.joblib",
       "sha256": "a390823c2ce2cede582affd91853333529524d4d2813394c91ad69d94e1c2cc4",
       "bytes": 1726569,
-      "modified_utc": "2026-12-03T12:03:23+00:00",
+      "modified_utc": "2026-12-08T11:10:17+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_res_b_field_mag_avg_nt_24h.joblib",
       "sha256": "066c03b4a14741a089a3b7083c163a53893deb60f44f60daf491d1790bad66ce",
       "bytes": 1733305,
-      "modified_utc": "2026-12-03T12:03:36+00:00",
+      "modified_utc": "2026-12-08T11:10:37+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_res_b_field_mag_avg_nt_3h.joblib",
       "sha256": "5cdb13ba92ef4001beb3ebc033c712c8981f22959f45a6526c17fc0028c5931a",
       "bytes": 1728525,
-      "modified_utc": "2026-12-03T12:03:26+00:00",
+      "modified_utc": "2026-12-08T11:10:22+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_res_b_field_mag_avg_nt_6h.joblib",
       "sha256": "de92c8d5f77316d6794ece01af0678151f45451f4a67be9c9e6a5bd02637b060",
       "bytes": 1728274,
-      "modified_utc": "2026-12-03T12:03:29+00:00",
+      "modified_utc": "2026-12-08T11:10:27+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_res_bz_gsm_nt_12h.joblib",
       "sha256": "7a70aa9b878b635864ce4803908b72475b6e5887daf7ff20e6601a40f33a8af1",
       "bytes": 1722895,
-      "modified_utc": "2026-12-03T12:03:49+00:00",
+      "modified_utc": "2026-12-08T11:11:03+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_res_bz_gsm_nt_1h.joblib",
       "sha256": "31e423ec9d893da0be0f83b7da779324b70da00e69547376aa13133bb98d314b",
       "bytes": 1715892,
-      "modified_utc": "2026-12-03T12:03:39+00:00",
+      "modified_utc": "2026-12-08T11:10:42+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_res_bz_gsm_nt_24h.joblib",
       "sha256": "0e8ee6fbc9785a7c5827719e16c7e5e0c4f23390fd9d732bc587abefb579bc98",
       "bytes": 1729685,
-      "modified_utc": "2026-12-03T12:03:52+00:00",
+      "modified_utc": "2026-12-08T11:11:09+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_res_bz_gsm_nt_3h.joblib",
       "sha256": "594299dcf76110974b2d9371ba3c88c4d0b7a6774a78cafdd42078ae4a954dc3",
       "bytes": 1718402,
-      "modified_utc": "2026-12-03T12:03:42+00:00",
+      "modified_utc": "2026-12-08T11:10:47+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_res_bz_gsm_nt_6h.joblib",
       "sha256": "786ccc8fa20a6d2be416a70304e843f107901f5b47e4fbb5fbb557c195fc56f1",
       "bytes": 1722327,
-      "modified_utc": "2026-12-03T12:03:45+00:00",
+      "modified_utc": "2026-12-08T11:10:56+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_res_flow_speed_kms_12h.joblib",
       "sha256": "0bd32a636ea6996d2467ff2b7bf52d826a1c6dbc37f415b3bd05f78ebba8874b",
       "bytes": 1690707,
-      "modified_utc": "2026-12-03T12:03:00+00:00",
+      "modified_utc": "2026-12-08T11:09:43+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_res_flow_speed_kms_1h.joblib",
       "sha256": "4634ace2213c5ab474573bcf9cce8734c83a46155a51f49674f4ea4994672d59",
       "bytes": 1699260,
-      "modified_utc": "2026-12-03T12:02:49+00:00",
+      "modified_utc": "2026-12-08T11:09:27+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_res_flow_speed_kms_24h.joblib",
       "sha256": "00c474951b5f90ee0aea9244e5bf2f85a1424b40b4e54c5406f863cb9355cf18",
       "bytes": 1688386,
-      "modified_utc": "2026-12-03T12:03:04+00:00",
+      "modified_utc": "2026-12-08T11:09:49+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_res_flow_speed_kms_3h.joblib",
       "sha256": "0d02515e75e1fe52cd70d8b427a200d517638f7539adad1ae2a6bd128bac42f5",
       "bytes": 1697366,
-      "modified_utc": "2026-12-03T12:02:53+00:00",
+      "modified_utc": "2026-12-08T11:09:32+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_res_flow_speed_kms_6h.joblib",
       "sha256": "79273c344eee67f05d3e142f256df25af99b8f07212758a4ace906556807adea",
       "bytes": 1693195,
-      "modified_utc": "2026-12-03T12:02:56+00:00",
+      "modified_utc": "2026-12-08T11:09:38+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_res_proton_density_cm3_12h.joblib",
       "sha256": "6920f74f45e8e67c0a3f48b6471c16fcf67a994fbe6c58636b2f0745c1f6f77a",
       "bytes": 1722636,
-      "modified_utc": "2026-12-03T12:03:17+00:00",
+      "modified_utc": "2026-12-08T11:10:08+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_res_proton_density_cm3_1h.joblib",
       "sha256": "dbeb617bdec545e662ef0be912dd01e17f40d669de867d88dc2ede5be924ea9b",
       "bytes": 1715086,
-      "modified_utc": "2026-12-03T12:03:07+00:00",
+      "modified_utc": "2026-12-08T11:09:53+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_res_proton_density_cm3_24h.joblib",
       "sha256": "e0a565a6b95c41e03e40f44902465d84efbd15db013d286fb844aad49bd426d4",
       "bytes": 1723222,
-      "modified_utc": "2026-12-03T12:03:20+00:00",
+      "modified_utc": "2026-12-08T11:10:13+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_res_proton_density_cm3_3h.joblib",
       "sha256": "e7d6d5b60ae992db6e152e00339f47426f66391b9007895488696b3d8789120f",
       "bytes": 1714579,
-      "modified_utc": "2026-12-03T12:03:11+00:00",
+      "modified_utc": "2026-12-08T11:09:58+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/lightgbm_res_proton_density_cm3_6h.joblib",
       "sha256": "659e35f1d92af9b2e0ff6643090c2b194ae8969fd21de75381acea29c7789e71",
       "bytes": 1716323,
-      "modified_utc": "2026-12-03T12:03:14+00:00",
+      "modified_utc": "2026-12-08T11:10:03+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_b_field_mag_avg_nt_12h.joblib",
       "sha256": "8a19eb1c32f4d651324f1cc7da6c7c4691849ea147ac73332d7ffcba7b8731aa",
       "bytes": 483362817,
-      "modified_utc": "2026-12-03T11:53:08+00:00",
+      "modified_utc": "2026-12-08T10:59:08+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_b_field_mag_avg_nt_1h.joblib",
       "sha256": "d5a536dca898e8087fd9fca4a6bd991909560d94590177c2a858b3d4852aa471",
       "bytes": 470968161,
-      "modified_utc": "2026-12-03T11:49:09+00:00",
+      "modified_utc": "2026-12-08T10:53:59+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_b_field_mag_avg_nt_24h.joblib",
       "sha256": "6dd1fc685c8bad44fd65fae0ebe46a63218cad0510e377ade1acdab3fad978a1",
       "bytes": 483437409,
-      "modified_utc": "2026-12-03T11:54:17+00:00",
+      "modified_utc": "2026-12-08T11:00:41+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_b_field_mag_avg_nt_3h.joblib",
       "sha256": "c2d2d52c435030b00a9156f6d7fd4df8540c1b662bcadef2be1ad783f789ee46",
       "bytes": 480427953,
-      "modified_utc": "2026-12-03T11:50:33+00:00",
+      "modified_utc": "2026-12-08T10:55:49+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_b_field_mag_avg_nt_6h.joblib",
       "sha256": "61dc679ec75ae2b34e551579759d5e70cd291af274d298a235661e4b6d2af062",
       "bytes": 482364033,
-      "modified_utc": "2026-12-03T11:51:54+00:00",
+      "modified_utc": "2026-12-08T10:57:33+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_bz_gsm_nt_12h.joblib",
       "sha256": "262e1c74dea14f03903e7f26137a1ed9dda5fa6dfabbdef5f79155ea571f76da",
       "bytes": 485461329,
-      "modified_utc": "2026-12-03T12:01:08+00:00",
+      "modified_utc": "2026-12-08T11:07:15+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_bz_gsm_nt_1h.joblib",
       "sha256": "417d96cbf7b4bed7161ed0c7c9b39d758484b38e79597b10328175b14e16d8ad",
       "bytes": 484527201,
-      "modified_utc": "2026-12-03T11:55:59+00:00",
+      "modified_utc": "2026-12-08T11:02:40+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_bz_gsm_nt_24h.joblib",
       "sha256": "53e40e0494f24b8889599cf49167b0a73bc90f1c20c7bd576464b3d64441e9ce",
       "bytes": 485629233,
-      "modified_utc": "2026-12-03T12:02:45+00:00",
+      "modified_utc": "2026-12-08T11:09:21+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_bz_gsm_nt_3h.joblib",
       "sha256": "625c2a9d4a2977035daaefff683f50e51bdcc8c1a1d140add2f063f4bff89f1e",
       "bytes": 485236689,
-      "modified_utc": "2026-12-03T11:57:38+00:00",
+      "modified_utc": "2026-12-08T11:04:11+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_bz_gsm_nt_6h.joblib",
       "sha256": "a5510c0a55759f828f606233c33ea99e98a23082fafb801b5dd250ff54bd3d07",
       "bytes": 485498337,
-      "modified_utc": "2026-12-03T11:59:22+00:00",
+      "modified_utc": "2026-12-08T11:05:37+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_flow_speed_kms_12h.joblib",
       "sha256": "1b8d5dad30738fd9d1b7a24fc19e7e776a4cdc3f1f3de2617682da9542489dbc",
       "bytes": 485338785,
-      "modified_utc": "2026-12-03T11:40:19+00:00",
+      "modified_utc": "2026-12-08T10:41:51+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_flow_speed_kms_1h.joblib",
       "sha256": "060726f8d3aa74f6c583f423420cc5326800f5d0cc2b1e38fc1ce7e43034c713",
       "bytes": 480123825,
-      "modified_utc": "2026-12-03T11:37:03+00:00",
+      "modified_utc": "2026-12-08T10:37:32+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_flow_speed_kms_24h.joblib",
       "sha256": "716b9e8a4a920847db4d0f7ddddc13a42820f47c999602146959349d8bc4471a",
       "bytes": 485827953,
-      "modified_utc": "2026-12-03T11:41:20+00:00",
+      "modified_utc": "2026-12-08T10:43:20+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_flow_speed_kms_3h.joblib",
       "sha256": "b71b945d90301bfef4ce6b2f8f6cd1b76da5d0735a5a6e424b7bb6e26018d74d",
       "bytes": 484122129,
-      "modified_utc": "2026-12-03T11:38:19+00:00",
+      "modified_utc": "2026-12-08T10:39:00+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_flow_speed_kms_6h.joblib",
       "sha256": "577001c622de64b89f142451d8bfc1f47107f307b01561aaf13be8e15fc55a43",
       "bytes": 484932273,
-      "modified_utc": "2026-12-03T11:39:18+00:00",
+      "modified_utc": "2026-12-08T10:40:24+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_proton_density_cm3_12h.joblib",
       "sha256": "a420928ba94922e1a3fa4f79c5b3641a89b059e2beb808665d55d675b4082efa",
       "bytes": 478351761,
-      "modified_utc": "2026-12-03T11:46:28+00:00",
+      "modified_utc": "2026-12-08T10:50:27+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_proton_density_cm3_1h.joblib",
       "sha256": "67a8f1a6dc22385d29fd46a1279466f0a56cf7072835b67b66f5b3bb45d6f13e",
       "bytes": 468108033,
-      "modified_utc": "2026-12-03T11:42:37+00:00",
+      "modified_utc": "2026-12-08T10:45:13+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_proton_density_cm3_24h.joblib",
       "sha256": "a4e760791ae8ed8e20c9bd4211df8c51b66dbbb7f2fac60d3d5d76d0d40266a4",
       "bytes": 478611249,
-      "modified_utc": "2026-12-03T11:47:43+00:00",
+      "modified_utc": "2026-12-08T10:52:05+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_proton_density_cm3_3h.joblib",
       "sha256": "aaa57b0c783839bf4166bda43e51c97a12fea0cf39af2a19751d908472bf2cda",
       "bytes": 475482129,
-      "modified_utc": "2026-12-03T11:43:45+00:00",
+      "modified_utc": "2026-12-08T10:47:07+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_proton_density_cm3_6h.joblib",
       "sha256": "68d292bdeaa00aaf2d964316ad0f23b60891f990464cac30627062f2429eeac5",
       "bytes": 477519873,
-      "modified_utc": "2026-12-03T11:45:11+00:00",
+      "modified_utc": "2026-12-08T10:48:50+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_res_b_field_mag_avg_nt_12h.joblib",
       "sha256": "98d81d69fb64a5e846e3c757a834e045a25dda1663bf1ae1e3a8d177724b0f63",
       "bytes": 483011601,
-      "modified_utc": "2026-12-03T12:27:41+00:00",
+      "modified_utc": "2026-12-08T11:41:43+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_res_b_field_mag_avg_nt_1h.joblib",
       "sha256": "c46ba9f824e4c5d8518170b6f3c232d6cfbc9aafb40c5adb439f6e6fa301e906",
       "bytes": 463886673,
-      "modified_utc": "2026-12-03T12:22:37+00:00",
+      "modified_utc": "2026-12-08T11:35:17+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_res_b_field_mag_avg_nt_24h.joblib",
       "sha256": "72209331c65f8a6c2757c44bec56744669392f9092a0184bd31a69b8f4e097b2",
       "bytes": 483919665,
-      "modified_utc": "2026-12-03T12:29:06+00:00",
+      "modified_utc": "2026-12-08T11:43:30+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_res_b_field_mag_avg_nt_3h.joblib",
       "sha256": "c56cbcef55943c465a395031c39f12262d80ffd76f7c53ebcf7e2d2707b4f410",
       "bytes": 478100049,
-      "modified_utc": "2026-12-03T12:24:28+00:00",
+      "modified_utc": "2026-12-08T11:37:28+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_res_b_field_mag_avg_nt_6h.joblib",
       "sha256": "f896740bbc85b56bd9c4ade596cb04678ecf15c2574edd7805aba871f58ff074",
       "bytes": 481154001,
-      "modified_utc": "2026-12-03T12:26:08+00:00",
+      "modified_utc": "2026-12-08T11:39:41+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_res_bz_gsm_nt_12h.joblib",
       "sha256": "0219f9493bb487f2052b9c349780d25e9c1223c65d07056f93aac377a0785b05",
       "bytes": 485629521,
-      "modified_utc": "2026-12-03T12:36:26+00:00",
+      "modified_utc": "2026-12-08T11:54:00+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_res_bz_gsm_nt_1h.joblib",
       "sha256": "2d6f51b8d0882b10e269852cca7dcce8030e16c287d56e78a9a5ccab51ba8f6c",
       "bytes": 484342017,
-      "modified_utc": "2026-12-03T12:31:06+00:00",
+      "modified_utc": "2026-12-08T11:46:01+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_res_bz_gsm_nt_24h.joblib",
       "sha256": "934dcdd6634be4044b59a81689ca57c65c37abb7aed4e9bb5370f8e06d24923e",
       "bytes": 485728593,
-      "modified_utc": "2026-12-03T12:38:08+00:00",
+      "modified_utc": "2026-12-08T11:56:12+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_res_bz_gsm_nt_3h.joblib",
       "sha256": "6624732fab067dab3eb50fd2e43c32573d550901fc8ac7f4feb7ac3f16dfd690",
       "bytes": 485178945,
-      "modified_utc": "2026-12-03T12:32:55+00:00",
+      "modified_utc": "2026-12-08T11:49:26+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_res_bz_gsm_nt_6h.joblib",
       "sha256": "420f8e79bb488d79365d68613bbab7634e99d6c69b785f26508b0263b3932e3b",
       "bytes": 485501073,
-      "modified_utc": "2026-12-03T12:34:42+00:00",
+      "modified_utc": "2026-12-08T11:51:45+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_res_flow_speed_kms_12h.joblib",
       "sha256": "11711cd473baf355c00bf28bdcec250364e66e70c048b4bba9645ebd0ebcd3b4",
       "bytes": 485275857,
-      "modified_utc": "2026-12-03T12:11:10+00:00",
+      "modified_utc": "2026-12-08T11:20:32+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_res_flow_speed_kms_1h.joblib",
       "sha256": "20cc4cdf6098233b5c43baac89d296654371da0cf4c36d5b658b726e15b757f0",
       "bytes": 480029217,
-      "modified_utc": "2026-12-03T12:07:16+00:00",
+      "modified_utc": "2026-12-08T11:15:43+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_res_flow_speed_kms_24h.joblib",
       "sha256": "eaf76534a1013a9aac2173cb9ea58e7d2cfe6548b341ad4e85f3b2f7d2ff805e",
       "bytes": 485751777,
-      "modified_utc": "2026-12-03T12:12:20+00:00",
+      "modified_utc": "2026-12-08T11:22:02+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_res_flow_speed_kms_3h.joblib",
       "sha256": "725cc85c1d6df1c31177a4a88eca0bd7236c2a15d3368545cee9e9a71e4f31a0",
       "bytes": 484020465,
-      "modified_utc": "2026-12-03T12:08:38+00:00",
+      "modified_utc": "2026-12-08T11:17:24+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_res_flow_speed_kms_6h.joblib",
       "sha256": "30093f4a81699b2ef6ca251109a71f55c3856f32f42a2c402b3fc3985513f6ec",
       "bytes": 484886337,
-      "modified_utc": "2026-12-03T12:09:53+00:00",
+      "modified_utc": "2026-12-08T11:18:57+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_res_proton_density_cm3_12h.joblib",
       "sha256": "d013b4fe039e30dd7ab2530b852d63f61cd5faaa5af19caac29d703e4b54954b",
       "bytes": 475744065,
-      "modified_utc": "2026-12-03T12:19:19+00:00",
+      "modified_utc": "2026-12-08T11:30:51+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_res_proton_density_cm3_1h.joblib",
       "sha256": "edb1f65d7073a955d520381b8b540567069871e2bd7089c2dfba4f53f0b1fbfe",
       "bytes": 462793425,
-      "modified_utc": "2026-12-03T12:14:33+00:00",
+      "modified_utc": "2026-12-08T11:24:26+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_res_proton_density_cm3_24h.joblib",
       "sha256": "a763e6b8d64b3382e28ea534240449342f9d3ba533c9cbfd14cc393a71f334c9",
       "bytes": 475828017,
-      "modified_utc": "2026-12-03T12:20:41+00:00",
+      "modified_utc": "2026-12-08T11:32:50+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_res_proton_density_cm3_3h.joblib",
       "sha256": "3ef54a6f89bbac6ab039003456f5f9a6389656c7280fad49f1820648583aee35",
       "bytes": 472917633,
-      "modified_utc": "2026-12-03T12:16:14+00:00",
+      "modified_utc": "2026-12-08T11:26:46+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/random_forest_res_proton_density_cm3_6h.joblib",
       "sha256": "ce5fa58deed30da39a1071bf39d5045cb585215041a05d1f734e0bc4c8e7d386",
       "bytes": 474975393,
-      "modified_utc": "2026-12-03T12:17:51+00:00",
+      "modified_utc": "2026-12-08T11:29:06+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_b_field_mag_avg_nt_12h.joblib",
       "sha256": "8fa7f99847c11226f5d3f4a84b31c6b9c7a07d713ceb0cab9835dc74da37aa6e",
       "bytes": 2314411,
-      "modified_utc": "2026-12-03T11:35:18+00:00",
+      "modified_utc": "2026-12-08T10:35:21+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_b_field_mag_avg_nt_1h.joblib",
       "sha256": "8da05706f45c887f8016086d9825665f9d040b0b0d14fdb84e13acfe5163ade2",
       "bytes": 2213712,
-      "modified_utc": "2026-12-03T11:35:00+00:00",
+      "modified_utc": "2026-12-08T10:35:02+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_b_field_mag_avg_nt_24h.joblib",
       "sha256": "a0e4dce1827441acd31ce1b648933ca460f07f1d36e43cae1e1c3d2da4ab8faa",
       "bytes": 2326714,
-      "modified_utc": "2026-12-03T11:35:24+00:00",
+      "modified_utc": "2026-12-08T10:35:28+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_b_field_mag_avg_nt_3h.joblib",
       "sha256": "b34918097e6856de7e30534b68c687f702f3bb8e0018e7730a2257e5f777b5df",
       "bytes": 2216775,
-      "modified_utc": "2026-12-03T11:35:06+00:00",
+      "modified_utc": "2026-12-08T10:35:08+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_b_field_mag_avg_nt_6h.joblib",
       "sha256": "e58cf37a775d474c07b78527850e4ac1dc92003e20fda0ac5663ee40b833afed",
       "bytes": 2271617,
-      "modified_utc": "2026-12-03T11:35:12+00:00",
+      "modified_utc": "2026-12-08T10:35:15+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_bz_gsm_nt_12h.joblib",
       "sha256": "8f169077df72b1c4b01265dca254e9777b6edd88f4edc994383f3555619bd2a7",
       "bytes": 2251005,
-      "modified_utc": "2026-12-03T11:35:47+00:00",
+      "modified_utc": "2026-12-08T10:35:55+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_bz_gsm_nt_1h.joblib",
       "sha256": "51f34fd8fac60173e1fdb1f051125e32bf494c29e9a0811440630e006a7efec6",
       "bytes": 2239433,
-      "modified_utc": "2026-12-03T11:35:29+00:00",
+      "modified_utc": "2026-12-08T10:35:35+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_bz_gsm_nt_24h.joblib",
       "sha256": "d4d3a0b71b2d1a8b81b0c8d64edb8e29c9298cf240d8652b0012866017ad3fd5",
       "bytes": 2242896,
-      "modified_utc": "2026-12-03T11:35:54+00:00",
+      "modified_utc": "2026-12-08T10:36:01+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_bz_gsm_nt_3h.joblib",
       "sha256": "516258ceaec74cb912c55047598f9c1e6e828af247294671aaf4e425a716a45b",
       "bytes": 2255963,
-      "modified_utc": "2026-12-03T11:35:35+00:00",
+      "modified_utc": "2026-12-08T10:35:41+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_bz_gsm_nt_6h.joblib",
       "sha256": "3cb981fa1b1020de78a40feb78a86aaba2857eebaa78c9cbfcf502d051a396b1",
       "bytes": 2282643,
-      "modified_utc": "2026-12-03T11:35:41+00:00",
+      "modified_utc": "2026-12-08T10:35:48+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_flow_speed_kms_12h.joblib",
       "sha256": "71146c9931526470e5af7b3be327ff043fba89ee9cc84f5eb8d063c57b424fd8",
       "bytes": 2319836,
-      "modified_utc": "2026-12-03T11:34:18+00:00",
+      "modified_utc": "2026-12-08T10:34:16+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_flow_speed_kms_1h.joblib",
       "sha256": "c8ff6c733d3db6ee962cf999daa2c4fb8ea8285b7f70eb814b392cf48b405c89",
       "bytes": 2233493,
-      "modified_utc": "2026-12-03T11:33:59+00:00",
+      "modified_utc": "2026-12-08T10:33:56+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_flow_speed_kms_24h.joblib",
       "sha256": "a6d7ee0ffd352ef8e0553cbfef9d7cd7ad47e7d41725c20296c969b64b8393ae",
       "bytes": 2348828,
-      "modified_utc": "2026-12-03T11:34:24+00:00",
+      "modified_utc": "2026-12-08T10:34:23+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_flow_speed_kms_3h.joblib",
       "sha256": "5161de99c8128a6d28c9dca5be7b21ed70844aed415cf07cd1d188497049b906",
       "bytes": 2288138,
-      "modified_utc": "2026-12-03T11:34:05+00:00",
+      "modified_utc": "2026-12-08T10:34:03+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_flow_speed_kms_6h.joblib",
       "sha256": "4ce90af7c4425aefd5bc16d2447b3fce590e8660f6df1d13625ce8af8bc1f2ad",
       "bytes": 2317668,
-      "modified_utc": "2026-12-03T11:34:12+00:00",
+      "modified_utc": "2026-12-08T10:34:10+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_proton_density_cm3_12h.joblib",
       "sha256": "ad9b04cbab2ec0c12fba5c8e891ac00f93f49c49debf945a3094ea0992227c32",
       "bytes": 2278412,
-      "modified_utc": "2026-12-03T11:34:48+00:00",
+      "modified_utc": "2026-12-08T10:34:49+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_proton_density_cm3_1h.joblib",
       "sha256": "a06938a56ee3887e6619f5bdc9dddc0a771fceba57c8920a5583534a968f2e0c",
       "bytes": 2137361,
-      "modified_utc": "2026-12-03T11:34:30+00:00",
+      "modified_utc": "2026-12-08T10:34:29+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_proton_density_cm3_24h.joblib",
       "sha256": "af3776a2104f797123970bdfad4a7c20c8c0c6e9f9271d2ebac94a0f55bbcd33",
       "bytes": 2283993,
-      "modified_utc": "2026-12-03T11:34:54+00:00",
+      "modified_utc": "2026-12-08T10:34:55+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_proton_density_cm3_3h.joblib",
       "sha256": "d2c96749e7cadea2393affdd6fd8e839608e65e06991402065f3a9b7cadd4367",
       "bytes": 2201321,
-      "modified_utc": "2026-12-03T11:34:36+00:00",
+      "modified_utc": "2026-12-08T10:34:36+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_proton_density_cm3_6h.joblib",
       "sha256": "46a03a94f3aeefb703e0f08ef9bccfdc08c4207c0947eea23e976e61a4120c54",
       "bytes": 2227791,
-      "modified_utc": "2026-12-03T11:34:42+00:00",
+      "modified_utc": "2026-12-08T10:34:42+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_res_b_field_mag_avg_nt_12h.joblib",
       "sha256": "238ad990adcb544ba80766970899f6a53f6567ad5f6e55f4ccbc9b1cd7dd6d62",
       "bytes": 2294137,
-      "modified_utc": "2026-12-03T12:05:09+00:00",
+      "modified_utc": "2026-12-08T11:13:08+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_res_b_field_mag_avg_nt_1h.joblib",
       "sha256": "7ebb0c8d477f09221398e3ebda46c3f64c22fca0d63699d7f3ec82abb246278d",
       "bytes": 2132338,
-      "modified_utc": "2026-12-03T12:04:53+00:00",
+      "modified_utc": "2026-12-08T11:12:45+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_res_b_field_mag_avg_nt_24h.joblib",
       "sha256": "fc3408c0970abfc82ef699a999cecf2cb6e4b804980995eac5886a1e5ccdaa9d",
       "bytes": 2333812,
-      "modified_utc": "2026-12-03T12:05:15+00:00",
+      "modified_utc": "2026-12-08T11:13:16+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_res_b_field_mag_avg_nt_3h.joblib",
       "sha256": "4450644ca1341d83aae482ab90aa7c47c9833170adc0f20c626ff7f6afb5daa2",
       "bytes": 2209210,
-      "modified_utc": "2026-12-03T12:04:58+00:00",
+      "modified_utc": "2026-12-08T11:12:53+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_res_b_field_mag_avg_nt_6h.joblib",
       "sha256": "49eee97a7904c87cdc245b2ef2a8a490a2f7933c76aff54cfe58a107b2967c92",
       "bytes": 2257671,
-      "modified_utc": "2026-12-03T12:05:04+00:00",
+      "modified_utc": "2026-12-08T11:13:00+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_res_bz_gsm_nt_12h.joblib",
       "sha256": "057ff44739b6bb409be58f54354267bf9b2366f75e61f63e1af03798458b9872",
       "bytes": 2301690,
-      "modified_utc": "2026-12-03T12:05:38+00:00",
+      "modified_utc": "2026-12-08T11:13:44+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_res_bz_gsm_nt_1h.joblib",
       "sha256": "38f18093333b898d26daf7b868a63c9d67ac815278eea5822653e397a1e40502",
       "bytes": 2184865,
-      "modified_utc": "2026-12-03T12:05:20+00:00",
+      "modified_utc": "2026-12-08T11:13:23+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_res_bz_gsm_nt_24h.joblib",
       "sha256": "ea6d5d95beeee127c70dc0d22daa9515368b987af57c16c1825f383d2e970ec6",
       "bytes": 2282702,
-      "modified_utc": "2026-12-03T12:05:44+00:00",
+      "modified_utc": "2026-12-08T11:13:51+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_res_bz_gsm_nt_3h.joblib",
       "sha256": "49094ddd7c9ab8968b7117db8af113c620af14feaa0b72bdf9c302887c9ac407",
       "bytes": 2284815,
-      "modified_utc": "2026-12-03T12:05:25+00:00",
+      "modified_utc": "2026-12-08T11:13:30+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_res_bz_gsm_nt_6h.joblib",
       "sha256": "0ccf88c02988f1a1aa99dca470a5619b1ee6f1ac0a7b705f7ff7645104651558",
       "bytes": 2291690,
-      "modified_utc": "2026-12-03T12:05:32+00:00",
+      "modified_utc": "2026-12-08T11:13:37+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_res_flow_speed_kms_12h.joblib",
       "sha256": "fad9d825135193aebb2a8755a5442c6e32edbeafab57dcb8c5cff099af480e0a",
       "bytes": 2292491,
-      "modified_utc": "2026-12-03T12:04:15+00:00",
+      "modified_utc": "2026-12-08T11:11:43+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_res_flow_speed_kms_1h.joblib",
       "sha256": "a78cb5439dc35c9a6eb9300dc191df52cc5193b4a612df857e97ca025fa1d949",
       "bytes": 2179215,
-      "modified_utc": "2026-12-03T12:03:57+00:00",
+      "modified_utc": "2026-12-08T11:11:17+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_res_flow_speed_kms_24h.joblib",
       "sha256": "fd0d8cf5e12354ba7d769dc2e0ca2c18fae538b79e0e67baad5b0f0e80cac83e",
       "bytes": 2336989,
-      "modified_utc": "2026-12-03T12:04:21+00:00",
+      "modified_utc": "2026-12-08T11:11:52+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_res_flow_speed_kms_3h.joblib",
       "sha256": "b81fe8aeaced9dac52e2130f3d451066fcc94a5a2ae566493deea5b4aac2746d",
       "bytes": 2235762,
-      "modified_utc": "2026-12-03T12:04:03+00:00",
+      "modified_utc": "2026-12-08T11:11:25+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_res_flow_speed_kms_6h.joblib",
       "sha256": "b7431942917115697630444bffb94145170a3456d863b968f6930ed2373abfe1",
       "bytes": 2274665,
-      "modified_utc": "2026-12-03T12:04:09+00:00",
+      "modified_utc": "2026-12-08T11:11:34+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_res_proton_density_cm3_12h.joblib",
       "sha256": "92ef527e9b81087ee96ff074e20c365da0372769b6fd29a26aea2710b90b6556",
       "bytes": 2273390,
-      "modified_utc": "2026-12-03T12:04:43+00:00",
+      "modified_utc": "2026-12-08T11:12:30+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_res_proton_density_cm3_1h.joblib",
       "sha256": "e097ee4596dc1e3a82b51672ec29d792dc432a9e95afbbe84086dbd22d825850",
       "bytes": 2063936,
-      "modified_utc": "2026-12-03T12:04:26+00:00",
+      "modified_utc": "2026-12-08T11:12:01+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_res_proton_density_cm3_24h.joblib",
       "sha256": "23ae8a4bc14285622ca14bc98e7756cd7687450f91e0d4b3c187df8a009d2d10",
       "bytes": 2272429,
-      "modified_utc": "2026-12-03T12:04:48+00:00",
+      "modified_utc": "2026-12-08T11:12:38+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_res_proton_density_cm3_3h.joblib",
       "sha256": "38645db26aa6cc022f90d2befe0a5900803ec0b7900fa02ef8b5a2f269fe467a",
       "bytes": 2192565,
-      "modified_utc": "2026-12-03T12:04:32+00:00",
+      "modified_utc": "2026-12-08T11:12:10+00:00",
       "kind": "model"
     },
     {
       "path": "models/v2/trees/xgboost_res_proton_density_cm3_6h.joblib",
       "sha256": "a1007db1db105bced9b305a85430ab5318a90769337769699382b81f1ee67387",
       "bytes": 2221682,
-      "modified_utc": "2026-12-03T12:04:37+00:00",
+      "modified_utc": "2026-12-08T11:12:21+00:00",
       "kind": "model"
     },
     {
@@ -1939,140 +1939,140 @@
       "path": "results/predictions/v2/climatology_b_field_mag_avg_nt_12h_test.parquet",
       "sha256": "7a2eb1878c54b8383a2a6e6e194ac7159985089ed099e49f5085b1c5bdac8bff",
       "bytes": 549074,
-      "modified_utc": "2026-12-03T09:17:19+00:00",
+      "modified_utc": "2026-12-08T09:59:34+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/climatology_b_field_mag_avg_nt_1h_test.parquet",
       "sha256": "f520c95157afaaabbfd8a89d2a98a299ad7f4d1c50ba3729116fe431694695e4",
       "bytes": 549193,
-      "modified_utc": "2026-12-03T09:17:18+00:00",
+      "modified_utc": "2026-12-08T09:59:34+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/climatology_b_field_mag_avg_nt_24h_test.parquet",
       "sha256": "c1c130a72179919d5b1a555dee7951720952edd30d5091a912791f6d75e2dc03",
       "bytes": 548964,
-      "modified_utc": "2026-12-03T09:17:19+00:00",
+      "modified_utc": "2026-12-08T09:59:35+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/climatology_b_field_mag_avg_nt_3h_test.parquet",
       "sha256": "23368ce4424bc59e960f44da7d607d4745d62705fd09761d95a883c25ee040b0",
       "bytes": 549183,
-      "modified_utc": "2026-12-03T09:17:18+00:00",
+      "modified_utc": "2026-12-08T09:59:34+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/climatology_b_field_mag_avg_nt_6h_test.parquet",
       "sha256": "2a42ceee464f936591b702001f01408ada56ce8c2ea1e90d3554acd0849f3870",
       "bytes": 549140,
-      "modified_utc": "2026-12-03T09:17:19+00:00",
+      "modified_utc": "2026-12-08T09:59:34+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/climatology_bz_gsm_nt_12h_test.parquet",
       "sha256": "4a316b8b23f4fb3659cdb4cb284cc1e4cb680b8e66e97df3127ef09f5ec922e9",
       "bytes": 551993,
-      "modified_utc": "2026-12-03T09:17:20+00:00",
+      "modified_utc": "2026-12-08T09:59:36+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/climatology_bz_gsm_nt_1h_test.parquet",
       "sha256": "94a42254cb7ec0bc75cc27880246ad6cee42008cd81482ddf92149f43fa84e69",
       "bytes": 552102,
-      "modified_utc": "2026-12-03T09:17:19+00:00",
+      "modified_utc": "2026-12-08T09:59:35+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/climatology_bz_gsm_nt_24h_test.parquet",
       "sha256": "12aa641e8c640ecf810376d3600e9ced7eea590d438fde47809eaa877b51e696",
       "bytes": 551892,
-      "modified_utc": "2026-12-03T09:17:20+00:00",
+      "modified_utc": "2026-12-08T09:59:36+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/climatology_bz_gsm_nt_3h_test.parquet",
       "sha256": "53bbda41d3854cc9e38dafddf3a4fec068862222e68cbad417dfc90a97e4dc06",
       "bytes": 552091,
-      "modified_utc": "2026-12-03T09:17:20+00:00",
+      "modified_utc": "2026-12-08T09:59:35+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/climatology_bz_gsm_nt_6h_test.parquet",
       "sha256": "c03f6b38e533ab5a6ee68afa82488b26080b4fe37371fe726a5b77f01896d921",
       "bytes": 552053,
-      "modified_utc": "2026-12-03T09:17:20+00:00",
+      "modified_utc": "2026-12-08T09:59:36+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/climatology_flow_speed_kms_12h_test.parquet",
       "sha256": "12e90728067e3e83d3fb20c131bf26c363f07b13e40a627ba5abcc24e2ea0329",
       "bytes": 554314,
-      "modified_utc": "2026-12-03T09:17:16+00:00",
+      "modified_utc": "2026-12-08T09:59:32+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/climatology_flow_speed_kms_1h_test.parquet",
       "sha256": "32b89e69d800bc1279359771ff5cab8d24dc47b5592a0d65c61bfc3dcf18f9ca",
       "bytes": 554496,
-      "modified_utc": "2026-12-03T09:17:16+00:00",
+      "modified_utc": "2026-12-08T09:59:31+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/climatology_flow_speed_kms_24h_test.parquet",
       "sha256": "fdeaea0c8af5975fc5a2bba8abff321ddf0f485a98f5f41afd159f95b48af864",
       "bytes": 554197,
-      "modified_utc": "2026-12-03T09:17:17+00:00",
+      "modified_utc": "2026-12-08T09:59:32+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/climatology_flow_speed_kms_3h_test.parquet",
       "sha256": "b5bd3fdd4ea2aca0558d176f37a6b7a84efff7eb776a6fd8870493184426dec9",
       "bytes": 554473,
-      "modified_utc": "2026-12-03T09:17:16+00:00",
+      "modified_utc": "2026-12-08T09:59:31+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/climatology_flow_speed_kms_6h_test.parquet",
       "sha256": "a86e6bd881625bdd8fddbffeff93b92a6c66a0b24b80f65f3ac0ddeeac17d16d",
       "bytes": 554412,
-      "modified_utc": "2026-12-03T09:17:16+00:00",
+      "modified_utc": "2026-12-08T09:59:31+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/climatology_proton_density_cm3_12h_test.parquet",
       "sha256": "e1a4ec465508cd00ac99bcf1a92d21a352b46173aef422e0aab257a7366bebb6",
       "bytes": 549689,
-      "modified_utc": "2026-12-03T09:17:18+00:00",
+      "modified_utc": "2026-12-08T09:59:33+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/climatology_proton_density_cm3_1h_test.parquet",
       "sha256": "166dcdaf89baaba5e832a71a9a972d10aa2b796bbb2bf4aeaf6c632ae28149db",
       "bytes": 549881,
-      "modified_utc": "2026-12-03T09:17:17+00:00",
+      "modified_utc": "2026-12-08T09:59:32+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/climatology_proton_density_cm3_24h_test.parquet",
       "sha256": "e4fda5d569bf3c92c4e4c487a5f5a6f76c3b1911a0c89af8d171839bbfecf8e7",
       "bytes": 549585,
-      "modified_utc": "2026-12-03T09:17:18+00:00",
+      "modified_utc": "2026-12-08T09:59:33+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/climatology_proton_density_cm3_3h_test.parquet",
       "sha256": "f8264889d512453cd4b182829aab559d09c7fe7f367b86614770be3be1969e0a",
       "bytes": 549876,
-      "modified_utc": "2026-12-03T09:17:17+00:00",
+      "modified_utc": "2026-12-08T09:59:32+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/climatology_proton_density_cm3_6h_test.parquet",
       "sha256": "9d82d81815d31dd1caee3cdc91ef2dd33eb88af64521c34c0db27e15560d3a48",
       "bytes": 549792,
-      "modified_utc": "2026-12-03T09:17:17+00:00",
+      "modified_utc": "2026-12-08T09:59:33+00:00",
       "kind": "prediction"
     },
     {
@@ -4557,2520 +4557,2520 @@
       "path": "results/predictions/v2/lightgbm_b_field_mag_avg_nt_12h_test.parquet",
       "sha256": "c4cb58fe735e8c5049fe0f83865f81bb533dd8f3c29c825a7114176e9125c12d",
       "bytes": 1063821,
-      "modified_utc": "2026-12-03T11:33:30+00:00",
+      "modified_utc": "2026-12-08T10:33:22+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_b_field_mag_avg_nt_12h_val.parquet",
       "sha256": "2af49eeeccefe8a9661c3090ec9961d1061ec58bbf8c3854aedbea25104e8dec",
       "bytes": 528424,
-      "modified_utc": "2026-12-03T11:33:30+00:00",
+      "modified_utc": "2026-12-08T10:33:22+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_b_field_mag_avg_nt_1h_test.parquet",
       "sha256": "e42dc1e3c1d72a260120a5f87f317dc0bd4fe4fe2ef2dbfd1d2d829188629542",
       "bytes": 1064032,
-      "modified_utc": "2026-12-03T11:33:18+00:00",
+      "modified_utc": "2026-12-08T10:33:10+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_b_field_mag_avg_nt_1h_val.parquet",
       "sha256": "93cb5bc87b8ba5613085299bf6df6d5e1d80feedeab9591e7cb7bbd9440841e4",
       "bytes": 528668,
-      "modified_utc": "2026-12-03T11:33:18+00:00",
+      "modified_utc": "2026-12-08T10:33:10+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_b_field_mag_avg_nt_24h_test.parquet",
       "sha256": "320982fbcbca4606c2c8a76edb81dff8a1805cd616ea1ebef59cae82d1bb5a57",
       "bytes": 1063592,
-      "modified_utc": "2026-12-03T11:33:35+00:00",
+      "modified_utc": "2026-12-08T10:33:27+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_b_field_mag_avg_nt_24h_val.parquet",
       "sha256": "ee821e37c302687894789a558e1b7e44d9643e598aad3d0427eb2091f6d02fcd",
       "bytes": 528206,
-      "modified_utc": "2026-12-03T11:33:35+00:00",
+      "modified_utc": "2026-12-08T10:33:27+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_b_field_mag_avg_nt_3h_test.parquet",
       "sha256": "622182bd3e42def335c88f2650dbbb71c82967a81d3a7ab2748f42f0fb0e34d1",
       "bytes": 1064024,
-      "modified_utc": "2026-12-03T11:33:22+00:00",
+      "modified_utc": "2026-12-08T10:33:14+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_b_field_mag_avg_nt_3h_val.parquet",
       "sha256": "e23f1836e8374faa48d21460f7462078d25eec14a044a57aba0f8468f61bd783",
       "bytes": 528616,
-      "modified_utc": "2026-12-03T11:33:22+00:00",
+      "modified_utc": "2026-12-08T10:33:14+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_b_field_mag_avg_nt_6h_test.parquet",
       "sha256": "10f13106386d301cab4bb94cdb5c26ce028890dcbfacfab02c012f905e15ccd8",
       "bytes": 1063966,
-      "modified_utc": "2026-12-03T11:33:26+00:00",
+      "modified_utc": "2026-12-08T10:33:18+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_b_field_mag_avg_nt_6h_val.parquet",
       "sha256": "32b09e23435a88b9ee9beca84cfd859e2032d41317316aeadec9b95a83104865",
       "bytes": 528575,
-      "modified_utc": "2026-12-03T11:33:26+00:00",
+      "modified_utc": "2026-12-08T10:33:18+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_bz_gsm_nt_12h_test.parquet",
       "sha256": "18d379874ec01fc161b9216d144c54f186ed4b2b89baedaebaf51685e3ec079b",
       "bytes": 1066643,
-      "modified_utc": "2026-12-03T11:33:49+00:00",
+      "modified_utc": "2026-12-08T10:33:43+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_bz_gsm_nt_12h_val.parquet",
       "sha256": "f737595e17ace0783fca29e0f4a696384cf97cd574ad053ddc9ec7c043bcb0f3",
       "bytes": 528169,
-      "modified_utc": "2026-12-03T11:33:49+00:00",
+      "modified_utc": "2026-12-08T10:33:42+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_bz_gsm_nt_1h_test.parquet",
       "sha256": "21cf10cdf1b1c203515d8b317d01b13ed57f8cd23fe0030a1a8d6e81e94f9619",
       "bytes": 1066875,
-      "modified_utc": "2026-12-03T11:33:39+00:00",
+      "modified_utc": "2026-12-08T10:33:31+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_bz_gsm_nt_1h_val.parquet",
       "sha256": "68c1f640dc3740a098fe4a4946aec49f6b1c17a578c0d5e74c542b7d4e478866",
       "bytes": 528387,
-      "modified_utc": "2026-12-03T11:33:38+00:00",
+      "modified_utc": "2026-12-08T10:33:31+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_bz_gsm_nt_24h_test.parquet",
       "sha256": "ec03a2e9883699f4746620b73dcdc63bf7dd2dc7093b592e473c7fbbcff59acc",
       "bytes": 1066419,
-      "modified_utc": "2026-12-03T11:33:52+00:00",
+      "modified_utc": "2026-12-08T10:33:47+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_bz_gsm_nt_24h_val.parquet",
       "sha256": "dad203856398f9c20ef3286c8e5ca3380ad52ead07ce3a962ac71c51df4ce6a3",
       "bytes": 527907,
-      "modified_utc": "2026-12-03T11:33:52+00:00",
+      "modified_utc": "2026-12-08T10:33:47+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_bz_gsm_nt_3h_test.parquet",
       "sha256": "e616025e5e49cec45c6125ffc8ef99e258b054c1db9a35b7ca5d49e1a4830e78",
       "bytes": 1066832,
-      "modified_utc": "2026-12-03T11:33:42+00:00",
+      "modified_utc": "2026-12-08T10:33:35+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_bz_gsm_nt_3h_val.parquet",
       "sha256": "2a6e7e1eb64fac8b01322be41374d9608cea9afd5e756e845625a46840ba6d00",
       "bytes": 528360,
-      "modified_utc": "2026-12-03T11:33:42+00:00",
+      "modified_utc": "2026-12-08T10:33:35+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_bz_gsm_nt_6h_test.parquet",
       "sha256": "d7580e939abdb1a5eb818a73ebc2a7111baea188155806496fdf0f6f5705d9c0",
       "bytes": 1066781,
-      "modified_utc": "2026-12-03T11:33:45+00:00",
+      "modified_utc": "2026-12-08T10:33:39+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_bz_gsm_nt_6h_val.parquet",
       "sha256": "14aba36ba5eaca3a442344f283838253d6cdc31d256ef83e3fac43bc2120e552",
       "bytes": 528317,
-      "modified_utc": "2026-12-03T11:33:45+00:00",
+      "modified_utc": "2026-12-08T10:33:39+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_flow_speed_kms_12h_test.parquet",
       "sha256": "72b4d64b7ede8230b99d82b19742c069a9e532ef18cd3dec327b4c99449368df",
       "bytes": 1064322,
-      "modified_utc": "2026-12-03T11:32:50+00:00",
+      "modified_utc": "2026-12-08T10:32:35+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_flow_speed_kms_12h_val.parquet",
       "sha256": "498f54e0ee15fe4335b9397c867762192f485c0b8bcae1c1d635d93ee5699b2a",
       "bytes": 532996,
-      "modified_utc": "2026-12-03T11:32:50+00:00",
+      "modified_utc": "2026-12-08T10:32:35+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_flow_speed_kms_1h_test.parquet",
       "sha256": "9f2ca867ca62183e00a890dce6a4333e286019f37b368bb451b3c0e11a31bc8e",
       "bytes": 1064547,
-      "modified_utc": "2026-12-03T11:32:38+00:00",
+      "modified_utc": "2026-12-08T10:32:18+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_flow_speed_kms_1h_val.parquet",
       "sha256": "eb8e9a48befcfa3ba0e2283d5340e74d65b111d300c5c873dfa873706d955125",
       "bytes": 533247,
-      "modified_utc": "2026-12-03T11:32:38+00:00",
+      "modified_utc": "2026-12-08T10:32:18+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_flow_speed_kms_24h_test.parquet",
       "sha256": "9d44d516cdbf3d0532e9d1dbb4471ef7c7e450cf1f5b478bb0699a1ed9343a23",
       "bytes": 1064061,
-      "modified_utc": "2026-12-03T11:32:54+00:00",
+      "modified_utc": "2026-12-08T10:32:40+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_flow_speed_kms_24h_val.parquet",
       "sha256": "3800ea0e3ba1b789abce59f9b7edd45e30b91226fd9dd26da877c31e7d53f7fa",
       "bytes": 532765,
-      "modified_utc": "2026-12-03T11:32:54+00:00",
+      "modified_utc": "2026-12-08T10:32:40+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_flow_speed_kms_3h_test.parquet",
       "sha256": "80ecf45ef2ffbe663127bf642ce669f08f647b72aa8b662323fe73b18631a2c5",
       "bytes": 1064538,
-      "modified_utc": "2026-12-03T11:32:42+00:00",
+      "modified_utc": "2026-12-08T10:32:24+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_flow_speed_kms_3h_val.parquet",
       "sha256": "12ff8b11379ee76cc857c299444116f380c153fac85d0d336b3a785b62ab3d26",
       "bytes": 533177,
-      "modified_utc": "2026-12-03T11:32:42+00:00",
+      "modified_utc": "2026-12-08T10:32:24+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_flow_speed_kms_6h_test.parquet",
       "sha256": "a26c6565492723d8a179259ba3f5d304a988d04194fbbc113c7070899d101bbf",
       "bytes": 1064465,
-      "modified_utc": "2026-12-03T11:32:46+00:00",
+      "modified_utc": "2026-12-08T10:32:29+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_flow_speed_kms_6h_val.parquet",
       "sha256": "fc16c2deab1988a0f91b3157b9743b5741418c02c915a6ed347ee64b1863c8a3",
       "bytes": 533136,
-      "modified_utc": "2026-12-03T11:32:46+00:00",
+      "modified_utc": "2026-12-08T10:32:29+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_proton_density_cm3_12h_test.parquet",
       "sha256": "8b9c7ea36d83f8b6ead712a4ed35493ef205ecfb3f03e986366dfc69c9cb3d01",
       "bytes": 1059010,
-      "modified_utc": "2026-12-03T11:33:11+00:00",
+      "modified_utc": "2026-12-08T10:33:01+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_proton_density_cm3_12h_val.parquet",
       "sha256": "19c906be909f0a1f2947ab96506ada6dd46ea23a2ea71eddc3fbe61c95e05c4f",
       "bytes": 531282,
-      "modified_utc": "2026-12-03T11:33:11+00:00",
+      "modified_utc": "2026-12-08T10:33:01+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_proton_density_cm3_1h_test.parquet",
       "sha256": "50d8bfce08fe8a2a8e9846e4c24e4dd06ff604cb0ab2d6836a6573ebfcfb7179",
       "bytes": 1059232,
-      "modified_utc": "2026-12-03T11:32:58+00:00",
+      "modified_utc": "2026-12-08T10:32:46+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_proton_density_cm3_1h_val.parquet",
       "sha256": "12f29daf22672d56ceb758b4fcc0a35e5dbcb109b3f59df0211365309e1e3753",
       "bytes": 531495,
-      "modified_utc": "2026-12-03T11:32:58+00:00",
+      "modified_utc": "2026-12-08T10:32:46+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_proton_density_cm3_24h_test.parquet",
       "sha256": "7790db7efafec9c4d3cb06893596a41ad0687c3455ac0cb16809421be23e12b2",
       "bytes": 1058833,
-      "modified_utc": "2026-12-03T11:33:14+00:00",
+      "modified_utc": "2026-12-08T10:33:06+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_proton_density_cm3_24h_val.parquet",
       "sha256": "f6aa5dc5652948290b86f684e165a02f101e22ece116dd72acd0b0deb212577b",
       "bytes": 531016,
-      "modified_utc": "2026-12-03T11:33:14+00:00",
+      "modified_utc": "2026-12-08T10:33:06+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_proton_density_cm3_3h_test.parquet",
       "sha256": "755a71993f590826560238539cbdfcca8e5093a9b7f32a5b101acf9d02f4a53e",
       "bytes": 1059265,
-      "modified_utc": "2026-12-03T11:33:03+00:00",
+      "modified_utc": "2026-12-08T10:32:51+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_proton_density_cm3_3h_val.parquet",
       "sha256": "d3cb0366b9716cfbadb3be5cf1e828de4cbe9bdfdc9867561d56f293a51a15db",
       "bytes": 531463,
-      "modified_utc": "2026-12-03T11:33:02+00:00",
+      "modified_utc": "2026-12-08T10:32:51+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_proton_density_cm3_6h_test.parquet",
       "sha256": "f9086257c9f4aa61c0ecd3dbae959cf9f90263e151fcb9beb1dfd4ac9477e0bd",
       "bytes": 1059152,
-      "modified_utc": "2026-12-03T11:33:07+00:00",
+      "modified_utc": "2026-12-08T10:32:56+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_proton_density_cm3_6h_val.parquet",
       "sha256": "c7e4c4f7a64eaa0e8b27c9ab034c5395a295d28e79356dab5cff455d6cd692ab",
       "bytes": 531382,
-      "modified_utc": "2026-12-03T11:33:07+00:00",
+      "modified_utc": "2026-12-08T10:32:56+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_b_field_mag_avg_nt_12h_test.parquet",
       "sha256": "cb87f9b790e4615541af25932567a74feaf5034ac9347dcc62200d16eeb58aa6",
       "bytes": 1058595,
-      "modified_utc": "2026-12-03T12:03:33+00:00",
+      "modified_utc": "2026-12-08T11:10:32+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_b_field_mag_avg_nt_12h_val.parquet",
       "sha256": "23240e881dd3f80c31b356c5ad0628041e9b133f13f88c4a3debb670a313c212",
       "bytes": 528304,
-      "modified_utc": "2026-12-03T12:03:33+00:00",
+      "modified_utc": "2026-12-08T11:10:32+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_b_field_mag_avg_nt_1h_test.parquet",
       "sha256": "95d417eeb4c4f1d99ad0df1f9ccfcfe26c9ba0bfb97fcd7c0b3460107c4634b9",
       "bytes": 1063254,
-      "modified_utc": "2026-12-03T12:03:23+00:00",
+      "modified_utc": "2026-12-08T11:10:17+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_b_field_mag_avg_nt_1h_val.parquet",
       "sha256": "3a51d47a6e730e52feaa09cff6d8338b2cf09d081adec516f2c2e9eb080d9121",
       "bytes": 528616,
-      "modified_utc": "2026-12-03T12:03:23+00:00",
+      "modified_utc": "2026-12-08T11:10:17+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_b_field_mag_avg_nt_24h_test.parquet",
       "sha256": "166f810bc00bb674dc3f5847dacd3377a5b5f3ab5b62c69314d216e40079b8b6",
       "bytes": 1056864,
-      "modified_utc": "2026-12-03T12:03:36+00:00",
+      "modified_utc": "2026-12-08T11:10:37+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_b_field_mag_avg_nt_24h_val.parquet",
       "sha256": "96d0f88d444ecbd9f91ad3d3619915d3f875d98dd438896dc2f61e95a6e088f8",
       "bytes": 528079,
-      "modified_utc": "2026-12-03T12:03:36+00:00",
+      "modified_utc": "2026-12-08T11:10:37+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_b_field_mag_avg_nt_3h_test.parquet",
       "sha256": "a41424ac196ab602cd616bb303b4a09f78f18660a242bb2cde1ef1cbc805aa35",
       "bytes": 1062096,
-      "modified_utc": "2026-12-03T12:03:26+00:00",
+      "modified_utc": "2026-12-08T11:10:22+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_b_field_mag_avg_nt_3h_val.parquet",
       "sha256": "f3c444fe15d6a40b5611766fed1ea6ad50b90a1db5029624ed14129e526bd8a6",
       "bytes": 528585,
-      "modified_utc": "2026-12-03T12:03:26+00:00",
+      "modified_utc": "2026-12-08T11:10:22+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_b_field_mag_avg_nt_6h_test.parquet",
       "sha256": "0c7c6837eba4840b2e688117aeb1b8b4129043af9a43d78eb3af2f46d46628cd",
       "bytes": 1060596,
-      "modified_utc": "2026-12-03T12:03:29+00:00",
+      "modified_utc": "2026-12-08T11:10:27+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_b_field_mag_avg_nt_6h_val.parquet",
       "sha256": "f30ec4ba725452facc93c1b685a3e0c65af7829f31353666155d105f75a0485a",
       "bytes": 528440,
-      "modified_utc": "2026-12-03T12:03:29+00:00",
+      "modified_utc": "2026-12-08T11:10:27+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_bz_gsm_nt_12h_test.parquet",
       "sha256": "3818802a62a9e1842cc7bde6132c974a1f3c00bbc1444ca846f2322513e08f78",
       "bytes": 1061411,
-      "modified_utc": "2026-12-03T12:03:48+00:00",
+      "modified_utc": "2026-12-08T11:11:03+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_bz_gsm_nt_12h_val.parquet",
       "sha256": "f3d403e418a7e6c96990aad5b220259c611b454e731fa2fcc767885a87778c7a",
       "bytes": 527708,
-      "modified_utc": "2026-12-03T12:03:48+00:00",
+      "modified_utc": "2026-12-08T11:11:02+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_bz_gsm_nt_1h_test.parquet",
       "sha256": "a8cbc6124218d0642b928c17746b037834f0483c34d66e3d0d5918467b6068ff",
       "bytes": 1066086,
-      "modified_utc": "2026-12-03T12:03:39+00:00",
+      "modified_utc": "2026-12-08T11:10:42+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_bz_gsm_nt_1h_val.parquet",
       "sha256": "3e7a3ec9564976ecce8f201f0bfa63ed2499b655e1afa754d7323536ffbdc4cd",
       "bytes": 528346,
-      "modified_utc": "2026-12-03T12:03:39+00:00",
+      "modified_utc": "2026-12-08T11:10:42+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_bz_gsm_nt_24h_test.parquet",
       "sha256": "6510d18d515e33e4c757156c8993747d4f09e486300165b28619dd5da5ed7a97",
       "bytes": 1059686,
-      "modified_utc": "2026-12-03T12:03:52+00:00",
+      "modified_utc": "2026-12-08T11:11:09+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_bz_gsm_nt_24h_val.parquet",
       "sha256": "20d7486cc2afc59a9431cec05e9ca08767111b4f4ad0f144fb09d1039318015a",
       "bytes": 527249,
-      "modified_utc": "2026-12-03T12:03:52+00:00",
+      "modified_utc": "2026-12-08T11:11:09+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_bz_gsm_nt_3h_test.parquet",
       "sha256": "4cbce9303c37547dd0b0553ae7c6ceaab9a8a9eb1ff8b57dfc7ed695f525be9e",
       "bytes": 1064902,
-      "modified_utc": "2026-12-03T12:03:42+00:00",
+      "modified_utc": "2026-12-08T11:10:47+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_bz_gsm_nt_3h_val.parquet",
       "sha256": "d32789187ea5e4395114a74950f290dbcdf5b32e3ac981b750d9fb0e2799c9fe",
       "bytes": 528265,
-      "modified_utc": "2026-12-03T12:03:42+00:00",
+      "modified_utc": "2026-12-08T11:10:47+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_bz_gsm_nt_6h_test.parquet",
       "sha256": "e9cdaa0534f1fb351991240f0bb58fe3ff2521ce31046ac971d32c0b2522cc61",
       "bytes": 1063420,
-      "modified_utc": "2026-12-03T12:03:45+00:00",
+      "modified_utc": "2026-12-08T11:10:56+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_bz_gsm_nt_6h_val.parquet",
       "sha256": "95a8ee28605ac98e6bcf64dbaf36add44866c1a77a1a14fe95d729af2f23f810",
       "bytes": 528046,
-      "modified_utc": "2026-12-03T12:03:45+00:00",
+      "modified_utc": "2026-12-08T11:10:56+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_flow_speed_kms_12h_test.parquet",
       "sha256": "d723f028344969e345454c67b2f6680a363d5b83fbf0a00bbfdcdc838bcb5c85",
       "bytes": 1053987,
-      "modified_utc": "2026-12-03T12:03:00+00:00",
+      "modified_utc": "2026-12-08T11:09:43+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_flow_speed_kms_12h_val.parquet",
       "sha256": "f3b22d26c7b4471441a4801c8fbb2de5acbafeed91da6a1ee151d2db6a4442b4",
       "bytes": 532867,
-      "modified_utc": "2026-12-03T12:03:00+00:00",
+      "modified_utc": "2026-12-08T11:09:43+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_flow_speed_kms_1h_test.parquet",
       "sha256": "e4f8e3e94010fb0714953c1fe15e49cd659270e08b69509649b245f601ba76a1",
       "bytes": 1062040,
-      "modified_utc": "2026-12-03T12:02:49+00:00",
+      "modified_utc": "2026-12-08T11:09:27+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_flow_speed_kms_1h_val.parquet",
       "sha256": "c3bb1677a5cb73f56e610c363f35df67f2840e6be2c4c06a9e39c9fb6edd058f",
       "bytes": 533192,
-      "modified_utc": "2026-12-03T12:02:49+00:00",
+      "modified_utc": "2026-12-08T11:09:27+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_flow_speed_kms_24h_test.parquet",
       "sha256": "463bfdcb7d588d2f43b1ed4c22bec44abb3dc48d93666f86c37779aea4ea226b",
       "bytes": 1050980,
-      "modified_utc": "2026-12-03T12:03:04+00:00",
+      "modified_utc": "2026-12-08T11:09:49+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_flow_speed_kms_24h_val.parquet",
       "sha256": "0c57103d07a195844a556b386197af78ed011963d1d6f0b23bc2e7657781b7c0",
       "bytes": 532636,
-      "modified_utc": "2026-12-03T12:03:04+00:00",
+      "modified_utc": "2026-12-08T11:09:49+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_flow_speed_kms_3h_test.parquet",
       "sha256": "6428a5f423e3cd324f500860601c4abf43a52c17b4024245e00b7453b8037c4e",
       "bytes": 1059808,
-      "modified_utc": "2026-12-03T12:02:53+00:00",
+      "modified_utc": "2026-12-08T11:09:32+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_flow_speed_kms_3h_val.parquet",
       "sha256": "858c542e6067332e3c5ac982713459c2b9787900c5061eb31b8720b0c48bc43a",
       "bytes": 533146,
-      "modified_utc": "2026-12-03T12:02:53+00:00",
+      "modified_utc": "2026-12-08T11:09:32+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_flow_speed_kms_6h_test.parquet",
       "sha256": "6f3c57ae68991fef8b5c395b66d35edaa8d239cc1608b457c27f02e12bf2cc6c",
       "bytes": 1057467,
-      "modified_utc": "2026-12-03T12:02:56+00:00",
+      "modified_utc": "2026-12-08T11:09:38+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_flow_speed_kms_6h_val.parquet",
       "sha256": "e684aa3704f0cb667c028ab838d3360963f4eb2ef6aa6d92f61e8258efdfc562",
       "bytes": 533002,
-      "modified_utc": "2026-12-03T12:02:56+00:00",
+      "modified_utc": "2026-12-08T11:09:38+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_proton_density_cm3_12h_test.parquet",
       "sha256": "11aeedcff1cbc847ad5ef3d121cfa3994dafbf312343fffe15dc8156d34625ef",
       "bytes": 1048296,
-      "modified_utc": "2026-12-03T12:03:17+00:00",
+      "modified_utc": "2026-12-08T11:10:08+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_proton_density_cm3_12h_val.parquet",
       "sha256": "d3d4545bb0d2c924ec0bad0b5de84a2329a853cd359d064f0b0ab3c37c2b63fb",
       "bytes": 530182,
-      "modified_utc": "2026-12-03T12:03:17+00:00",
+      "modified_utc": "2026-12-08T11:10:08+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_proton_density_cm3_1h_test.parquet",
       "sha256": "af9e2b6caf13fc107ebfffe6a01ea489e390378e4289d78bdd17d199c2e8dcef",
       "bytes": 1056570,
-      "modified_utc": "2026-12-03T12:03:07+00:00",
+      "modified_utc": "2026-12-08T11:09:53+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_proton_density_cm3_1h_val.parquet",
       "sha256": "0a4a1e159cde5b4371021fdb80de2ddcf0ab8b8a8599593d5f7ceef445858631",
       "bytes": 531117,
-      "modified_utc": "2026-12-03T12:03:07+00:00",
+      "modified_utc": "2026-12-08T11:09:53+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_proton_density_cm3_24h_test.parquet",
       "sha256": "4e7c8fe12dc8ffadd0291e67fce1467c79113cf85f0110c6fa50b27703ceb0c1",
       "bytes": 1045245,
-      "modified_utc": "2026-12-03T12:03:20+00:00",
+      "modified_utc": "2026-12-08T11:10:13+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_proton_density_cm3_24h_val.parquet",
       "sha256": "1fe1c94aa8ba7325b10bd83178bb3c85094aafac55d6e3fe67a3a33f38be6ba3",
       "bytes": 529658,
-      "modified_utc": "2026-12-03T12:03:20+00:00",
+      "modified_utc": "2026-12-08T11:10:13+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_proton_density_cm3_3h_test.parquet",
       "sha256": "ce6520444b593a0a71464035cd049a4d669e1be50515f808d642e694d7023cce",
       "bytes": 1054341,
-      "modified_utc": "2026-12-03T12:03:10+00:00",
+      "modified_utc": "2026-12-08T11:09:58+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_proton_density_cm3_3h_val.parquet",
       "sha256": "c1468a5639f54dd8031bcd333b3f2c1ea14b50cb78e0b0e5b23c2127f3029180",
       "bytes": 530982,
-      "modified_utc": "2026-12-03T12:03:10+00:00",
+      "modified_utc": "2026-12-08T11:09:58+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_proton_density_cm3_6h_test.parquet",
       "sha256": "a657a34393e276c4e6b6fa1f43f2394cd4bc86bcdd63736efed53410ccb52adb",
       "bytes": 1051847,
-      "modified_utc": "2026-12-03T12:03:14+00:00",
+      "modified_utc": "2026-12-08T11:10:03+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/lightgbm_res_proton_density_cm3_6h_val.parquet",
       "sha256": "0f40d2f1cbbf283c03de66403bdb3ca99b72b42be85c2ac1dc0b3a35e9f871fd",
       "bytes": 530663,
-      "modified_utc": "2026-12-03T12:03:14+00:00",
+      "modified_utc": "2026-12-08T11:10:03+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/persistence_b_field_mag_avg_nt_12h_test.parquet",
       "sha256": "8300423b3608d6c9c3ba87dfaff3fe9f9e97790354cfc41d70cb550aadd0178a",
       "bytes": 596251,
-      "modified_utc": "2026-12-03T09:17:19+00:00",
+      "modified_utc": "2026-12-08T09:59:34+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/persistence_b_field_mag_avg_nt_1h_test.parquet",
       "sha256": "ac8965741c0311493a104d7b595b744df1465d1dc7d267b5deadbfb509b1224b",
       "bytes": 598884,
-      "modified_utc": "2026-12-03T09:17:18+00:00",
+      "modified_utc": "2026-12-08T09:59:33+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/persistence_b_field_mag_avg_nt_24h_test.parquet",
       "sha256": "9b6d9e5ea23c0bb7093ca64941dfb0c08f05af1c2fc9b10f22cbdd979a86a6d4",
       "bytes": 595305,
-      "modified_utc": "2026-12-03T09:17:19+00:00",
+      "modified_utc": "2026-12-08T09:59:35+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/persistence_b_field_mag_avg_nt_3h_test.parquet",
       "sha256": "1ac778a5478603470177bfd42c161d54bf6c828e63fba531e6a6467f8b8e7ed3",
       "bytes": 598239,
-      "modified_utc": "2026-12-03T09:17:18+00:00",
+      "modified_utc": "2026-12-08T09:59:34+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/persistence_b_field_mag_avg_nt_6h_test.parquet",
       "sha256": "640b9cb2ef4f747d5f9b69ddae6557de614fb2b6c6a8d92f0e58b26e869a3d93",
       "bytes": 597410,
-      "modified_utc": "2026-12-03T09:17:19+00:00",
+      "modified_utc": "2026-12-08T09:59:34+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/persistence_bz_gsm_nt_12h_test.parquet",
       "sha256": "a323f5043e97394fa56038ab17f8e120b6ca776a137305f24d3907bdd877fd8f",
       "bytes": 601882,
-      "modified_utc": "2026-12-03T09:17:20+00:00",
+      "modified_utc": "2026-12-08T09:59:36+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/persistence_bz_gsm_nt_1h_test.parquet",
       "sha256": "7e52ec9795d9d52b2e59bef315ee5a2e55cbfa0c0a45b3da7f1f8f68015d27af",
       "bytes": 604507,
-      "modified_utc": "2026-12-03T09:17:19+00:00",
+      "modified_utc": "2026-12-08T09:59:35+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/persistence_bz_gsm_nt_24h_test.parquet",
       "sha256": "0698c0dee5456689ad7204980de8dc84a7e5b5bac1ffa23cf686df0dad41ced4",
       "bytes": 600935,
-      "modified_utc": "2026-12-03T09:17:20+00:00",
+      "modified_utc": "2026-12-08T09:59:36+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/persistence_bz_gsm_nt_3h_test.parquet",
       "sha256": "109e13e9845c79df1cb4a4ec80d87850146d8ebed21db076091c00698365f334",
       "bytes": 603844,
-      "modified_utc": "2026-12-03T09:17:20+00:00",
+      "modified_utc": "2026-12-08T09:59:35+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/persistence_bz_gsm_nt_6h_test.parquet",
       "sha256": "e8742596deda83062af7223ff5b276c561d18877d773c1c89d4a238bd9c4d9ee",
       "bytes": 603025,
-      "modified_utc": "2026-12-03T09:17:20+00:00",
+      "modified_utc": "2026-12-08T09:59:36+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/persistence_flow_speed_kms_12h_test.parquet",
       "sha256": "03b20e868a25e2eeffcd1a6ca74113533572920060185a6b6d9de3c284bc9ac6",
       "bytes": 604747,
-      "modified_utc": "2026-12-03T09:17:16+00:00",
+      "modified_utc": "2026-12-08T09:59:31+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/persistence_flow_speed_kms_1h_test.parquet",
       "sha256": "c85f66aa0bb41d93dae553c95032170ec4b132e4587aa352e2ce84395297382f",
       "bytes": 609348,
-      "modified_utc": "2026-12-03T09:17:15+00:00",
+      "modified_utc": "2026-12-08T09:59:30+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/persistence_flow_speed_kms_24h_test.parquet",
       "sha256": "0d81b9bf36c2a1e1e8339d0580ad1295d35b0206b0d7b7a0ff7f380db7d77d14",
       "bytes": 603024,
-      "modified_utc": "2026-12-03T09:17:17+00:00",
+      "modified_utc": "2026-12-08T09:59:32+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/persistence_flow_speed_kms_3h_test.parquet",
       "sha256": "1c6235bb01f643b137efb127f66f4e5eec8cf68fb11b8c9f9f333fc688d90371",
       "bytes": 608064,
-      "modified_utc": "2026-12-03T09:17:16+00:00",
+      "modified_utc": "2026-12-08T09:59:31+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/persistence_flow_speed_kms_6h_test.parquet",
       "sha256": "5efd6ed21165ba5d5833471bcf7cbae7dd75ea6b32326846523b776a0f5f15d8",
       "bytes": 606743,
-      "modified_utc": "2026-12-03T09:17:16+00:00",
+      "modified_utc": "2026-12-08T09:59:31+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/persistence_proton_density_cm3_12h_test.parquet",
       "sha256": "c71b7d1f556a858109cd5f41b18c43a58c88f2063e7a89adb33a1a6c8971c015",
       "bytes": 594868,
-      "modified_utc": "2026-12-03T09:17:17+00:00",
+      "modified_utc": "2026-12-08T09:59:33+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/persistence_proton_density_cm3_1h_test.parquet",
       "sha256": "9802a33bbdf9e0808247495671c5c8a4d805cba69b16a44b694944e13849bea9",
       "bytes": 599597,
-      "modified_utc": "2026-12-03T09:17:17+00:00",
+      "modified_utc": "2026-12-08T09:59:32+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/persistence_proton_density_cm3_24h_test.parquet",
       "sha256": "4d49bf6cdd74d373cd5b23d2b373b5cd0af38590b542a79cb965cba2c175cb87",
       "bytes": 593154,
-      "modified_utc": "2026-12-03T09:17:18+00:00",
+      "modified_utc": "2026-12-08T09:59:33+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/persistence_proton_density_cm3_3h_test.parquet",
       "sha256": "e5dbe65ac2e62c70cddd97073ec888add382a2fed4217b08bc982ccf11302813",
       "bytes": 598269,
-      "modified_utc": "2026-12-03T09:17:17+00:00",
+      "modified_utc": "2026-12-08T09:59:32+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/persistence_proton_density_cm3_6h_test.parquet",
       "sha256": "030b721477ad03e023fb696b105c9ecd6ee8af889c95303fe1febad510d52b43",
       "bytes": 596849,
-      "modified_utc": "2026-12-03T09:17:17+00:00",
+      "modified_utc": "2026-12-08T09:59:33+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_b_field_mag_avg_nt_12h_test.parquet",
-      "sha256": "59f852d9ac50f25785b94325c61ed145bad5466e12623c609f15006a540e22e1",
-      "bytes": 1063725,
-      "modified_utc": "2026-12-03T11:53:07+00:00",
+      "sha256": "002c218405439aca2bfd4506f9d6e2c4e30311cdf1089f7d0d23ac330e0cb00b",
+      "bytes": 1063733,
+      "modified_utc": "2026-12-08T10:59:07+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_b_field_mag_avg_nt_12h_val.parquet",
-      "sha256": "d5bdde35dd06db66a8e6616e6843ec62ea44401ec6c35b64b69c293bf9d58787",
+      "sha256": "cf6e9ed48de5159c8189adba049263d6c31d4ce1d87920e50b7b39a25dc820fc",
       "bytes": 528416,
-      "modified_utc": "2026-12-03T11:53:07+00:00",
+      "modified_utc": "2026-12-08T10:59:07+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_b_field_mag_avg_nt_1h_test.parquet",
-      "sha256": "099aa7257a88e58b052f271248779e3deaaefa282bd490fd321cbd966fabae4a",
-      "bytes": 1063993,
-      "modified_utc": "2026-12-03T11:49:09+00:00",
+      "sha256": "6d52f0733796952338541ef99d5ae2b2421d22a428f32d038e3e97942c0acec0",
+      "bytes": 1063985,
+      "modified_utc": "2026-12-08T10:53:58+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_b_field_mag_avg_nt_1h_val.parquet",
-      "sha256": "fce25a1807d60b6326cbf4bb90db79216b766072a9b9f0d0eec0d8a357360db6",
-      "bytes": 528636,
-      "modified_utc": "2026-12-03T11:49:09+00:00",
+      "sha256": "2d3b6c6739c981afaadf18e75c053c2f957b46a27410f84b112c7a2ef87f4f55",
+      "bytes": 528628,
+      "modified_utc": "2026-12-08T10:53:58+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_b_field_mag_avg_nt_24h_test.parquet",
-      "sha256": "833baf5f90815ec5854f3f06b81886acd6b91d158be6daeee1da2625e2fa809f",
-      "bytes": 1063480,
-      "modified_utc": "2026-12-03T11:54:17+00:00",
+      "sha256": "bdd5542900c2efd1c8ba9c8abd60e87c23864b333ddff2dd30383c4f56bf0fd0",
+      "bytes": 1063488,
+      "modified_utc": "2026-12-08T11:00:41+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_b_field_mag_avg_nt_24h_val.parquet",
-      "sha256": "cf077383780bcf4c8d79b111a2583b9dc79337e407e8d98308382680e2c939cd",
-      "bytes": 528150,
-      "modified_utc": "2026-12-03T11:54:17+00:00",
+      "sha256": "236bb55be24aa66ae22ffe578b137d1354821df566a79c6871f33a89bcfca800",
+      "bytes": 528174,
+      "modified_utc": "2026-12-08T11:00:41+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_b_field_mag_avg_nt_3h_test.parquet",
-      "sha256": "e3a3a7e50cbf559b3a9ac0b1fc3fcdb15f03cea123f27384a4ba24df0caa92b5",
-      "bytes": 1063920,
-      "modified_utc": "2026-12-03T11:50:33+00:00",
+      "sha256": "318d6bb81bbf4e25a7358fe3052b859022fe748e2c6820d7e995d9fa893981f8",
+      "bytes": 1063928,
+      "modified_utc": "2026-12-08T10:55:48+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_b_field_mag_avg_nt_3h_val.parquet",
-      "sha256": "d827addffd7d4f0e38ddeec57ecc26ebd9a2963760df5c0cf5be0742b14eff8d",
-      "bytes": 528584,
-      "modified_utc": "2026-12-03T11:50:33+00:00",
+      "sha256": "3d8d1689a81db9c3ccfde428b379d6059a531f7c504dc1ff970672ee16ee7950",
+      "bytes": 528608,
+      "modified_utc": "2026-12-08T10:55:48+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_b_field_mag_avg_nt_6h_test.parquet",
-      "sha256": "2d73891f87b4f2cde2167e2e5256f0b0ec0c83a48c088739c21ca0629de583bd",
-      "bytes": 1063926,
-      "modified_utc": "2026-12-03T11:51:54+00:00",
+      "sha256": "d5d0111d8643650857a59018def3e9df040f5224c1ae3caacadf4eb54c4c4d38",
+      "bytes": 1063918,
+      "modified_utc": "2026-12-08T10:57:32+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_b_field_mag_avg_nt_6h_val.parquet",
-      "sha256": "f7fb9e4af5b0b8b8018c777eaf594dcca4c0b4b7d77f94f19a12e306c7dc19e2",
-      "bytes": 528551,
-      "modified_utc": "2026-12-03T11:51:53+00:00",
+      "sha256": "92e05d24699967e808900e8957304fd76090d8d171d34f8631f48c3eea167e48",
+      "bytes": 528559,
+      "modified_utc": "2026-12-08T10:57:32+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_bz_gsm_nt_12h_test.parquet",
-      "sha256": "370eb104b6adcf4db58a96c0de8433e9f08dee8b355646f49aaa9593b9fc55d5",
-      "bytes": 1066563,
-      "modified_utc": "2026-12-03T12:01:07+00:00",
+      "sha256": "8593806bf2cabbeffe0b030625da4f4e9fea44f1666336bd663e7ab93e1251a9",
+      "bytes": 1066555,
+      "modified_utc": "2026-12-08T11:07:14+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_bz_gsm_nt_12h_val.parquet",
-      "sha256": "d7aebbbd6ca566eca965b2b5776b1503e10869ef69e711ad716d414e5ca50e42",
-      "bytes": 528129,
-      "modified_utc": "2026-12-03T12:01:07+00:00",
+      "sha256": "7bc5bf44d316e92d4def2eb47232940bc5664104999e17ceb9cc291e8d767cf3",
+      "bytes": 528137,
+      "modified_utc": "2026-12-08T11:07:14+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_bz_gsm_nt_1h_test.parquet",
-      "sha256": "041a0f19f3d61b682206e70765fa729db938273b50daabfe61cdc14fea4d39c7",
-      "bytes": 1066827,
-      "modified_utc": "2026-12-03T11:55:59+00:00",
+      "sha256": "684604cf9e5fbbd7bbffa9be627d1cc77180a488ec01a07c8d752d30aee458d6",
+      "bytes": 1066795,
+      "modified_utc": "2026-12-08T11:02:40+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_bz_gsm_nt_1h_val.parquet",
-      "sha256": "2369f2297597997f45d153d1150bf32bdafd388517353c424f3ff26b7cbae612",
-      "bytes": 528373,
-      "modified_utc": "2026-12-03T11:55:59+00:00",
+      "sha256": "186aa0bf8fbe617e6bae8877ff2a10f60b3c9cc2d61fa85b410de8b0016d4c8f",
+      "bytes": 528365,
+      "modified_utc": "2026-12-08T11:02:40+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_bz_gsm_nt_24h_test.parquet",
-      "sha256": "d380b5c01dc12d38d66888d751fbc238507ffb4419316098bcb308210518f79e",
-      "bytes": 1066299,
-      "modified_utc": "2026-12-03T12:02:45+00:00",
+      "sha256": "e65076d6d23bb1dd139f23e1f69d3f8c760b3b672072735543af11f62953f9ea",
+      "bytes": 1066251,
+      "modified_utc": "2026-12-08T11:09:20+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_bz_gsm_nt_24h_val.parquet",
-      "sha256": "df0a9cea1e9da62f4dead64a4f975351d0cea903144555573cceb937ad52f0c5",
+      "sha256": "535ed393fd5248feba761227461196b95b5c739a845ea8f28794e59f15763175",
       "bytes": 527859,
-      "modified_utc": "2026-12-03T12:02:45+00:00",
+      "modified_utc": "2026-12-08T11:09:20+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_bz_gsm_nt_3h_test.parquet",
-      "sha256": "ddb50da851492668da122e0c14aaf792f99efc388271cef2fb7e1b153fa171f9",
-      "bytes": 1066728,
-      "modified_utc": "2026-12-03T11:57:38+00:00",
+      "sha256": "b34c93433c41d7ae1f27d1a581cc7d6525cf71d4c2c8843f32a07e0f57dafaed",
+      "bytes": 1066768,
+      "modified_utc": "2026-12-08T11:04:10+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_bz_gsm_nt_3h_val.parquet",
-      "sha256": "6d467ac34bdf27d4f3ccadd97078e105cdd02a4b7f60bb6895c5c5a11b0ac1c2",
+      "sha256": "23917c4455265771be611caa37ca8e0f6ac92941ffd7e99f55e88f245bfea066",
       "bytes": 528344,
-      "modified_utc": "2026-12-03T11:57:38+00:00",
+      "modified_utc": "2026-12-08T11:04:10+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_bz_gsm_nt_6h_test.parquet",
-      "sha256": "dfb83aa3b949331cdff4458f2c9b0ba7c75ba6a13fe9999f3c441ad445e6a764",
-      "bytes": 1066701,
-      "modified_utc": "2026-12-03T11:59:22+00:00",
+      "sha256": "362ac81824a1f4eba16e836f8ce275c69043cffb9e5487f1ed0957fffc422efc",
+      "bytes": 1066693,
+      "modified_utc": "2026-12-08T11:05:37+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_bz_gsm_nt_6h_val.parquet",
-      "sha256": "fbb672b2447d1ab75d25ec51429a3927229591fcc392b3ee6fc33fde9b987b77",
-      "bytes": 528269,
-      "modified_utc": "2026-12-03T11:59:22+00:00",
+      "sha256": "d1c5859c4c61b39274c4db0087a08b091e7fd4b3864c98a05562efe882cd509f",
+      "bytes": 528293,
+      "modified_utc": "2026-12-08T11:05:37+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_flow_speed_kms_12h_test.parquet",
-      "sha256": "b56c6a529c765c86a8c93923d278d0840380e54afb9dd134ec429863274e197c",
-      "bytes": 1064306,
-      "modified_utc": "2026-12-03T11:40:19+00:00",
+      "sha256": "034a3225661baffb89df80a4a06082438b5312ec76ecd9304a57bba448db64e5",
+      "bytes": 1064298,
+      "modified_utc": "2026-12-08T10:41:51+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_flow_speed_kms_12h_val.parquet",
-      "sha256": "ad37a3e5cb09846e132ed32ac192c2b1af7dc8796321f89a466cf4f22325195a",
+      "sha256": "b38c45d80c58aa834ea00c06a92d1fb139983b988a72525f7c756b0488f9a64f",
       "bytes": 532996,
-      "modified_utc": "2026-12-03T11:40:19+00:00",
+      "modified_utc": "2026-12-08T10:41:51+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_flow_speed_kms_1h_test.parquet",
-      "sha256": "e70cb51c63ff773a41c08a0e2b50178ef8b260bdf9e08a61f0fcca9d8090a8f9",
-      "bytes": 1064555,
-      "modified_utc": "2026-12-03T11:37:01+00:00",
+      "sha256": "f712654997fde7f4832dc6505b32f5ff47d9c418f7789482b4e1ce008a86ea85",
+      "bytes": 1064549,
+      "modified_utc": "2026-12-08T10:37:32+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_flow_speed_kms_1h_val.parquet",
-      "sha256": "4e55490651bdd566979339b3b13938ac789fa5c89e7576c54d19762a54d653aa",
-      "bytes": 533239,
-      "modified_utc": "2026-12-03T11:37:01+00:00",
+      "sha256": "bc8e0cfeef78b84a3c0c1ac8d2a167c8ff2e6748400e26dcea50cb44f40aa1d4",
+      "bytes": 533223,
+      "modified_utc": "2026-12-08T10:37:32+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_flow_speed_kms_24h_test.parquet",
-      "sha256": "35ec8eeb11e21af05a19d2ba937518f1e43cb4add5559442fb3eb031ed3efad4",
-      "bytes": 1064061,
-      "modified_utc": "2026-12-03T11:41:19+00:00",
+      "sha256": "9af32fea63fc4b1285d853157a694b55e4ff453d1b4a8cb48275024ea7537a37",
+      "bytes": 1064085,
+      "modified_utc": "2026-12-08T10:43:20+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_flow_speed_kms_24h_val.parquet",
-      "sha256": "28418e554969891235d45ef4ea515ed6b939eb57ad479a5d2ff2d0d359575e42",
-      "bytes": 532765,
-      "modified_utc": "2026-12-03T11:41:19+00:00",
+      "sha256": "fbfcab2714e099983e2c416ccfd7d63072dddd9581154344af07b0465390a839",
+      "bytes": 532757,
+      "modified_utc": "2026-12-08T10:43:20+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_flow_speed_kms_3h_test.parquet",
-      "sha256": "f88e0746f9bf333e83709b51a0b0c2fce9af819c2abc75c8666a7d686953aea1",
+      "sha256": "cb538cce4377be1dfff065d8f80f9ad3ee2cd5a8026312669fc659d2ff225f0c",
       "bytes": 1064522,
-      "modified_utc": "2026-12-03T11:38:17+00:00",
+      "modified_utc": "2026-12-08T10:39:00+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_flow_speed_kms_3h_val.parquet",
-      "sha256": "546d442262d32890d6c2c5bdf2abc3f6f495ff02d7432e97ac1c56d6455a1485",
-      "bytes": 533170,
-      "modified_utc": "2026-12-03T11:38:17+00:00",
+      "sha256": "af3021d524664c55fd7f8358288aef8eea6da507a0c96f7ce68b1e4eecbddde4",
+      "bytes": 533178,
+      "modified_utc": "2026-12-08T10:39:00+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_flow_speed_kms_6h_test.parquet",
-      "sha256": "f0f3d095bbc8b1eb8a2d8475fc7c931e3efae8cfd26038dc886db16618448672",
-      "bytes": 1064457,
-      "modified_utc": "2026-12-03T11:39:15+00:00",
+      "sha256": "6e1db0e06afdc7af2c68d15fec22e2f3fad4e315ffa7f4c7210c1fde8e3c2b16",
+      "bytes": 1064459,
+      "modified_utc": "2026-12-08T10:40:24+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_flow_speed_kms_6h_val.parquet",
-      "sha256": "5179e648a0cd0ae3d0092f90cc40d6be0357abffb2651f054f1236a5ac24e3c3",
+      "sha256": "d64c5480b8ddf17a1834c7006d22e887e5fe06844af90cf3dc314d264c4ef4c2",
       "bytes": 533131,
-      "modified_utc": "2026-12-03T11:39:15+00:00",
+      "modified_utc": "2026-12-08T10:40:24+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_proton_density_cm3_12h_test.parquet",
-      "sha256": "6bc7f980093603e372ae54bc9e323b74c43ad635c748158e430df30b4b6dbe0e",
-      "bytes": 1058978,
-      "modified_utc": "2026-12-03T11:46:27+00:00",
+      "sha256": "430ca8d1bee7923b744f0e8a1abe480a1e00b3b47b8d544a71802c65e94bf8dd",
+      "bytes": 1058954,
+      "modified_utc": "2026-12-08T10:50:26+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_proton_density_cm3_12h_val.parquet",
-      "sha256": "0e82c2078bd2606dbe8b69368953ef11c34f17c57d43bc20d6f8a266b309fc0d",
-      "bytes": 531250,
-      "modified_utc": "2026-12-03T11:46:27+00:00",
+      "sha256": "84720096e2b2fc264218dd355d0cbfdc2f00c875cafe54563f4175c108d9d44f",
+      "bytes": 531266,
+      "modified_utc": "2026-12-08T10:50:26+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_proton_density_cm3_1h_test.parquet",
-      "sha256": "38b1c0defcac693a909e6b58078e53815186b05ee5664cc976666e18e144f8b5",
-      "bytes": 1059256,
-      "modified_utc": "2026-12-03T11:42:36+00:00",
+      "sha256": "47ff827b8a4739e9a313653ac2b488b23e3c110ba3d64ad43db54c8c0bd78d5b",
+      "bytes": 1059264,
+      "modified_utc": "2026-12-08T10:45:13+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_proton_density_cm3_1h_val.parquet",
-      "sha256": "5419b17e7d04994f0cc4aba9bd2ced61e270459a348616fa89a9b8dc8fbdbab9",
-      "bytes": 531495,
-      "modified_utc": "2026-12-03T11:42:36+00:00",
+      "sha256": "e9f15acdd19a843c6e345438191160f8af234838874dcfb648312b806385917c",
+      "bytes": 531503,
+      "modified_utc": "2026-12-08T10:45:13+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_proton_density_cm3_24h_test.parquet",
-      "sha256": "9958ba4af184056ff520d3812e2424546274578ba7ca08bea8dce25bf33a9ba3",
-      "bytes": 1058809,
-      "modified_utc": "2026-12-03T11:47:43+00:00",
+      "sha256": "5ebb02631022849b721f3e5d7285a518be763142a144733812c6077e6c0ee508",
+      "bytes": 1058785,
+      "modified_utc": "2026-12-08T10:52:04+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_proton_density_cm3_24h_val.parquet",
-      "sha256": "9fcb879f6bf0ed1d76b9826d4a48e99632e0d493bee1488c263d4fa086319ff4",
+      "sha256": "317a8f28df5ec24739b0658bb1558d14744c8f0c2e1d23baded302bd07e72c99",
       "bytes": 531016,
-      "modified_utc": "2026-12-03T11:47:43+00:00",
+      "modified_utc": "2026-12-08T10:52:04+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_proton_density_cm3_3h_test.parquet",
-      "sha256": "a853e2ae9a406ed695f7053bffcbce398a50147203500681a96b143b35156195",
-      "bytes": 1059241,
-      "modified_utc": "2026-12-03T11:43:45+00:00",
+      "sha256": "a01c86f522979bf953f0cc5477e90e4fe77ebb3c930b407782634a543a06f1f0",
+      "bytes": 1059249,
+      "modified_utc": "2026-12-08T10:47:06+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_proton_density_cm3_3h_val.parquet",
-      "sha256": "983db0c24b10fdd4978ded2190d796fad26a6120e1d80880a95ffd282d5389d6",
+      "sha256": "17c66f04710f661557f3d1ffe748bd23b1c89e19ddc0e8301404c6e03fe419d2",
       "bytes": 531471,
-      "modified_utc": "2026-12-03T11:43:45+00:00",
+      "modified_utc": "2026-12-08T10:47:06+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_proton_density_cm3_6h_test.parquet",
-      "sha256": "fd2b9b4d213170034a296c0c860f5ec6f949b27bb32b9698c74b8a16b16d087b",
-      "bytes": 1059152,
-      "modified_utc": "2026-12-03T11:45:10+00:00",
+      "sha256": "22b5a1b801de0ba8a5487fa167e54a8a1cc8c9982ca4ce0a0b5cb33f521be55e",
+      "bytes": 1059144,
+      "modified_utc": "2026-12-08T10:48:50+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_proton_density_cm3_6h_val.parquet",
-      "sha256": "a790006e39a8ba25da7e4f2141dae95b3e380983ecaaff5a3836714c8af858af",
+      "sha256": "5653a05448b8a0bea60e13abe3202138419046abb524c2647d86c3f7cbd29870",
       "bytes": 531374,
-      "modified_utc": "2026-12-03T11:45:10+00:00",
+      "modified_utc": "2026-12-08T10:48:50+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_b_field_mag_avg_nt_12h_test.parquet",
-      "sha256": "6dba83dd7699be41af1643c87e0bb1fbad6a0582d778166edd2982980c84efb4",
-      "bytes": 1058340,
-      "modified_utc": "2026-12-03T12:27:40+00:00",
+      "sha256": "ed72ff10c9a98575fb3c0364f014f788498ef2fdded5b19b5fa973912330a66c",
+      "bytes": 1058310,
+      "modified_utc": "2026-12-08T11:41:43+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_b_field_mag_avg_nt_12h_val.parquet",
-      "sha256": "b044c1ea2986997234e33078cf042f397d41f0fc3c729553ba09a683f10f9729",
-      "bytes": 528257,
-      "modified_utc": "2026-12-03T12:27:40+00:00",
+      "sha256": "686a398c2278ff8c35ae0603fe69254878b041318cb5a46eb8f70adeab31a3f7",
+      "bytes": 528265,
+      "modified_utc": "2026-12-08T11:41:43+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_b_field_mag_avg_nt_1h_test.parquet",
-      "sha256": "3d7cfc6886d5045aec51564b602e08b335627653f7a89b6df3b4f46a1d8c1d6f",
+      "sha256": "ead1c5b7d7a33396f5199a4ed72e9dce6e86ffd712d3384f79751033854fdab5",
       "bytes": 1062990,
-      "modified_utc": "2026-12-03T12:22:36+00:00",
+      "modified_utc": "2026-12-08T11:35:17+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_b_field_mag_avg_nt_1h_val.parquet",
-      "sha256": "fa98048454b429d6ba244623e245142ea92064dcfdee83c790fdc158e3c9108a",
-      "bytes": 528456,
-      "modified_utc": "2026-12-03T12:22:36+00:00",
+      "sha256": "6f36d45373a7ffcd43247d01ebfd8df2dff13a862f22103b4ca2010a8e3f29c4",
+      "bytes": 528464,
+      "modified_utc": "2026-12-08T11:35:17+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_b_field_mag_avg_nt_24h_test.parquet",
-      "sha256": "91c5866485aa9dfe810bf9406430087917d043f5b2b4f49eac86c26166a542e1",
-      "bytes": 1056624,
-      "modified_utc": "2026-12-03T12:29:05+00:00",
+      "sha256": "f46ab20a11c61df6f3471d3e994b4c5179c42b6000f4d6955556e9aefb04abbe",
+      "bytes": 1056616,
+      "modified_utc": "2026-12-08T11:43:29+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_b_field_mag_avg_nt_24h_val.parquet",
-      "sha256": "38aaef7451131ff7c1d83eb967e4243aed722370f811b09d357e63030b6153b9",
-      "bytes": 527983,
-      "modified_utc": "2026-12-03T12:29:05+00:00",
+      "sha256": "93e0fbc420618d7f4e67882bf99d2d8138e89734ea713535c894bd902d11872a",
+      "bytes": 527999,
+      "modified_utc": "2026-12-08T11:43:29+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_b_field_mag_avg_nt_3h_test.parquet",
-      "sha256": "c4b9c57b5f6bb28e37dcb57c585ada87843592905068041e428ac2a9a4141e73",
-      "bytes": 1061818,
-      "modified_utc": "2026-12-03T12:24:28+00:00",
+      "sha256": "0229692f08fd48ec45fa69902e85fb50e90e460bbdd1fc89070fc68cd33e31d9",
+      "bytes": 1061833,
+      "modified_utc": "2026-12-08T11:37:28+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_b_field_mag_avg_nt_3h_val.parquet",
-      "sha256": "e4f752cc6526d5a8d5ce316597b529b65f8c1fe0c3b947dd226b1c44ac0bcee9",
-      "bytes": 528545,
-      "modified_utc": "2026-12-03T12:24:28+00:00",
+      "sha256": "e43c8d82d2a7f139dfb5d25989842ca8d44b98f86ed2d7162210a502f9402812",
+      "bytes": 528529,
+      "modified_utc": "2026-12-08T11:37:28+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_b_field_mag_avg_nt_6h_test.parquet",
-      "sha256": "716cdc9206aead8d4722a1dddf90ee478280355b498a72f3b1a0a763db5cb13e",
+      "sha256": "60e98f0cd3e77468074de7e1bb7b2f9c23f3cb019882c32ce9cf328193b0d81a",
       "bytes": 1060420,
-      "modified_utc": "2026-12-03T12:26:08+00:00",
+      "modified_utc": "2026-12-08T11:39:40+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_b_field_mag_avg_nt_6h_val.parquet",
-      "sha256": "bd0e0c1b88dc9745b804bc3c123e62cfe25bc730e4ac3c360541870136a08063",
+      "sha256": "2c0d7f8b4f40ce0df9dba50ecdd3bdee9b3b54dfe0489846f9689513544a77f5",
       "bytes": 528321,
-      "modified_utc": "2026-12-03T12:26:08+00:00",
+      "modified_utc": "2026-12-08T11:39:40+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_bz_gsm_nt_12h_test.parquet",
-      "sha256": "02973c45920767f303a5b5f8f890d32247919d6fd3d9a298c212f42cef5f9953",
-      "bytes": 1061315,
-      "modified_utc": "2026-12-03T12:36:25+00:00",
+      "sha256": "da88766715435de6a91a78c346b9013487c3721a1b9f2134fd7c6fda9b1f27fe",
+      "bytes": 1061339,
+      "modified_utc": "2026-12-08T11:53:59+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_bz_gsm_nt_12h_val.parquet",
-      "sha256": "fa5b01334135bffb55fbd3474b4aab95146987ad92454c13e3a8d6e289c8c5bc",
-      "bytes": 527668,
-      "modified_utc": "2026-12-03T12:36:25+00:00",
+      "sha256": "10cf552074c7a8579b4299ee662ca9390fc65c7199f95bb04e0a598d7a22644d",
+      "bytes": 527684,
+      "modified_utc": "2026-12-08T11:53:59+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_bz_gsm_nt_1h_test.parquet",
-      "sha256": "550837e7d9a5a8e48de67349210d6b3118ae22f9a0ddedcba33e7fc0b3f6c24d",
-      "bytes": 1066022,
-      "modified_utc": "2026-12-03T12:31:06+00:00",
+      "sha256": "42224ce65dac7b589b3aa2c163911f53e5055ac78bf992f0565dd4015d5049d9",
+      "bytes": 1065984,
+      "modified_utc": "2026-12-08T11:46:00+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_bz_gsm_nt_1h_val.parquet",
-      "sha256": "64d56806f5d525bddf3489120bdea10c7585c10851e937b260cc828506c05679",
-      "bytes": 528330,
-      "modified_utc": "2026-12-03T12:31:06+00:00",
+      "sha256": "eabcf258e5efb45ddb92d9f174be43a8960be932c26eb7805eaf60e5b1e0afe2",
+      "bytes": 528346,
+      "modified_utc": "2026-12-08T11:46:00+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_bz_gsm_nt_24h_test.parquet",
-      "sha256": "2e32cd40233167eec40d72fede4bc709390548b31fa982251c7f426fa0183121",
-      "bytes": 1059606,
-      "modified_utc": "2026-12-03T12:38:08+00:00",
+      "sha256": "9da89cc0edb2d2dafb32d836bce042d2d6bb3b6e0d3e08061bd0f493267c06f2",
+      "bytes": 1059638,
+      "modified_utc": "2026-12-08T11:56:11+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_bz_gsm_nt_24h_val.parquet",
-      "sha256": "38309ac10dd25a202b30ec41e49d9968fb5f271097fc954cd9d6353bec0b700c",
-      "bytes": 527241,
-      "modified_utc": "2026-12-03T12:38:08+00:00",
+      "sha256": "3abac94247dfbbe34c5487cb280f9bdfc6653875a49e63f421f8be504b22d490",
+      "bytes": 527249,
+      "modified_utc": "2026-12-08T11:56:11+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_bz_gsm_nt_3h_test.parquet",
-      "sha256": "c73e28ae209f7084f02a2690a8c9b13da556dcf41949949c7c2ca8e2bdd209fb",
-      "bytes": 1064814,
-      "modified_utc": "2026-12-03T12:32:54+00:00",
+      "sha256": "c077a57c2b531e69b469c93035200e3a56b125a75920280a0c747ee4071090aa",
+      "bytes": 1064806,
+      "modified_utc": "2026-12-08T11:49:26+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_bz_gsm_nt_3h_val.parquet",
-      "sha256": "20ef6488f65a753ddc822ca5f23e50d3502cb3d999f57293ac71844ca8fee591",
-      "bytes": 528251,
-      "modified_utc": "2026-12-03T12:32:54+00:00",
+      "sha256": "c4b1af7d913b81424c9949c20432f706954740ad447bb695d3d6d8081e7161b0",
+      "bytes": 528241,
+      "modified_utc": "2026-12-08T11:49:26+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_bz_gsm_nt_6h_test.parquet",
-      "sha256": "7394c76fcdb0bff076e50811d9a6a0f25de91e068c7cfcaf5324d46c3dcb99e6",
-      "bytes": 1063372,
-      "modified_utc": "2026-12-03T12:34:42+00:00",
+      "sha256": "77c3d92466dbefa2cbc406e0fbdd796b1f9129ededa171946413b3cf21efbb12",
+      "bytes": 1063364,
+      "modified_utc": "2026-12-08T11:51:45+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_bz_gsm_nt_6h_val.parquet",
-      "sha256": "e335b241b1e17cd6c68f51b1711be5532e5f994695cdae90cb48715bf3f97657",
-      "bytes": 528022,
-      "modified_utc": "2026-12-03T12:34:42+00:00",
+      "sha256": "8cf4de48a91de76fb48f3f18b34532f4220aefcbb2c0372d84e5882fa37511d1",
+      "bytes": 528014,
+      "modified_utc": "2026-12-08T11:51:45+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_flow_speed_kms_12h_test.parquet",
-      "sha256": "f12b56213afe4bf022e2d1c0802334343f058d44eaa2cb4a9534a3d9178543f8",
+      "sha256": "5d0449953b89ddc755bf1680243c589c90f7a3987d7cd20524f97ab2a1f391ab",
       "bytes": 1053931,
-      "modified_utc": "2026-12-03T12:11:09+00:00",
+      "modified_utc": "2026-12-08T11:20:32+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_flow_speed_kms_12h_val.parquet",
-      "sha256": "2f6b2411010f54c116ba408f4dcd64695dba3299db3574a39559a3525c8f5827",
-      "bytes": 532851,
-      "modified_utc": "2026-12-03T12:11:09+00:00",
+      "sha256": "002113e6d0b22db1aa8baaa5518069902bca427eba59c2da3bd5124169f1539b",
+      "bytes": 532843,
+      "modified_utc": "2026-12-08T11:20:32+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_flow_speed_kms_1h_test.parquet",
-      "sha256": "b779eee38fdebef3e4b6e778f0859a35b7de73228f2453c552558a669dabb1c5",
+      "sha256": "982cc1e2dcd521661d29790c8965eb98f1954b2ffe639e524679ff99eb560647",
       "bytes": 1061962,
-      "modified_utc": "2026-12-03T12:07:15+00:00",
+      "modified_utc": "2026-12-08T11:15:43+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_flow_speed_kms_1h_val.parquet",
-      "sha256": "015b3eb84b6a8bfb833fa6a7b69c8670ceaed8c2cd80171a816041bde49f4027",
+      "sha256": "90b0b6103b3ea561c3d07879cbb85bbac00cc40e60c428d61769553658a91c9e",
       "bytes": 533178,
-      "modified_utc": "2026-12-03T12:07:15+00:00",
+      "modified_utc": "2026-12-08T11:15:43+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_flow_speed_kms_24h_test.parquet",
-      "sha256": "d3cf48eafa1e0a1d03670ff3c44ea0405985f2ef60573671048ffd5b4eaede5f",
+      "sha256": "d7f788b1be1d676a8f405516b91348d0909a3c37b071b8b28c16b9288f252279",
       "bytes": 1050900,
-      "modified_utc": "2026-12-03T12:12:20+00:00",
+      "modified_utc": "2026-12-08T11:22:01+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_flow_speed_kms_24h_val.parquet",
-      "sha256": "a87412066164dabff0b922f26686f97c71a286002047c343159811b77a2a96ef",
+      "sha256": "cd9c4bb5a6a2e24736824ed1453350e5014fbbc254c11af39b484ea0de1a5a29",
       "bytes": 532596,
-      "modified_utc": "2026-12-03T12:12:19+00:00",
+      "modified_utc": "2026-12-08T11:22:01+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_flow_speed_kms_3h_test.parquet",
-      "sha256": "7207c3f6ea98324daf9e73612c723e82a255ed105cf65e8b51ee101a814f22c0",
+      "sha256": "e717de6adc112efe16e0d25886fb58e2349f6eafe1640de5973e4984a7fb8184",
       "bytes": 1059750,
-      "modified_utc": "2026-12-03T12:08:37+00:00",
+      "modified_utc": "2026-12-08T11:17:24+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_flow_speed_kms_3h_val.parquet",
-      "sha256": "55cf433bfffdfce7c8384e43717456e48da88eb9a55b1ee8f75d43b3906d9f54",
+      "sha256": "9f496492b523b0fefbd454ef4189bfe0a04c28bf1fef830929dd69ee51ee89f8",
       "bytes": 533132,
-      "modified_utc": "2026-12-03T12:08:37+00:00",
+      "modified_utc": "2026-12-08T11:17:24+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_flow_speed_kms_6h_test.parquet",
-      "sha256": "a7880cdf74f7f38748a3be62dc536fe13da5adfa0715a41b4608e7d1280c2002",
+      "sha256": "271ebfd4934e0af09afc38e647c53e65838404437275500f27c6d0b615313a0e",
       "bytes": 1057394,
-      "modified_utc": "2026-12-03T12:09:52+00:00",
+      "modified_utc": "2026-12-08T11:18:57+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_flow_speed_kms_6h_val.parquet",
-      "sha256": "729e89be77423fdd5338f5fe18f7a4b9b561433797ee205f47741cbfc85b53fa",
+      "sha256": "f3589c2ee6970253f57a2a7e80fcd31a4946662c8e47c796e1cd872b6ec20ffd",
       "bytes": 532978,
-      "modified_utc": "2026-12-03T12:09:52+00:00",
+      "modified_utc": "2026-12-08T11:18:56+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_proton_density_cm3_12h_test.parquet",
-      "sha256": "1ca341a9d38568d89744712f1e7fdd348f12bee563ce450a30608b981f20de53",
-      "bytes": 1048192,
-      "modified_utc": "2026-12-03T12:19:19+00:00",
+      "sha256": "23f7b1a9d4104a15382dedc4f8125d74ee16565587f69ab85859d6665097a608",
+      "bytes": 1048176,
+      "modified_utc": "2026-12-08T11:30:51+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_proton_density_cm3_12h_val.parquet",
-      "sha256": "70220f5084d23c92fb6674750606f0601355b8b8dcef9a5b760ab39e9e8907f3",
-      "bytes": 530166,
-      "modified_utc": "2026-12-03T12:19:19+00:00",
+      "sha256": "86fe71caf59323bf794ce665a5882747b7544d2cb844243628117eeb22d0eccc",
+      "bytes": 530158,
+      "modified_utc": "2026-12-08T11:30:51+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_proton_density_cm3_1h_test.parquet",
-      "sha256": "82ff9e0e431a102351217011cee4614c84231aa25dce85cfa3250b3a2d222595",
+      "sha256": "2331a8ba5bf263357c230c338121741d7892cbe1dee54c4072b22e381ee489f1",
       "bytes": 1056490,
-      "modified_utc": "2026-12-03T12:14:32+00:00",
+      "modified_utc": "2026-12-08T11:24:26+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_proton_density_cm3_1h_val.parquet",
-      "sha256": "01d7795089511e924daf4c843158e123549a23c71ef083fcc796ab2e9a2a6cda",
-      "bytes": 531126,
-      "modified_utc": "2026-12-03T12:14:32+00:00",
+      "sha256": "0fdec1522aa52697063e3ccd13f261fe480dd5e8908b7c80dd0a111ced5eedb3",
+      "bytes": 531110,
+      "modified_utc": "2026-12-08T11:24:26+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_proton_density_cm3_24h_test.parquet",
-      "sha256": "b13e741c99769da653db8521f48585e5ac5121308864a099bfb3ed6c25631d12",
-      "bytes": 1045109,
-      "modified_utc": "2026-12-03T12:20:40+00:00",
+      "sha256": "23b183a6d69e4b1e73530f794eeb2ff8cc5dc616fc8f44cdba52ad44e579d35f",
+      "bytes": 1045131,
+      "modified_utc": "2026-12-08T11:32:50+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_proton_density_cm3_24h_val.parquet",
-      "sha256": "87036bbd84abdb32d6f688a60e3629f04e5eb7f91ecb7ec48e3b60a43759b82e",
-      "bytes": 529642,
-      "modified_utc": "2026-12-03T12:20:40+00:00",
+      "sha256": "30c82ce9f12bf721ff48950a016aaca6bcb38f6249cb9d5c7ec6cfe65791d172",
+      "bytes": 529650,
+      "modified_utc": "2026-12-08T11:32:50+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_proton_density_cm3_3h_test.parquet",
-      "sha256": "3d9b91f1b69d69740c21a453ab533d2a8f0162494daa5cef1a566302ed3fb00e",
-      "bytes": 1054223,
-      "modified_utc": "2026-12-03T12:16:14+00:00",
+      "sha256": "9191aed85eb581bd27a83628b598c0682655bfcdeb5f337b8772f3d3245ceef6",
+      "bytes": 1054230,
+      "modified_utc": "2026-12-08T11:26:45+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_proton_density_cm3_3h_val.parquet",
-      "sha256": "b4fb6826a009253558a8e42aa56fa6da377744115ff91bc55adaf47f12d1d442",
+      "sha256": "7a76d5d5256e266e732af2905826cff34b95b8380094930bc1e6e978d84fdd4d",
       "bytes": 530950,
-      "modified_utc": "2026-12-03T12:16:14+00:00",
+      "modified_utc": "2026-12-08T11:26:45+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_proton_density_cm3_6h_test.parquet",
-      "sha256": "e86cbc6b52166c105bcebcb19c8fa530ff92485d3835f380a68c444c034a3d15",
-      "bytes": 1051775,
-      "modified_utc": "2026-12-03T12:17:51+00:00",
+      "sha256": "07f5f451bc89a55078516b1955d1dffa33f6bc840c4454996fbb808b811783f4",
+      "bytes": 1051751,
+      "modified_utc": "2026-12-08T11:29:05+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/random_forest_res_proton_density_cm3_6h_val.parquet",
-      "sha256": "b63f464ca238b2a983d8073d81929be6e6583ced2f504587439e8e3e1e5c4f68",
+      "sha256": "77728e912d3b5454c1501694e601ba582d0533cfad56da0a66ffd7ac3d1d3542",
       "bytes": 530647,
-      "modified_utc": "2026-12-03T12:17:51+00:00",
+      "modified_utc": "2026-12-08T11:29:05+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/recurrence27d_b_field_mag_avg_nt_12h_test.parquet",
       "sha256": "81885e654e3deff2adfbf8f6c666f84bc06a7f442b10e7adb360456d87c43269",
       "bytes": 595285,
-      "modified_utc": "2026-12-03T09:17:19+00:00",
+      "modified_utc": "2026-12-08T09:59:34+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/recurrence27d_b_field_mag_avg_nt_1h_test.parquet",
       "sha256": "b0872be717e575274cfa4a2a4d625dbb2ca03c509d1a899424e28a74ea11698b",
       "bytes": 595432,
-      "modified_utc": "2026-12-03T09:17:18+00:00",
+      "modified_utc": "2026-12-08T09:59:34+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/recurrence27d_b_field_mag_avg_nt_24h_test.parquet",
       "sha256": "deec601238f1624056f284fafe619c466987ef6bf0a6d97a593fb6d9867944fe",
       "bytes": 595174,
-      "modified_utc": "2026-12-03T09:17:19+00:00",
+      "modified_utc": "2026-12-08T09:59:35+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/recurrence27d_b_field_mag_avg_nt_3h_test.parquet",
       "sha256": "776025985ad5ca4a5fa46578b4a3419469e4012f7d23f5128240e3233924c8b0",
       "bytes": 595416,
-      "modified_utc": "2026-12-03T09:17:18+00:00",
+      "modified_utc": "2026-12-08T09:59:34+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/recurrence27d_b_field_mag_avg_nt_6h_test.parquet",
       "sha256": "9012b86e3fa32422335ef95f42e0fd2e0dbfa3bd969f5405642b7bcdc0c230d9",
       "bytes": 595334,
-      "modified_utc": "2026-12-03T09:17:19+00:00",
+      "modified_utc": "2026-12-08T09:59:34+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/recurrence27d_bz_gsm_nt_12h_test.parquet",
       "sha256": "390a8e73df21ba21ce27657544709b9351981517c521a58d748bc0b5cda4e00a",
       "bytes": 600921,
-      "modified_utc": "2026-12-03T09:17:20+00:00",
+      "modified_utc": "2026-12-08T09:59:36+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/recurrence27d_bz_gsm_nt_1h_test.parquet",
       "sha256": "077ee7af26d59bb3ff8b1602caa529a312a06793ed28b487ce57d81509041397",
       "bytes": 601049,
-      "modified_utc": "2026-12-03T09:17:19+00:00",
+      "modified_utc": "2026-12-08T09:59:35+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/recurrence27d_bz_gsm_nt_24h_test.parquet",
       "sha256": "3e04ca2d76dec9c3c25e944422abd79df7e37098463bc181dd4086ab082ba295",
       "bytes": 600806,
-      "modified_utc": "2026-12-03T09:17:20+00:00",
+      "modified_utc": "2026-12-08T09:59:36+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/recurrence27d_bz_gsm_nt_3h_test.parquet",
       "sha256": "33035202d8b7b91971606ba72f9f345e8c1c9b3a756124653fb35ec040fcbb85",
       "bytes": 601029,
-      "modified_utc": "2026-12-03T09:17:20+00:00",
+      "modified_utc": "2026-12-08T09:59:35+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/recurrence27d_bz_gsm_nt_6h_test.parquet",
       "sha256": "c278b3061e15014ffa8c90ec615a09f4111a1e21c998c5ae266de446842c61ed",
       "bytes": 600958,
-      "modified_utc": "2026-12-03T09:17:20+00:00",
+      "modified_utc": "2026-12-08T09:59:36+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/recurrence27d_flow_speed_kms_12h_test.parquet",
       "sha256": "6b5ea9ce7915a996c9281d2c7ce204b301bd64669fbade573978018fe5b088a1",
       "bytes": 602860,
-      "modified_utc": "2026-12-03T09:17:16+00:00",
+      "modified_utc": "2026-12-08T09:59:31+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/recurrence27d_flow_speed_kms_1h_test.parquet",
       "sha256": "ab42897ffcad89b14ae3841a888b66148dfd972c08db249dc40396c11054f0f7",
       "bytes": 603065,
-      "modified_utc": "2026-12-03T09:17:16+00:00",
+      "modified_utc": "2026-12-08T09:59:31+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/recurrence27d_flow_speed_kms_24h_test.parquet",
       "sha256": "ca2b9f194165642e4a21ff04336dc510b1e298e8e017706dd9cd4ae18f50bd21",
       "bytes": 602823,
-      "modified_utc": "2026-12-03T09:17:17+00:00",
+      "modified_utc": "2026-12-08T09:59:32+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/recurrence27d_flow_speed_kms_3h_test.parquet",
       "sha256": "9b32825016894be7c163d82258f0b8ddcb4d43a76973988e9ddb9d9c8866be31",
       "bytes": 603034,
-      "modified_utc": "2026-12-03T09:17:16+00:00",
+      "modified_utc": "2026-12-08T09:59:31+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/recurrence27d_flow_speed_kms_6h_test.parquet",
       "sha256": "6e6955c2a81b9e6432ad0ced96a20e782d27b99408c49404c327f7de895bde1c",
       "bytes": 602973,
-      "modified_utc": "2026-12-03T09:17:16+00:00",
+      "modified_utc": "2026-12-08T09:59:31+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/recurrence27d_proton_density_cm3_12h_test.parquet",
       "sha256": "eec9b8811c2613e1cb2efba5176aeff5de12e513a2c5351830109e392afdd047",
       "bytes": 593045,
-      "modified_utc": "2026-12-03T09:17:18+00:00",
+      "modified_utc": "2026-12-08T09:59:33+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/recurrence27d_proton_density_cm3_1h_test.parquet",
       "sha256": "1b12fd340c147226ecc02ad72bca869940e606c4f7ac26897370797f44517a11",
       "bytes": 593254,
-      "modified_utc": "2026-12-03T09:17:17+00:00",
+      "modified_utc": "2026-12-08T09:59:32+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/recurrence27d_proton_density_cm3_24h_test.parquet",
       "sha256": "bb312150764c380beb7d33652067b2051eb1aa1d81654d95b0630f150d80aee8",
       "bytes": 592971,
-      "modified_utc": "2026-12-03T09:17:18+00:00",
+      "modified_utc": "2026-12-08T09:59:33+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/recurrence27d_proton_density_cm3_3h_test.parquet",
       "sha256": "23af03dd11b7894121fb77621afe53e6900c0e09c15befc624fd3f099114282c",
       "bytes": 593289,
-      "modified_utc": "2026-12-03T09:17:17+00:00",
+      "modified_utc": "2026-12-08T09:59:32+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/recurrence27d_proton_density_cm3_6h_test.parquet",
       "sha256": "0a0bf1a004db78e3daee1222b96b27eb615674e4b9beb979367e48af76fea588",
       "bytes": 593209,
-      "modified_utc": "2026-12-03T09:17:17+00:00",
+      "modified_utc": "2026-12-08T09:59:33+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_b_field_mag_avg_nt_12h_test.parquet",
       "sha256": "fe1f9eb7ff5a692c516e67728939ac35899a9c8c5bf3f270530891b1040e1662",
       "bytes": 1063829,
-      "modified_utc": "2026-12-03T09:17:36+00:00",
+      "modified_utc": "2026-12-08T09:59:55+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_b_field_mag_avg_nt_12h_val.parquet",
       "sha256": "494b1547011f03d37292ccb81f3f51a958154272199cb42a804cf727dc3bd422",
       "bytes": 528432,
-      "modified_utc": "2026-12-03T09:17:36+00:00",
+      "modified_utc": "2026-12-08T09:59:55+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_b_field_mag_avg_nt_1h_test.parquet",
       "sha256": "1e6ed222e32eb6befdf5ce8bbb8cf4c4016546d060bc258a06ce37c2bbfe3a38",
       "bytes": 1064064,
-      "modified_utc": "2026-12-03T09:17:33+00:00",
+      "modified_utc": "2026-12-08T09:59:52+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_b_field_mag_avg_nt_1h_val.parquet",
       "sha256": "c25d7200498c7114374720df0beb0fb13f82ec3c8f0e88323aed7f746cc4cb9d",
       "bytes": 528684,
-      "modified_utc": "2026-12-03T09:17:33+00:00",
+      "modified_utc": "2026-12-08T09:59:52+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_b_field_mag_avg_nt_24h_test.parquet",
       "sha256": "8a4473bdad3fb48773f53c9f1efcb9e181f9ba5850c67b53fa460d28edc47aea",
       "bytes": 1063592,
-      "modified_utc": "2026-12-03T09:17:37+00:00",
+      "modified_utc": "2026-12-08T09:59:57+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_b_field_mag_avg_nt_24h_val.parquet",
       "sha256": "7f3bff66f947e1c5ab2bd81db5ea1e1635495a74fd4e92a6e48c6d27fde343a1",
       "bytes": 528206,
-      "modified_utc": "2026-12-03T09:17:37+00:00",
+      "modified_utc": "2026-12-08T09:59:57+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_b_field_mag_avg_nt_3h_test.parquet",
       "sha256": "1ad94c19f0ea58e30354255684e4787a7af7ddb198334fbb1eb948aa6ceea6b6",
       "bytes": 1064032,
-      "modified_utc": "2026-12-03T09:17:34+00:00",
+      "modified_utc": "2026-12-08T09:59:53+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_b_field_mag_avg_nt_3h_val.parquet",
       "sha256": "ec36b69481f8e0e9d5297ed97b4e9cafce227e87a7f8444de8d62a606d806e53",
       "bytes": 528616,
-      "modified_utc": "2026-12-03T09:17:34+00:00",
+      "modified_utc": "2026-12-08T09:59:53+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_b_field_mag_avg_nt_6h_test.parquet",
       "sha256": "d148bd00dea185b5e057e4d35fd1dd7d63d16a213f7ed2c7bf84cc45c1ee735a",
       "bytes": 1063966,
-      "modified_utc": "2026-12-03T09:17:35+00:00",
+      "modified_utc": "2026-12-08T09:59:54+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_b_field_mag_avg_nt_6h_val.parquet",
       "sha256": "94fc8044edbba8176ced9cf54ef5b58c4ba7a0da35cc9859050fb47081cd6a8c",
       "bytes": 528575,
-      "modified_utc": "2026-12-03T09:17:35+00:00",
+      "modified_utc": "2026-12-08T09:59:54+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_bz_gsm_nt_12h_test.parquet",
       "sha256": "08b308fffb0fb13f737fd7f8f5ea57752d6ddbf33b310acd24a2c646379e1221",
       "bytes": 1066651,
-      "modified_utc": "2026-12-03T09:17:41+00:00",
+      "modified_utc": "2026-12-08T10:00:02+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_bz_gsm_nt_12h_val.parquet",
       "sha256": "490ad15ba11741a08bdffd3c36b7ef048d5a97fb4ed74584f23fde7a08393aae",
       "bytes": 528177,
-      "modified_utc": "2026-12-03T09:17:41+00:00",
+      "modified_utc": "2026-12-08T10:00:02+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_bz_gsm_nt_1h_test.parquet",
       "sha256": "7792e9e943beaac0922c45ec6d2e1918a3c81e14433cfa2d4c133a30920b53c8",
       "bytes": 1066875,
-      "modified_utc": "2026-12-03T09:17:38+00:00",
+      "modified_utc": "2026-12-08T09:59:58+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_bz_gsm_nt_1h_val.parquet",
       "sha256": "3f8c9e9e4246ef49d083861cf213c6f81f52b74cd4c07f2731b9c5edcdf360db",
       "bytes": 528395,
-      "modified_utc": "2026-12-03T09:17:38+00:00",
+      "modified_utc": "2026-12-08T09:59:58+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_bz_gsm_nt_24h_test.parquet",
       "sha256": "d5e3fba1c3d126a0df7313f9c99c848c06cc86996425bbad1a206a57f6ba91f2",
       "bytes": 1066419,
-      "modified_utc": "2026-12-03T09:17:42+00:00",
+      "modified_utc": "2026-12-08T10:00:03+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_bz_gsm_nt_24h_val.parquet",
       "sha256": "f2fdcc7cd5037eac4720dc5b25c2fc53c10524062ffb8ef39f0cbb0913bab224",
       "bytes": 527907,
-      "modified_utc": "2026-12-03T09:17:42+00:00",
+      "modified_utc": "2026-12-08T10:00:03+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_bz_gsm_nt_3h_test.parquet",
       "sha256": "1a52bac57c6d14fc8e69e0f646ee673d61660cdfb435c455b7381f33a62f2d11",
       "bytes": 1066840,
-      "modified_utc": "2026-12-03T09:17:39+00:00",
+      "modified_utc": "2026-12-08T09:59:59+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_bz_gsm_nt_3h_val.parquet",
       "sha256": "f8ed00637c6172e76a5ab5f190a70f07523ab455cd000ab2af163f0c78599f4b",
       "bytes": 528368,
-      "modified_utc": "2026-12-03T09:17:39+00:00",
+      "modified_utc": "2026-12-08T09:59:59+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_bz_gsm_nt_6h_test.parquet",
       "sha256": "69e1c80a9fc27ff9bd86c6d702f232c8f5eed0f0d0aac78de5ea5813024ea560",
       "bytes": 1066781,
-      "modified_utc": "2026-12-03T09:17:40+00:00",
+      "modified_utc": "2026-12-08T10:00:00+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_bz_gsm_nt_6h_val.parquet",
       "sha256": "80c03a7a9c524268a54fdea7ea7eafcf67b086856096474b8c379e49b041a7b9",
       "bytes": 528317,
-      "modified_utc": "2026-12-03T09:17:40+00:00",
+      "modified_utc": "2026-12-08T10:00:00+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_flow_speed_kms_12h_test.parquet",
       "sha256": "4e1b0bbbe0a1bab1489e413e926768076bf20952f45a223f53fca84a941a12f0",
       "bytes": 1064322,
-      "modified_utc": "2026-12-03T09:17:26+00:00",
+      "modified_utc": "2026-12-08T09:59:43+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_flow_speed_kms_12h_val.parquet",
       "sha256": "28ee17db39d51fb0ecb7e3dedc0760ba7e5001848ad4a2b52e3b41144b75e0c5",
       "bytes": 532996,
-      "modified_utc": "2026-12-03T09:17:26+00:00",
+      "modified_utc": "2026-12-08T09:59:43+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_flow_speed_kms_1h_test.parquet",
       "sha256": "22e7ec8c7679eaf4a6fd8054c06bc3782b3d9c506dcbf2f9dddd89d537705a6b",
       "bytes": 1064555,
-      "modified_utc": "2026-12-03T09:17:23+00:00",
+      "modified_utc": "2026-12-08T09:59:39+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_flow_speed_kms_1h_val.parquet",
       "sha256": "c847493672bf0d9ca388a6a81856e74cd2fd84c232de390aed83724e73bb0c21",
       "bytes": 533247,
-      "modified_utc": "2026-12-03T09:17:23+00:00",
+      "modified_utc": "2026-12-08T09:59:39+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_flow_speed_kms_24h_test.parquet",
       "sha256": "98adbef45ada19ada500f9d64e5e0ffb9e8fd44ccf912623a14ddb96dcae02bb",
       "bytes": 1064093,
-      "modified_utc": "2026-12-03T09:17:27+00:00",
+      "modified_utc": "2026-12-08T09:59:44+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_flow_speed_kms_24h_val.parquet",
       "sha256": "0e51b9c2a62e1cad9719dbe7549cdf435059ff210933834357287ea61711bc12",
       "bytes": 532765,
-      "modified_utc": "2026-12-03T09:17:27+00:00",
+      "modified_utc": "2026-12-08T09:59:44+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_flow_speed_kms_3h_test.parquet",
       "sha256": "af81fc8317f540f97a5ed81f89ea6f13bb45da6170634e33ee116ac2ef91e76d",
       "bytes": 1064538,
-      "modified_utc": "2026-12-03T09:17:24+00:00",
+      "modified_utc": "2026-12-08T09:59:41+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_flow_speed_kms_3h_val.parquet",
       "sha256": "44f3304af0811807259ab5dd224a5ecf9df20e5465ed56f812626648f04e4b3b",
       "bytes": 533177,
-      "modified_utc": "2026-12-03T09:17:24+00:00",
+      "modified_utc": "2026-12-08T09:59:41+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_flow_speed_kms_6h_test.parquet",
       "sha256": "3ad28affdf3b437da71e49f96f545f79d262d0c0f4b52c9a579331ce428f5ddf",
       "bytes": 1064465,
-      "modified_utc": "2026-12-03T09:17:25+00:00",
+      "modified_utc": "2026-12-08T09:59:42+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_flow_speed_kms_6h_val.parquet",
       "sha256": "5c034d4cc5cafa01a4d42370b90a6c49d8555e7682d89a870d2dfb366d16cec5",
       "bytes": 533136,
-      "modified_utc": "2026-12-03T09:17:25+00:00",
+      "modified_utc": "2026-12-08T09:59:42+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_proton_density_cm3_12h_test.parquet",
       "sha256": "62583e46929206dfc4d06b789de51263fa53cdc9c6f385e0452b535404f7bc7d",
       "bytes": 1059026,
-      "modified_utc": "2026-12-03T09:17:31+00:00",
+      "modified_utc": "2026-12-08T09:59:49+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_proton_density_cm3_12h_val.parquet",
       "sha256": "4591751be5eebdf0268dc2fc02b74c6e7d35e2682bd5e50298bbe6917e347977",
       "bytes": 531282,
-      "modified_utc": "2026-12-03T09:17:31+00:00",
+      "modified_utc": "2026-12-08T09:59:49+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_proton_density_cm3_1h_test.parquet",
       "sha256": "386d1fa8d50a5658d49afceff3d65b7bd85296e69fe076610cf13e7a83812b6b",
       "bytes": 1059296,
-      "modified_utc": "2026-12-03T09:17:28+00:00",
+      "modified_utc": "2026-12-08T09:59:46+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_proton_density_cm3_1h_val.parquet",
       "sha256": "1fe5cb80a54c29d0994c7c0b4f6d640a0a40e59504f65ffea8bad2ebe684531d",
       "bytes": 531503,
-      "modified_utc": "2026-12-03T09:17:28+00:00",
+      "modified_utc": "2026-12-08T09:59:45+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_proton_density_cm3_24h_test.parquet",
       "sha256": "d259b58053df192d6ad941736fdae37b6c186c3b84544a54cfd525f681eb2049",
       "bytes": 1058833,
-      "modified_utc": "2026-12-03T09:17:32+00:00",
+      "modified_utc": "2026-12-08T09:59:51+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_proton_density_cm3_24h_val.parquet",
       "sha256": "45d659811135edc041e5531bfdeeedfc2b8ee6f2aa4a2585a62097f602aef195",
       "bytes": 531016,
-      "modified_utc": "2026-12-03T09:17:32+00:00",
+      "modified_utc": "2026-12-08T09:59:50+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_proton_density_cm3_3h_test.parquet",
       "sha256": "9c843be745b78cafdfb41fb6b9094f2726af22beaead7a4729a18f11bdd021a2",
       "bytes": 1059273,
-      "modified_utc": "2026-12-03T09:17:29+00:00",
+      "modified_utc": "2026-12-08T09:59:47+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_proton_density_cm3_3h_val.parquet",
       "sha256": "41df551838c85d529ee88192ca11d9a8e629fdf136538f4d0a1759244dc09b6c",
       "bytes": 531471,
-      "modified_utc": "2026-12-03T09:17:29+00:00",
+      "modified_utc": "2026-12-08T09:59:47+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_proton_density_cm3_6h_test.parquet",
       "sha256": "bbec39f8ec4aaf41b36fcfb433a22297719f2deb1538c99695ffb552cf7e8505",
       "bytes": 1059168,
-      "modified_utc": "2026-12-03T09:17:30+00:00",
+      "modified_utc": "2026-12-08T09:59:48+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/ridge_proton_density_cm3_6h_val.parquet",
       "sha256": "8cdbebbd18c76fe1e24f669af8e83541581d3ef564ac9d3854f8e3890bdd8000",
       "bytes": 531382,
-      "modified_utc": "2026-12-03T09:17:30+00:00",
+      "modified_utc": "2026-12-08T09:59:48+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_b_field_mag_avg_nt_12h_test.parquet",
       "sha256": "33f1da343207b3892508e9000f8fee5496a27c2ac28681910ee36acd0170ebdf",
       "bytes": 1063829,
-      "modified_utc": "2026-12-03T09:33:33+00:00",
+      "modified_utc": "2026-12-08T10:22:59+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_b_field_mag_avg_nt_12h_val.parquet",
       "sha256": "8edb10989bad9c7f9150deee1fd0b50ad096a1dbe4954c33f81152b497afb83b",
       "bytes": 528432,
-      "modified_utc": "2026-12-03T09:33:33+00:00",
+      "modified_utc": "2026-12-08T10:22:59+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_b_field_mag_avg_nt_1h_test.parquet",
       "sha256": "35f24779c8c53659db7a9b9bb1ba390bd90a1bb00248d6d19b9758530b7aab33",
       "bytes": 1064064,
-      "modified_utc": "2026-12-03T09:30:13+00:00",
+      "modified_utc": "2026-12-08T10:18:13+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_b_field_mag_avg_nt_1h_val.parquet",
       "sha256": "2f10089e7e21572395fcd573b2efdaf0e05e2672dd7404c92f948353403c7d19",
       "bytes": 528684,
-      "modified_utc": "2026-12-03T09:30:13+00:00",
+      "modified_utc": "2026-12-08T10:18:13+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_b_field_mag_avg_nt_24h_test.parquet",
       "sha256": "b5fcf8dfb357e12bab2b215eee960d0992cb7494c03934f179a8aa5362dbde1c",
       "bytes": 1063592,
-      "modified_utc": "2026-12-03T09:34:39+00:00",
+      "modified_utc": "2026-12-08T10:24:32+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_b_field_mag_avg_nt_24h_val.parquet",
       "sha256": "83d536c1eaf6c7103d61a8deb9c88ce4ed1cfd17b65ea5c327e5fdae6f5b595c",
       "bytes": 528206,
-      "modified_utc": "2026-12-03T09:34:39+00:00",
+      "modified_utc": "2026-12-08T10:24:32+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_b_field_mag_avg_nt_3h_test.parquet",
       "sha256": "1cfbef5c97e5ad15cf8a30f0b9f3ffcf2c547b0d79c49db4569ffdbe49a0455d",
       "bytes": 1064032,
-      "modified_utc": "2026-12-03T09:31:19+00:00",
+      "modified_utc": "2026-12-08T10:19:56+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_b_field_mag_avg_nt_3h_val.parquet",
       "sha256": "c88a46b44d1009201921c775e40848bd33a9d14d3c6ede006c54fe65897b5fbd",
       "bytes": 528616,
-      "modified_utc": "2026-12-03T09:31:19+00:00",
+      "modified_utc": "2026-12-08T10:19:56+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_b_field_mag_avg_nt_6h_test.parquet",
       "sha256": "b20eb4c3c01ab5f433aa00650b2bc1978d23b63b3398ca0ac1b480cdcc452f8b",
       "bytes": 1063966,
-      "modified_utc": "2026-12-03T09:32:27+00:00",
+      "modified_utc": "2026-12-08T10:21:33+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_b_field_mag_avg_nt_6h_val.parquet",
       "sha256": "347d0c204488d6bf90df7b55b8db61799a71a8026facefe30b5b6a582a4b285d",
       "bytes": 528575,
-      "modified_utc": "2026-12-03T09:32:27+00:00",
+      "modified_utc": "2026-12-08T10:21:33+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_bz_gsm_nt_12h_test.parquet",
       "sha256": "712cae485a2cd14980a12d7837bd825f7e689215ce36d23b467904ca74494456",
       "bytes": 1066651,
-      "modified_utc": "2026-12-03T09:38:51+00:00",
+      "modified_utc": "2026-12-08T10:30:37+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_bz_gsm_nt_12h_val.parquet",
       "sha256": "d1ced795a7bf92ba5f28f43c91f123a73a71604b816a30f4e5fdc789f85c84d7",
       "bytes": 528177,
-      "modified_utc": "2026-12-03T09:38:51+00:00",
+      "modified_utc": "2026-12-08T10:30:37+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_bz_gsm_nt_1h_test.parquet",
       "sha256": "d41dad3acd838d7c040cdf38a6bbb8f2e57684a813a9cf59d133b6ab3c2e2348",
       "bytes": 1066875,
-      "modified_utc": "2026-12-03T09:35:43+00:00",
+      "modified_utc": "2026-12-08T10:26:11+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_bz_gsm_nt_1h_val.parquet",
       "sha256": "40c1a72b3a6efbc0de88627533a8e6fe8533d0c4168f13c0b9f898cc86c4a302",
       "bytes": 528395,
-      "modified_utc": "2026-12-03T09:35:43+00:00",
+      "modified_utc": "2026-12-08T10:26:11+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_bz_gsm_nt_24h_test.parquet",
       "sha256": "9a42351ed2c41ef28b673021d0057b5197b8081ad36e07781c3d411183a757b0",
       "bytes": 1066419,
-      "modified_utc": "2026-12-03T09:39:51+00:00",
+      "modified_utc": "2026-12-08T10:32:02+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_bz_gsm_nt_24h_val.parquet",
       "sha256": "35c1323fd2a589847543a77830782cc7e339bde06e915dd8906d8814f4bfb514",
       "bytes": 527907,
-      "modified_utc": "2026-12-03T09:39:51+00:00",
+      "modified_utc": "2026-12-08T10:32:02+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_bz_gsm_nt_3h_test.parquet",
       "sha256": "f13658c1b019d37dcfc9a05cf8fdef9b4955c845f7bc08477a11005f5aee4c74",
       "bytes": 1066840,
-      "modified_utc": "2026-12-03T09:36:47+00:00",
+      "modified_utc": "2026-12-08T10:27:46+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_bz_gsm_nt_3h_val.parquet",
       "sha256": "b31b87a1100735fd2e222598ac6bcb3986f95dc3328d6160957bac25c91ac8d2",
       "bytes": 528368,
-      "modified_utc": "2026-12-03T09:36:47+00:00",
+      "modified_utc": "2026-12-08T10:27:46+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_bz_gsm_nt_6h_test.parquet",
       "sha256": "8ef4662af0529c2ed183f7ec328875c5e0ac896fe51071b9c5586f7f23d7ebe9",
       "bytes": 1066781,
-      "modified_utc": "2026-12-03T09:37:50+00:00",
+      "modified_utc": "2026-12-08T10:29:11+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_bz_gsm_nt_6h_val.parquet",
       "sha256": "39e6decc429602a93cc09c9f328bcc73723f23583811cc5cd7a3470154121688",
       "bytes": 528317,
-      "modified_utc": "2026-12-03T09:37:50+00:00",
+      "modified_utc": "2026-12-08T10:29:11+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_flow_speed_kms_12h_test.parquet",
       "sha256": "1c33aa4544e5a7cc285fd77a4927d94501a2bf95dfcc8624b62ab29d1399a4ee",
       "bytes": 1064322,
-      "modified_utc": "2026-12-03T09:22:12+00:00",
+      "modified_utc": "2026-12-08T10:06:32+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_flow_speed_kms_12h_val.parquet",
       "sha256": "0f1f725e10ae9302551e1916ba1798c6a02a87e7e2b33a770fd85e5a3d35c7e1",
       "bytes": 532996,
-      "modified_utc": "2026-12-03T09:22:12+00:00",
+      "modified_utc": "2026-12-08T10:06:32+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_flow_speed_kms_1h_test.parquet",
       "sha256": "a885c8e191ee1103da782bff30d9f6c4dfcd66fcf087f87281e7d5930e710f3b",
       "bytes": 1064555,
-      "modified_utc": "2026-12-03T09:18:48+00:00",
+      "modified_utc": "2026-12-08T10:01:37+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_flow_speed_kms_1h_val.parquet",
       "sha256": "e6365178c95f00639ddfd537bd1d8b61e2f03bf577bb300a63248a9d890e43ba",
       "bytes": 533247,
-      "modified_utc": "2026-12-03T09:18:48+00:00",
+      "modified_utc": "2026-12-08T10:01:37+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_flow_speed_kms_24h_test.parquet",
       "sha256": "0e0a22066037c1ae2a3dff293d094ebff3af4d92f6a82fdafcf64274706ca5d3",
       "bytes": 1064093,
-      "modified_utc": "2026-12-03T09:23:21+00:00",
+      "modified_utc": "2026-12-08T10:08:06+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_flow_speed_kms_24h_val.parquet",
       "sha256": "fac1734a579475f1c74cdcad6e0f039369872f06e34f8ee9e5ee48b61a20bc85",
       "bytes": 532765,
-      "modified_utc": "2026-12-03T09:23:21+00:00",
+      "modified_utc": "2026-12-08T10:08:05+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_flow_speed_kms_3h_test.parquet",
       "sha256": "03cd95e6119f39102dfdaa7a6e52bc31e7737dd13176c4a844addaa4bc037e26",
       "bytes": 1064538,
-      "modified_utc": "2026-12-03T09:19:59+00:00",
+      "modified_utc": "2026-12-08T10:03:15+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_flow_speed_kms_3h_val.parquet",
       "sha256": "fd68b376451c38dee086eb06ac71341931949f10c05a40cde0770e447a0dfa95",
       "bytes": 533177,
-      "modified_utc": "2026-12-03T09:19:59+00:00",
+      "modified_utc": "2026-12-08T10:03:15+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_flow_speed_kms_6h_test.parquet",
       "sha256": "fbe829c40420e74f624938da394790c482f198add9824f8e0bb56367550b839c",
       "bytes": 1064465,
-      "modified_utc": "2026-12-03T09:21:06+00:00",
+      "modified_utc": "2026-12-08T10:04:51+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_flow_speed_kms_6h_val.parquet",
       "sha256": "693d36a498b0e3a65e6e738a0fde8e6b8dca45712c7e8e086e712e85648a7392",
       "bytes": 533136,
-      "modified_utc": "2026-12-03T09:21:06+00:00",
+      "modified_utc": "2026-12-08T10:04:51+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_proton_density_cm3_12h_test.parquet",
       "sha256": "49b17fbcd5f2f4b1961a51ff6b09266e634e534499a1b84cc5d0abeced54e828",
       "bytes": 1059026,
-      "modified_utc": "2026-12-03T09:27:57+00:00",
+      "modified_utc": "2026-12-08T10:14:48+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_proton_density_cm3_12h_val.parquet",
       "sha256": "0457f6410c4fca910e1fdfbdabfb4cc309eec32c9090e834fdd0ad148c7c392d",
       "bytes": 531282,
-      "modified_utc": "2026-12-03T09:27:57+00:00",
+      "modified_utc": "2026-12-08T10:14:48+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_proton_density_cm3_1h_test.parquet",
       "sha256": "6aa2c564394d0e45071f677b65f56ec22d57802f33c6df26967f6507e5a0a741",
       "bytes": 1059280,
-      "modified_utc": "2026-12-03T09:24:29+00:00",
+      "modified_utc": "2026-12-08T10:09:40+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_proton_density_cm3_1h_val.parquet",
       "sha256": "00849aff695b5e78985028543c104197043f5b7eedb02f1e1f10eb6d85e2b4c7",
       "bytes": 531503,
-      "modified_utc": "2026-12-03T09:24:29+00:00",
+      "modified_utc": "2026-12-08T10:09:40+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_proton_density_cm3_24h_test.parquet",
       "sha256": "3395a9a42865204db77259d1d20504e84517a104ea6029d6d47ce0f0a4e8c545",
       "bytes": 1058833,
-      "modified_utc": "2026-12-03T09:29:03+00:00",
+      "modified_utc": "2026-12-08T10:16:28+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_proton_density_cm3_24h_val.parquet",
       "sha256": "08d600dc1a87136b1f296f7c82949834036932264642024e65d332c2c3c53ac3",
       "bytes": 531016,
-      "modified_utc": "2026-12-03T09:29:03+00:00",
+      "modified_utc": "2026-12-08T10:16:28+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_proton_density_cm3_3h_test.parquet",
       "sha256": "11ea21e9558f42d8a1955e42595364faf430f87949cbe87540da9db4ac6e9483",
       "bytes": 1059265,
-      "modified_utc": "2026-12-03T09:25:37+00:00",
+      "modified_utc": "2026-12-08T10:11:28+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_proton_density_cm3_3h_val.parquet",
       "sha256": "a541ad8bdb3d9deb9f1a695119badc6cb88704fb6a5f35b093ef2b0e680b453f",
       "bytes": 531471,
-      "modified_utc": "2026-12-03T09:25:37+00:00",
+      "modified_utc": "2026-12-08T10:11:28+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_proton_density_cm3_6h_test.parquet",
       "sha256": "5ac3a6326101abb3596798b028d0d9647ca54a520b1a6a034cc30bf2dec3dc38",
       "bytes": 1059168,
-      "modified_utc": "2026-12-03T09:26:43+00:00",
+      "modified_utc": "2026-12-08T10:13:06+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/svr_proton_density_cm3_6h_val.parquet",
       "sha256": "2a0e997f1ce085da79c1a45b93f2c1fa138186e45ed8a1cdd7c761efdd36a99b",
       "bytes": 531382,
-      "modified_utc": "2026-12-03T09:26:43+00:00",
+      "modified_utc": "2026-12-08T10:13:06+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_b_field_mag_avg_nt_12h_test.parquet",
       "sha256": "23307f5c2dcdbf254612f3294d3c5e3fbe33153e336459868302b1430dcee456",
       "bytes": 853274,
-      "modified_utc": "2026-12-03T11:35:18+00:00",
+      "modified_utc": "2026-12-08T10:35:21+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_b_field_mag_avg_nt_12h_val.parquet",
       "sha256": "3ff67487af3a9d9fc91164619a46c599cd1e0935f1d9be45a8faa16fc9a1972e",
       "bytes": 423194,
-      "modified_utc": "2026-12-03T11:35:18+00:00",
+      "modified_utc": "2026-12-08T10:35:21+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_b_field_mag_avg_nt_1h_test.parquet",
       "sha256": "43460c111cedf40103a92674fdfa3a7a2234574396d5a6d0764f5259fcf64e38",
       "bytes": 853625,
-      "modified_utc": "2026-12-03T11:35:00+00:00",
+      "modified_utc": "2026-12-08T10:35:02+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_b_field_mag_avg_nt_1h_val.parquet",
       "sha256": "31c6ec5ea31181c34504d2979921fbd305277849d4e53f7c1ae2ddccf2efdce1",
       "bytes": 423474,
-      "modified_utc": "2026-12-03T11:35:00+00:00",
+      "modified_utc": "2026-12-08T10:35:02+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_b_field_mag_avg_nt_24h_test.parquet",
       "sha256": "6e35206625b85b54f8202e6909a9bad83317276a788e8a6ae9d484165ce9eedd",
       "bytes": 853021,
-      "modified_utc": "2026-12-03T11:35:24+00:00",
+      "modified_utc": "2026-12-08T10:35:28+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_b_field_mag_avg_nt_24h_val.parquet",
       "sha256": "11f95f8697e5e8eba8dd5b715f8f3a302fb317e2afee36cbfd1f95bf93b29cd1",
       "bytes": 422972,
-      "modified_utc": "2026-12-03T11:35:24+00:00",
+      "modified_utc": "2026-12-08T10:35:28+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_b_field_mag_avg_nt_3h_test.parquet",
       "sha256": "bf940d7c02a811bb074bbe8c5bea38c9537984ccaac5e3c60c772cf078988f52",
       "bytes": 853585,
-      "modified_utc": "2026-12-03T11:35:06+00:00",
+      "modified_utc": "2026-12-08T10:35:08+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_b_field_mag_avg_nt_3h_val.parquet",
       "sha256": "5e007cc63eaa17e05e4181ed7c50cc5f4f5500f5e61ce19bfc99c94a95847955",
       "bytes": 423362,
-      "modified_utc": "2026-12-03T11:35:06+00:00",
+      "modified_utc": "2026-12-08T10:35:08+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_b_field_mag_avg_nt_6h_test.parquet",
       "sha256": "76778483a24f524c794216920893b8ea94ba380de8f0f35bfaf3314e40757ac5",
       "bytes": 853523,
-      "modified_utc": "2026-12-03T11:35:12+00:00",
+      "modified_utc": "2026-12-08T10:35:15+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_b_field_mag_avg_nt_6h_val.parquet",
       "sha256": "8c525d46fcaa844b011014424fe581bc49595aeaa3ae41144ec0aca8f133292e",
       "bytes": 423349,
-      "modified_utc": "2026-12-03T11:35:12+00:00",
+      "modified_utc": "2026-12-08T10:35:15+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_bz_gsm_nt_12h_test.parquet",
       "sha256": "7cb79999a2430dd2cf11b393294e402d1bd4ebd24f25ec76f5e878edd6d419ba",
       "bytes": 856544,
-      "modified_utc": "2026-12-03T11:35:47+00:00",
+      "modified_utc": "2026-12-08T10:35:54+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_bz_gsm_nt_12h_val.parquet",
       "sha256": "e2a6e88ad84a27094fdf9ea56474dcb5b94673ae8a3e29c8b2ccb09da8d36d10",
       "bytes": 423163,
-      "modified_utc": "2026-12-03T11:35:47+00:00",
+      "modified_utc": "2026-12-08T10:35:54+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_bz_gsm_nt_1h_test.parquet",
       "sha256": "3c479c0b0ffcc9721eded7229f1c782eccd8f161e40dbb318b28c4819450ad53",
       "bytes": 856700,
-      "modified_utc": "2026-12-03T11:35:29+00:00",
+      "modified_utc": "2026-12-08T10:35:35+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_bz_gsm_nt_1h_val.parquet",
       "sha256": "387db682395081c197f4018d2bc1d0455061ca4d734da17a59a3cbe95a3ac71a",
       "bytes": 423325,
-      "modified_utc": "2026-12-03T11:35:29+00:00",
+      "modified_utc": "2026-12-08T10:35:35+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_bz_gsm_nt_24h_test.parquet",
       "sha256": "04744e4c90219e062c3c2667468922f20681ce1145dff8e275e4623aef77dd0b",
       "bytes": 856352,
-      "modified_utc": "2026-12-03T11:35:54+00:00",
+      "modified_utc": "2026-12-08T10:36:01+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_bz_gsm_nt_24h_val.parquet",
       "sha256": "a101e1e87c47212a38f785ec939658a94e98782ecaa0272e092a81bf46179cec",
       "bytes": 422937,
-      "modified_utc": "2026-12-03T11:35:54+00:00",
+      "modified_utc": "2026-12-08T10:36:01+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_bz_gsm_nt_3h_test.parquet",
       "sha256": "c5ebad60ea8127d92b34e899ea11f6e37402dac551226bc606bb760ead60adab",
       "bytes": 856701,
-      "modified_utc": "2026-12-03T11:35:35+00:00",
+      "modified_utc": "2026-12-08T10:35:41+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_bz_gsm_nt_3h_val.parquet",
       "sha256": "ce0dc2bba57382913d60ef16dea35f7f90f2dac3737719920bae9226f6a51e0e",
       "bytes": 423318,
-      "modified_utc": "2026-12-03T11:35:35+00:00",
+      "modified_utc": "2026-12-08T10:35:41+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_bz_gsm_nt_6h_test.parquet",
       "sha256": "760f625466d2b73e5bee309d2e281663dddfe2cad506b659c8d818f2184ec190",
       "bytes": 856650,
-      "modified_utc": "2026-12-03T11:35:41+00:00",
+      "modified_utc": "2026-12-08T10:35:48+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_bz_gsm_nt_6h_val.parquet",
       "sha256": "d00cdfb88472e93cd7d3245529c01d4be9c5ef703b50f41f61efe900fc6500d7",
       "bytes": 423263,
-      "modified_utc": "2026-12-03T11:35:41+00:00",
+      "modified_utc": "2026-12-08T10:35:48+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_flow_speed_kms_12h_test.parquet",
       "sha256": "38d214c54e790fcc06fa43ceba8061fd52d995d5962707526772cbfd73d303cc",
       "bytes": 855007,
-      "modified_utc": "2026-12-03T11:34:18+00:00",
+      "modified_utc": "2026-12-08T10:34:16+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_flow_speed_kms_12h_val.parquet",
       "sha256": "91daefdf4db63856b1552bf18c576dee7220d9fe017c09245b4bcd959d93a3a1",
       "bytes": 427718,
-      "modified_utc": "2026-12-03T11:34:18+00:00",
+      "modified_utc": "2026-12-08T10:34:16+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_flow_speed_kms_1h_test.parquet",
       "sha256": "2a9e3c2528ece46ef876eed3f0b0e74829827c8c75ba6fbe365c2157feacb4ff",
       "bytes": 855272,
-      "modified_utc": "2026-12-03T11:33:59+00:00",
+      "modified_utc": "2026-12-08T10:33:56+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_flow_speed_kms_1h_val.parquet",
       "sha256": "b632f288617bc779774f9b35cabafed3ba0caba8e0a5cfff4ef816bd7fc7068e",
       "bytes": 427929,
-      "modified_utc": "2026-12-03T11:33:59+00:00",
+      "modified_utc": "2026-12-08T10:33:56+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_flow_speed_kms_24h_test.parquet",
       "sha256": "50578aca11f618f52687b1af7e490da5adc846949ab16d0a91866fca24e19ba3",
       "bytes": 854822,
-      "modified_utc": "2026-12-03T11:34:24+00:00",
+      "modified_utc": "2026-12-08T10:34:23+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_flow_speed_kms_24h_val.parquet",
       "sha256": "5ef2fa77f8bec258c752334e5ec66e2d9b17ff4b9d14dfecfbc7a1e5e8adc456",
       "bytes": 427519,
-      "modified_utc": "2026-12-03T11:34:24+00:00",
+      "modified_utc": "2026-12-08T10:34:23+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_flow_speed_kms_3h_test.parquet",
       "sha256": "88e0e8615fcb6365a1718f6fa95805b76fb157d5769831bda8431d039b2f5228",
       "bytes": 855299,
-      "modified_utc": "2026-12-03T11:34:05+00:00",
+      "modified_utc": "2026-12-08T10:34:03+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_flow_speed_kms_3h_val.parquet",
       "sha256": "0f68245f9de2d7c17cce2230d133d1301af41ee8b354cca0ffc741ef4ad0f2a5",
       "bytes": 427871,
-      "modified_utc": "2026-12-03T11:34:05+00:00",
+      "modified_utc": "2026-12-08T10:34:03+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_flow_speed_kms_6h_test.parquet",
       "sha256": "ebf780db8a03e924f4eb1121d0a7265359f094f23df706540104f0b29743d864",
       "bytes": 855290,
-      "modified_utc": "2026-12-03T11:34:12+00:00",
+      "modified_utc": "2026-12-08T10:34:10+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_flow_speed_kms_6h_val.parquet",
       "sha256": "1db943dd40c3c4cad8040301003e5610f8f6afc114fdaa313e295637e07f69bb",
       "bytes": 427822,
-      "modified_utc": "2026-12-03T11:34:12+00:00",
+      "modified_utc": "2026-12-08T10:34:10+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_proton_density_cm3_12h_test.parquet",
       "sha256": "cf746fe16d7e270b5efe5ef44c222fe9c9aeadb390e0f4f41aa134c04f721782",
       "bytes": 850291,
-      "modified_utc": "2026-12-03T11:34:48+00:00",
+      "modified_utc": "2026-12-08T10:34:48+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_proton_density_cm3_12h_val.parquet",
       "sha256": "89286efc0748345f5dfd3f827dd4bfbd637b5c64ab67025adacfad97797b966b",
       "bytes": 426384,
-      "modified_utc": "2026-12-03T11:34:48+00:00",
+      "modified_utc": "2026-12-08T10:34:48+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_proton_density_cm3_1h_test.parquet",
       "sha256": "a8ffc20c723d185d9a1f54bdd2e4b0ff1c999e8955101310e496c09f8d2b6d26",
       "bytes": 850521,
-      "modified_utc": "2026-12-03T11:34:30+00:00",
+      "modified_utc": "2026-12-08T10:34:29+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_proton_density_cm3_1h_val.parquet",
       "sha256": "26a1db3dd0abbaa7a27142d7c37ac566543ac3f2486dc05fc77d843403099965",
       "bytes": 426521,
-      "modified_utc": "2026-12-03T11:34:30+00:00",
+      "modified_utc": "2026-12-08T10:34:29+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_proton_density_cm3_24h_test.parquet",
       "sha256": "337b35d67f0acc13e021e8da2f1ccc211001603b96fa872f1a799a8234a0edc7",
       "bytes": 850126,
-      "modified_utc": "2026-12-03T11:34:54+00:00",
+      "modified_utc": "2026-12-08T10:34:55+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_proton_density_cm3_24h_val.parquet",
       "sha256": "f2151b1e29a5516e47c7bf9e8be8dff76c64360b5dff0396d2d5ee386f224b4a",
       "bytes": 426154,
-      "modified_utc": "2026-12-03T11:34:54+00:00",
+      "modified_utc": "2026-12-08T10:34:55+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_proton_density_cm3_3h_test.parquet",
       "sha256": "4f552f0ba4e105aacb9ed21294e21317bca29fa5c18df717cae3839602a65b67",
       "bytes": 850418,
-      "modified_utc": "2026-12-03T11:34:36+00:00",
+      "modified_utc": "2026-12-08T10:34:36+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_proton_density_cm3_3h_val.parquet",
       "sha256": "7e9c0ad4656eef426b525daf9be981fa04491bb89de86e10c53867e0d342492a",
       "bytes": 426529,
-      "modified_utc": "2026-12-03T11:34:36+00:00",
+      "modified_utc": "2026-12-08T10:34:36+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_proton_density_cm3_6h_test.parquet",
       "sha256": "cf01d0dbeab9d5b74e8f368b9d701615ffb2fc4447c71ab894c1d10ad8217e26",
       "bytes": 850393,
-      "modified_utc": "2026-12-03T11:34:42+00:00",
+      "modified_utc": "2026-12-08T10:34:42+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_proton_density_cm3_6h_val.parquet",
       "sha256": "78bfe1885e98257422759f81404d1ccdffb3d6ea1f919f5d6f71db3493367b7c",
       "bytes": 426456,
-      "modified_utc": "2026-12-03T11:34:42+00:00",
+      "modified_utc": "2026-12-08T10:34:42+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_b_field_mag_avg_nt_12h_test.parquet",
       "sha256": "3bc0189c85dc77c30fa6a6769733a49df8b616af219a264e4aba2ca6141cda16",
       "bytes": 969962,
-      "modified_utc": "2026-12-03T12:05:09+00:00",
+      "modified_utc": "2026-12-08T11:13:08+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_b_field_mag_avg_nt_12h_val.parquet",
       "sha256": "754b012d6b8b788c6cd434d70bd23877c36cb9ee390abb432754649767879568",
       "bytes": 483059,
-      "modified_utc": "2026-12-03T12:05:09+00:00",
+      "modified_utc": "2026-12-08T11:13:08+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_b_field_mag_avg_nt_1h_test.parquet",
       "sha256": "d87bed819a8e00656d24d797f374ccdf796678a5067ffd79dc6162511875e8a8",
       "bytes": 1002430,
-      "modified_utc": "2026-12-03T12:04:53+00:00",
+      "modified_utc": "2026-12-08T11:12:45+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_b_field_mag_avg_nt_1h_val.parquet",
       "sha256": "49b8fd6fae233833f01f84eb1766d4bd086ab5a8c7366865c272267b0ea4f42e",
       "bytes": 498006,
-      "modified_utc": "2026-12-03T12:04:53+00:00",
+      "modified_utc": "2026-12-08T11:12:45+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_b_field_mag_avg_nt_24h_test.parquet",
       "sha256": "f817b74ef32662be18bbe700b780481f0ddc06cbc4a421d6c4bed8d06f677a1c",
       "bytes": 964448,
-      "modified_utc": "2026-12-03T12:05:15+00:00",
+      "modified_utc": "2026-12-08T11:13:16+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_b_field_mag_avg_nt_24h_val.parquet",
       "sha256": "a81b0c01cde9f846e10af928b68fa5dc4ceb484b626671beb0d463cddb5bbdee",
       "bytes": 480943,
-      "modified_utc": "2026-12-03T12:05:15+00:00",
+      "modified_utc": "2026-12-08T11:13:16+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_b_field_mag_avg_nt_3h_test.parquet",
       "sha256": "4a038f71c9b34362d1895c6f80b997b1593f607b7d1d3d24746f8d071c86ca0c",
       "bytes": 985500,
-      "modified_utc": "2026-12-03T12:04:58+00:00",
+      "modified_utc": "2026-12-08T11:12:53+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_b_field_mag_avg_nt_3h_val.parquet",
       "sha256": "23466ccd5f780f50aff6e9969df3841cb4e02504143e75d7e4fcf989308117ad",
       "bytes": 490221,
-      "modified_utc": "2026-12-03T12:04:58+00:00",
+      "modified_utc": "2026-12-08T11:12:53+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_b_field_mag_avg_nt_6h_test.parquet",
       "sha256": "d46ae8040d692522c081cf9fc3bdd97d499cc9fb7745149dc9bc8180973b5860",
       "bytes": 976811,
-      "modified_utc": "2026-12-03T12:05:04+00:00",
+      "modified_utc": "2026-12-08T11:13:00+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_b_field_mag_avg_nt_6h_val.parquet",
       "sha256": "142112fac1d09ccc8784520455f020d205d22270b1b26eaa84ee8de30e0fb089",
       "bytes": 486144,
-      "modified_utc": "2026-12-03T12:05:04+00:00",
+      "modified_utc": "2026-12-08T11:13:00+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_bz_gsm_nt_12h_test.parquet",
       "sha256": "7bf14d41d94ace45b15693611c3f857d8b9658bff1962829e611dfc21dcacd40",
       "bytes": 982560,
-      "modified_utc": "2026-12-03T12:05:38+00:00",
+      "modified_utc": "2026-12-08T11:13:44+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_bz_gsm_nt_12h_val.parquet",
       "sha256": "aab55cb7fd392aae15dab6978d88ccb577a9a4e6efe4c330db41ba9f2a475563",
       "bytes": 488365,
-      "modified_utc": "2026-12-03T12:05:38+00:00",
+      "modified_utc": "2026-12-08T11:13:44+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_bz_gsm_nt_1h_test.parquet",
       "sha256": "1af0e9650a61e04b6c1e61d1ddc3f52339f39d37171a249b6ea5d8413c78b1ff",
       "bytes": 1002745,
-      "modified_utc": "2026-12-03T12:05:20+00:00",
+      "modified_utc": "2026-12-08T11:13:23+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_bz_gsm_nt_1h_val.parquet",
       "sha256": "e293674e938bd95f26361164d9b958df8ca5546902843c33933106cb11447985",
       "bytes": 496366,
-      "modified_utc": "2026-12-03T12:05:20+00:00",
+      "modified_utc": "2026-12-08T11:13:23+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_bz_gsm_nt_24h_test.parquet",
       "sha256": "bac0537efd74375891f6c4ec25cb76407b51ea9094bfd5d8c1f543da322ae4f7",
       "bytes": 980457,
-      "modified_utc": "2026-12-03T12:05:44+00:00",
+      "modified_utc": "2026-12-08T11:13:51+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_bz_gsm_nt_24h_val.parquet",
       "sha256": "9c39d65bc478adf3cce8c38da88e479472c120227acdecd8276b25b26df67761",
       "bytes": 488271,
-      "modified_utc": "2026-12-03T12:05:44+00:00",
+      "modified_utc": "2026-12-08T11:13:51+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_bz_gsm_nt_3h_test.parquet",
       "sha256": "4915e8ff7ecb4a22fd54fa4fbc3f58f5f19fbc46afb1d408e2a9c92136910140",
       "bytes": 994778,
-      "modified_utc": "2026-12-03T12:05:25+00:00",
+      "modified_utc": "2026-12-08T11:13:30+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_bz_gsm_nt_3h_val.parquet",
       "sha256": "e23e1f237636ac152cef38b4806375587e4b1038940bae5f65b3dfea52ab1855",
       "bytes": 492845,
-      "modified_utc": "2026-12-03T12:05:25+00:00",
+      "modified_utc": "2026-12-08T11:13:30+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_bz_gsm_nt_6h_test.parquet",
       "sha256": "486dbfc991f5735fd4b1134b15df3782c7f0bc65737b44eeea6fcddd89ca96c0",
       "bytes": 988550,
-      "modified_utc": "2026-12-03T12:05:32+00:00",
+      "modified_utc": "2026-12-08T11:13:37+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_bz_gsm_nt_6h_val.parquet",
       "sha256": "d13b3e009f42b66b648ec75679162a85c8d4b9f24b81a244d514c9dbf581ca12",
       "bytes": 489956,
-      "modified_utc": "2026-12-03T12:05:32+00:00",
+      "modified_utc": "2026-12-08T11:13:37+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_flow_speed_kms_12h_test.parquet",
       "sha256": "3d344a31fd809292b24b551a710d11bde06757da2d1927d23902ea6dab8c7d1d",
       "bytes": 962458,
-      "modified_utc": "2026-12-03T12:04:15+00:00",
+      "modified_utc": "2026-12-08T11:11:43+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_flow_speed_kms_12h_val.parquet",
       "sha256": "c976bc4ff5a637e001d25102da5ea99a142aa9e949b869ffd71bf2e8d9272bde",
       "bytes": 485783,
-      "modified_utc": "2026-12-03T12:04:15+00:00",
+      "modified_utc": "2026-12-08T11:11:43+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_flow_speed_kms_1h_test.parquet",
       "sha256": "0d0d0bee4e3198865c3bc271ba46692c2e5e31eac2630d24a0d5a81b315bb69a",
       "bytes": 1000536,
-      "modified_utc": "2026-12-03T12:03:57+00:00",
+      "modified_utc": "2026-12-08T11:11:17+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_flow_speed_kms_1h_val.parquet",
       "sha256": "d0be64c53ef32a08c2e7cbdba3a907970f225944bda9188ae5f70fe5951fd5cf",
       "bytes": 502209,
-      "modified_utc": "2026-12-03T12:03:57+00:00",
+      "modified_utc": "2026-12-08T11:11:17+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_flow_speed_kms_24h_test.parquet",
       "sha256": "054017daa8b7ef4907f7d61af05243079cbc0780658ff8c2e8cd543af1ad36cd",
       "bytes": 953045,
-      "modified_utc": "2026-12-03T12:04:21+00:00",
+      "modified_utc": "2026-12-08T11:11:52+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_flow_speed_kms_24h_val.parquet",
       "sha256": "d371ee3ea375f9a63a7772036c2d061930a3b47328a03eaffe8bbf1c0becacfc",
       "bytes": 482568,
-      "modified_utc": "2026-12-03T12:04:21+00:00",
+      "modified_utc": "2026-12-08T11:11:52+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_flow_speed_kms_3h_test.parquet",
       "sha256": "225576330b2795cd82a9865789f5f651d7a317d0e1002f316805bff211daf025",
       "bytes": 988125,
-      "modified_utc": "2026-12-03T12:04:03+00:00",
+      "modified_utc": "2026-12-08T11:11:25+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_flow_speed_kms_3h_val.parquet",
       "sha256": "3967dc66a3c6696f81772d9b34715dbbedbaaa19750c0288fab67d01f38cebfb",
       "bytes": 496814,
-      "modified_utc": "2026-12-03T12:04:03+00:00",
+      "modified_utc": "2026-12-08T11:11:25+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_flow_speed_kms_6h_test.parquet",
       "sha256": "94047876012638371d580284dd59564ffa58d9cf0dcb1655372438b86e7f28a2",
       "bytes": 976041,
-      "modified_utc": "2026-12-03T12:04:09+00:00",
+      "modified_utc": "2026-12-08T11:11:34+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_flow_speed_kms_6h_val.parquet",
       "sha256": "314fb331ee0b0b3854ddfd3d37e9a43fa2bfc969922254dd2e5ded481c26ef42",
       "bytes": 491647,
-      "modified_utc": "2026-12-03T12:04:09+00:00",
+      "modified_utc": "2026-12-08T11:11:34+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_proton_density_cm3_12h_test.parquet",
       "sha256": "23be8aacc6e1e44c9e449c5d164ac0ac9e246748fa6f0d73c3f9b33df153c593",
       "bytes": 966661,
-      "modified_utc": "2026-12-03T12:04:43+00:00",
+      "modified_utc": "2026-12-08T11:12:30+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_proton_density_cm3_12h_val.parquet",
       "sha256": "2b6a857029d0a1e2271cf9565b33d573b3f1c69dcc6c2ff78db7c19d682dbe69",
       "bytes": 488569,
-      "modified_utc": "2026-12-03T12:04:43+00:00",
+      "modified_utc": "2026-12-08T11:12:30+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_proton_density_cm3_1h_test.parquet",
       "sha256": "973e7c98a830c7ec656241701a311f5adb90c9705e53575d0fd537ad97beffc7",
       "bytes": 995615,
-      "modified_utc": "2026-12-03T12:04:26+00:00",
+      "modified_utc": "2026-12-08T11:12:01+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_proton_density_cm3_1h_val.parquet",
       "sha256": "082391cf272574f2ea7822126f31dcf37ae3cdd95d19d4c514310c7c289e5d0c",
       "bytes": 500848,
-      "modified_utc": "2026-12-03T12:04:26+00:00",
+      "modified_utc": "2026-12-08T11:12:01+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_proton_density_cm3_24h_test.parquet",
       "sha256": "879d363bbdae41361547be2b79eef7420941afd2cbff7514537124e34ec0a041",
       "bytes": 961972,
-      "modified_utc": "2026-12-03T12:04:48+00:00",
+      "modified_utc": "2026-12-08T11:12:38+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_proton_density_cm3_24h_val.parquet",
       "sha256": "1b7a27c6aaff7a991733388eb948398018812a70c9fc1de0ccf5c7b7b7a4b05b",
       "bytes": 487157,
-      "modified_utc": "2026-12-03T12:04:48+00:00",
+      "modified_utc": "2026-12-08T11:12:38+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_proton_density_cm3_3h_test.parquet",
       "sha256": "50ab2a45acbd5801421df6d20ae13d6be71e238582ccf154b9edba53deedf705",
       "bytes": 980547,
-      "modified_utc": "2026-12-03T12:04:32+00:00",
+      "modified_utc": "2026-12-08T11:12:10+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_proton_density_cm3_3h_val.parquet",
       "sha256": "652c790b3835f42befb1337cc724992df8c6337526079e5b30510540461bfd04",
       "bytes": 493399,
-      "modified_utc": "2026-12-03T12:04:32+00:00",
+      "modified_utc": "2026-12-08T11:12:10+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_proton_density_cm3_6h_test.parquet",
       "sha256": "31797923ce3bda05025cb824c261c9273e96cb5bb9db4aede34088680cbe9a62",
       "bytes": 973208,
-      "modified_utc": "2026-12-03T12:04:37+00:00",
+      "modified_utc": "2026-12-08T11:12:21+00:00",
       "kind": "prediction"
     },
     {
       "path": "results/predictions/v2/xgboost_res_proton_density_cm3_6h_val.parquet",
       "sha256": "05d088c6e9c7f792dda12dab2897434c0f147836974741cb5165a04cf4cc8444",
       "bytes": 490469,
-      "modified_utc": "2026-12-03T12:04:37+00:00",
+      "modified_utc": "2026-12-08T11:12:21+00:00",
       "kind": "prediction"
     },
     {

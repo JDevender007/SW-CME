@@ -5,7 +5,7 @@
   "target": "target_bz_gsm_nt_1h",
   "residual_target": true,
   "n_features": 64,
-  "train_seconds": 1.97,
+  "train_seconds": 3.65,
   "n_train": 61365,
   "splits": {
     "train": {

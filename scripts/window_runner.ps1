@@ -10,7 +10,9 @@
 param(
     [string]$Deadline = "23:30",
     [int]$BannerSeconds = 30,
-    [switch]$Test          # mechanics check: two dummy python jobs, no pipeline
+    [switch]$Test,         # mechanics check: two dummy python jobs, no pipeline
+    [switch]$SkipCoro,     # TRAIN only - no coronagraph download job
+    [string]$TrainArgs = "-u scripts\run_all_v2.py"   # what TRAIN runs
 )
 $ErrorActionPreference = "Continue"
 $Root = Split-Path -Parent $PSScriptRoot
@@ -45,9 +47,12 @@ if ($Test) {
     Start-Job "TRAIN" $tick $trainOut
     Start-Job "CORO"  $tick $coroOut
 } else {
-    Start-Job "TRAIN" "-u scripts\run_all_v2.py" $trainOut
-    Start-Job "CORO"  "-u scripts\download_coronagraph.py --tier 1" $coroOut
+    Start-Job "TRAIN" $TrainArgs $trainOut
+    if (-not $SkipCoro) {
+        Start-Job "CORO" "-u scripts\download_coronagraph.py --tier 1" $coroOut
+    }
 }
+$JobNames = @($procs.Keys)   # TRAIN always; CORO only when launched
 
 # --- tail -------------------------------------------------------------------
 function Read-New([hashtable]$J) {
@@ -90,7 +95,7 @@ function Show-Banner {
     Write-Host ("  now {0} | hard stop {1} | {2:d\.hh\:mm\:ss} left" -f `
         (Get-Date -Format "HH:mm:ss"), $DeadlineAt.ToString("HH:mm:ss"), $left) `
         -ForegroundColor White
-    foreach ($name in @("TRAIN", "CORO")) {
+    foreach ($name in $JobNames) {
         $J = $procs[$name]
         $alive = Get-Process -Id $J.Pid -ErrorAction SilentlyContinue
         $state = if ($alive) { "running pid $($J.Pid)" } else { "EXITED" }
@@ -101,7 +106,7 @@ function Show-Banner {
     }
     # coronagraph progress straight from the manifest
     $mf = Join-Path $Root "data\raw\coronagraph\download_manifest_coronagraph.csv"
-    if (Test-Path $mf) {
+    if (($JobNames -contains "CORO") -and (Test-Path $mf)) {
         $n = 0; $v = 0
         foreach ($line in [System.IO.File]::ReadLines($mf)) {
             if ($n++ -eq 0) { continue }
@@ -116,11 +121,11 @@ function Show-Banner {
 # --- main loop --------------------------------------------------------------
 $J = $null
 foreach ($k in $procs.Keys) { $procs[$k].Name = $k }
-Write-Host "window runner: TRAIN + CORO until $($DeadlineAt.ToString('HH:mm:ss')) (hard stop)" `
-    -ForegroundColor White
+Write-Host ("window runner: {0} until {1} (hard stop)" -f `
+    ($JobNames -join " + "), $DeadlineAt.ToString('HH:mm:ss')) -ForegroundColor White
 $nextBanner = Get-Date
 while ($true) {
-    foreach ($name in @("TRAIN", "CORO")) { Read-New $procs[$name] }
+    foreach ($name in $JobNames) { Read-New $procs[$name] }
     if ((Get-Date) -ge $DeadlineAt) { break }
     if ((Get-Date) -ge $nextBanner) { Show-Banner; $nextBanner = (Get-Date).AddSeconds($BannerSeconds) }
     Start-Sleep -Milliseconds 500
@@ -128,14 +133,14 @@ while ($true) {
 
 # --- hard stop --------------------------------------------------------------
 Write-Host "DEADLINE $DeadlineAt reached - killing job trees" -ForegroundColor Red
-foreach ($name in @("TRAIN", "CORO")) {
+foreach ($name in $JobNames) {
     $J = $procs[$name]
     if (Get-Process -Id $J.Pid -ErrorAction SilentlyContinue) {
         & taskkill /PID $J.Pid /T /F 2>&1 | Out-Null
         Write-Host "  killed $name pid $($J.Pid)" -ForegroundColor Red
     }
 }
-foreach ($name in @("TRAIN", "CORO")) { Read-New $procs[$name] }  # final flush
+foreach ($name in $JobNames) { Read-New $procs[$name] }  # final flush
 Show-Banner
 Write-Host "window runner done. Logs: results\logs\window_train.log, window_coro.log" `
     -ForegroundColor White

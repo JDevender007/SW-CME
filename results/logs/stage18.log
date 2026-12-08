@@ -1,5 +1,5 @@
 ======================================================================
-STAGE 18 — AIA cadence gate (existing 24 h imagery)
+STAGE 18 â€” AIA cadence gate (existing 24 h imagery)
 ======================================================================
 [align] rows=140496 with_image=0.976 abs_cols=52 rel_cols=52
 [aia-gate +24h] omni test=47.311 | abs test=64.745 (+17.434 [+16.167,+18.705]) | rel test=48.888 (+1.577 [+0.877,+2.333]) n=52119

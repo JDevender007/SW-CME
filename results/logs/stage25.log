@@ -1,5 +1,5 @@
 ======================================================================
-STAGE 25 — skill by activity regime (extreme events)
+STAGE 25 â€” skill by activity regime (extreme events)
 ======================================================================
 [regime] Vsw + 1h lightgbm_res    quiet: n=24,878 MAE=5.80 skill=+0.001  disturbed: n=24,190 MAE=10.19 skill=+0.037  storm: n=2,950 MAE=15.64 skill=+0.036  all: n=52,018 MAE=8.40 skill=+0.025
 [regime] Vsw + 3h lightgbm_res    quiet: n=24,836 MAE=10.71 skill=-0.025  disturbed: n=24,127 MAE=17.57 skill=+0.069  storm: n=2,947 MAE=28.25 skill=+0.089  all: n=51,910 MAE=14.89 skill=+0.041

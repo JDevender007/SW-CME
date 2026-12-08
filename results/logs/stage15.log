@@ -1,5 +1,5 @@
 ======================================================================
-STAGE 15 — CME occurrence classification
+STAGE 15 â€” CME occurrence classification
 ======================================================================
 [occurrence halo  6h] base_rate=0.1189 pos_train=7,297  lightgbm: PR-AUC=0.1314 Brier=0.1057  logistic: PR-AUC=0.1361 Brier=0.1036
 [occurrence halo 12h] base_rate=0.2169 pos_train=13,309  lightgbm: PR-AUC=0.2451 Brier=0.1729  logistic: PR-AUC=0.2532 Brier=0.1678

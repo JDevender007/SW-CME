@@ -5,7 +5,7 @@
   "target": "target_b_field_mag_avg_nt_3h",
   "residual_target": false,
   "n_features": 64,
-  "train_seconds": 81.9,
+  "train_seconds": 107.18,
   "n_train": 61364,
   "splits": {
     "train": {
@@ -13,7 +13,7 @@
       "MAE": 0.2945189279197388,
       "RMSE": 0.5616640113378863,
       "R2": 0.960051136454435,
-      "Bias": 0.005291998969337281,
+      "Bias": 0.00529199896933728,
       "MAPE": 5.480834069564732
     },
     "val": {

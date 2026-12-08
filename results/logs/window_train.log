@@ -1,0 +1,13 @@
+[run_all] stage 44 -> stage44.log
+[run_all] stage 44 exit=0 in 35.4s
+[run_all] stage 45 -> stage45.log
+[run_all] stage 45 exit=0 in 43.9s
+[run_all] stage 20 -> stage20.log
+[run_all] stage 20 exit=0 in 37.2s
+[run_all] stage 21 -> stage21.log
+[run_all] stage 21 exit=0 in 8.8s
+[run_all] stage 27 -> stage27.log
+[run_all] stage 27 exit=0 in 2.1s
+[run_all] stage 30 -> stage30.log
+[run_all] stage 30 exit=1 in 127.9s
+[run_all] FAILED at stage 30; see E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\results\logs\stage30.log
