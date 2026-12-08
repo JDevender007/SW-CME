@@ -252,8 +252,13 @@ def test_dry_run_touches_no_network_and_writes_no_manifest(tmp_path,
     args = type("A", (), {"tier": "1", "workers": 1, "delay": 0.5,
                           "limit": 0, "dry_run": True,
                           "retry_gaps": False})()
+    # the real manifest may already exist from a live pull; a dry run must
+    # leave it byte-for-byte untouched (and must not create one if absent)
+    mf = m.paths()["coronagraph_dir"] / m.MANIFEST_NAME
+    before = mf.read_bytes() if mf.exists() else None
     assert m.run(args) == 0
-    assert not (m.paths()["coronagraph_dir"] / m.MANIFEST_NAME).exists()
+    after = mf.read_bytes() if mf.exists() else None
+    assert after == before
 
 
 def test_download_script_is_standalone_and_free_of_drive_letters():

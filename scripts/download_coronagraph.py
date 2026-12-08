@@ -413,11 +413,13 @@ def run(args: argparse.Namespace) -> int:
                     and not args.retry_gaps)
 
     todo = [p for p in plan if not finished(p)]
+    n_pending = len(todo)      # counted BEFORE --limit truncates the queue
     if args.limit:
         todo = todo[:args.limit]
 
     _log(f"[coronagraph] tier {args.tier}: {len(plan)} planned, "
-         f"{len(plan) - len(todo)} already verified, {len(todo)} to do",
+         f"{len(plan) - n_pending} resolved, {n_pending} to do"
+         + (f" (fetching {len(todo)} this pass)" if args.limit else ""),
          log_file)
     if args.dry_run:
         for name, sid, d in plan[:5]:
