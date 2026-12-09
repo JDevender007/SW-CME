@@ -27,6 +27,7 @@
 | 44 | `44_earth_directed.py` | `results/exp_31_earth_directed/` (DEC-068) |
 | 45 | `45_cnn_lstm.py` | `results/exp_32_cnn_lstm/` (DEC-069) |
 | 47 | `47_multimodal_thin.py` | `results/exp_34_multimodal_thin/` (DEC-073) |
+| 48 | `48_optional_outputs.py` | `results/exp_35_optional_outputs/` (DEC-075) |
 | 20 | `20_figures_v2.py` | `results/figures/v2/` |
 | 21 | `21_reports_v2.py` | `README.md`, `reports/`, `docs/` |
 | 27 | `27_verify_claims.py` | `results/exp_14_claim_verification/` |

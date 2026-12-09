@@ -1,0 +1,301 @@
+{
+  "label_set": "primary",
+  "label": "v_icme (ICME speed measured at L1)",
+  "n": {
+    "train": 79,
+    "val": 9,
+    "test": 89
+  },
+  "median_train_kms": 430.0,
+  "n_features": 33,
+  "features": [
+    "linear_speed_kms",
+    "log_linear_speed",
+    "width_deg",
+    "accel_mss",
+    "log_mass",
+    "is_halo",
+    "mpa_sin",
+    "mpa_cos",
+    "cpa_sin",
+    "cpa_cos",
+    "month_sin",
+    "month_cos",
+    "pre_flow_speed_kms_mean",
+    "pre_flow_speed_kms_std",
+    "pre_flow_speed_kms_last",
+    "pre_proton_density_cm3_mean",
+    "pre_proton_density_cm3_std",
+    "pre_proton_density_cm3_last",
+    "pre_b_field_mag_avg_nt_mean",
+    "pre_b_field_mag_avg_nt_std",
+    "pre_b_field_mag_avg_nt_last",
+    "pre_bz_gsm_nt_mean",
+    "pre_bz_gsm_nt_std",
+    "pre_bz_gsm_nt_last",
+    "pre_proton_temperature_k_mean",
+    "pre_proton_temperature_k_std",
+    "pre_proton_temperature_k_last",
+    "pre_flow_pressure_npa_mean",
+    "pre_flow_pressure_npa_std",
+    "pre_flow_pressure_npa_last",
+    "pre_plasma_beta_mean",
+    "pre_plasma_beta_std",
+    "pre_plasma_beta_last"
+  ],
+  "physics": "v_arrival = v_linear + a * tau, clipped to [100.0, 3000.0] km/s",
+  "transit_source": "E:\\VSSC_Project\\VSSC_SOLAR_WIND_CME_FORECASTING\\models\\v2\\arrival\\arrival_primary_lightgbm.joblib",
+  "selection": "none \u2014 arms fixed a priori, all reported (DEC-075)",
+  "arms": {
+    "median": {
+      "val": {
+        "n": 9,
+        "MAE": 63.333333333333336,
+        "RMSE": 76.23064417352847,
+        "R2": -0.017509727626459082,
+        "Bias": -10.0,
+        "MAPE": 14.036806486502448,
+        "MedAE": 60.0,
+        "within_50kms": 0.4444444444444444,
+        "within_100kms": 0.8888888888888888,
+        "ci_mae": [
+          null,
+          null
+        ]
+      },
+      "test": {
+        "n": 89,
+        "MAE": 83.82022471910112,
+        "RMSE": 118.28360510212333,
+        "R2": -0.3004440313919867,
+        "Bias": -56.853932584269664,
+        "MAPE": 15.40342976541364,
+        "MedAE": 50.0,
+        "within_50kms": 0.5280898876404494,
+        "within_100kms": 0.7528089887640449,
+        "ci_mae": [
+          62.693820224719104,
+          111.57584269662921
+        ],
+        "skill_vs_median": 0.0,
+        "skill_vs_physics_observed": 0.9300079415185014
+      },
+      "forecast": false,
+      "preregistered": true
+    },
+    "physics_constant_speed": {
+      "val": {
+        "n": 9,
+        "MAE": 397.22222222222223,
+        "RMSE": 527.4657440167192,
+        "R2": -47.71558365758755,
+        "Bias": 178.11111111111111,
+        "MAPE": 81.19951394419552,
+        "MedAE": 283.0,
+        "within_50kms": 0.1111111111111111,
+        "within_100kms": 0.1111111111111111,
+        "ci_mae": [
+          null,
+          null
+        ]
+      },
+      "test": {
+        "n": 89,
+        "MAE": 240.85393258426967,
+        "RMSE": 324.1841618378616,
+        "R2": -8.768461004092975,
+        "Bias": 148.92134831460675,
+        "MAPE": 49.32638552653113,
+        "MedAE": 169.0,
+        "within_50kms": 0.16853932584269662,
+        "within_100kms": 0.25842696629213485,
+        "ci_mae": [
+          190.00308988764044,
+          292.5848314606742
+        ],
+        "skill_vs_median": -1.8734584450402147,
+        "skill_vs_physics_observed": 0.7988807284705894
+      },
+      "forecast": true,
+      "preregistered": false
+    },
+    "physics_observed": {
+      "val": {
+        "n": 9,
+        "MAE": 1280.7228333333333,
+        "RMSE": 1512.35943363584,
+        "R2": -399.4879281822154,
+        "Bias": 1280.7228333333333,
+        "MAPE": 304.1558073603012,
+        "MedAE": 943.5975000000001,
+        "within_50kms": 0.0,
+        "within_100kms": 0.0,
+        "ci_mae": [
+          null,
+          null
+        ]
+      },
+      "test": {
+        "n": 89,
+        "MAE": 1197.5676460674158,
+        "RMSE": 1523.5053077830926,
+        "R2": -214.739915152236,
+        "Bias": 843.1930505617977,
+        "MAPE": 254.72699997027956,
+        "MedAE": 640.0,
+        "within_50kms": 0.0,
+        "within_100kms": 0.0,
+        "ci_mae": [
+          1022.9115000842697,
+          1374.0199973314611
+        ],
+        "skill_vs_median": -13.287335187667562,
+        "skill_vs_physics_observed": 0.0
+      },
+      "forecast": false,
+      "preregistered": true
+    },
+    "physics_predicted": {
+      "val": {
+        "n": 9,
+        "MAE": 1189.0307157776597,
+        "RMSE": 1430.0632364417597,
+        "R2": -357.08808836576895,
+        "Bias": 1189.0307157776597,
+        "MAPE": 280.521895383716,
+        "MedAE": 924.584193651342,
+        "within_50kms": 0.0,
+        "within_100kms": 0.0,
+        "ci_mae": [
+          null,
+          null
+        ]
+      },
+      "test": {
+        "n": 89,
+        "MAE": 1221.2451201873607,
+        "RMSE": 1546.1132023096225,
+        "R2": -221.19032164271422,
+        "Bias": 864.6159067042147,
+        "MAPE": 258.79249220920457,
+        "MedAE": 640.0,
+        "within_50kms": 0.0,
+        "within_100kms": 0.0,
+        "ci_mae": [
+          1042.2132880556053,
+          1400.5355606488124
+        ],
+        "skill_vs_median": -13.569814436551622,
+        "skill_vs_physics_observed": -0.019771304107703003
+      },
+      "forecast": true,
+      "preregistered": true
+    },
+    "ridge": {
+      "val": {
+        "n": 9,
+        "MAE": 48.095263751803294,
+        "RMSE": 59.42481069595521,
+        "R2": 0.38167756544258724,
+        "Bias": 13.045285557842918,
+        "MAPE": 11.145080330803298,
+        "MedAE": 35.63529160512161,
+        "within_50kms": 0.5555555555555556,
+        "within_100kms": 0.8888888888888888,
+        "ci_mae": [
+          null,
+          null
+        ]
+      },
+      "test": {
+        "n": 89,
+        "MAE": 97.27475022179436,
+        "RMSE": 126.50455533594977,
+        "R2": -0.4874928580276754,
+        "Bias": -19.66660338163318,
+        "MAPE": 19.533229320167976,
+        "MedAE": 85.85391488192857,
+        "within_50kms": 0.3595505617977528,
+        "within_100kms": 0.6067415730337079,
+        "ci_mae": [
+          78.76112090217494,
+          119.40911685033426
+        ],
+        "skill_vs_median": -0.16051645706966466,
+        "skill_vs_physics_observed": 0.9187730642680385
+      },
+      "forecast": true,
+      "preregistered": true
+    },
+    "lightgbm": {
+      "val": {
+        "n": 9,
+        "MAE": 67.576631085427,
+        "RMSE": 75.80757858894192,
+        "R2": -0.006247096180300504,
+        "Bias": 8.342996194774868,
+        "MAPE": 15.364381799521698,
+        "MedAE": 67.34290140906262,
+        "within_50kms": 0.2222222222222222,
+        "within_100kms": 0.7777777777777778,
+        "ci_mae": [
+          null,
+          null
+        ]
+      },
+      "test": {
+        "n": 89,
+        "MAE": 80.82067938987325,
+        "RMSE": 111.38789246766473,
+        "R2": -0.15323691096163383,
+        "Bias": -41.81953725280245,
+        "MAPE": 15.238013129654648,
+        "MedAE": 59.39502800362601,
+        "within_50kms": 0.42696629213483145,
+        "within_100kms": 0.7078651685393258,
+        "ci_mae": [
+          58.71855987320776,
+          108.08662781703998
+        ],
+        "skill_vs_median": 0.03578546036210195,
+        "skill_vs_physics_observed": 0.932512639552953
+      },
+      "forecast": true,
+      "preregistered": true
+    }
+  },
+  "paired": {
+    "constant_speed_minus_median": {
+      "n": 89,
+      "delta_mae": -157.03370786516854,
+      "ci": [
+        -204.83286516853934,
+        -113.07696629213483
+      ]
+    },
+    "physics_predicted_minus_median": {
+      "n": 89,
+      "delta_mae": -1137.4248954682596,
+      "ci": [
+        -1329.4169576778977,
+        -941.8463853633572
+      ]
+    },
+    "ridge_minus_median": {
+      "n": 89,
+      "delta_mae": -13.45452550269325,
+      "ci": [
+        -28.180240805871808,
+        0.65317274996855
+      ]
+    },
+    "lightgbm_minus_median": {
+      "n": 89,
+      "delta_mae": 2.9995453292278698,
+      "ci": [
+        -4.731935918401526,
+        10.363470529924587
+      ]
+    }
+  }
+}

@@ -531,6 +531,34 @@ The image block is the daily cache reduced to 8x8 block means per channel + diff
 
 Runtime 612 s on CPU, artefact `results/exp_34_multimodal_thin/`.
 
+### 2.17 Optional outputs: arrival speed and disturbance (stage 48)
+
+Section 15 of the master prompt lists two outputs as optional, to be produced only where the data support them: the speed at which a CME arrives, and the geomagnetic disturbance it is expected to cause. Before stage 48 the project assumed the second had no labels. That assumption was wrong — `dst_min` is measured for 614 of 623 association records — so both outputs were built and both were tested against a pre-registered skill criterion (DEC-075), not against the hope that they would work.
+
+**Arrival speed.** Target `v_icme`, the ICME speed measured at L1 during the documented association: 79 train, 9 validation and 89 test events on the frozen split. The propagation geometry named in the brief is `v_arrival = v_linear + a·tau`; with the observed transit it is a diagnostic, with the stage-22 predicted transit it is a forecast.
+
+| Arm | Pre-registered | MAE | MedAE | R² | Bias | Within ±100 km/s | Skill vs median |
+|---|---|---|---|---|---|---|---|
+| `median` | yes | 83.82 | 50.00 | -0.300 | -56.85 | 75 % | +0.0 % |
+| `physics_constant_speed` | diagnostic | 240.85 | 169.00 | -8.768 | +148.92 | 26 % | -187.3 % |
+| `physics_observed` | yes | 1197.57 | 640.00 | -214.740 | +843.19 | 0 % | -1328.7 % |
+| `physics_predicted` | yes | 1221.25 | 640.00 | -221.190 | +864.62 | 0 % | -1357.0 % |
+| `ridge` | yes | 97.27 | 85.85 | -0.487 | -19.67 | 61 % | -16.1 % |
+| `lightgbm` | yes | 80.82 | 59.40 | -0.153 | -41.82 | 71 % | +3.6 % |
+
+**Neither the geometry nor a learned correction is skilful.** The train-period median already gives MAE 83.82 km/s, and the best learned form (LightGBM, MAE 80.82) is statistically indistinguishable from it: paired ΔMAE +3.00 km/s, 95 % CI [-4.73, +10.36]. The acceleration arm is not merely weak but physically invalid here — MAE 1198 km/s with bias +843 — because the CDAW acceleration is fitted across the LASCO field of view and cannot be extrapolated over 1 AU. A constant-speed diagnostic added after the first scoring run (labelled diagnostic, selects nothing) still loses to the median by 157.0 km/s, so the failure is the geometry itself rather than the acceleration term alone. Under the DEC-075 rule this output is recorded as **NOT SKILFUL** and is not presented as a deliverable result.
+
+**CME-associated disturbance.** Target `dst_min ≤ −50 nT` (the G1 threshold), one row per documented association: 79 train, 9 validation and 88 test events (46 positive in test, base rate 0.523). Two fixed forms, no selection — the 9 validation events cannot support a choice.
+
+| Form | PR-AUC | Base rate | ROC-AUC | Brier | F1 | Accuracy |
+|---|---|---|---|---|---|---|
+| `logistic` | 0.5551 | 0.5227 | 0.4930 | 0.3628 | 0.4941 | 0.5114 |
+| `lightgbm` | 0.5175 | 0.5227 | 0.4513 | 0.4426 | 0.6446 | 0.5114 |
+
+**Not skilful.** The ranking is at or below chance (ROC-AUC 0.493 and 0.451), and both forms are worse calibrated than always predicting the training base rate (Brier 0.363 and 0.443 against 0.255). The logistic PR-AUC of 0.5551 against a 0.5227 base rate is not evidence of skill when ROC-AUC is 0.5; accuracy 0.51 is the no-skill rate. One structural caveat travels with every number: membership in the matched table already implies the CME reached Earth, so this is P(storm | documented association), not P(storm | CME).
+
+Both optional outputs are therefore **estimable but not skilful**. They are documented as negative findings, they change no committed model or metric, and — as the brief requires — they do not block completion.
+
 ## 3. Honest statement on the 98 % target
 
 **The 90 % threshold is answered separately and by measurement:** stage 33 scores four independent predictors per task on the frozen test split. R² ≥ 0.90 is reached by **3 of 20** tasks; the other 17 are proven unreachable at that threshold with the available inputs; the smallest miss is 0.0081. The linear optimum on all 64 features matches or beats the shipped model in 8 of 20 tasks, and training-size saturation curves flatten before the full training set — capacity and data volume are not the binding constraint, the available information is (`reports/ACCURACY_CEILING.md`, DEC-047).
@@ -565,6 +593,8 @@ The instruction was to reach at least 98 % for every model. That is met for Vsw 
 10. Adding in-transit CME features makes the L1 forecast worse; the negative result is reported (X-001).
 11. The model is worse than persistence in quiet conditions beyond +3 h.
 12. Task C labels are CDAW's halo flag, a proxy for Earth direction: the catalogues' halo calls agree barely beyond chance (κ 0.06, DEC-041), and no coronagraph imagery is held, so the nowcast arm reads eruption-time catalogue quantities rather than images.
+13. CME arrival speed is not skilful: no arm beats the train-period median, and the pre-registered propagation geometry is physically invalid when the catalogue acceleration is extrapolated over 1 AU (DEC-076). The output is reported as a negative finding, not as a deliverable forecast.
+14. CME-associated disturbance is not skilful: ROC-AUC is at or below chance and both forms are worse calibrated than the training base rate (DEC-076). The conditioning is structural — the matched table already implies the CME reached Earth — so the result is P(storm | documented association), not P(storm | CME).
 
 ## 5. Reproduce
 

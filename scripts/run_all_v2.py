@@ -61,6 +61,9 @@ STAGES = [
     # cache and the core dataset, so it runs after the deep comparison and before
     # the figures that render its table
     (47, "47", "47_multimodal_thin.py"),
+    # stage 48 builds the two optional outputs (DEC-075); it reloads the stage-22
+    # arrival model, so it runs after 22 and after 47, before the reports
+    (48, "48", "48_optional_outputs.py"),
     (20, "20", "20_figures_v2.py"),
     (21, "21", "21_reports_v2.py"),
     (27, "27", "27_verify_claims.py"),

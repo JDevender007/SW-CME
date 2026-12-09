@@ -233,6 +233,9 @@ def load_artifacts():
     a["arrival_coro_tab"] = _maybe_csv(r / "exp_10_cme_arrival" / "arrival_coronagraph_test.csv")
     a["mm_tab"] = _maybe_csv(r / "exp_34_multimodal_thin" / "cells.csv")
     a["mm_json"] = _maybe_json(r / "exp_34_multimodal_thin" / "summary.json")
+    # stage 48 optional outputs (absent only if the stage has not been run)
+    a["opt_speed"] = _maybe_json(r / "exp_35_optional_outputs" / "speed.json")
+    a["opt_dist"] = _maybe_json(r / "exp_35_optional_outputs" / "disturbance.json")
     a["cmew"] = _maybe_json(r / "exp_11_cme_aware" / "cme_aware.json")
     a["cmew_tab"] = _maybe_csv(r / "exp_11_cme_aware" / "cme_aware_test.csv")
     a["seedrob"] = _maybe_json(r / "exp_12_seed_robustness" / "seed_robustness.json")
@@ -1326,6 +1329,98 @@ def multimodal_section(a) -> list[str]:
     return out
 
 
+def optional_section(a) -> list[str]:
+    """Section 2.17: the two optional outputs of master-prompt section 15 (stage 48).
+
+    Both were estimable — the labels exist — and both failed the skill test that
+    DEC-075 fixed before the run. The section reports the failure and never
+    presents either output as a usable forecast.
+    """
+    sp, ds = a.get("opt_speed"), a.get("opt_dist")
+    if sp is None and ds is None:
+        return ["### 2.17 Optional outputs: arrival speed and disturbance (stage 48)", "",
+                "_Stage 48 has not been run; neither optional output may be quoted._", ""]
+
+    out = ["### 2.17 Optional outputs: arrival speed and disturbance (stage 48)", "",
+           "Section 15 of the master prompt lists two outputs as optional, to be produced "
+           "only where the data support them: the speed at which a CME arrives, and the "
+           "geomagnetic disturbance it is expected to cause. Before stage 48 the project "
+           "assumed the second had no labels. That assumption was wrong — `dst_min` is "
+           "measured for 614 of 623 association records — so both outputs were built and "
+           "both were tested against a pre-registered skill criterion (DEC-075), not "
+           "against the hope that they would work."]
+
+    if sp is not None:
+        arms = sp["arms"]
+        med = arms["median"]["test"]
+        out += ["", f"**Arrival speed.** Target `v_icme`, the ICME speed measured at L1 "
+                    f"during the documented association: {sp['n']['train']} train, "
+                    f"{sp['n']['val']} validation and {sp['n']['test']} test events on the "
+                    f"frozen split. The propagation geometry named in the brief is "
+                    f"`v_arrival = v_linear + a·tau`; with the observed transit it is a "
+                    f"diagnostic, with the stage-22 predicted transit it is a forecast.", "",
+                    "| Arm | Pre-registered | MAE | MedAE | R² | Bias | Within ±100 km/s | "
+                    "Skill vs median |",
+                    "|---|---|---|---|---|---|---|---|"]
+        for name, rec in arms.items():
+            t = rec["test"]
+            out.append(
+                f"| `{name}` | {'yes' if rec['preregistered'] else 'diagnostic'} | "
+                f"{t['MAE']:.2f} | {t['MedAE']:.2f} | {t['R2']:+.3f} | {t['Bias']:+.2f} | "
+                f"{100 * t['within_100kms']:.0f} % | {100 * t['skill_vs_median']:+.1f} % |")
+        pd_ = sp["paired"]["lightgbm_minus_median"]
+        po = arms["physics_observed"]["test"]
+        out += ["",
+                f"**Neither the geometry nor a learned correction is skilful.** The "
+                f"train-period median already gives MAE {med['MAE']:.2f} km/s, and the best "
+                f"learned form (LightGBM, MAE {arms['lightgbm']['test']['MAE']:.2f}) is "
+                f"statistically indistinguishable from it: paired ΔMAE "
+                f"{pd_['delta_mae']:+.2f} km/s, 95 % CI "
+                f"[{pd_['ci'][0]:+.2f}, {pd_['ci'][1]:+.2f}]. The acceleration arm is not "
+                f"merely weak but physically invalid here — MAE {po['MAE']:.0f} km/s with "
+                f"bias {po['Bias']:+.0f} — because the CDAW acceleration is fitted across the "
+                f"LASCO field of view and cannot be extrapolated over 1 AU. A constant-speed "
+                f"diagnostic added after the first scoring run (labelled diagnostic, selects "
+                f"nothing) still loses to the median by "
+                f"{-sp['paired']['constant_speed_minus_median']['delta_mae']:.1f} km/s, so the "
+                f"failure is the geometry itself rather than the acceleration term alone. "
+                f"Under the DEC-075 rule this output is recorded as **NOT SKILFUL** and is "
+                f"not presented as a deliverable result.", ""]
+
+    if ds is not None and ds.get("models"):
+        lg = ds["models"]["logistic"]["test"]
+        gb = ds["models"]["lightgbm"]["test"]
+        cl = ds["climatology"]
+        out += [f"**CME-associated disturbance.** Target `dst_min ≤ −50 nT` (the G1 "
+                f"threshold), one row per documented association: {ds['n']['train']} train, "
+                f"{ds['n']['val']} validation and {ds['n']['test']} test events "
+                f"({ds['positives']['test']} positive in test, base rate "
+                f"{ds['base_rate']['test']:.3f}). Two fixed forms, no selection — the 9 "
+                f"validation events cannot support a choice.", "",
+                "| Form | PR-AUC | Base rate | ROC-AUC | Brier | F1 | Accuracy |",
+                "|---|---|---|---|---|---|---|"]
+        for name, rec in ds["models"].items():
+            t = rec["test"]
+            out.append(f"| `{name}` | {t['pr_auc']:.4f} | {t['base_rate']:.4f} | "
+                       f"{t['roc_auc']:.4f} | {t['brier']:.4f} | {t['f1']:.4f} | "
+                       f"{t['accuracy']:.4f} |")
+        out += ["",
+                f"**Not skilful.** The ranking is at or below chance (ROC-AUC "
+                f"{lg['roc_auc']:.3f} and {gb['roc_auc']:.3f}), and both forms are worse "
+                f"calibrated than always predicting the training base rate (Brier "
+                f"{lg['brier']:.3f} and {gb['brier']:.3f} against {cl['test_brier']:.3f}). "
+                f"The logistic PR-AUC of {lg['pr_auc']:.4f} against a {lg['base_rate']:.4f} "
+                f"base rate is not evidence of skill when ROC-AUC is 0.5; accuracy "
+                f"{lg['accuracy']:.2f} is the no-skill rate. One structural caveat travels "
+                f"with every number: membership in the matched table already implies the CME "
+                f"reached Earth, so this is P(storm | documented association), not "
+                f"P(storm | CME).", "",
+                "Both optional outputs are therefore **estimable but not skilful**. They "
+                "are documented as negative findings, they change no committed model or "
+                "metric, and — as the brief requires — they do not block completion.", ""]
+    return out
+
+
 def write_research_report(a):
     ds = a["ds"]
     dec = a["aia"]["decision"]
@@ -1538,6 +1633,7 @@ def write_research_report(a):
         *earth_directed_section(a),
         *cnn_section(a),
         *multimodal_section(a),
+        *optional_section(a),
         "## 3. Honest statement on the 98 % target", "",
         *_ceiling_note(),
         "The instruction was to reach at least 98 % for every model. That is met for Vsw at "
@@ -1586,6 +1682,14 @@ def write_research_report(a):
          "12. Task C labels are CDAW's halo flag, a proxy for Earth direction; no "
          "coronagraph imagery is held, so the nowcast arm reads eruption-time "
          "catalogue quantities rather than images."),
+        ("13. CME arrival speed is not skilful: no arm beats the train-period median, and "
+         "the pre-registered propagation geometry is physically invalid when the catalogue "
+         "acceleration is extrapolated over 1 AU (DEC-076). The output is reported as a "
+         "negative finding, not as a deliverable forecast."),
+        ("14. CME-associated disturbance is not skilful: ROC-AUC is at or below chance and "
+         "both forms are worse calibrated than the training base rate (DEC-076). The "
+         "conditioning is structural — the matched table already implies the CME reached "
+         "Earth — so the result is P(storm | documented association), not P(storm | CME)."),
         "", "## 5. Reproduce", "",
         "```bash",
         "python scripts/run_all_v2.py",
@@ -1652,9 +1756,11 @@ def write_paper(a):
         f"(MAE {best['MAE']:.2f} km/s, 95% CI [{best['ci'][0]:.2f}, {best['ci'][1]:.2f}]). "
         f"A CME-occurrence classifier is reported with PR-AUC and calibration rather than "
         f"accuracy because the event is common and imbalanced scoring would be misleading. "
-        f"Two negative results are reported in full: in-transit CME features do not improve "
-        f"the 6–24 h forecast, and CME transit times are no better than a climatological "
-        f"constant once eruption-time catalogue quantities are the only inputs. "
+        f"Negative results are reported in full: in-transit CME features do not improve "
+        f"the 6–24 h forecast, CME transit times are no better than a climatological "
+        f"constant once eruption-time catalogue quantities are the only inputs, a daily "
+        f"AIA image block does not improve the frozen tree forms, and neither arrival speed "
+        f"nor CME-associated disturbance is skilful. "
         f"All code, splits and artefacts are released with a single reproduce command.", "",
         "## I. Introduction", "",
         "Near-Earth solar wind conditions control geomagnetic activity. Operational "
@@ -1713,6 +1819,16 @@ def write_paper(a):
         "constant (MAE 29.0 h vs 13.7 h), and the learned models land at 13.5–14.9 h without "
         "beating that constant. Selecting a model on nine validation events would be noise, "
         "so the four forms were fixed a priori and all are reported (DEC-027).", "",
+        "### E-b. Optional outputs: arrival speed and disturbance", "",
+        "The brief lists two further outputs as optional. Both have labels, so both were "
+        "tested against a pre-registered skill criterion (DEC-075) and both failed it "
+        "(DEC-076). Arrival speed (`v_icme`) is not predictable at this information level: "
+        "the train-period median gives 83.8 km/s MAE and the best learned form is "
+        "statistically indistinguishable from it, while the propagation geometry "
+        "`v_linear + a·tau` is invalid because the catalogue acceleration is measured across "
+        "the LASCO field of view and cannot be extrapolated over 1 AU. Disturbance "
+        "(`dst_min ≤ −50 nT`) ranks at or below chance (ROC-AUC 0.45–0.49) and is worse "
+        "calibrated than the base rate. Neither is reported as a deliverable forecast.", "",
         "### F. CME-aware solar wind", "", table_cme_aware(a), "",
         "Five causal in-transit CME features (count, halo count, and the time, speed and width "
         "of the next halo CME) are added to the L1 state and compared on identical rows with a "
@@ -1920,6 +2036,9 @@ def write_readme(a):
         "reported as a negative result.",
         "* CME-aware forecasting: adding in-transit CME features makes the 6–24 h speed "
         "forecast worse; blocked claim X-001 is rejected.",
+        "* Optional outputs (DEC-076): CME arrival speed and CME-associated disturbance are "
+        "both estimable — the labels exist — and both are **not skilful**; published as "
+        "negative findings, not as deliverable forecasts.",
         "* Skill is regime-dependent: better than persistence in disturbed/storm conditions, "
         "worse in quiet conditions beyond +3 h.",
         "* The 98 % target is met for 1 of 20 tasks (Vsw +1 h); see "
@@ -1995,6 +2114,7 @@ def write_project_guide(a):
         "| 44 | `44_earth_directed.py` | `results/exp_31_earth_directed/` (DEC-068) |",
         "| 45 | `45_cnn_lstm.py` | `results/exp_32_cnn_lstm/` (DEC-069) |",
         "| 47 | `47_multimodal_thin.py` | `results/exp_34_multimodal_thin/` (DEC-073) |",
+        "| 48 | `48_optional_outputs.py` | `results/exp_35_optional_outputs/` (DEC-075) |",
         "| 20 | `20_figures_v2.py` | `results/figures/v2/` |",
         "| 21 | `21_reports_v2.py` | `README.md`, `reports/`, `docs/` |",
         "| 27 | `27_verify_claims.py` | `results/exp_14_claim_verification/` |",
@@ -3130,6 +3250,43 @@ def build_claim_rows(a):
             f"{tr['median_delta']:+.3f}) and {tl['n_significant']} of 20 for LightGBM "
             f"({tl['n_images_help']} help, {tl['n_images_hurt']} hurt, median ΔMAE "
             f"{tl['median_delta']:+.3f}); no committed model or metric was replaced | "
+            f"2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+    sp = a.get("opt_speed")
+    if sp is not None:
+        med = sp["arms"]["median"]["test"]
+        lg = sp["arms"]["lightgbm"]["test"]
+        pd_ = sp["paired"]["lightgbm_minus_median"]
+        rows.append(
+            f"| C-{i} | CME arrival speed (`v_icme`) is not skilful: no arm beats the "
+            f"train-period median | `results/exp_35_optional_outputs/speed.json` | "
+            f"median MAE {med['MAE']:.2f} km/s (MedAE {med['MedAE']:.2f}, R² "
+            f"{med['R2']:+.3f}); best learned form LightGBM {lg['MAE']:.2f} km/s, paired "
+            f"ΔMAE {pd_['delta_mae']:+.2f} with 95 % CI "
+            f"[{pd_['ci'][0]:+.2f}, {pd_['ci'][1]:+.2f}] over {pd_['n']} events | "
+            f"2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+        po = sp["arms"]["physics_observed"]["test"]
+        rows.append(
+            f"| C-{i} | The pre-registered propagation geometry does not explain the "
+            f"arrival speed | `results/exp_35_optional_outputs/speed.json` | "
+            f"`v_linear + a·tau` with the observed transit: MAE {po['MAE']:.2f} km/s, "
+            f"bias {po['Bias']:+.2f}, R² {po['R2']:+.1f} (catalogue acceleration "
+            f"extrapolated over 1 AU) | 2020-01-01 → 2026-01-10 | "
+            f"`[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+    ds = a.get("opt_dist")
+    if ds is not None and ds.get("models"):
+        lg = ds["models"]["logistic"]["test"]
+        gb = ds["models"]["lightgbm"]["test"]
+        cl = ds["climatology"]
+        rows.append(
+            f"| C-{i} | CME-associated disturbance (`dst_min ≤ −50 nT`) is not skilful | "
+            f"`results/exp_35_optional_outputs/disturbance.json` | logistic PR-AUC "
+            f"{lg['pr_auc']:.4f} vs base {lg['base_rate']:.4f}, ROC-AUC "
+            f"{lg['roc_auc']:.4f}, Brier {lg['brier']:.4f}; LightGBM PR-AUC "
+            f"{gb['pr_auc']:.4f}, ROC-AUC {gb['roc_auc']:.4f}, Brier {gb['brier']:.4f}; "
+            f"constant train base rate Brier {cl['test_brier']:.4f} | "
             f"2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
         i += 1
     return rows

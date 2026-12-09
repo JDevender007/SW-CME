@@ -118,6 +118,7 @@ C-161/C-162 with counts, never as a delta.
 |---|---|---|
 | CME-aware solar wind (DEC-029) | 5 causal in-transit CME features added to the 64 OMNI features | No gain; Vsw degrades by +0.08/+0.24/+0.51 km/s at +6/+12/+24 h, significant on all seeds at +12 h (`results/exp_11_cme_aware/`) |
 | Thin multimodal (DEC-073/074) | OMNI 64 + 257 daily AIA 193/211 columns (8×8 block means, frame differences, frame age), identical rows both arms | **40 of 40 paired ΔMAE negative**, every 95 % interval excludes zero; worst Vsw +24 h LightGBM −7.999 km/s (`results/exp_34_multimodal_thin/`) |
+| Optional outputs (DEC-075/076) | Arrival speed `v_icme` (5 pre-registered arms + 1 diagnostic) and disturbance `dst_min ≤ −50 nT` (2 fixed forms) | Both **estimable** (labels exist), both **not skilful**: speed best learned form 80.82 km/s vs 83.82 km/s median (paired ΔMAE −3.00, CI [−4.73, +10.36]); disturbance ROC-AUC 0.451–0.493, Brier worse than base rate (`results/exp_35_optional_outputs/`) |
 
 A convolutional image branch (DEC-048) is rejected for Vsw and Bz and kept for \|B\| and
 Np; the 6-hourly cadence (DEC-049) does not change that verdict. Deep sequence models
@@ -137,7 +138,8 @@ Measured on this machine (Windows, CPU for trees, CUDA for the AIA convolutional
 | CME and analysis stages (15–19, 22–29, 31–33, 44, 45, 46) | occurrence, parameters, arrival, uncertainty, ablations, deep, ceiling, coronagraph features | mixed; deep 4.7 h train_seconds recorded, coronagraph 7 min | ≈ 6–7 h |
 | AIA convolutional suite (34–43) | 1,200 fits, 5 wavelengths/cadences/windows/resolutions/associations | `compute.total_train_seconds` = 28,999 s (8.05 h) recorded; wall adds loading and preprocessing | ≈ 10–12 h |
 | Thin multimodal (47) | 40 fits on 321 columns | measured 2026-12-09 | 10.2 min |
-| Figures, reports, claims, completion (20/21/27/30) | 21 figures, 140 claims, 246 tests | measured 2026-12-09 | 3–4 min |
+| Optional outputs (48) | 2 speed forms + 2 disturbance forms on 79 train events | measured 2026-12-09 | 0.4 min |
+| Figures, reports, claims, completion (20/21/27/30) | 21 figures, 143 claims, 259 tests | measured 2026-12-09 | 3–4 min |
 
 **Training compute: ≈ 13.6 h** (8.05 h AIA + 4.7 h deep + 0.7 h trees + 0.2 h multimodal).
 **Cold end-to-end wall clock: ≈ 17–20 h**, dominated by the AIA stages; on a CPU-only
@@ -152,12 +154,12 @@ refresh, report/paper, one final gate pass and the handover package.
 
 | Date | Work | Hours |
 |---|---|---|
-| 09.12 | W-04 optional outputs: decide estimability of arrival speed and disturbance expectation; implement only what the labels support | 2–3 |
+| 09.12 | W-04 optional outputs — **done**: both estimable, both not skilful (DEC-075/076) | 2–3 |
 | 10.12 | W-05 evaluation refresh: multimodal table/figure already in; check comparison tables, actual-vs-predicted and residual figures | 2–3 |
 | 11.12 | W-07 report cascade: limitations, negative-findings register, claim/decision consistency | 3 |
 | 12.12 | W-06 optional rate-of-change OMNI features (validation-only) or buffer | 2 |
-| 13.12 | Final gate: `run_all --from 47`, `check_all`, 246 tests, repro check `--tolerance 1e-12` | 2–3 |
-| 14.12 | Re-run affected reports, verify claims 140/140, completion 22/22, commit + push | 2 |
+| 13.12 | Final gate: `run_all --from 47`, `check_all`, 259 tests, repro check `--tolerance 1e-12` | 2–3 |
+| 14.12 | Re-run affected reports, verify claims 143/143, completion 22/22, commit + push | 2 |
 | 15.12 | Handover: final commit, status summary, known-limitations register | 2 |
 
 Total ≈ 15–18 person-hours, comfortably inside the deadline. The only irreversible risk

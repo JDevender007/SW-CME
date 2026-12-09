@@ -98,15 +98,15 @@ result.
 | §8 A | CME occurrence 6/12/24 h | complete |
 | §8 B | CME speed, width, PA + classification | complete (negative: R² < 0) |
 | §8 C | Earth-directed classification | complete (DEC-068) |
-| §8 D | Arrival time (physical vs ML) | complete (89 events); arrival speed **not built** (W-04) |
+| §8 D | Arrival time (physical vs ML) | complete (89 events); arrival speed built and **not skilful** (stage 48, DEC-076) |
 | §9 | Multimodal OMNI+AIA fusion | conv fusion committed (DEC-048); like-for-like tree fusion complete and negative (stage 47, DEC-073/074) |
 | §10 | Training, checkpoints, scalers, logs, seeds | complete |
 | §11 | Frozen split, leakage prevention | complete |
 | §12 | All required metrics | complete (accuracy/confusion/MedAE at DEC-068) |
 | §14 | AIA committed-only status | documented (D-05) |
-| §15 | Optional outputs | partially present; disturbance output missing (W-04) |
+| §15 | Optional outputs | both estimable (labels exist) and both **not skilful**: arrival speed and CME-associated disturbance (stage 48, DEC-076) |
 | §17 | End-to-end workflow | complete as a chain (`run_all_v2.py`) |
-| §18 | 22 deliverables | 20 present; arrival speed and disturbance conditional |
+| §18 | 22 deliverables | 20 present + 2 optional built; both optional outputs estimable but not skilful (DEC-076) |
 
 ---
 
@@ -117,7 +117,7 @@ result.
 | W-01 | Baseline: fix the 3 red tests, green gate, commit + push `4158778` | 08.12 | **done** |
 | W-02 | Freeze this spec, archive the superseded plan, record the scope decision | 08.12 | **done** |
 | W-03 | Stage 47 **thin multimodal**: OMNI 64 features + AIA 193/211 reduced grid, ridge/LightGBM, 20 cells, identical rows for both arms, validation selection, paired test delta vs OMNI-only; reuse `aia_images_64.npz` | 09–10.12 | **done** (DEC-073/074; 40/40 paired deltas negative, all intervals exclude zero) |
-| W-04 | Optional outputs, only if supported: arrival speed from propagation geometry; CME-associated disturbance (needs labels — expected NOT SUPPORTED) | 11.12 | pending |
+| W-04 | Optional outputs, only if supported: arrival speed from propagation geometry; CME-associated disturbance (needs labels — expected NOT SUPPORTED) | 11.12 | **done** (DEC-075/076; both estimable, both not skilful, published as negative findings) |
 | W-05 | Evaluation refresh: multimodal rows in the comparison tables; actual-vs-predicted and residual figures; `figure_index.json` | 11–12.12 | pending |
 | W-06 | Optional, lowest priority: rate-of-change OMNI features, pre-registered, validation-only | 12.12 | pending |
 | W-07 | Report cascade: `RESEARCH_REPORT` (multimodal + negative findings + limitations), claim ledger, decision log | 13.12 | pending |
@@ -156,6 +156,8 @@ its artefacts exist and the gate is green; failures are reported, not worked aro
 | N-21 | CME speed/width/PA regression is worse than climatology | `results/exp_05_cme_parameters/` |
 | N-22 | Earth-directed forecast arm is near chance without eruption-time quantities | `results/exp_31_earth_directed/` |
 | N-23 | The daily AIA 193/211 image block does not improve the frozen ridge or LightGBM cells: 40 of 40 paired deltas are negative and every interval excludes zero | `results/exp_34_multimodal_thin/summary.json` |
+| N-24 | CME arrival speed is not skilful: no arm beats the train-period median (83.82 km/s MAE), and the propagation geometry `v_linear + a·tau` is invalid when the catalogue acceleration is extrapolated over 1 AU | `results/exp_35_optional_outputs/speed.json` |
+| N-25 | CME-associated disturbance (`dst_min ≤ −50 nT`) is not skilful: ROC-AUC at or below chance, Brier worse than the training base rate | `results/exp_35_optional_outputs/disturbance.json` |
 
 ---
 
@@ -186,4 +188,19 @@ Each entry: **green** (done and verified) / **red** (failed or blocked) / **pend
 - **Green** — report section 2.16, figure 21, two claim rows and the reachability
   paragraph (`3 of 20` at R² 0.90) wired into the research report; 3/20 reachable and
   17/20 unreachable now stated in the report itself.
-- **Next action** — W-04/W-05: optional outputs and the evaluation refresh.
+- **Green** — stage 48 optional outputs (DEC-075 pre-registration, DEC-076 result): arrival
+  speed `v_icme` on 79/9/89 documented associations — train-median MAE 83.82 km/s, best
+  learned form LightGBM 80.82 km/s with paired ΔMAE −3.00 (CI [−4.73, +10.36]), and the
+  pre-registered geometry `v_linear + a·tau` at 1197.57 km/s (bias +843.19) because the CDAW
+  acceleration cannot be extrapolated over 1 AU; a constant-speed diagnostic still loses to
+  the median by 157 km/s. Disturbance `dst_min ≤ −50 nT` on 79/9/88 events (47/5/46
+  positives): logistic PR-AUC 0.555 vs base 0.523 but ROC-AUC 0.493 and Brier 0.363 against
+  0.255 for the base rate; LightGBM ROC-AUC 0.451. **Both are estimable and neither is
+  skilful** — recorded as N-24/N-25, no committed model or metric replaced. The prior
+  assumption that no disturbance labels existed was wrong (`dst_min` is measured for 614 of
+  623 association records) and is corrected in the report.
+- **Green** — stage 48 registered in `run_all_v2.py` (after 47, before 20), execution-order
+  contract updated (probe `49`), report section 2.17, two limitations rows (13–14), three
+  claim rows (C-228..C-230); claims 131/131 matched, 0 drifted.
+- **Next action** — W-05: evaluation refresh (multimodal + optional rows in the comparison
+  tables, actual-vs-predicted and residual figures, `figure_index.json`).

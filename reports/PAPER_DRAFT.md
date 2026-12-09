@@ -4,7 +4,7 @@
 
 ## Abstract
 
-We benchmark direct multi-horizon forecasts of solar wind speed, proton density, field magnitude and Bz at +1 to +24 h on 140,496 hourly OMNI records (2010–2026) under a strictly chronological split with a per-horizon embargo. Against persistence, the selected gradient-boosted model improves +1 h speed MAE by 2.5% (MAE 8.40 km/s, 95% CI [8.23, 8.57]). A CME-occurrence classifier is reported with PR-AUC and calibration rather than accuracy because the event is common and imbalanced scoring would be misleading. Two negative results are reported in full: in-transit CME features do not improve the 6–24 h forecast, and CME transit times are no better than a climatological constant once eruption-time catalogue quantities are the only inputs. All code, splits and artefacts are released with a single reproduce command.
+We benchmark direct multi-horizon forecasts of solar wind speed, proton density, field magnitude and Bz at +1 to +24 h on 140,496 hourly OMNI records (2010–2026) under a strictly chronological split with a per-horizon embargo. Against persistence, the selected gradient-boosted model improves +1 h speed MAE by 2.5% (MAE 8.40 km/s, 95% CI [8.23, 8.57]). A CME-occurrence classifier is reported with PR-AUC and calibration rather than accuracy because the event is common and imbalanced scoring would be misleading. Negative results are reported in full: in-transit CME features do not improve the 6–24 h forecast, CME transit times are no better than a climatological constant once eruption-time catalogue quantities are the only inputs, a daily AIA image block does not improve the frozen tree forms, and neither arrival speed nor CME-associated disturbance is skilful. All code, splits and artefacts are released with a single reproduce command.
 
 ## I. Introduction
 
@@ -120,6 +120,10 @@ Split-conformal intervals fitted on the validation block under-cover the test pe
 | all | lightgbm | 20.80 | [17.79, 24.22] | -0.062 | 0.42 | +61.5% | 125 |
 
 Transit time is causally well-posed once the CME has been observed, so it is a fair test of whether eruption-time catalogue quantities carry usable timing information. They barely do: constant-speed propagation is markedly worse than a climatological constant (MAE 29.0 h vs 13.7 h), and the learned models land at 13.5–14.9 h without beating that constant. Selecting a model on nine validation events would be noise, so the four forms were fixed a priori and all are reported (DEC-027).
+
+### E-b. Optional outputs: arrival speed and disturbance
+
+The brief lists two further outputs as optional. Both have labels, so both were tested against a pre-registered skill criterion (DEC-075) and both failed it (DEC-076). Arrival speed (`v_icme`) is not predictable at this information level: the train-period median gives 83.8 km/s MAE and the best learned form is statistically indistinguishable from it, while the propagation geometry `v_linear + a·tau` is invalid because the catalogue acceleration is measured across the LASCO field of view and cannot be extrapolated over 1 AU. Disturbance (`dst_min ≤ −50 nT`) ranks at or below chance (ROC-AUC 0.45–0.49) and is worse calibrated than the base rate. Neither is reported as a deliverable forecast.
 
 ### F. CME-aware solar wind
 

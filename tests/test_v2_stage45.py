@@ -179,6 +179,7 @@ def test_stage_45_is_registered_before_the_reports():
     labels = [lab for _, lab, _ in mod.STAGES]
     # stage 47 (thin multimodal) now sits between the deep stages and the reports
     assert labels[labels.index("45") + 1] == "47"
-    assert labels[labels.index("47") + 1] == "20"
+    assert labels[labels.index("47") + 1] == "48"
+    assert labels[labels.index("48") + 1] == "20"
     assert mod._start_index("45") < mod._start_index("20")
     assert mod._start_index("45") > mod._start_index("32")

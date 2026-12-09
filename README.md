@@ -12,6 +12,7 @@ Leakage-controlled research pipeline for near-Earth solar wind forecasting and C
 * AIA gate: `keep_daily_cadence`; the 6-hourly corpus is acquired separately under DEC-037 (acquisition only, no reported result changes). Imagery as a direct model input is tested against the identical network without it (daily cadence: 0 material win(s), 7 material loss(es); 6-hourly cadence: 0 / 7; 3-frame window: 0 / 9; 128x128 resolution: 0 / 8; horizon-corrected centring: 0 / 7; catalogue launch time: 0 / 7; row-to-frame pairing destroyed: 0 / 6; wider branch: 1 / 11; central-crop field of view: 1 / 5 vs full disk, 0 / 11 vs tabular), so it is not kept.
 * CME transit time: 13.5 h MAE against a 13.7 h climatological constant — no gain, reported as a negative result.
 * CME-aware forecasting: adding in-transit CME features makes the 6–24 h speed forecast worse; blocked claim X-001 is rejected.
+* Optional outputs (DEC-076): CME arrival speed and CME-associated disturbance are both estimable — the labels exist — and both are **not skilful**; published as negative findings, not as deliverable forecasts.
 * Skill is regime-dependent: better than persistence in disturbed/storm conditions, worse in quiet conditions beyond +3 h.
 * The 98 % target is met for 1 of 20 tasks (Vsw +1 h); see `reports/TARGET_98_SCORECARD.md` for the gap and its physical cause everywhere else.
 
@@ -37,9 +38,9 @@ Each stage writes its own log to `results/logs/` and its artefacts to `results/e
 ```
 configs/splits.yaml        split contract, embargo rule, horizon list
 src/vssc_sw/v2/            dataset, models, baselines, CME tasks, evaluation
-scripts/12..47_*.py        dataset → baselines → trees → CME → uncertainty → CME arrival → CME-aware → seeds → extremes → manifest → ablation → selection → cross-check → deep → ceiling → AIA imagery → AIA cadence → AIA window → figures → reports → verify → completion
+scripts/12..48_*.py        dataset → baselines → trees → CME → uncertainty → CME arrival → CME-aware → seeds → extremes → manifest → ablation → selection → cross-check → deep → ceiling → AIA imagery → AIA cadence → AIA window → figures → reports → verify → completion
 docs/CLAIM_LEDGER.md       one row per claim, machine-checked by stage 27
-docs/DECISION_LOG.md       append-only decisions (DEC-001 … DEC-074)
+docs/DECISION_LOG.md       append-only decisions (DEC-001 … DEC-076)
 data/manifests/            dataset hashes, row counts, model sha256 manifest
 results/figures/v2/        21 figures, each PNG + PDF + source CSV
 ```
