@@ -118,7 +118,7 @@ result.
 | W-02 | Freeze this spec, archive the superseded plan, record the scope decision | 08.12 | **done** |
 | W-03 | Stage 47 **thin multimodal**: OMNI 64 features + AIA 193/211 reduced grid, ridge/LightGBM, 20 cells, identical rows for both arms, validation selection, paired test delta vs OMNI-only; reuse `aia_images_64.npz` | 09–10.12 | **done** (DEC-073/074; 40/40 paired deltas negative, all intervals exclude zero) |
 | W-04 | Optional outputs, only if supported: arrival speed from propagation geometry; CME-associated disturbance (needs labels — expected NOT SUPPORTED) | 11.12 | **done** (DEC-075/076; both estimable, both not skilful, published as negative findings) |
-| W-05 | Evaluation refresh: multimodal rows in the comparison tables; actual-vs-predicted and residual figures; `figure_index.json` | 11–12.12 | pending |
+| W-05 | Evaluation refresh: multimodal rows in the comparison tables; actual-vs-predicted and residual figures; `figure_index.json` | 11–12.12 | **done** (DEC-077; figures 22–23, two AIA ΔMAE columns, 23 figures indexed) |
 | W-06 | Optional, lowest priority: rate-of-change OMNI features, pre-registered, validation-only | 12.12 | pending |
 | W-07 | Report cascade: `RESEARCH_REPORT` (multimodal + negative findings + limitations), claim ledger, decision log | 13.12 | pending |
 | W-08 | Full gate: `run_all --from 12`, `check_all`, completion attestations, reproducibility check | 14.12 | pending |
@@ -202,5 +202,10 @@ Each entry: **green** (done and verified) / **red** (failed or blocked) / **pend
 - **Green** — stage 48 registered in `run_all_v2.py` (after 47, before 20), execution-order
   contract updated (probe `49`), report section 2.17, two limitations rows (13–14), three
   claim rows (C-228..C-230); claims 131/131 matched, 0 drifted.
-- **Next action** — W-05: evaluation refresh (multimodal + optional rows in the comparison
-  tables, actual-vs-predicted and residual figures, `figure_index.json`).
+- **Green** — W-05 evaluation refresh under DEC-077 (presentation only, no refit): figures 22
+  and 23 add observed-vs-forecast parity and residual distributions for all four parameters
+  (Vsw, Np, |B|, Bz) at +1/+24 h and +1/+6/+24 h; `table_selected` now carries `AIA ΔMAE
+  ridge` and `AIA ΔMAE LightGBM` for every one of the 20 cells, copied from the stage-47
+  artefact. `figure_index.json` lists 23 figures with relative paths; 4 contract tests added.
+- **Next action** — W-07: report cascade (limitations, negative-findings register,
+  claim/decision consistency).

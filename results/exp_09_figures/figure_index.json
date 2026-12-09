@@ -124,5 +124,17 @@
     "png": "results/figures/v2/fig21_multimodal.png",
     "pdf": "results/figures/v2/fig21_multimodal.pdf",
     "data": "results/figures/v2/fig21_multimodal_data.csv"
+  },
+  {
+    "name": "fig22_parity_all_params",
+    "png": "results/figures/v2/fig22_parity_all_params.png",
+    "pdf": "results/figures/v2/fig22_parity_all_params.pdf",
+    "data": "results/figures/v2/fig22_parity_all_params_data.csv"
+  },
+  {
+    "name": "fig23_residuals_all_params",
+    "png": "results/figures/v2/fig23_residuals_all_params.png",
+    "pdf": "results/figures/v2/fig23_residuals_all_params.pdf",
+    "data": "results/figures/v2/fig23_residuals_all_params_data.csv"
   }
 ]

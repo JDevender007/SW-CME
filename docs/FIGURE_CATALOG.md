@@ -25,5 +25,7 @@ All figures are 300 DPI PNG plus vector PDF; the exact plotted data are exported
 | `fig19_cdaw_donki` | `fig19_cdaw_donki.png` | `fig19_cdaw_donki.pdf` | `fig19_cdaw_donki_data.csv` |
 | `fig20_deep` | `fig20_deep.png` | `fig20_deep.pdf` | `fig20_deep_data.csv` |
 | `fig21_multimodal` | `fig21_multimodal.png` | `fig21_multimodal.pdf` | `fig21_multimodal_data.csv` |
+| `fig22_parity_all_params` | `fig22_parity_all_params.png` | `fig22_parity_all_params.pdf` | `fig22_parity_all_params_data.csv` |
+| `fig23_residuals_all_params` | `fig23_residuals_all_params.png` | `fig23_residuals_all_params.pdf` | `fig23_residuals_all_params_data.csv` |
 
 Regenerate with `python scripts/20_figures_v2.py`.

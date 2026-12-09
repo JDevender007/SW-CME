@@ -40,9 +40,9 @@ configs/splits.yaml        split contract, embargo rule, horizon list
 src/vssc_sw/v2/            dataset, models, baselines, CME tasks, evaluation
 scripts/12..48_*.py        dataset → baselines → trees → CME → uncertainty → CME arrival → CME-aware → seeds → extremes → manifest → ablation → selection → cross-check → deep → ceiling → AIA imagery → AIA cadence → AIA window → figures → reports → verify → completion
 docs/CLAIM_LEDGER.md       one row per claim, machine-checked by stage 27
-docs/DECISION_LOG.md       append-only decisions (DEC-001 … DEC-076)
+docs/DECISION_LOG.md       append-only decisions (DEC-001 … DEC-077)
 data/manifests/            dataset hashes, row counts, model sha256 manifest
-results/figures/v2/        21 figures, each PNG + PDF + source CSV
+results/figures/v2/        23 figures, each PNG + PDF + source CSV
 ```
 
 ## Governance

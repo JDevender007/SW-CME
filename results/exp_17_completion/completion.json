@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-09T05:51:12Z",
+  "generated_utc": "2026-12-09T06:09:37Z",
   "verdict": "PASS",
   "n_attestations": 26,
   "n_checks": 22,
@@ -14,11 +14,11 @@
     {
       "id": "A-001",
       "section": "Governance",
-      "statement": "append-only decision log holds 76 decisions (DEC-001 to DEC-076)",
+      "statement": "append-only decision log holds 77 decisions (DEC-001 to DEC-077)",
       "value": {
-        "n_decisions": 76,
+        "n_decisions": 77,
         "first": "DEC-001",
-        "last": "DEC-076"
+        "last": "DEC-077"
       },
       "label": "VERIFIED-DATA",
       "source": "docs/DECISION_LOG.md"
@@ -188,9 +188,9 @@
     {
       "id": "A-011",
       "section": "Results",
-      "statement": "21 figures, each present as 300-dpi PNG + PDF + source CSV (63 files checked, 0 missing)",
+      "statement": "23 figures, each present as 300-dpi PNG + PDF + source CSV (69 files checked, 0 missing)",
       "value": {
-        "n_figures": 21,
+        "n_figures": 23,
         "missing_files": []
       },
       "label": "VERIFIED-RESULT",
@@ -453,13 +453,13 @@
     {
       "id": "A-025",
       "section": "Results",
-      "statement": "test suite: 259 passed, 0 failed, 0 errors",
+      "statement": "test suite: 263 passed, 0 failed, 0 errors",
       "value": {
-        "passed": 259,
+        "passed": 263,
         "failed": 0,
         "errors": 0,
         "returncode": 0,
-        "seconds": 134.4
+        "seconds": 138.9
       },
       "label": "VERIFIED-RESULT",
       "source": "results/exp_17_completion/pytest_output.txt"
@@ -475,7 +475,7 @@
         },
         "mypy": {
           "returncode": 0,
-          "seconds": 5.3
+          "seconds": 5.2
         }
       },
       "label": "VERIFIED-RESULT",
@@ -536,7 +536,7 @@
       "id": "K-08",
       "name": "every figure has PNG, PDF and source CSV",
       "ok": true,
-      "detail": "21 figures, 0 missing files",
+      "detail": "23 figures, 0 missing files",
       "source": "results/exp_09_figures/figure_index.json"
     },
     {
@@ -627,7 +627,7 @@
       "id": "K-11",
       "name": "test suite passes",
       "ok": true,
-      "detail": "259 passed, 0 failed, 0 errors",
+      "detail": "263 passed, 0 failed, 0 errors",
       "source": "results/exp_17_completion/pytest_output.txt"
     },
     {
@@ -671,11 +671,11 @@
     }
   ],
   "pytest": {
-    "passed": 259,
+    "passed": 263,
     "failed": 0,
     "errors": 0,
     "returncode": 0,
-    "seconds": 134.4
+    "seconds": 138.9
   },
   "static": {
     "ruff": {
@@ -684,7 +684,7 @@
     },
     "mypy": {
       "returncode": 0,
-      "seconds": 5.3
+      "seconds": 5.2
     },
     "ok": true
   }

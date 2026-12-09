@@ -304,15 +304,31 @@ def headline(a) -> dict:
 
 
 def table_selected(a) -> str:
+    mm = a.get("mm_json")
+
+    def _aia(param: str, h: int, form: str) -> str:
+        """Paired AIA effect for this cell (DEC-073/074), from the stage-47 artefact."""
+        if mm is None:
+            return "—"
+        rec = mm["cells"].get(f"{param}_{h}h")
+        if rec is None:
+            return "—"
+        d = rec["models"][form]["paired"]
+        star = "" if d["ci"][0] <= 0.0 <= d["ci"][1] else "*"
+        return f"{d['delta']:+.3f}{star}"
+
     rows = []
     for _, r in a["sel"].iterrows():
         p = r["param"]
+        h = int(r["horizon_h"])
         rows.append({
-            "Parameter": P_LABEL[p], "Horizon": f"+{int(r['horizon_h'])} h",
+            "Parameter": P_LABEL[p], "Horizon": f"+{h} h",
             "Selected model": r["selected_model"],
             "Test MAE": f"{r['test_MAE']:.3f} {P_UNIT[p]}",
             "95% CI": f"[{r['ci95_low']:.3f}, {r['ci95_high']:.3f}]",
             "Skill vs persistence": f"{100 * r['skill_vs_persistence']:+.1f}%",
+            "AIA ΔMAE ridge": _aia(p, h, "ridge"),
+            "AIA ΔMAE LightGBM": _aia(p, h, "lightgbm"),
             "n": f"{int(r['n_test']):,}",
         })
     return md_table(pd.DataFrame(rows))

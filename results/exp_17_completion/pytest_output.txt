@@ -1,7 +1,7 @@
 ........................................................................ [ 27%]
-........................................................................ [ 55%]
-........................................................................ [ 83%]
-...........................................                              [100%]
+........................................................................ [ 54%]
+........................................................................ [ 82%]
+...............................................                          [100%]
 ============================== warnings summary ===============================
 tests/test_v2_coronagraph_features.py::test_the_table_does_not_depend_on_the_number_of_workers
 tests/test_v2_coronagraph_features.py::test_the_table_does_not_depend_on_the_number_of_workers
@@ -43,4 +43,4 @@ tests/test_v2_multimodal.py::test_join_keeps_the_order_of_the_times_it_was_given
     tolerance=pd.Timedelta(hours=float(max_age_h)))
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-259 passed, 27 warnings in 119.14s (0:01:59)
+263 passed, 27 warnings in 123.70s (0:02:03)

@@ -19,6 +19,7 @@ from vssc_sw.v2.deep import SEEDS as DEEP_SEEDS  # noqa: E402
 from vssc_sw.v2.plots import PALETTE, annotate_n, save  # noqa: E402
 
 P_LABEL = {p: m["label"] for p, m in PARAMS.items()}
+P_UNIT = {p: m["unit"] for p, m in PARAMS.items()}
 
 
 def _selected() -> dict:
@@ -706,6 +707,92 @@ def fig_multimodal(figdir: Path) -> dict:
     return save(fig, figdir, "fig21_multimodal", d)
 
 
+PARAM_ORDER = ("flow_speed_kms", "proton_density_cm3",
+               "b_field_mag_avg_nt", "bz_gsm_nt")
+
+
+def fig_parity_all(figdir: Path, pred: Path) -> dict:
+    """Parity for all four parameters at +1 h and +24 h (DEC-077).
+
+    Figure 5 shows Vsw only. This one repeats the same parity check for every
+    parameter so the reader can see the forecast spread that the 20-cell table
+    summarises numerically, including Bz, where the scatter is widest.
+    """
+    sel = _selected()
+    fig, axes = plt.subplots(2, 2, figsize=(7.0, 5.8))
+    rows = []
+    for ax, param in zip(axes.ravel(), PARAM_ORDER, strict=True):
+        for i, h in enumerate((1, 24)):
+            p = _sel_pred(pred, sel, param, h)
+            if not p.exists():
+                continue
+            df = pd.read_parquet(p)
+            ax.scatter(df["y_true"], df["y_pred"], s=1.0, alpha=0.10,
+                       color=PALETTE[i], edgecolors="none", rasterized=True,
+                       label=f"+{h} h")
+            mae = float(np.mean(np.abs(df["y_true"] - df["y_pred"])))
+            ax.text(0.03, 0.96 - 0.11 * i,
+                    f"+{h} h  MAE {mae:.2f} {P_UNIT[param]}",
+                    transform=ax.transAxes, fontsize=6.2, color=PALETTE[i],
+                    va="top")
+            rows.append({"param": param, "horizon_h": h,
+                         "y_true": df["y_true"].to_numpy(),
+                         "y_pred": df["y_pred"].to_numpy()})
+        lim = [min(r["y_true"].min() for r in rows if r["param"] == param),
+               max(r["y_true"].max() for r in rows if r["param"] == param)]
+        ax.plot(lim, lim, color="#333333", lw=0.8)
+        ax.set_title(P_LABEL[param], fontsize=8)
+        ax.set_xlabel(f"Observed ({P_UNIT[param]})", fontsize=7)
+        ax.set_ylabel(f"Forecast ({P_UNIT[param]})", fontsize=7)
+        ax.tick_params(labelsize=6)
+        ax.legend(fontsize=6, loc="lower right", markerscale=2)
+    fig.suptitle("Forecast–observation parity, all four parameters, test period",
+                 y=1.0, fontsize=9)
+    fig.tight_layout()
+    data = pd.concat([pd.DataFrame(r) for r in rows], ignore_index=True)
+    return save(fig, figdir, "fig22_parity_all_params", data)
+
+
+def fig_residuals_all(figdir: Path, pred: Path) -> dict:
+    """Error distributions for all four parameters at +1, +6 and +24 h (DEC-077).
+
+    Each panel keeps its own unit and its own symmetric range (the 99.5th
+    percentile of |error|), so the panels are not visually comparable in width
+    but each is readable on the scale of its own parameter.
+    """
+    sel = _selected()
+    fig, axes = plt.subplots(2, 2, figsize=(7.0, 5.4))
+    rows = []
+    for ax, param in zip(axes.ravel(), PARAM_ORDER, strict=True):
+        curves = []
+        for h in (1, 6, 24):
+            p = _sel_pred(pred, sel, param, h)
+            if not p.exists():
+                continue
+            df = pd.read_parquet(p)
+            r = (df["y_pred"] - df["y_true"]).to_numpy(dtype=float)
+            curves.append((h, r))
+            rows.append(pd.DataFrame({"param": param, "horizon_h": h,
+                                      "residual": r}))
+        if not curves:
+            continue
+        lim = float(np.percentile(np.abs(np.concatenate([c[1] for c in curves])),
+                                  99.5))
+        for i, (h, r) in enumerate(curves):
+            ax.hist(r, bins=100, range=(-lim, lim), histtype="step", lw=1.0,
+                    color=PALETTE[i], label=f"+{h} h  (sd {r.std():.2f})")
+        ax.set_xlabel(f"Forecast error ({P_UNIT[param]})", fontsize=7)
+        ax.set_ylabel("Count", fontsize=7)
+        ax.set_title(P_LABEL[param], fontsize=8)
+        ax.tick_params(labelsize=6)
+        ax.legend(fontsize=6)
+    fig.suptitle("Residual distributions, all four parameters, test period",
+                 y=1.0, fontsize=9)
+    fig.tight_layout()
+    data = pd.concat([pd.DataFrame(r) for r in rows], ignore_index=True)
+    return save(fig, figdir, "fig23_residuals_all_params", data)
+
+
 def main():
     P = paths()
     figdir = P["figures"] / "v2"
@@ -732,7 +819,9 @@ def main():
                lambda: fig_selection_sensitivity(figdir),
                lambda: fig_cdaw_donki(figdir),
                lambda: fig_deep_comparison(figdir),
-               lambda: fig_multimodal(figdir)):
+               lambda: fig_multimodal(figdir),
+               lambda: fig_parity_all(figdir, pred),
+               lambda: fig_residuals_all(figdir, pred)):
         try:
             rec = fn()
             if rec:
