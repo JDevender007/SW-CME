@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-08T18:21:06Z",
+  "generated_utc": "2026-12-09T05:08:05Z",
   "verdict": "PASS",
   "n_attestations": 26,
   "n_checks": 22,
@@ -14,11 +14,11 @@
     {
       "id": "A-001",
       "section": "Governance",
-      "statement": "append-only decision log holds 72 decisions (DEC-001 to DEC-072)",
+      "statement": "append-only decision log holds 74 decisions (DEC-001 to DEC-074)",
       "value": {
-        "n_decisions": 72,
+        "n_decisions": 74,
         "first": "DEC-001",
-        "last": "DEC-072"
+        "last": "DEC-074"
       },
       "label": "VERIFIED-DATA",
       "source": "docs/DECISION_LOG.md"
@@ -37,7 +37,7 @@
     {
       "id": "A-003",
       "section": "Governance",
-      "statement": "claim ledger has 4/4 parts; Part D machine verdict PASS (126 rows, 0 drifted, 0 missing, 0 extra, 0 malformed)",
+      "statement": "claim ledger has 4/4 parts; Part D machine verdict PASS (128 rows, 0 drifted, 0 missing, 0 extra, 0 malformed)",
       "value": {
         "parts": [
           "## Part A",
@@ -46,7 +46,7 @@
           "## Part D"
         ],
         "verdict": "PASS",
-        "n_rows": 126,
+        "n_rows": 128,
         "n_drifted": 0,
         "n_missing": 0,
         "n_extra": 0,
@@ -188,9 +188,9 @@
     {
       "id": "A-011",
       "section": "Results",
-      "statement": "20 figures, each present as 300-dpi PNG + PDF + source CSV (60 files checked, 0 missing)",
+      "statement": "21 figures, each present as 300-dpi PNG + PDF + source CSV (63 files checked, 0 missing)",
       "value": {
-        "n_figures": 20,
+        "n_figures": 21,
         "missing_files": []
       },
       "label": "VERIFIED-RESULT",
@@ -453,13 +453,13 @@
     {
       "id": "A-025",
       "section": "Results",
-      "statement": "test suite: 233 passed, 0 failed, 0 errors",
+      "statement": "test suite: 246 passed, 0 failed, 0 errors",
       "value": {
-        "passed": 233,
+        "passed": 246,
         "failed": 0,
         "errors": 0,
         "returncode": 0,
-        "seconds": 109.9
+        "seconds": 104.3
       },
       "label": "VERIFIED-RESULT",
       "source": "results/exp_17_completion/pytest_output.txt"
@@ -475,7 +475,7 @@
         },
         "mypy": {
           "returncode": 0,
-          "seconds": 4.0
+          "seconds": 2.7
         }
       },
       "label": "VERIFIED-RESULT",
@@ -536,7 +536,7 @@
       "id": "K-08",
       "name": "every figure has PNG, PDF and source CSV",
       "ok": true,
-      "detail": "20 figures, 0 missing files",
+      "detail": "21 figures, 0 missing files",
       "source": "results/exp_09_figures/figure_index.json"
     },
     {
@@ -627,7 +627,7 @@
       "id": "K-11",
       "name": "test suite passes",
       "ok": true,
-      "detail": "233 passed, 0 failed, 0 errors",
+      "detail": "246 passed, 0 failed, 0 errors",
       "source": "results/exp_17_completion/pytest_output.txt"
     },
     {
@@ -671,11 +671,11 @@
     }
   ],
   "pytest": {
-    "passed": 233,
+    "passed": 246,
     "failed": 0,
     "errors": 0,
     "returncode": 0,
-    "seconds": 109.9
+    "seconds": 104.3
   },
   "static": {
     "ruff": {
@@ -684,7 +684,7 @@
     },
     "mypy": {
       "returncode": 0,
-      "seconds": 4.0
+      "seconds": 2.7
     },
     "ok": true
   }

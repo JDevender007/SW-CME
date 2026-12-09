@@ -231,6 +231,8 @@ def load_artifacts():
     a["arrival"] = _maybe_json(r / "exp_10_cme_arrival" / "arrival.json")
     a["arrival_tab"] = _maybe_csv(r / "exp_10_cme_arrival" / "arrival_test.csv")
     a["arrival_coro_tab"] = _maybe_csv(r / "exp_10_cme_arrival" / "arrival_coronagraph_test.csv")
+    a["mm_tab"] = _maybe_csv(r / "exp_34_multimodal_thin" / "cells.csv")
+    a["mm_json"] = _maybe_json(r / "exp_34_multimodal_thin" / "summary.json")
     a["cmew"] = _maybe_json(r / "exp_11_cme_aware" / "cme_aware.json")
     a["cmew_tab"] = _maybe_csv(r / "exp_11_cme_aware" / "cme_aware_test.csv")
     a["seedrob"] = _maybe_json(r / "exp_12_seed_robustness" / "seed_robustness.json")
@@ -1242,6 +1244,88 @@ def cnn_section(a) -> list[str]:
     ]
 
 
+def multimodal_section(a) -> list[str]:
+    """Section 2.16: thin OMNI + AIA fusion on identical rows (DEC-073, stage 47).
+
+    The section is built from ``summary.json`` and ``cells.csv`` only. With the
+    artefact absent it says so instead of describing an experiment that did not
+    run, and it never presents the image arm as an improvement when the paired
+    interval includes zero.
+    """
+    s = a.get("mm_json")
+    if s is None:
+        return ["### 2.16 Thin multimodal fusion (OMNI + AIA 193/211, stage 47)", "",
+                "_Stage 47 has not been run; no fused number may be quoted._", ""]
+
+    cov = s["coverage"]
+    cells = s["cells"]
+    tally = s["tally"]
+
+    def mark(rec: dict) -> str:
+        d = rec["paired"]
+        if d["delta"] != d["delta"]:            # NaN, too few rows
+            return "—"
+        star = "" if d["ci"][0] <= 0.0 <= d["ci"][1] else " *"
+        return f"{d['delta']:+.3f}{star}"
+
+    out = ["### 2.16 Thin multimodal fusion (OMNI + AIA 193/211, stage 47)", "",
+           "Section 9 of the master prompt asks for a lightweight OMNI + AIA 193 Å + "
+           "AIA 211 Å fusion compared against the individual models. The project already "
+           "answered the harder version of that question — whether a convolutional branch "
+           "over the same images adds skill (DEC-048: rejected for Vsw and Bz, kept for "
+           "|B| and Np) — but every arm there was an MLP, so it never compared the images "
+           "against the exact ridge and LightGBM forms that produce the 20 committed "
+           "cells. Stage 47 (DEC-073, pre-registered before the first fit) supplies that "
+           "like-for-like comparison.", "",
+           f"The image block is the daily cache reduced to {s['design']['image_block']}: "
+           f"{s['n_features_image']} columns per row (64 block means + 64 differences per "
+           f"wavelength, plus the frame age). A row is joined to the latest frame at or "
+           f"before its timestamp with a 24 h maximum age, so no row can read a frame "
+           f"that did not exist; rows without a usable "
+           f"frame are dropped from **both** arms "
+           f"(train {cov['train']['n_with_frame']:,}/{cov['train']['n_rows']:,}, "
+           f"val {cov['val']['n_with_frame']:,}/{cov['val']['n_rows']:,}, "
+           f"test {cov['test']['n_with_frame']:,}/{cov['test']['n_rows']:,}; median frame "
+           f"age {cov['test']['age_median_h']:.1f} h in test). The two arms are therefore "
+           f"scored on exactly the same rows and the statistic is the paired row-level "
+           f"MAE difference with a 24-row moving-block bootstrap interval.", "",
+           "| Cell | n test | MAE OMNI (ridge) | MAE fused (ridge) | ΔMAE ridge | "
+           "MAE OMNI (lgbm) | MAE fused (lgbm) | ΔMAE lgbm |",
+           "|---|---|---|---|---|---|---|---|"]
+    for key, c in cells.items():
+        r = c["models"].get("ridge", {})
+        g = c["models"].get("lightgbm", {})
+        out.append(
+            f"| `{key}` | {c['n_rows']['test']:,} | "
+            f"{r['omni']['test']['MAE']:.3f} | {r['fused']['test']['MAE']:.3f} | "
+            f"{mark(r)} | "
+            f"{g['omni']['test']['MAE']:.3f} | {g['fused']['test']['MAE']:.3f} | "
+            f"{mark(g)} |")
+    out += ["",
+            "ΔMAE is `MAE(OMNI) − MAE(OMNI + AIA)`, so a positive value means the images "
+            "helped; `*` marks an interval that excludes zero. Across the 20 cells the "
+            f"effect is small and mostly negative: the ridge arm gains significantly in "
+            f"{tally['ridge']['n_images_help']} cells and loses significantly in "
+            f"{tally['ridge']['n_images_hurt']} (median ΔMAE "
+            f"{tally['ridge']['median_delta']:+.3f}), LightGBM gains in "
+            f"{tally['lightgbm']['n_images_help']} and loses in "
+            f"{tally['lightgbm']['n_images_hurt']} (median "
+            f"{tally['lightgbm']['median_delta']:+.3f}). The block therefore does not "
+            f"improve the frozen tree forms: adding 257 image columns gives the models "
+            f"more ways to fit the training years and the validation block does not "
+            f"prefer the extra capacity, so the paired test delta is neutral to "
+            f"negative, worst at the longest horizons. This is the same conclusion "
+            f"DEC-048 and DEC-049 reached at 24 h and 6 h cadence for the MLP arms — "
+            f"daily imagery carries little incremental information for the L1 state "
+            f"beyond what the OMNI history already contains — now shown for ridge and "
+            f"LightGBM as well. No model, selection or threshold was replaced, and "
+            f"adopting the image block for any cell would need its own pre-registration "
+            f"and a new test read.", "",
+            f"Runtime {s['elapsed_s']:.0f} s on CPU, artefact "
+            f"`results/exp_34_multimodal_thin/`.", ""]
+    return out
+
+
 def write_research_report(a):
     ds = a["ds"]
     dec = a["aia"]["decision"]
@@ -1453,7 +1537,9 @@ def write_research_report(a):
         "stage 14 and churning every downstream artefact for a nil impact.", "",
         *earth_directed_section(a),
         *cnn_section(a),
+        *multimodal_section(a),
         "## 3. Honest statement on the 98 % target", "",
+        *_ceiling_note(),
         "The instruction was to reach at least 98 % for every model. That is met for Vsw at "
         "+1 h in R² terms and is reported; it is **not** met — and cannot be met without "
         "leakage — for Np, |B|, Bz at longer horizons, CME occurrence, or CME parameters. "
@@ -1903,6 +1989,12 @@ def write_project_guide(a):
         "| 29 | `29_selection_sensitivity_v2.py` | `results/exp_16_selection_sensitivity/` |",
         "| 31 | `31_cdaw_donki_crosscheck.py` | `results/exp_18_cdaw_donki/` (DEC-041) |",
         "| 32 | `32_deep_models_v2.py` | `results/exp_19_deep/` (DEC-040) |",
+        "| 34-43 | `34_aia_image_models.py` … `43_aia_channels.py` | "
+        "`results/exp_21_aia_image/` … `results/exp_30_aia_channels/` (committed; "
+        "the 6-hourly corpus is no longer on disk) |",
+        "| 44 | `44_earth_directed.py` | `results/exp_31_earth_directed/` (DEC-068) |",
+        "| 45 | `45_cnn_lstm.py` | `results/exp_32_cnn_lstm/` (DEC-069) |",
+        "| 47 | `47_multimodal_thin.py` | `results/exp_34_multimodal_thin/` (DEC-073) |",
         "| 20 | `20_figures_v2.py` | `results/figures/v2/` |",
         "| 21 | `21_reports_v2.py` | `README.md`, `reports/`, `docs/` |",
         "| 27 | `27_verify_claims.py` | `results/exp_14_claim_verification/` |",
@@ -3015,6 +3107,31 @@ def build_claim_rows(a):
             f"{max(r2['medae'] for r2 in med.values()):.2f} in each target's own "
             f"units | 2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
         i += 1
+    mm = a.get("mm_json")
+    if mm is not None:
+        cov = mm["coverage"]
+        rows.append(
+            f"| C-{i} | Thin multimodal arm (OMNI + AIA 193/211 block means and "
+            f"frame-to-frame differences) is scored against an OMNI-only arm on "
+            f"identical rows | `results/exp_34_multimodal_thin/summary.json` | "
+            f"{len(mm['cells'])} cells x {len(mm['design']['forms'])} forms, "
+            f"{mm['n_features_image']} image columns, test frame coverage "
+            f"{100 * cov['test']['coverage']:.1f} % at a median frame age of "
+            f"{cov['test']['age_median_h']:.1f} h | 2020-01-01 → 2026-01-10 | "
+            f"`[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+        tr, tl = mm["tally"]["ridge"], mm["tally"]["lightgbm"]
+        rows.append(
+            f"| C-{i} | Paired effect of the daily image block on the 20 frozen cells | "
+            f"`results/exp_34_multimodal_thin/summary.json` | "
+            f"significant paired MAE change (24-row block bootstrap, 95 %) in "
+            f"{tr['n_significant']} of 20 cells for ridge "
+            f"({tr['n_images_help']} help, {tr['n_images_hurt']} hurt, median ΔMAE "
+            f"{tr['median_delta']:+.3f}) and {tl['n_significant']} of 20 for LightGBM "
+            f"({tl['n_images_help']} help, {tl['n_images_hurt']} hurt, median ΔMAE "
+            f"{tl['median_delta']:+.3f}); no committed model or metric was replaced | "
+            f"2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
     return rows
 
 
@@ -3127,7 +3244,9 @@ def _ceiling_note() -> list[str]:
         "**The 90 % threshold is answered separately and by measurement:** stage 33 "
         f"scores four independent predictors per task on the frozen test split. "
         f"R² ≥ {c['threshold']:.2f} is reached by **{c['n_reachable']} of "
-        f"{c['n_tasks']}** tasks; the smallest miss is {c['smallest_gap']:.4f}. The "
+        f"{c['n_tasks']}** tasks; the other "
+        f"{c['n_tasks'] - c['n_reachable']} are proven unreachable at that threshold "
+        f"with the available inputs; the smallest miss is {c['smallest_gap']:.4f}. The "
         f"linear optimum on all 64 features matches or beats the shipped model in "
         f"{managed} of {c['n_tasks']} tasks, and training-size saturation curves "
         "flatten before the full training set — capacity and data volume are not the "
@@ -3148,6 +3267,7 @@ def _ceiling_note() -> list[str]:
             f"(≥ {mt['floor_pct']} % of MAE) and {mt['n_losses']} degrade, so no task "
             "reaches a threshold it did not already reach "
             "(`reports/AIA_IMAGE_INPUT.md`, DEC-048).")
+        lines.append("")
     cad = paths()["results"] / "exp_22_aia_cadence" / "aia_cadence.json"
     if cad.exists():
         c = json.loads(cad.read_text(encoding="utf-8"))

@@ -99,7 +99,7 @@ result.
 | §8 B | CME speed, width, PA + classification | complete (negative: R² < 0) |
 | §8 C | Earth-directed classification | complete (DEC-068) |
 | §8 D | Arrival time (physical vs ML) | complete (89 events); arrival speed **not built** (W-04) |
-| §9 | Multimodal OMNI+AIA fusion | conv fusion committed (DEC-048); like-for-like tree fusion missing (**W-02**) |
+| §9 | Multimodal OMNI+AIA fusion | conv fusion committed (DEC-048); like-for-like tree fusion complete and negative (stage 47, DEC-073/074) |
 | §10 | Training, checkpoints, scalers, logs, seeds | complete |
 | §11 | Frozen split, leakage prevention | complete |
 | §12 | All required metrics | complete (accuracy/confusion/MedAE at DEC-068) |
@@ -116,7 +116,7 @@ result.
 |---|---|---|---|
 | W-01 | Baseline: fix the 3 red tests, green gate, commit + push `4158778` | 08.12 | **done** |
 | W-02 | Freeze this spec, archive the superseded plan, record the scope decision | 08.12 | **done** |
-| W-03 | Stage 47 **thin multimodal**: OMNI 64 features + AIA 193/211 reduced grid, ridge/LightGBM, 20 cells, identical rows for both arms, validation selection, paired test delta vs OMNI-only; reuse `aia_images_64.npz` | 09–10.12 | pending |
+| W-03 | Stage 47 **thin multimodal**: OMNI 64 features + AIA 193/211 reduced grid, ridge/LightGBM, 20 cells, identical rows for both arms, validation selection, paired test delta vs OMNI-only; reuse `aia_images_64.npz` | 09–10.12 | **done** (DEC-073/074; 40/40 paired deltas negative, all intervals exclude zero) |
 | W-04 | Optional outputs, only if supported: arrival speed from propagation geometry; CME-associated disturbance (needs labels — expected NOT SUPPORTED) | 11.12 | pending |
 | W-05 | Evaluation refresh: multimodal rows in the comparison tables; actual-vs-predicted and residual figures; `figure_index.json` | 11–12.12 | pending |
 | W-06 | Optional, lowest priority: rate-of-change OMNI features, pre-registered, validation-only | 12.12 | pending |
@@ -155,6 +155,7 @@ its artefacts exist and the gate is green; failures are reported, not worked aro
 | N-20 | AIA stages 35–43 cannot be re-run: source corpus deleted | DEC-071 log, retention policy 07.12 |
 | N-21 | CME speed/width/PA regression is worse than climatology | `results/exp_05_cme_parameters/` |
 | N-22 | Earth-directed forecast arm is near chance without eruption-time quantities | `results/exp_31_earth_directed/` |
+| N-23 | The daily AIA 193/211 image block does not improve the frozen ridge or LightGBM cells: 40 of 40 paired deltas are negative and every interval excludes zero | `results/exp_34_multimodal_thin/summary.json` |
 
 ---
 
@@ -172,3 +173,17 @@ Each entry: **green** (done and verified) / **red** (failed or blocked) / **pend
   arm committed; reported as NOT ESTIMABLE with counts, not as a delta.
 - **Green** — master prompt adopted; superseded audit archived; this spec written.
 - **Next action** — W-03: pre-register DEC-073 and build stage 47 (thin multimodal).
+
+### 2026-12-09
+
+- **Green** — stage 47 thin multimodal (DEC-073 pre-registration, DEC-074 result): OMNI 64
+  features vs OMNI + 257 AIA 193/211 columns (8×8 block means, frame differences, frame
+  age), causal join with 24 h maximum age, 98.2 % test frame coverage at a median age of
+  12 h, both arms scored on identical rows. Across 20 cells × 2 forms **40 of 40 paired
+  ΔMAE are negative and every 95 % bootstrap interval excludes zero**, worst at Vsw +24 h
+  (LightGBM −8.00 km/s); the image block is neutral to harmful at tree level, matching
+  DEC-048/049. No committed model or metric replaced.
+- **Green** — report section 2.16, figure 21, two claim rows and the reachability
+  paragraph (`3 of 20` at R² 0.90) wired into the research report; 3/20 reachable and
+  17/20 unreachable now stated in the report itself.
+- **Next action** — W-04/W-05: optional outputs and the evaluation refresh.

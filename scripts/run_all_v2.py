@@ -57,6 +57,10 @@ STAGES = [
     (43, "43", "43_aia_channels.py"),
     (44, "44", "44_earth_directed.py"),
     (45, "45", "45_cnn_lstm.py"),
+    # stage 47 is the thin multimodal experiment (DEC-073); it reads the daily AIA
+    # cache and the core dataset, so it runs after the deep comparison and before
+    # the figures that render its table
+    (47, "47", "47_multimodal_thin.py"),
     (20, "20", "20_figures_v2.py"),
     (21, "21", "21_reports_v2.py"),
     (27, "27", "27_verify_claims.py"),

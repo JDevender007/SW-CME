@@ -23,6 +23,10 @@
 | 29 | `29_selection_sensitivity_v2.py` | `results/exp_16_selection_sensitivity/` |
 | 31 | `31_cdaw_donki_crosscheck.py` | `results/exp_18_cdaw_donki/` (DEC-041) |
 | 32 | `32_deep_models_v2.py` | `results/exp_19_deep/` (DEC-040) |
+| 34-43 | `34_aia_image_models.py` … `43_aia_channels.py` | `results/exp_21_aia_image/` … `results/exp_30_aia_channels/` (committed; the 6-hourly corpus is no longer on disk) |
+| 44 | `44_earth_directed.py` | `results/exp_31_earth_directed/` (DEC-068) |
+| 45 | `45_cnn_lstm.py` | `results/exp_32_cnn_lstm/` (DEC-069) |
+| 47 | `47_multimodal_thin.py` | `results/exp_34_multimodal_thin/` (DEC-073) |
 | 20 | `20_figures_v2.py` | `results/figures/v2/` |
 | 21 | `21_reports_v2.py` | `README.md`, `reports/`, `docs/` |
 | 27 | `27_verify_claims.py` | `results/exp_14_claim_verification/` |

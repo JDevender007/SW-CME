@@ -673,6 +673,39 @@ def fig_deep_comparison(figdir: Path) -> dict:
     return save(fig, figdir, "fig20_deep", tab)
 
 
+def fig_multimodal(figdir: Path) -> dict:
+    """Paired MAE difference for the thin multimodal arm (stage 47, DEC-073).
+
+    One point per (cell, form) with the 95 % moving-block bootstrap interval, so a
+    reader can see both the sign and the uncertainty of the image-block effect on
+    the two frozen model families.
+    """
+    f = paths()["results"] / "exp_34_multimodal_thin" / "cells.csv"
+    if not f.exists():
+        return {}
+    d = pd.read_csv(f)
+    d["label"] = d["cell"].str.replace("_", " ", regex=False)
+    order = d["label"].drop_duplicates().tolist()
+    fig, ax = plt.subplots(figsize=(6.4, 4.8))
+    y = np.arange(len(order))
+    for form, color, off in (("ridge", PALETTE[0], -0.17),
+                             ("lightgbm", PALETTE[1], 0.17)):
+        sub = d[d["form"] == form].set_index("label").reindex(order)
+        delta = sub["paired_delta"].to_numpy(dtype=float)
+        lo = np.clip(delta - sub["ci_low"].to_numpy(dtype=float), 0.0, None)
+        hi = np.clip(sub["ci_high"].to_numpy(dtype=float) - delta, 0.0, None)
+        ax.errorbar(delta, y + off, xerr=[lo, hi], fmt="o", ms=3.2, lw=0.8,
+                    color=color, label=form, capsize=2)
+    ax.axvline(0.0, color="#333333", lw=0.9)
+    ax.set_yticks(y)
+    ax.set_yticklabels(order, fontsize=6)
+    ax.invert_yaxis()
+    ax.set_xlabel("MAE(OMNI) - MAE(OMNI + AIA)  [positive = imagery helps]")
+    ax.set_title("Thin multimodal: paired difference on identical rows")
+    ax.legend(fontsize=7, loc="lower right")
+    return save(fig, figdir, "fig21_multimodal", d)
+
+
 def main():
     P = paths()
     figdir = P["figures"] / "v2"
@@ -698,7 +731,8 @@ def main():
                lambda: fig_feature_ablation(figdir),
                lambda: fig_selection_sensitivity(figdir),
                lambda: fig_cdaw_donki(figdir),
-               lambda: fig_deep_comparison(figdir)):
+               lambda: fig_deep_comparison(figdir),
+               lambda: fig_multimodal(figdir)):
         try:
             rec = fn()
             if rec:

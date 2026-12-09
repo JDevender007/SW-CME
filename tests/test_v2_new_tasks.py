@@ -168,7 +168,7 @@ def test_orchestrator_resume_follows_execution_order():
     i24 = m._start_index("24")
     assert labels[i24:] == ["24", "25", "26", "28", "29", "31", "32", "33", "34",
                             "35", "36", "37", "38", "39", "40", "41", "42", "43",
-                            "44", "45", "20", "21", "27", "30"]
+                            "44", "45", "47", "20", "21", "27", "30"]
 
     # labels and numbers resolve to the same place
     assert m._start_index("18b") == m._start_index("18.5")
@@ -195,7 +195,7 @@ def test_orchestrator_resume_follows_execution_order():
     assert m._start_index("41") == m._start_index("40") + 1
     assert m._start_index("42") == m._start_index("41") + 1
     # stage 44 (DEC-068 Task C) and stage 45 (DEC-069 CNN-LSTM) join the plan
-    # before the reports too, and the past-the-end probe moves to 47
+    # before the reports too, and the past-the-end probe moves to 48
     assert labels[m._start_index("44")] == "44"
     assert m._start_index("44") == m._start_index("43") + 1
     assert m._start_index("44") < m._start_index("20")
@@ -207,8 +207,13 @@ def test_orchestrator_resume_follows_execution_order():
     assert labels[m._start_index("46")] == "46"
     assert scripts[m._start_index("46")] == "46_coronagraph_features.py"
     assert m._start_index("46") < m._start_index("22")
+    # stage 47 (DEC-073 thin multimodal) runs after the deep comparison and before
+    # the figures, so a resume that reaches 20 renders its table too
+    assert labels[m._start_index("47")] == "47"
+    assert m._start_index("47") == m._start_index("45") + 1
+    assert m._start_index("47") < m._start_index("20")
     # a number past the newest stage still resolves past the end
-    assert m._start_index("47") == len(m.STAGES)
+    assert m._start_index("48") == len(m.STAGES)
     assert m._start_index("21.5") is None
 
 

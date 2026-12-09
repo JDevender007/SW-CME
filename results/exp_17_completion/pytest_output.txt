@@ -1,7 +1,7 @@
-........................................................................ [ 30%]
-........................................................................ [ 61%]
-........................................................................ [ 92%]
-.................                                                        [100%]
+........................................................................ [ 29%]
+........................................................................ [ 58%]
+........................................................................ [ 87%]
+..............................                                           [100%]
 ============================== warnings summary ===============================
 tests/test_v2_coronagraph_features.py::test_the_table_does_not_depend_on_the_number_of_workers
 tests/test_v2_coronagraph_features.py::test_the_table_does_not_depend_on_the_number_of_workers
@@ -34,5 +34,13 @@ tests/test_v2_coronagraph_features.py::test_join_preserves_the_event_order_it_wa
   E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\src\vssc_sw\v2\coronagraph.py:373: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`).Please use a specific unit instead.
     tolerance=pd.Timedelta(seconds=float(max_age_h) * 3600.0))
 
+tests/test_v2_multimodal.py::test_join_uses_the_latest_frame_at_or_before_the_row
+tests/test_v2_multimodal.py::test_join_never_reads_a_frame_from_the_future
+tests/test_v2_multimodal.py::test_join_refuses_a_stale_frame_and_reports_no_age
+tests/test_v2_multimodal.py::test_join_accepts_second_resolution_frame_times
+tests/test_v2_multimodal.py::test_join_keeps_the_order_of_the_times_it_was_given
+  E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\src\vssc_sw\v2\multimodal.py:124: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`).Please use a specific unit instead.
+    tolerance=pd.Timedelta(hours=float(max_age_h)))
+
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-233 passed, 22 warnings in 98.85s (0:01:38)
+246 passed, 27 warnings in 96.07s (0:01:36)

@@ -498,7 +498,56 @@ Multimodal arm (5 Vsw horizons, seed 42):
 
 The counterfactual column is validation-only by construction: re-reading the test block of a family that lost selection would be a second look at test data. Per-fit test metrics for CNN-LSTM are recorded in the artefact and never used to choose anything; the authoritative deep-versus-tree claim is the one stage 32 recomputed under the five-family selection.
 
+### 2.16 Thin multimodal fusion (OMNI + AIA 193/211, stage 47)
+
+Section 9 of the master prompt asks for a lightweight OMNI + AIA 193 Å + AIA 211 Å fusion compared against the individual models. The project already answered the harder version of that question — whether a convolutional branch over the same images adds skill (DEC-048: rejected for Vsw and Bz, kept for |B| and Np) — but every arm there was an MLP, so it never compared the images against the exact ridge and LightGBM forms that produce the 20 committed cells. Stage 47 (DEC-073, pre-registered before the first fit) supplies that like-for-like comparison.
+
+The image block is the daily cache reduced to 8x8 block means per channel + difference vs previous frame + frame age: 257 columns per row (64 block means + 64 differences per wavelength, plus the frame age). A row is joined to the latest frame at or before its timestamp with a 24 h maximum age, so no row can read a frame that did not exist; rows without a usable frame are dropped from **both** arms (train 57,242/61,368, val 25,908/26,280, test 51,914/52,848; median frame age 12.0 h in test). The two arms are therefore scored on exactly the same rows and the statistic is the paired row-level MAE difference with a 24-row moving-block bootstrap interval.
+
+| Cell | n test | MAE OMNI (ridge) | MAE fused (ridge) | ΔMAE ridge | MAE OMNI (lgbm) | MAE fused (lgbm) | ΔMAE lgbm |
+|---|---|---|---|---|---|---|---|
+| `flow_speed_kms_1h` | 51,212 | 8.565 | 8.638 | -0.074 * | 8.890 | 8.961 | -0.071 * |
+| `flow_speed_kms_3h` | 51,212 | 15.045 | 15.411 | -0.366 * | 15.536 | 16.003 | -0.467 * |
+| `flow_speed_kms_6h` | 51,212 | 21.554 | 22.400 | -0.846 * | 22.211 | 23.374 | -1.163 * |
+| `flow_speed_kms_12h` | 51,212 | 31.466 | 33.119 | -1.653 * | 32.333 | 36.306 | -3.973 * |
+| `flow_speed_kms_24h` | 51,210 | 45.646 | 48.194 | -2.548 * | 47.129 | 55.128 | -7.999 * |
+| `proton_density_cm3_1h` | 51,185 | 0.904 | 0.941 | -0.037 * | 0.879 | 0.940 | -0.062 * |
+| `proton_density_cm3_3h` | 51,185 | 1.651 | 1.774 | -0.123 * | 1.588 | 1.958 | -0.370 * |
+| `proton_density_cm3_6h` | 51,185 | 2.149 | 2.375 | -0.226 * | 2.063 | 2.701 | -0.638 * |
+| `proton_density_cm3_12h` | 51,185 | 2.547 | 2.930 | -0.383 * | 2.489 | 3.003 | -0.514 * |
+| `proton_density_cm3_24h` | 51,183 | 2.821 | 3.342 | -0.521 * | 2.725 | 3.235 | -0.510 * |
+| `b_field_mag_avg_nt_1h` | 51,569 | 0.488 | 0.493 | -0.005 * | 0.493 | 0.496 | -0.003 * |
+| `b_field_mag_avg_nt_3h` | 51,569 | 0.888 | 0.902 | -0.014 * | 0.907 | 0.934 | -0.026 * |
+| `b_field_mag_avg_nt_6h` | 51,569 | 1.219 | 1.249 | -0.030 * | 1.245 | 1.284 | -0.039 * |
+| `b_field_mag_avg_nt_12h` | 51,569 | 1.617 | 1.699 | -0.081 * | 1.650 | 1.731 | -0.082 * |
+| `b_field_mag_avg_nt_24h` | 51,569 | 1.953 | 2.147 | -0.194 * | 2.023 | 2.211 | -0.187 * |
+| `bz_gsm_nt_1h` | 51,569 | 1.468 | 1.476 | -0.009 * | 1.465 | 1.497 | -0.031 * |
+| `bz_gsm_nt_3h` | 51,569 | 1.986 | 2.011 | -0.024 * | 1.991 | 2.050 | -0.059 * |
+| `bz_gsm_nt_6h` | 51,569 | 2.157 | 2.195 | -0.038 * | 2.166 | 2.219 | -0.053 * |
+| `bz_gsm_nt_12h` | 51,569 | 2.240 | 2.306 | -0.067 * | 2.252 | 2.288 | -0.036 * |
+| `bz_gsm_nt_24h` | 51,569 | 2.249 | 2.323 | -0.074 * | 2.283 | 2.313 | -0.030 * |
+
+ΔMAE is `MAE(OMNI) − MAE(OMNI + AIA)`, so a positive value means the images helped; `*` marks an interval that excludes zero. Across the 20 cells the effect is small and mostly negative: the ridge arm gains significantly in 0 cells and loses significantly in 20 (median ΔMAE -0.078), LightGBM gains in 0 and loses in 20 (median -0.077). The block therefore does not improve the frozen tree forms: adding 257 image columns gives the models more ways to fit the training years and the validation block does not prefer the extra capacity, so the paired test delta is neutral to negative, worst at the longest horizons. This is the same conclusion DEC-048 and DEC-049 reached at 24 h and 6 h cadence for the MLP arms — daily imagery carries little incremental information for the L1 state beyond what the OMNI history already contains — now shown for ridge and LightGBM as well. No model, selection or threshold was replaced, and adopting the image block for any cell would need its own pre-registration and a new test read.
+
+Runtime 612 s on CPU, artefact `results/exp_34_multimodal_thin/`.
+
 ## 3. Honest statement on the 98 % target
+
+**The 90 % threshold is answered separately and by measurement:** stage 33 scores four independent predictors per task on the frozen test split. R² ≥ 0.90 is reached by **3 of 20** tasks; the other 17 are proven unreachable at that threshold with the available inputs; the smallest miss is 0.0081. The linear optimum on all 64 features matches or beats the shipped model in 8 of 20 tasks, and training-size saturation curves flatten before the full training set — capacity and data volume are not the binding constraint, the available information is (`reports/ACCURACY_CEILING.md`, DEC-047).
+
+**Imagery as a direct input is also measured, and it does not move the ceiling:** stage 34 feeds 193 Å and 211 Å frames through a convolutional branch fused with the tabular features and compares that against the identical network without the branch. 0 of 20 tasks improve by a material amount (≥ 0.5 % of MAE) and 7 degrade, so no task reaches a threshold it did not already reach (`reports/AIA_IMAGE_INPUT.md`, DEC-048).
+
+**The cadence limitation is tested, not assumed:** the same ablation re-run with 6-hourly frames (22,540 against 5,625 daily) gives 0 material win(s) and 7 material loss(es) against the tabular baseline, and 2 / 0 against the daily image with the branch held fixed (`reports/AIA_IMAGE_CADENCE.md`, DEC-049).
+
+**The alignment limitation is tested too:** the same ablation with a 3-frame window instead of one frame gives 0 material win(s) and 9 material loss(es) against the tabular baseline, and 1 / 2 against the single frame with the branch held fixed, so the remaining explanation for the null result is not the choice of a single alignment instant (`reports/AIA_IMAGE_WINDOW.md`, DEC-050/051).
+
+**The resolution limitation is tested too:** the same ablation with 128 px frames instead of 64 px, through a stride-4 branch with the same 63121 parameters, gives 0 material win(s) and 8 material loss(es) against the tabular baseline, and 0 / 3 against the 64 px arm with rows and capacity held fixed, so how finely the frame is sampled is not what was missing (`reports/AIA_IMAGE_RESOLUTION.md`, DEC-052/053).
+
+**The association limitation is tested too:** instead of centring every frame on `t - 1 AU/v(t)`, which is exactly `h` hours early for a target at `t + h`, each row is re-centred on `t + h - 1 AU/v(t)` - causal because the propagation delay is at least 38.1 h against a 24 h horizon, and the estimator itself is unchanged so only the centring moves. That gives 0 material win(s) and 7 material loss(es) against the tabular baseline, and 2 / 2 against the current alignment with rows and capacity held fixed, so imagery with the corrected centring is kept for flow_speed_kms (`reports/AIA_IMAGE_ASSOCIATION.md`, DEC-054/055).
+
+**The stochastic half of association is tested too:** instead of taking the frame at the point estimate `1 AU/v(t)`, which is uncertain by days because the speed is measured at L1, each row takes it at the observed launch time of an ENLIL run associated through a Sun-to-Earth shock arrival, falling back to the point estimate exactly where stage 38 fell back so the comparison isolates the catalogue. The association requires `modelCompletionTime <= t` and `startTime <= t`, both judged at the forecast instant, and is causal (min tau 38.1 h against a 24 h horizon, max instant offset -8.0 h); 786 Earth-flagged catalogue rows reconcile to 768 distinct runs. The catalogue covers 8.0 % of kept rows and changes the frame on 93.4 % of them. That gives 0 material win(s) and 7 material loss(es) against the tabular baseline, and 1 / 2 against the point-estimate alignment with rows and capacity held fixed, so the stochastic error in the propagation delay is not what was missing (`reports/AIA_IMAGE_LAUNCH.md`, DEC-056/057).
+
+**The content of the frame is probed directly:** every previous image stage kept the row reading the frame that belongs to it. Stage 40 keeps every frame and destroys only the row-to-frame pairing, drawn once per split from seed 40 and preserving each split's frame multiset exactly (99.9745 % of rows moved at worst, 150 fixed points), with both image arms at 63121 parameters. The correctly-paired arm gives 0 material win(s) and 6 material loss(es) against the shuffled one, and 0 / 7 against the tabular baseline, so the pairing moves some tasks but no parameter reaches the two-win threshold (`reports/AIA_IMAGE_CONTENT.md`, DEC-058).
 
 The instruction was to reach at least 98 % for every model. That is met for Vsw at +1 h in R² terms and is reported; it is **not** met — and cannot be met without leakage — for Np, |B|, Bz at longer horizons, CME occurrence, or CME parameters. Every table above reports the achieved value, its CI, and the physical reason. No number was adjusted to approach the target.
 

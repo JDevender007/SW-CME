@@ -118,5 +118,11 @@
     "png": "results/figures/v2/fig20_deep.png",
     "pdf": "results/figures/v2/fig20_deep.pdf",
     "data": "results/figures/v2/fig20_deep_data.csv"
+  },
+  {
+    "name": "fig21_multimodal",
+    "png": "results/figures/v2/fig21_multimodal.png",
+    "pdf": "results/figures/v2/fig21_multimodal.pdf",
+    "data": "results/figures/v2/fig21_multimodal_data.csv"
   }
 ]

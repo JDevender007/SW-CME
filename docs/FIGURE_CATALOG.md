@@ -24,5 +24,6 @@ All figures are 300 DPI PNG plus vector PDF; the exact plotted data are exported
 | `fig18_selection_sensitivity` | `fig18_selection_sensitivity.png` | `fig18_selection_sensitivity.pdf` | `fig18_selection_sensitivity_data.csv` |
 | `fig19_cdaw_donki` | `fig19_cdaw_donki.png` | `fig19_cdaw_donki.pdf` | `fig19_cdaw_donki_data.csv` |
 | `fig20_deep` | `fig20_deep.png` | `fig20_deep.pdf` | `fig20_deep_data.csv` |
+| `fig21_multimodal` | `fig21_multimodal.png` | `fig21_multimodal.pdf` | `fig21_multimodal_data.csv` |
 
 Regenerate with `python scripts/20_figures_v2.py`.
