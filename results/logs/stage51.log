@@ -19,5 +19,5 @@ STAGE 51 — unreachable-cells attempt, validation only (DEC-082)
 [51] bz_gsm_nt_6h                 committed=random_forest      baseline valMAE=1.529 best=tuned_lightgbm_longlags 1.528 (+0.07%, R2_val=+0.025)
 [51] bz_gsm_nt_12h                committed=random_forest      baseline valMAE=1.563 best=ensemble_mean 1.580 (-1.12%, R2_val=-0.044)
 [51] bz_gsm_nt_24h                committed=random_forest_res  baseline valMAE=1.580 best=tuned_lightgbm_longlags 1.608 (-1.80%, R2_val=-0.072)
-[51] 17 cells, promising=1 in 1630s -> E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\results\exp_38_unreachable_attempt
+[51] 17 cells, promising=1 in 1979s -> E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\results\exp_38_unreachable_attempt
 STAGE 51 OK

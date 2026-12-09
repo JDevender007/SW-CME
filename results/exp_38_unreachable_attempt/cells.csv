@@ -89,7 +89,7 @@ bz_gsm_nt_6h,bz_gsm_nt,6,random_forest,tuned_xgboost,1.552180488309423,-0.005823
 bz_gsm_nt_6h,bz_gsm_nt,6,random_forest,hgb,1.544662341818807,0.005216971897193501,-1.0189137352130635,False
 bz_gsm_nt_6h,bz_gsm_nt,6,random_forest,tuned_lightgbm_longlags,1.5279626880935966,0.024541143328710713,0.07322195904395946,False
 bz_gsm_nt_6h,bz_gsm_nt,6,random_forest,ensemble_mean,1.5309281509762536,0.020217689992345078,-0.1207154672905019,False
-bz_gsm_nt_12h,bz_gsm_nt,12,random_forest,baseline_residual,1.5625587395213736,-0.017533512497581505,0.0,False
+bz_gsm_nt_12h,bz_gsm_nt,12,random_forest,baseline_residual,1.5625587395213736,-0.017533512497581727,0.0,False
 bz_gsm_nt_12h,bz_gsm_nt,12,random_forest,tuned_lightgbm,1.5888628679311314,-0.04991487803153771,-1.6834009336388227,False
 bz_gsm_nt_12h,bz_gsm_nt,12,random_forest,tuned_xgboost,1.6040853273534526,-0.06775510237863269,-2.6576017132513656,False
 bz_gsm_nt_12h,bz_gsm_nt,12,random_forest,hgb,1.5967814339873965,-0.06951915185745805,-2.190170110117308,False
