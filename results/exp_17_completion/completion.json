@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-09T06:09:37Z",
+  "generated_utc": "2026-12-09T06:19:54Z",
   "verdict": "PASS",
   "n_attestations": 26,
   "n_checks": 22,
@@ -453,13 +453,13 @@
     {
       "id": "A-025",
       "section": "Results",
-      "statement": "test suite: 263 passed, 0 failed, 0 errors",
+      "statement": "test suite: 266 passed, 0 failed, 0 errors",
       "value": {
-        "passed": 263,
+        "passed": 266,
         "failed": 0,
         "errors": 0,
         "returncode": 0,
-        "seconds": 138.9
+        "seconds": 134.0
       },
       "label": "VERIFIED-RESULT",
       "source": "results/exp_17_completion/pytest_output.txt"
@@ -471,7 +471,7 @@
       "value": {
         "ruff": {
           "returncode": 0,
-          "seconds": 1.8
+          "seconds": 1.9
         },
         "mypy": {
           "returncode": 0,
@@ -627,7 +627,7 @@
       "id": "K-11",
       "name": "test suite passes",
       "ok": true,
-      "detail": "263 passed, 0 failed, 0 errors",
+      "detail": "266 passed, 0 failed, 0 errors",
       "source": "results/exp_17_completion/pytest_output.txt"
     },
     {
@@ -671,16 +671,16 @@
     }
   ],
   "pytest": {
-    "passed": 263,
+    "passed": 266,
     "failed": 0,
     "errors": 0,
     "returncode": 0,
-    "seconds": 138.9
+    "seconds": 134.0
   },
   "static": {
     "ruff": {
       "returncode": 0,
-      "seconds": 1.8
+      "seconds": 1.9
     },
     "mypy": {
       "returncode": 0,

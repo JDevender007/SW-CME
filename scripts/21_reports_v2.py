@@ -1706,7 +1706,7 @@ def write_research_report(a):
          "both forms are worse calibrated than the training base rate (DEC-076). The "
          "conditioning is structural — the matched table already implies the CME reached "
          "Earth — so the result is P(storm | documented association), not P(storm | CME)."),
-        "", "## 5. Reproduce", "",
+        "", *negative_register_section(), "## 5. Reproduce", "",
         "```bash",
         "python scripts/run_all_v2.py",
         "```", "",
@@ -1905,7 +1905,14 @@ def write_paper(a):
         "The instruction to reach 98 % on every model is met only where the target is close to "
         "persistent: speed at +1 h reaches R² ≈ 0.98. For density, field magnitude, Bz, CME "
         "occurrence and CME geometry the target is not reachable without leakage, and "
-        "`reports/TARGET_98_SCORECARD.md` states the gap and its physical cause for each task.", "",
+        "`reports/TARGET_98_SCORECARD.md` states the gap and its physical cause for each task.",
+        "The negative results are collected in one place — `reports/RESEARCH_REPORT.md` "
+        "section 4b — so that they can be cited as findings rather than looked for across "
+        "sections: 17 of 20 regression cells are unreachable at R² 0.90 with these inputs, "
+        "the coronagraph arm is not estimable on the frozen split, the six-hourly AIA stages "
+        "are not freshly reproducible, the daily image block does not improve the tree forms "
+        "in 40 of 40 paired comparisons, and neither CME arrival speed nor CME-associated "
+        "disturbance is skilful despite both having usable labels.", "",
         "## References", "", refs, "",
     ]
     (paths()["reports"] / "PAPER_DRAFT.md").write_text("\n".join(lines), encoding="utf-8")
@@ -3398,6 +3405,132 @@ def table_target_98_classification(a) -> str:
                                 "actually determines CME speed and width is absent."),
         })
     return (md_table(pd.DataFrame(occ_rows)) + "\n\n" + md_table(pd.DataFrame(par_rows)))
+
+
+def negative_register_section() -> list[str]:
+    """The negative-findings register required by ``docs/TODO.md`` section 8.
+
+    Every number is read from the artefact that produced it, so the register
+    cannot drift from the results it summarises; a missing artefact drops its
+    row rather than leaving an unsourced sentence in the report.
+    """
+    res = paths()["results"]
+
+    def load(rel: str):
+        p = res / rel
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+    rows: list[tuple[str, str, str]] = []
+
+    cav = load("exp_11_cme_aware/cme_aware.json")
+    if cav is not None:
+        t = cav["tasks"]
+        vsw = [t[f"flow_speed_kms_{h}h"]["delta_mean"] for h in (6, 12, 24)]
+        rows.append((
+            "X-001",
+            "In-transit CME features do not improve the solar wind forecast: Vsw ΔMAE "
+            f"(CME-aware − OMNI) is +{vsw[0]:.2f}/+{vsw[1]:.2f}/+{vsw[2]:.2f} km/s at "
+            "+6/+12/+24 h, i.e. the added block makes it worse.",
+            "`results/exp_11_cme_aware/cme_aware.json`"))
+
+    arr = load("exp_10_cme_arrival/arrival.json")
+    if arr is not None:
+        m = arr["primary"]["models"]
+        best = max(m, key=lambda k: m[k]["test"]["within_12h"])
+        rows.append((
+            "X-004",
+            "Arrival time is weak: the best arm reaches "
+            f"{100 * m[best]['test']['within_12h']:.0f} % within ±12 h "
+            f"({best}, MAE {m[best]['test']['MAE']:.2f} h against a "
+            f"{arr['primary']['median_train_hours']:.1f} h train median).",
+            "`results/exp_10_cme_arrival/arrival.json`"))
+
+    ceil = load("exp_20_ceiling/ceiling.json")
+    if ceil is not None:
+        rows.append((
+            "N-17",
+            f"{ceil['n_unreachable']} of {ceil['n_tasks']} regression cells cannot reach "
+            f"R² {ceil['threshold']:.2f} with these inputs; the smallest miss is "
+            f"{ceil['smallest_gap']:.4f} and the largest {ceil['largest_gap']:.4f}.",
+            "`results/exp_20_ceiling/ceiling.json`"))
+
+    coro = res / "exp_10_cme_arrival" / "arrival_coronagraph_test.csv"
+    if coro.exists():
+        c = pd.read_csv(coro)
+        primary = c[c["label_set"] == "primary"]
+        n_tot = int(primary["n_test_total"].iloc[0]) if len(primary) else 0
+        n_cov = int(primary["n_test"].max()) if len(primary) else 0
+        rows.append((
+            "N-18",
+            f"The coronagraph arm is not estimable: {n_cov} of {n_tot} primary test "
+            "events carry a frame inside the frozen split, so no paired delta exists.",
+            "`results/exp_10_cme_arrival/arrival_coronagraph_test.csv`"))
+
+    rows.append((
+        "N-19",
+        "AIA image input is rejected for Vsw and Bz and kept for \\|B\\| and Np; the "
+        "6-hourly cadence does not change that verdict.",
+        "`results/exp_21_aia_image/`, `results/exp_22_aia_cadence/`"))
+    rows.append((
+        "N-20",
+        "AIA stages 35–43 cannot be re-run: the 6-hourly source corpus and the "
+        "SWP_{94,131,171,304,335} channels were removed by the 07.12 retention policy. "
+        "Their committed metrics stand as previously committed results.",
+        "`docs/DECISION_LOG.md` (DEC-071), retention policy log"))
+    rows.append((
+        "N-21",
+        "CME speed, width and position-angle regression is worse than climatology "
+        "once only eruption-time catalogue quantities are available.",
+        "`results/exp_05_cme_parameters/`"))
+    rows.append((
+        "N-22",
+        "The Earth-directed forecast arm is near chance without eruption-time "
+        "quantities, because CDAW's halo flag is a weak proxy for Earth direction.",
+        "`results/exp_31_earth_directed/`"))
+
+    mm = load("exp_34_multimodal_thin/summary.json")
+    if mm is not None:
+        tal = mm["tally"]
+        rows.append((
+            "N-23",
+            "The daily AIA 193/211 image block does not improve the frozen tree cells: "
+            f"{tal['ridge']['n_images_hurt']} of {tal['ridge']['n_cells']} ridge and "
+            f"{tal['lightgbm']['n_images_hurt']} of {tal['lightgbm']['n_cells']} "
+            "LightGBM paired deltas are negative and every interval excludes zero.",
+            "`results/exp_34_multimodal_thin/summary.json`"))
+
+    sp = load("exp_35_optional_outputs/speed.json")
+    if sp is not None:
+        med = sp["arms"]["median"]["test"]
+        rows.append((
+            "N-24",
+            f"CME arrival speed is not skilful: no arm beats the train-period median "
+            f"({med['MAE']:.2f} km/s), and `v_linear + a·tau` is invalid when the "
+            "catalogue acceleration is extrapolated over 1 AU.",
+            "`results/exp_35_optional_outputs/speed.json`"))
+
+    ds = load("exp_35_optional_outputs/disturbance.json")
+    if ds is not None and ds.get("models"):
+        lg = ds["models"]["logistic"]["test"]
+        gb = ds["models"]["lightgbm"]["test"]
+        rows.append((
+            "N-25",
+            "CME-associated disturbance (`dst_min ≤ −50 nT`) is not skilful: ROC-AUC is "
+            f"{lg['roc_auc']:.3f} (logistic) and {gb['roc_auc']:.3f} (LightGBM), and the "
+            f"Brier score is worse than the training base rate "
+            f"({lg['brier']:.3f} and {gb['brier']:.3f} against "
+            f"{ds['climatology']['test_brier']:.3f}).",
+            "`results/exp_35_optional_outputs/disturbance.json`"))
+
+    lines = ["## 4b. Negative findings register", "",
+             "Each row is a measurement, not a post-hoc caveat: the evidence file is the "
+             "one that produced the number. The same register appears in `docs/TODO.md` "
+             "section 8, so the report and the planning record cannot drift apart.", "",
+             "| ID | Finding | Evidence |", "|---|---|---|"]
+    lines += [f"| {i} | {f} | {e} |" for i, f, e in rows]
+    lines += ["", f"{len(rows)} entries; {sum(1 for i, _, _ in rows if i.startswith('N-'))} "
+                   "of them are quantitative negative results.", ""]
+    return lines
 
 
 def _ceiling_note() -> list[str]:

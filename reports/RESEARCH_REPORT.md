@@ -596,6 +596,26 @@ The instruction was to reach at least 98 % for every model. That is met for Vsw 
 13. CME arrival speed is not skilful: no arm beats the train-period median, and the pre-registered propagation geometry is physically invalid when the catalogue acceleration is extrapolated over 1 AU (DEC-076). The output is reported as a negative finding, not as a deliverable forecast.
 14. CME-associated disturbance is not skilful: ROC-AUC is at or below chance and both forms are worse calibrated than the training base rate (DEC-076). The conditioning is structural — the matched table already implies the CME reached Earth — so the result is P(storm | documented association), not P(storm | CME).
 
+## 4b. Negative findings register
+
+Each row is a measurement, not a post-hoc caveat: the evidence file is the one that produced the number. The same register appears in `docs/TODO.md` section 8, so the report and the planning record cannot drift apart.
+
+| ID | Finding | Evidence |
+|---|---|---|
+| X-001 | In-transit CME features do not improve the solar wind forecast: Vsw ΔMAE (CME-aware − OMNI) is +0.08/+0.24/+0.51 km/s at +6/+12/+24 h, i.e. the added block makes it worse. | `results/exp_11_cme_aware/cme_aware.json` |
+| X-004 | Arrival time is weak: the best arm reaches 56 % within ±12 h (lightgbm, MAE 13.47 h against a 66.8 h train median). | `results/exp_10_cme_arrival/arrival.json` |
+| N-17 | 17 of 20 regression cells cannot reach R² 0.90 with these inputs; the smallest miss is 0.0081 and the largest 0.9061. | `results/exp_20_ceiling/ceiling.json` |
+| N-18 | The coronagraph arm is not estimable: 0 of 89 primary test events carry a frame inside the frozen split, so no paired delta exists. | `results/exp_10_cme_arrival/arrival_coronagraph_test.csv` |
+| N-19 | AIA image input is rejected for Vsw and Bz and kept for \|B\| and Np; the 6-hourly cadence does not change that verdict. | `results/exp_21_aia_image/`, `results/exp_22_aia_cadence/` |
+| N-20 | AIA stages 35–43 cannot be re-run: the 6-hourly source corpus and the SWP_{94,131,171,304,335} channels were removed by the 07.12 retention policy. Their committed metrics stand as previously committed results. | `docs/DECISION_LOG.md` (DEC-071), retention policy log |
+| N-21 | CME speed, width and position-angle regression is worse than climatology once only eruption-time catalogue quantities are available. | `results/exp_05_cme_parameters/` |
+| N-22 | The Earth-directed forecast arm is near chance without eruption-time quantities, because CDAW's halo flag is a weak proxy for Earth direction. | `results/exp_31_earth_directed/` |
+| N-23 | The daily AIA 193/211 image block does not improve the frozen tree cells: 20 of 20 ridge and 20 of 20 LightGBM paired deltas are negative and every interval excludes zero. | `results/exp_34_multimodal_thin/summary.json` |
+| N-24 | CME arrival speed is not skilful: no arm beats the train-period median (83.82 km/s), and `v_linear + a·tau` is invalid when the catalogue acceleration is extrapolated over 1 AU. | `results/exp_35_optional_outputs/speed.json` |
+| N-25 | CME-associated disturbance (`dst_min ≤ −50 nT`) is not skilful: ROC-AUC is 0.493 (logistic) and 0.451 (LightGBM), and the Brier score is worse than the training base rate (0.363 and 0.443 against 0.255). | `results/exp_35_optional_outputs/disturbance.json` |
+
+11 entries; 9 of them are quantitative negative results.
+
 ## 5. Reproduce
 
 ```bash

@@ -120,7 +120,7 @@ result.
 | W-04 | Optional outputs, only if supported: arrival speed from propagation geometry; CME-associated disturbance (needs labels — expected NOT SUPPORTED) | 11.12 | **done** (DEC-075/076; both estimable, both not skilful, published as negative findings) |
 | W-05 | Evaluation refresh: multimodal rows in the comparison tables; actual-vs-predicted and residual figures; `figure_index.json` | 11–12.12 | **done** (DEC-077; figures 22–23, two AIA ΔMAE columns, 23 figures indexed) |
 | W-06 | Optional, lowest priority: rate-of-change OMNI features, pre-registered, validation-only | 12.12 | pending |
-| W-07 | Report cascade: `RESEARCH_REPORT` (multimodal + negative findings + limitations), claim ledger, decision log | 13.12 | pending |
+| W-07 | Report cascade: `RESEARCH_REPORT` (multimodal + negative findings + limitations), claim ledger, decision log | 13.12 | **done** (section 4b register with 11 entries, paper conclusion, limitations 13–14, claims 131/131) |
 | W-08 | Full gate: `run_all --from 12`, `check_all`, completion attestations, reproducibility check | 14.12 | pending |
 | W-09 | Handover: final commit + push, status summary, known-limitations register | **15.12** | pending |
 
@@ -207,5 +207,11 @@ Each entry: **green** (done and verified) / **red** (failed or blocked) / **pend
   (Vsw, Np, |B|, Bz) at +1/+24 h and +1/+6/+24 h; `table_selected` now carries `AIA ΔMAE
   ridge` and `AIA ΔMAE LightGBM` for every one of the 20 cells, copied from the stage-47
   artefact. `figure_index.json` lists 23 figures with relative paths; 4 contract tests added.
-- **Next action** — W-07: report cascade (limitations, negative-findings register,
-  claim/decision consistency).
+- **Green** — W-07 report cascade: `RESEARCH_REPORT.md` section 4b is a negative-findings
+  register generated from the artefacts (11 entries: X-001, X-004, N-17..N-25; every row
+  quotes the file that produced its number), the paper conclusion points at it, limitations
+  13–14 cover the two optional outputs, and three contract tests keep the register aligned
+  with `TODO.md` §8 and well-formed (escaped pipes). Claims 131/131 matched, 0 drifted;
+  decision log 77 rows.
+- **Next action** — W-08: full gate (`run_all --from 12`, `check_all`, completion
+  attestations, reproducibility check), then W-09 handover on 15.12.
