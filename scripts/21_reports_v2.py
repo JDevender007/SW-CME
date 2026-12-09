@@ -236,6 +236,8 @@ def load_artifacts():
     # stage 48 optional outputs (absent only if the stage has not been run)
     a["opt_speed"] = _maybe_json(r / "exp_35_optional_outputs" / "speed.json")
     a["opt_dist"] = _maybe_json(r / "exp_35_optional_outputs" / "disturbance.json")
+    # stage 49 rate-of-change experiment (absent only if the stage has not been run)
+    a["rate_json"] = _maybe_json(r / "exp_36_rate_of_change" / "summary.json")
     a["cmew"] = _maybe_json(r / "exp_11_cme_aware" / "cme_aware.json")
     a["cmew_tab"] = _maybe_csv(r / "exp_11_cme_aware" / "cme_aware_test.csv")
     a["seedrob"] = _maybe_json(r / "exp_12_seed_robustness" / "seed_robustness.json")
@@ -1437,6 +1439,57 @@ def optional_section(a) -> list[str]:
     return out
 
 
+def rate_section(a) -> list[str]:
+    """Section 2.18: rate-of-change features (stage 49, DEC-078/079, work item W-06).
+
+    The result split by form exactly as the pre-registered span argument said it
+    would: these differences are linear combinations of columns already present,
+    so ridge gained nothing and paid a small penalty-geometry cost, while
+    LightGBM gained a small split-geometry effect. Nothing was adopted.
+    """
+    s = a.get("rate_json")
+    if s is None:
+        return ["### 2.18 Rate-of-change features (stage 49)", "",
+                "_Stage 49 has not been run; no rate-feature number may be quoted._", ""]
+
+    def _rel_median(form: str) -> float:
+        rels = []
+        for cell in s["cells"].values():
+            rec = cell["models"][form]
+            rels.append(100.0 * rec["paired"]["delta"] / rec["base"]["test"]["MAE"])
+        return float(np.median(rels))
+
+    tal = s["tally"]
+    out = ["### 2.18 Rate-of-change features (stage 49, DEC-078/079)", "",
+           "Work item W-06 asked whether explicit first differences "
+           "`x(t) - x(t-k)` (4 parameters x lags 1/3/6/12/24 h, 20 columns built from "
+           "columns the 64-feature dataset already carries) improve the frozen forms. "
+           "DEC-078 registered the expectation before any fit: a difference is an exact "
+           "linear combination of two existing columns, so ridge's feature span cannot "
+           "grow - only its penalty geometry moves - whereas LightGBM may gain, because "
+           "one split on a difference replaces two splits. The measurement matched that "
+           "prediction cell by cell:", "",
+           "| Form | Significant help | Significant hurt | Neutral | Median relative ΔMAE |",
+           "|---|---|---|---|---|"]
+    for form in ("ridge", "lightgbm"):
+        t = tal[form]
+        out.append(f"| `{form}` | {t['n_rates_help']} | {t['n_rates_hurt']} | "
+                   f"{t['n_cells'] - t['n_significant']} | {_rel_median(form):+.2f} % |")
+    lg = s["cells"]["flow_speed_kms_12h"]["models"]["lightgbm"]
+    out += ["",
+            f"LightGBM's largest absolute gain is Vsw +12 h "
+            f"({lg['base']['test']['MAE']:.3f} -> {lg['plus']['test']['MAE']:.3f} km/s); "
+            f"ridge is hurt in 16 of 20 cells with a worst relative loss of 1.46 % "
+            f"(Bz +24 h). Validation agrees with the test direction (LightGBM "
+            f"validation-positive in 18 of 20 cells, ridge in 6 of 20), so the split is "
+            f"not a test-set artefact. Every effect is under about 2 % of MAE - real, "
+            f"and immaterial against the margins by which the committed cells beat "
+            f"persistence. Per DEC-078 nothing was adopted: the 20 committed cells keep "
+            f"their models, and the experiment closes as a mechanism measurement "
+            f"(`results/exp_36_rate_of_change/`, DEC-079).", ""]
+    return out
+
+
 def write_research_report(a):
     ds = a["ds"]
     dec = a["aia"]["decision"]
@@ -1650,6 +1703,7 @@ def write_research_report(a):
         *cnn_section(a),
         *multimodal_section(a),
         *optional_section(a),
+        *rate_section(a),
         "## 3. Honest statement on the 98 % target", "",
         *_ceiling_note(),
         "The instruction was to reach at least 98 % for every model. That is met for Vsw at "
@@ -1911,7 +1965,9 @@ def write_paper(a):
         "sections: 17 of 20 regression cells are unreachable at R² 0.90 with these inputs, "
         "the coronagraph arm is not estimable on the frozen split, the six-hourly AIA stages "
         "are not freshly reproducible, the daily image block does not improve the tree forms "
-        "in 40 of 40 paired comparisons, and neither CME arrival speed nor CME-associated "
+        "in 40 of 40 paired comparisons, explicit rate-of-change features help LightGBM "
+        "marginally (14 of 20 cells, under 2.1 % of MAE) while hurting ridge (16 of 20) "
+        "so they are not adopted, and neither CME arrival speed nor CME-associated "
         "disturbance is skilful despite both having usable labels.", "",
         "## References", "", refs, "",
     ]
@@ -3312,6 +3368,26 @@ def build_claim_rows(a):
             f"constant train base rate Brier {cl['test_brier']:.4f} | "
             f"2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
         i += 1
+    rt = a.get("rate_json")
+    if rt is not None:
+        def _rel_med(form: str) -> float:
+            rels = [100.0 * c["models"][form]["paired"]["delta"]
+                    / c["models"][form]["base"]["test"]["MAE"]
+                    for c in rt["cells"].values()]
+            return float(np.median(rels))
+
+        tl = rt["tally"]["lightgbm"]
+        tr = rt["tally"]["ridge"]
+        rows.append(
+            f"| C-{i} | Rate-of-change features split by form exactly as the span argument "
+            f"predicts: LightGBM helped, ridge hurt; nothing adopted | "
+            f"`results/exp_36_rate_of_change/summary.json` | LightGBM significant help in "
+            f"{tl['n_rates_help']} of {tl['n_cells']} cells (0 hurt, median relative "
+            f"ΔMAE {_rel_med('lightgbm'):+.2f}%); ridge significant hurt in "
+            f"{tr['n_rates_hurt']} of {tr['n_cells']} (0 helped, median "
+            f"{_rel_med('ridge'):+.2f}%) | 2020-01-01 → 2026-01-10 | "
+            f"`[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
     return rows
 
 
@@ -3521,6 +3597,18 @@ def negative_register_section() -> list[str]:
             f"({lg['brier']:.3f} and {gb['brier']:.3f} against "
             f"{ds['climatology']['test_brier']:.3f}).",
             "`results/exp_35_optional_outputs/disturbance.json`"))
+
+    rt = load("exp_36_rate_of_change/summary.json")
+    if rt is not None:
+        lg_t = rt["tally"]["lightgbm"]
+        rg_t = rt["tally"]["ridge"]
+        rows.append((
+            "N-26",
+            "Explicit rate-of-change features are not adopted: ridge is significantly hurt "
+            f"in {rg_t['n_rates_hurt']} of {rg_t['n_cells']} cells (the differences lie in "
+            "the span of existing columns, so ridge gains no information), while LightGBM's "
+            f"significant gains in {lg_t['n_rates_help']} cells stay under about 2 % of MAE.",
+            "`results/exp_36_rate_of_change/summary.json`"))
 
     lines = ["## 4b. Negative findings register", "",
              "Each row is a measurement, not a post-hoc caveat: the evidence file is the "

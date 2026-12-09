@@ -119,7 +119,7 @@ result.
 | W-03 | Stage 47 **thin multimodal**: OMNI 64 features + AIA 193/211 reduced grid, ridge/LightGBM, 20 cells, identical rows for both arms, validation selection, paired test delta vs OMNI-only; reuse `aia_images_64.npz` | 09–10.12 | **done** (DEC-073/074; 40/40 paired deltas negative, all intervals exclude zero) |
 | W-04 | Optional outputs, only if supported: arrival speed from propagation geometry; CME-associated disturbance (needs labels — expected NOT SUPPORTED) | 11.12 | **done** (DEC-075/076; both estimable, both not skilful, published as negative findings) |
 | W-05 | Evaluation refresh: multimodal rows in the comparison tables; actual-vs-predicted and residual figures; `figure_index.json` | 11–12.12 | **done** (DEC-077; figures 22–23, two AIA ΔMAE columns, 23 figures indexed) |
-| W-06 | Optional, lowest priority: rate-of-change OMNI features, pre-registered, validation-only | 12.12 | pending |
+| W-06 | Optional, lowest priority: rate-of-change OMNI features, pre-registered, validation-only | 12.12 | **done** (DEC-078/079; split result by form, not adopted) |
 | W-07 | Report cascade: `RESEARCH_REPORT` (multimodal + negative findings + limitations), claim ledger, decision log | 13.12 | **done** (section 4b register with 11 entries, paper conclusion, limitations 13–14, claims 131/131) |
 | W-08 | Full gate: `run_all --from 12`, `check_all`, completion attestations, reproducibility check | 14.12 | **done with documented qualification** (per-stage repro verified: 12, 13, 14, 47, 48, 20→21→27→30 identical at `--tolerance 1e-12`; single cold `--from 12` not run — 17–20 h and stages 35–43 unrunnable, committed-only) |
 | W-09 | Handover: final commit + push, status summary, known-limitations register | **15.12** | **done** (`docs/HANDOVER.md`; final commit closes the 09.12 session) |
@@ -158,6 +158,7 @@ its artefacts exist and the gate is green; failures are reported, not worked aro
 | N-23 | The daily AIA 193/211 image block does not improve the frozen ridge or LightGBM cells: 40 of 40 paired deltas are negative and every interval excludes zero | `results/exp_34_multimodal_thin/summary.json` |
 | N-24 | CME arrival speed is not skilful: no arm beats the train-period median (83.82 km/s MAE), and the propagation geometry `v_linear + a·tau` is invalid when the catalogue acceleration is extrapolated over 1 AU | `results/exp_35_optional_outputs/speed.json` |
 | N-25 | CME-associated disturbance (`dst_min ≤ −50 nT`) is not skilful: ROC-AUC at or below chance, Brier worse than the training base rate | `results/exp_35_optional_outputs/disturbance.json` |
+| N-26 | Rate-of-change features are not adopted: ridge significantly hurt in 16/20 cells (differences lie in the span of existing columns); LightGBM gains in 14/20 stay under ~2 % of MAE | `results/exp_36_rate_of_change/summary.json` |
 
 ---
 
@@ -222,5 +223,10 @@ Each entry: **green** (done and verified) / **red** (failed or blocked) / **pend
 - **Green** — `docs/HANDOVER.md` written (deliverables, findings with claim
   references, reproduce instructions, evidence classes, limitations, governance);
   W-08 closed with the qualification above and W-09 done.
-- **Next action** — optional W-06 (rate-of-change OMNI features, validation-only)
-  only if time is allocated; otherwise buffer to the 15.12 handover.
+- **Green** — W-06 stage 49 rate-of-change experiment (DEC-078 pre-registration, DEC-079
+  result): 20 first-difference features on identical rows, stage-47 protocol. The split
+  matches the registered span argument — ridge significantly hurt in 16/20 cells (median
+  −0.42 % of MAE), LightGBM significantly helped in 14/20 with 0 hurt (median +0.88 %,
+  max +2.09 %), validation concordant (18/20 vs 6/20). Nothing adopted; committed cells
+  unchanged. Report section 2.18, register entry N-26, one claim row.
+- **Next action** — none required: buffer to the 15.12 handover (all work items closed).

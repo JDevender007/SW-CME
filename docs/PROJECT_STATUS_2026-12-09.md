@@ -139,7 +139,8 @@ Measured on this machine (Windows, CPU for trees, CUDA for the AIA convolutional
 | AIA convolutional suite (34–43) | 1,200 fits, 5 wavelengths/cadences/windows/resolutions/associations | `compute.total_train_seconds` = 28,999 s (8.05 h) recorded; wall adds loading and preprocessing | ≈ 10–12 h |
 | Thin multimodal (47) | 40 fits on 321 columns | measured 2026-12-09 | 10.2 min |
 | Optional outputs (48) | 2 speed forms + 2 disturbance forms on 79 train events | measured 2026-12-09 | 0.4 min |
-| Figures, reports, claims, completion (20/21/27/30) | 23 figures, 143 claims, 266 tests | measured 2026-12-09 | 3–4 min |
+| Rate-of-change features (49) | 40 fits (2 forms × 20 cells) on 84 columns | measured 2026-12-09 | 4.4 min |
+| Figures, reports, claims, completion (20/21/27/30) | 23 figures, 144 claims, 274 tests | measured 2026-12-09 | 3–4 min |
 
 **Training compute: ≈ 14.8 h** (8.05 h AIA + 4.7 h deep + 1.9 h baselines/trees + 0.2 h multimodal).
 **Cold end-to-end wall clock: ≈ 19–22 h**, dominated by the AIA stages; on a CPU-only
@@ -158,7 +159,7 @@ refresh, report/paper, one final gate pass and the handover package.
 | 10.12 | W-05 evaluation refresh — **done**: figures 22–23, two AIA ΔMAE columns, 23 figures indexed | 2–3 |
 | 11.12 | W-07 report cascade: limitations, negative-findings register, claim/decision consistency | 3 |
 | 12.12 | W-06 optional rate-of-change OMNI features (validation-only) or buffer | 2 |
-| 13.12 | Final gate: `run_all --from 47`, `check_all`, 266 tests, repro check `--tolerance 1e-12` — **done early on 09.12** (per-stage repro incl. stages 13/14; see §4) | 2-3 |
+| 13.12 | Final gate: `run_all --from 47`, `check_all`, 274 tests, repro check `--tolerance 1e-12` — **done early on 09.12** (per-stage repro incl. stages 13/14; see §4) | 2-3 |
 | 14.12 | Re-run affected reports, verify claims, completion 22/22, commit + push — **done early on 09.12** | 2 |
 | 15.12 | Handover: final commit, status summary, known-limitations register — **done early on 09.12** (`docs/HANDOVER.md`) | 2 |
 

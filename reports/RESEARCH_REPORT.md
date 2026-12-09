@@ -559,6 +559,17 @@ Section 15 of the master prompt lists two outputs as optional, to be produced on
 
 Both optional outputs are therefore **estimable but not skilful**. They are documented as negative findings, they change no committed model or metric, and — as the brief requires — they do not block completion.
 
+### 2.18 Rate-of-change features (stage 49, DEC-078/079)
+
+Work item W-06 asked whether explicit first differences `x(t) - x(t-k)` (4 parameters x lags 1/3/6/12/24 h, 20 columns built from columns the 64-feature dataset already carries) improve the frozen forms. DEC-078 registered the expectation before any fit: a difference is an exact linear combination of two existing columns, so ridge's feature span cannot grow - only its penalty geometry moves - whereas LightGBM may gain, because one split on a difference replaces two splits. The measurement matched that prediction cell by cell:
+
+| Form | Significant help | Significant hurt | Neutral | Median relative ΔMAE |
+|---|---|---|---|---|
+| `ridge` | 0 | 16 | 4 | -0.43 % |
+| `lightgbm` | 14 | 0 | 6 | +0.82 % |
+
+LightGBM's largest absolute gain is Vsw +12 h (32.407 -> 32.122 km/s); ridge is hurt in 16 of 20 cells with a worst relative loss of 1.46 % (Bz +24 h). Validation agrees with the test direction (LightGBM validation-positive in 18 of 20 cells, ridge in 6 of 20), so the split is not a test-set artefact. Every effect is under about 2 % of MAE - real, and immaterial against the margins by which the committed cells beat persistence. Per DEC-078 nothing was adopted: the 20 committed cells keep their models, and the experiment closes as a mechanism measurement (`results/exp_36_rate_of_change/`, DEC-079).
+
 ## 3. Honest statement on the 98 % target
 
 **The 90 % threshold is answered separately and by measurement:** stage 33 scores four independent predictors per task on the frozen test split. R² ≥ 0.90 is reached by **3 of 20** tasks; the other 17 are proven unreachable at that threshold with the available inputs; the smallest miss is 0.0081. The linear optimum on all 64 features matches or beats the shipped model in 8 of 20 tasks, and training-size saturation curves flatten before the full training set — capacity and data volume are not the binding constraint, the available information is (`reports/ACCURACY_CEILING.md`, DEC-047).
@@ -613,8 +624,9 @@ Each row is a measurement, not a post-hoc caveat: the evidence file is the one t
 | N-23 | The daily AIA 193/211 image block does not improve the frozen tree cells: 20 of 20 ridge and 20 of 20 LightGBM paired deltas are negative and every interval excludes zero. | `results/exp_34_multimodal_thin/summary.json` |
 | N-24 | CME arrival speed is not skilful: no arm beats the train-period median (83.82 km/s), and `v_linear + a·tau` is invalid when the catalogue acceleration is extrapolated over 1 AU. | `results/exp_35_optional_outputs/speed.json` |
 | N-25 | CME-associated disturbance (`dst_min ≤ −50 nT`) is not skilful: ROC-AUC is 0.493 (logistic) and 0.451 (LightGBM), and the Brier score is worse than the training base rate (0.363 and 0.443 against 0.255). | `results/exp_35_optional_outputs/disturbance.json` |
+| N-26 | Explicit rate-of-change features are not adopted: ridge is significantly hurt in 16 of 20 cells (the differences lie in the span of existing columns, so ridge gains no information), while LightGBM's significant gains in 14 cells stay under about 2 % of MAE. | `results/exp_36_rate_of_change/summary.json` |
 
-11 entries; 9 of them are quantitative negative results.
+12 entries; 10 of them are quantitative negative results.
 
 ## 5. Reproduce
 

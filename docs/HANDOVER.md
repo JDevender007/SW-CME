@@ -58,6 +58,9 @@ Read `reports/RESEARCH_REPORT.md` §4b for the 11-entry negative register. Headl
 8. Small-sample and regime limits, conformal under-coverage, calibration not
    transferring, print-block bootstrap choices, selection sensitivity — all in
    `reports/RESEARCH_REPORT.md` §4.
+9. **Rate-of-change features are not adopted** (stage 49, DEC-078/079): ridge is
+   significantly hurt in 16 of 20 cells; LightGBM gains in 14 of 20 stay under
+   ~2 % of MAE. The feature block changes no committed cell.
 
 ## 3. Reproduce
 
@@ -82,9 +85,10 @@ python scripts/compare_results.py --tolerance 1e-12   # numerical reproducibilit
 * **What was verified on 09.12.2026** (see DECISION_LOG appendix rows and
   commits `5a6b8c0`, `01845e1` etc.): stage 12 dataset rebuild; stage 13
   baselines (29 min, 46 artefacts identical); stage 14 trees (85 min, 123
-  artefacts identical at `--tolerance 1e-12`); stage 47; stage 48; stage
-  20→21→27→30; whole-tree comparison vs HEAD; `check_all.py`; 266 tests;
-  ruff + mypy; claims re-verification `131/131 matched, 0 drifted`;
+  artefacts identical at `--tolerance 1e-12`); stage 47; stage 48; stage 49
+  rate-of-change (262 s); stage
+  20→21→27→30; whole-tree comparison vs HEAD; `check_all.py`; 274 tests;
+  ruff + mypy; claims re-verification `132/132 matched, 0 drifted`;
   completion `22/22 PASS`, 5 documented gaps.
 
 ## 4. Evidence classes
@@ -97,8 +101,8 @@ must not be quoted.
 
 ## 5. What is NOT done / optional remaining work
 
-* **W-06** (optional, lowest priority, pre-registered): rate-of-change OMNI
-  features, validation-only. Not started.
+* **W-06 rate-of-change features:** done and measured (DEC-078/079); not adopted,
+  no committed cell changed.
 * **W-08 full cold run** `run_all --from 12`: per-stage reproducibility is
   verified (stages 12, 13, 14, 47, 48 and the 20→21→27→30 cascade re-run
   identical at `--tolerance 1e-12`); a single full cold rebuild has not been
