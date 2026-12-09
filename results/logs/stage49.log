@@ -44,5 +44,5 @@ STAGE 49 — rate-of-change features (W-06, DEC-078)
 [49] bz_gsm_nt_12h                lightgbm n= 52491 MAE 2.263 -> 2.260 (delta +0.003, CI -0.003..+0.009)
 [49] bz_gsm_nt_24h                ridge    n= 52479 MAE 2.255 -> 2.288 (delta -0.033, CI -0.041..-0.024)
 [49] bz_gsm_nt_24h                lightgbm n= 52479 MAE 2.286 -> 2.288 (delta -0.003, CI -0.009..+0.005)
-[49] 20 cells x 2 forms in 258s -> E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\results\exp_36_rate_of_change
+[49] 20 cells x 2 forms in 308s -> E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\results\exp_36_rate_of_change
 STAGE 49 OK
