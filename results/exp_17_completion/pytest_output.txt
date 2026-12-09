@@ -51,4 +51,4 @@ tests/test_v2_unreachable_probe.py::test_longlag_never_reads_the_future
     out[f"{p}_lag_{k}h"] = col.reindex(ts - pd.Timedelta(hours=int(k))).to_numpy()
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-287 passed, 32 warnings in 121.15s (0:02:01)
+287 passed, 32 warnings in 96.38s (0:01:36)

@@ -793,6 +793,77 @@ def fig_residuals_all(figdir: Path, pred: Path) -> dict:
     return save(fig, figdir, "fig23_residuals_all_params", data)
 
 
+def _paired_forest(figdir: Path, csv_rel: str, name: str, title: str,
+                   xlabel: str) -> dict:
+    """Paired-delta forest plot from a probe cells.csv (fig21 format, DEC-084)."""
+    f = paths()["results"] / csv_rel
+    if not f.exists():
+        return {}
+    d = pd.read_csv(f)
+    d["label"] = d["cell"].str.replace("_", " ", regex=False)
+    order = d["label"].drop_duplicates().tolist()
+    forms = list(dict.fromkeys(d["form"].tolist()))
+    fig, ax = plt.subplots(figsize=(6.4, 4.8))
+    y = np.arange(len(order))
+    n = len(forms)
+    for i, form in enumerate(forms):
+        off = (i - (n - 1) / 2) * 0.34 if n > 1 else 0.0
+        sub = d[d["form"] == form].set_index("label").reindex(order)
+        delta = sub["paired_delta"].to_numpy(dtype=float)
+        lo = np.clip(delta - sub["ci_low"].to_numpy(dtype=float), 0.0, None)
+        hi = np.clip(sub["ci_high"].to_numpy(dtype=float) - delta, 0.0, None)
+        ax.errorbar(delta, y + off, xerr=[lo, hi], fmt="o", ms=3.2, lw=0.8,
+                    color=PALETTE[i % len(PALETTE)], label=form, capsize=2)
+    ax.axvline(0.0, color="#333333", lw=0.9)
+    ax.set_yticks(y)
+    ax.set_yticklabels(order, fontsize=6)
+    ax.invert_yaxis()
+    ax.set_xlabel(xlabel)
+    ax.set_title(title)
+    ax.legend(fontsize=7, loc="lower right")
+    return save(fig, figdir, name, d)
+
+
+def fig_rate_features(figdir: Path) -> dict:
+    """Paired effect of the rate block (stage 49, DEC-078/079)."""
+    return _paired_forest(
+        figdir, "exp_36_rate_of_change/cells.csv", "fig24_rate_features",
+        "Rate-of-change features: paired difference on identical rows",
+        "MAE(base) - MAE(base + rates)  [positive = rates help]")
+
+
+def fig_capacity_probe(figdir: Path) -> dict:
+    """Paired effect of tripled boosting rounds (stage 50, DEC-080/081)."""
+    return _paired_forest(
+        figdir, "exp_37_capacity_probe/cells.csv", "fig25_capacity_probe",
+        "Tripled boosting rounds: paired difference on identical rows",
+        "MAE(frozen rounds) - MAE(3x rounds)  [positive = more rounds help]")
+
+
+def fig_unreachable_attempt(figdir: Path) -> dict:
+    """Best validation improvement per unreachable cell (stage 51, DEC-082/083)."""
+    f = paths()["results"] / "exp_38_unreachable_attempt" / "summary.json"
+    if not f.exists():
+        return {}
+    s = json.loads(f.read_text(encoding="utf-8"))
+    rows = [{"cell": k, "best_candidate": c["best_candidate"],
+             "best_improvement_pct": float(c["best_improvement_pct"]),
+             "promising": bool(c["promising"])}
+            for k, c in s["cells"].items()]
+    d = pd.DataFrame(rows).sort_values("best_improvement_pct")
+    fig, ax = plt.subplots(figsize=(6.4, 4.6))
+    colors = [PALETTE[2] if p else PALETTE[0] for p in d["promising"]]
+    ax.barh(d["cell"].str.replace("_", " "), d["best_improvement_pct"], color=colors)
+    ax.axvline(2.0, color="#333333", lw=1.0, ls="--",
+               label="promising threshold (+2 %)")
+    ax.axvline(0.0, color="#333333", lw=0.9)
+    ax.set_xlabel("Best candidate validation MAE improvement vs frozen-form baseline (%)")
+    ax.set_title("Unreachable-cells attempt: best validation gain per cell (stage 51)")
+    ax.tick_params(labelsize=6)
+    ax.legend(fontsize=7)
+    return save(fig, figdir, "fig26_unreachable_attempt", d)
+
+
 def main():
     P = paths()
     figdir = P["figures"] / "v2"
@@ -821,7 +892,10 @@ def main():
                lambda: fig_deep_comparison(figdir),
                lambda: fig_multimodal(figdir),
                lambda: fig_parity_all(figdir, pred),
-               lambda: fig_residuals_all(figdir, pred)):
+               lambda: fig_residuals_all(figdir, pred),
+               lambda: fig_rate_features(figdir),
+               lambda: fig_capacity_probe(figdir),
+               lambda: fig_unreachable_attempt(figdir)):
         try:
             rec = fn()
             if rec:

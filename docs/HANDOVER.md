@@ -17,7 +17,7 @@ metric is changed.
 | Prediction pipeline: 20-cell regression (4 params × 5 horizons, residual targets), baselines, frozen forms, stage 22 CME transit, stage 48 optional outputs | `src/vssc_sw/v2/`, `scripts/13_*`–`scripts/48_*.py` |
 | Valid evaluation: paired bootstrap, conformal, calibration, paired multimodal, event-level; accuracy vs R² kept distinct | `src/vssc_sw/v2/eval.py`, `uncertainty.py`, `results/exp_03_trees/`, `results/exp_34_multimodal_thin/`, `results/exp_35_optional_outputs/` |
 | Frozen artefacts | `results/` (committed); `models/` (local cache, gitignored, 25.3 GiB, nothing unnecessary added) |
-| Report + paper | `reports/RESEARCH_REPORT.md`, `reports/PAPER_DRAFT.md`, `reports/PROJECT_COMPLETION_REPORT.md`, `reports/TARGET_98_SCORECARD.md`, `reports/ACCURACY_CEILING.md`, `docs/FIGURE_CATALOG.md` (23 figures), `docs/MODEL_CARD.md`, `docs/MODEL_EVALUATION.md`, `docs/MODEL_ARCHITECTURE.md`, `docs/MODEL_TRAINING.md` |
+| Report + paper | `reports/RESEARCH_REPORT.md`, `reports/PAPER_DRAFT.md`, `reports/PROJECT_COMPLETION_REPORT.md`, `reports/TARGET_98_SCORECARD.md`, `reports/ACCURACY_CEILING.md`, `docs/FIGURE_CATALOG.md` (26 figures), `docs/MODEL_CARD.md`, `docs/MODEL_EVALUATION.md`, `docs/MODEL_ARCHITECTURE.md`, `docs/MODEL_TRAINING.md` |
 | Registers | `docs/DECISION_LOG.md`, `docs/CLAIM_LEDGER.md`, `docs/TODO.md`, `CHANGELOG.md`, negative-findings register `reports/RESEARCH_REPORT.md` §4b + `docs/TODO.md` §8 |
 | Ordered pipeline | `scripts/run_all_v2.py`; checks `scripts/check_all.py`, `scripts/27_verify_claims.py`, `scripts/30_completion_report_v2.py`, `scripts/compare_results.py` |
 

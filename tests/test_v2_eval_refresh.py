@@ -29,7 +29,9 @@ def test_the_index_lists_every_written_figure_with_relative_paths():
     idx = _index()
     names = [rec["name"] for rec in idx]
     assert len(names) == len(set(names)), "duplicate figure names in the index"
-    assert {"fig22_parity_all_params", "fig23_residuals_all_params"} <= set(names)
+    assert {"fig22_parity_all_params", "fig23_residuals_all_params",
+            "fig24_rate_features", "fig25_capacity_probe",
+            "fig26_unreachable_attempt"} <= set(names)
     for rec in idx:
         for key in ("png", "pdf", "data"):
             path = rec[key]

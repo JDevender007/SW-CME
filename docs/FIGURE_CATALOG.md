@@ -27,5 +27,8 @@ All figures are 300 DPI PNG plus vector PDF; the exact plotted data are exported
 | `fig21_multimodal` | `fig21_multimodal.png` | `fig21_multimodal.pdf` | `fig21_multimodal_data.csv` |
 | `fig22_parity_all_params` | `fig22_parity_all_params.png` | `fig22_parity_all_params.pdf` | `fig22_parity_all_params_data.csv` |
 | `fig23_residuals_all_params` | `fig23_residuals_all_params.png` | `fig23_residuals_all_params.pdf` | `fig23_residuals_all_params_data.csv` |
+| `fig24_rate_features` | `fig24_rate_features.png` | `fig24_rate_features.pdf` | `fig24_rate_features_data.csv` |
+| `fig25_capacity_probe` | `fig25_capacity_probe.png` | `fig25_capacity_probe.pdf` | `fig25_capacity_probe_data.csv` |
+| `fig26_unreachable_attempt` | `fig26_unreachable_attempt.png` | `fig26_unreachable_attempt.pdf` | `fig26_unreachable_attempt_data.csv` |
 
 Regenerate with `python scripts/20_figures_v2.py`.

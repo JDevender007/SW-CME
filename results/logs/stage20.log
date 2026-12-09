@@ -21,5 +21,8 @@
 [figure] fig21_multimodal
 [figure] fig22_parity_all_params
 [figure] fig23_residuals_all_params
-[done] 23 figures
+[figure] fig24_rate_features
+[figure] fig25_capacity_probe
+[figure] fig26_unreachable_attempt
+[done] 26 figures
 STAGE 20 OK

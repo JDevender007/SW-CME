@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-09T13:41:26Z",
+  "generated_utc": "2026-12-09T14:54:05Z",
   "verdict": "PASS",
   "n_attestations": 26,
   "n_checks": 22,
@@ -14,11 +14,11 @@
     {
       "id": "A-001",
       "section": "Governance",
-      "statement": "append-only decision log holds 83 decisions (DEC-001 to DEC-083)",
+      "statement": "append-only decision log holds 84 decisions (DEC-001 to DEC-084)",
       "value": {
-        "n_decisions": 83,
+        "n_decisions": 84,
         "first": "DEC-001",
-        "last": "DEC-083"
+        "last": "DEC-084"
       },
       "label": "VERIFIED-DATA",
       "source": "docs/DECISION_LOG.md"
@@ -188,9 +188,9 @@
     {
       "id": "A-011",
       "section": "Results",
-      "statement": "23 figures, each present as 300-dpi PNG + PDF + source CSV (69 files checked, 0 missing)",
+      "statement": "26 figures, each present as 300-dpi PNG + PDF + source CSV (78 files checked, 0 missing)",
       "value": {
-        "n_figures": 23,
+        "n_figures": 26,
         "missing_files": []
       },
       "label": "VERIFIED-RESULT",
@@ -459,7 +459,7 @@
         "failed": 0,
         "errors": 0,
         "returncode": 0,
-        "seconds": 133.6
+        "seconds": 104.4
       },
       "label": "VERIFIED-RESULT",
       "source": "results/exp_17_completion/pytest_output.txt"
@@ -471,11 +471,11 @@
       "value": {
         "ruff": {
           "returncode": 0,
-          "seconds": 1.6
+          "seconds": 1.4
         },
         "mypy": {
           "returncode": 0,
-          "seconds": 4.9
+          "seconds": 2.8
         }
       },
       "label": "VERIFIED-RESULT",
@@ -536,7 +536,7 @@
       "id": "K-08",
       "name": "every figure has PNG, PDF and source CSV",
       "ok": true,
-      "detail": "23 figures, 0 missing files",
+      "detail": "26 figures, 0 missing files",
       "source": "results/exp_09_figures/figure_index.json"
     },
     {
@@ -675,16 +675,16 @@
     "failed": 0,
     "errors": 0,
     "returncode": 0,
-    "seconds": 133.6
+    "seconds": 104.4
   },
   "static": {
     "ruff": {
       "returncode": 0,
-      "seconds": 1.6
+      "seconds": 1.4
     },
     "mypy": {
       "returncode": 0,
-      "seconds": 4.9
+      "seconds": 2.8
     },
     "ok": true
   }

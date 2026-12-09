@@ -136,5 +136,23 @@
     "png": "results/figures/v2/fig23_residuals_all_params.png",
     "pdf": "results/figures/v2/fig23_residuals_all_params.pdf",
     "data": "results/figures/v2/fig23_residuals_all_params_data.csv"
+  },
+  {
+    "name": "fig24_rate_features",
+    "png": "results/figures/v2/fig24_rate_features.png",
+    "pdf": "results/figures/v2/fig24_rate_features.pdf",
+    "data": "results/figures/v2/fig24_rate_features_data.csv"
+  },
+  {
+    "name": "fig25_capacity_probe",
+    "png": "results/figures/v2/fig25_capacity_probe.png",
+    "pdf": "results/figures/v2/fig25_capacity_probe.pdf",
+    "data": "results/figures/v2/fig25_capacity_probe_data.csv"
+  },
+  {
+    "name": "fig26_unreachable_attempt",
+    "png": "results/figures/v2/fig26_unreachable_attempt.png",
+    "pdf": "results/figures/v2/fig26_unreachable_attempt.pdf",
+    "data": "results/figures/v2/fig26_unreachable_attempt_data.csv"
   }
 ]
