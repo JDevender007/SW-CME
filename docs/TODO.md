@@ -160,6 +160,7 @@ its artefacts exist and the gate is green; failures are reported, not worked aro
 | N-25 | CME-associated disturbance (`dst_min ≤ −50 nT`) is not skilful: ROC-AUC at or below chance, Brier worse than the training base rate | `results/exp_35_optional_outputs/disturbance.json` |
 | N-26 | Rate-of-change features are not adopted: ridge significantly hurt in 16/20 cells (differences lie in the span of existing columns); LightGBM gains in 14/20 stay under ~2 % of MAE | `results/exp_36_rate_of_change/summary.json` |
 | N-27 | Tripling boosting rounds hurts in 40/40 comparisons (median −1.98 % LightGBM, −2.92 % XGBoost): capacity is not the binding constraint; no round/tree count reaches fixed accuracy targets from these inputs | `results/exp_37_capacity_probe/summary.json` |
+| N-28 | Validation-only attempt (tuned boosters, ensemble, 72/168/648 h recurrence lags) flags 1/17 unreachable cells promising (still negative validation R²); no +12 h cell near R² 0.70 | `results/exp_38_unreachable_attempt/summary.json` |
 
 ---
 
@@ -236,4 +237,10 @@ Each entry: **green** (done and verified) / **red** (failed or blocked) / **pend
   validation agrees unanimously). Capacity is empirically not the binding constraint,
   confirming stage 33; the requested fixed accuracy targets remain unreachable from these
   inputs. Nothing adopted. Report section 2.19, register entry N-27, one claim row.
+- **Green** — stage 51 unreachable-cells attempt at the supervisor's request (DEC-082
+  pre-registration, DEC-083 result): tuned boosters, histogram boosting, ensemble and
+  72/168/648 h recurrence lags compared on validation only (test never read). **1 of 17**
+  cells flags promising (|B| +24 h, +2.68 % MAE, validation R² still −0.096); all other
+  best gains ≤ +1.26 %. Nothing adopted; the 17 cells remain unreachable. Report section
+  2.20, register entry N-28, one claim row.
 - **Next action** — none required: buffer to the 15.12 handover (all work items closed).

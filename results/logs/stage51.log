@@ -1,0 +1,23 @@
+======================================================================
+STAGE 51 — unreachable-cells attempt, validation only (DEC-082)
+======================================================================
+[51] splits loaded with 12 long-lag columns (0s); test split is never read below
+[51] flow_speed_kms_6h            committed=lightgbm_res       baseline valMAE=18.064 best=ensemble_mean 18.205 (-0.78%, R2_val=+0.920)
+[51] flow_speed_kms_12h           committed=lightgbm_res       baseline valMAE=27.193 best=tuned_lightgbm_longlags 27.409 (-0.80%, R2_val=+0.820)
+[51] flow_speed_kms_24h           committed=random_forest_res  baseline valMAE=44.212 best=tuned_lightgbm_longlags 44.032 (+0.41%, R2_val=+0.571)
+[51] proton_density_cm3_1h        committed=lightgbm_res       baseline valMAE=0.819 best=ensemble_mean 0.814 (+0.59%, R2_val=+0.871)
+[51] proton_density_cm3_3h        committed=lightgbm_res       baseline valMAE=1.500 best=tuned_lightgbm_longlags 1.497 (+0.20%, R2_val=+0.645)
+[51] proton_density_cm3_6h        committed=lightgbm_res       baseline valMAE=1.956 best=tuned_lightgbm_longlags 1.953 (+0.18%, R2_val=+0.468)
+[51] proton_density_cm3_12h       committed=lightgbm           baseline valMAE=2.317 best=tuned_lightgbm_longlags 2.288 (+1.26%, R2_val=+0.346)
+[51] proton_density_cm3_24h       committed=lightgbm_res       baseline valMAE=2.543 best=tuned_lightgbm_longlags 2.534 (+0.35%, R2_val=+0.237)
+[51] b_field_mag_avg_nt_3h        committed=lightgbm_res       baseline valMAE=0.817 best=tuned_lightgbm_longlags 0.823 (-0.67%, R2_val=+0.702)
+[51] b_field_mag_avg_nt_6h        committed=xgboost_res        baseline valMAE=1.125 best=tuned_lightgbm_longlags 1.124 (+0.02%, R2_val=+0.476)
+[51] b_field_mag_avg_nt_12h       committed=xgboost_res        baseline valMAE=1.494 best=tuned_lightgbm_longlags 1.485 (+0.61%, R2_val=+0.158)
+[51] b_field_mag_avg_nt_24h       committed=xgboost_res        baseline valMAE=1.812 best=tuned_lightgbm_longlags 1.763 (+2.68%, R2_val=-0.096)
+[51] bz_gsm_nt_1h                 committed=random_forest_res  baseline valMAE=1.121 best=ensemble_mean 1.119 (+0.15%, R2_val=+0.451)
+[51] bz_gsm_nt_3h                 committed=lightgbm_res       baseline valMAE=1.439 best=ensemble_mean 1.447 (-0.53%, R2_val=+0.137)
+[51] bz_gsm_nt_6h                 committed=random_forest      baseline valMAE=1.529 best=tuned_lightgbm_longlags 1.528 (+0.07%, R2_val=+0.025)
+[51] bz_gsm_nt_12h                committed=random_forest      baseline valMAE=1.563 best=ensemble_mean 1.580 (-1.12%, R2_val=-0.044)
+[51] bz_gsm_nt_24h                committed=random_forest_res  baseline valMAE=1.580 best=tuned_lightgbm_longlags 1.608 (-1.80%, R2_val=-0.072)
+[51] 17 cells, promising=1 in 1630s -> E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\results\exp_38_unreachable_attempt
+STAGE 51 OK

@@ -581,6 +581,16 @@ A reviewer asked for more rounds/trees until every cell clears a fixed accuracy 
 
 Validation rejects the boosted arm in all 40 comparisons too, so this is overfitting past convergence, not a test-set quirk: the frozen round counts are already beyond the optimum for these features. Combined with stage 33's saturation curves (which flatten before the full training set) and the linear optimum matching the shipped model in 8 of 20 tasks, the conclusion is that accuracy here is bounded by the information in the 64 causal L1 features. No round count puts the +12 h density, field-magnitude or Bz cells near R² 0.70; only upstream data the project does not hold, or leakage, could. Nothing was adopted (`results/exp_37_capacity_probe/`, DEC-081).
 
+### 2.20 Unreachable-cells attempt (stage 51, DEC-082/083)
+
+At the supervisor's request, stage 51 tried to move the 17 cells stage 33 proved unreachable at R² 0.90 - with tuned boosters, histogram gradient boosting, their ensemble, and twelve genuinely new causal columns (each parameter lagged 72 h, 168 h and 648 h; the 27-day recurrence window the 64-feature set never had). The comparison is **validation only**: candidates were fitted on train and compared on validation rows, the test split was never read, and nothing was adopted. Result:
+
+- Promising by the pre-registered rule (validation MAE at least 2 % below the frozen-form residual baseline): **1 of 17 cells** (b_field_mag_avg_nt_24h).
+- Best-candidate validation R² at +12 h across density, field magnitude and Bz reaches only +0.346 - nowhere near 0.70, let alone 0.90.
+- The long-lag candidate is the best of the five in 12 of 17 cells, but its gains are almost all under 1 % of MAE; tuned hyperparameters and the ensemble add nothing either.
+
+The single flagged cell (field magnitude +24 h, +2.68 % validation MAE) still has validation R² −0.096, so the flag is not evidence of a usable forecast and nothing was adopted. Together with stages 33, 47, 49 and 50, every candidate explanation - capacity, rounds, features, rates, recurrence lags, ensembling - has now been measured and found not to bind: the 17 cells are unreachable because the causal L1 inputs do not contain the information (`results/exp_38_unreachable_attempt/`, DEC-083).
+
 ## 3. Honest statement on the 98 % target
 
 **The 90 % threshold is answered separately and by measurement:** stage 33 scores four independent predictors per task on the frozen test split. R² ≥ 0.90 is reached by **3 of 20** tasks; the other 17 are proven unreachable at that threshold with the available inputs; the smallest miss is 0.0081. The linear optimum on all 64 features matches or beats the shipped model in 8 of 20 tasks, and training-size saturation curves flatten before the full training set — capacity and data volume are not the binding constraint, the available information is (`reports/ACCURACY_CEILING.md`, DEC-047).
@@ -637,8 +647,9 @@ Each row is a measurement, not a post-hoc caveat: the evidence file is the one t
 | N-25 | CME-associated disturbance (`dst_min ≤ −50 nT`) is not skilful: ROC-AUC is 0.493 (logistic) and 0.451 (LightGBM), and the Brier score is worse than the training base rate (0.363 and 0.443 against 0.255). | `results/exp_35_optional_outputs/disturbance.json` |
 | N-26 | Explicit rate-of-change features are not adopted: ridge is significantly hurt in 16 of 20 cells (the differences lie in the span of existing columns, so ridge gains no information), while LightGBM's significant gains in 14 cells stay under about 2 % of MAE. | `results/exp_36_rate_of_change/summary.json` |
 | N-27 | Tripling boosting rounds hurts in 40 of 40 comparisons (LightGBM 20/20 and XGBoost 20/20 significantly worse): capacity is not the binding constraint, so no round or tree count reaches the accuracy targets from these inputs. | `results/exp_37_capacity_probe/summary.json` |
+| N-28 | A validation-only attempt (tuned boosters, ensemble, 72/168/648 h recurrence lags) flags only 1 of 17 unreachable cells promising and puts no +12 h cell near R^2 0.70: the 17 cells remain unreachable with every candidate class now measured. | `results/exp_38_unreachable_attempt/summary.json` |
 
-13 entries; 11 of them are quantitative negative results.
+14 entries; 12 of them are quantitative negative results.
 
 ## 5. Reproduce
 

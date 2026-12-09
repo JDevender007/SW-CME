@@ -64,6 +64,9 @@ Read `reports/RESEARCH_REPORT.md` §4b for the 11-entry negative register. Headl
 10. **Tripled boosting rounds hurt everywhere** (stage 50, DEC-080/081): 40 of 40
     comparisons significantly worse. Capacity is not the binding constraint —
     accuracy is bounded by the information in the causal L1 inputs.
+11. **The unreachable-cells attempt also fails** (stage 51, DEC-082/083, validation
+    only): tuned boosters, ensembling and 72/168/648 h recurrence lags flag 1 of 17
+    cells promising, with validation R² still negative there. Nothing adopted.
 
 ## 3. Reproduce
 
@@ -89,9 +92,10 @@ python scripts/compare_results.py --tolerance 1e-12   # numerical reproducibilit
   commits `5a6b8c0`, `01845e1` etc.): stage 12 dataset rebuild; stage 13
   baselines (29 min, 46 artefacts identical); stage 14 trees (85 min, 123
   artefacts identical at `--tolerance 1e-12`); stage 47; stage 48; stage 49
-  rate-of-change (262 s); stage 50 capacity probe (938 s); stage
-  20→21→27→30; whole-tree comparison vs HEAD; `check_all.py`; 279 tests;
-  ruff + mypy; claims re-verification `133/133 matched, 0 drifted`;
+  rate-of-change (262 s); stage 50 capacity probe (938 s); stage 51
+  unreachable-cells attempt (1630 s, validation-only); stage
+  20→21→27→30; whole-tree comparison vs HEAD; `check_all.py`; 287 tests;
+  ruff + mypy; claims re-verification `134/134 matched, 0 drifted`;
   completion `22/22 PASS`, 5 documented gaps.
 
 ## 4. Evidence classes

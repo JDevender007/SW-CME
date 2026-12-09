@@ -70,6 +70,9 @@ STAGES = [
     # stage 50 is the capacity probe (DEC-080); it reads the stage-12 splits only,
     # so it runs after 49 and before the reports that render it
     (50, "50", "50_capacity_probe.py"),
+    # stage 51 is the validation-only unreachable-cells attempt (DEC-082); like
+    # 49/50 it reads the stage-12 splits only, so it runs before the reports
+    (51, "51", "51_unreachable_attempt.py"),
     (20, "20", "20_figures_v2.py"),
     (21, "21", "21_reports_v2.py"),
     (27, "27", "27_verify_claims.py"),

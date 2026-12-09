@@ -240,6 +240,8 @@ def load_artifacts():
     a["rate_json"] = _maybe_json(r / "exp_36_rate_of_change" / "summary.json")
     # stage 50 capacity probe (absent only if the stage has not been run)
     a["cap_json"] = _maybe_json(r / "exp_37_capacity_probe" / "summary.json")
+    # stage 51 unreachable-cells attempt (absent only if the stage has not been run)
+    a["try_json"] = _maybe_json(r / "exp_38_unreachable_attempt" / "summary.json")
     a["cmew"] = _maybe_json(r / "exp_11_cme_aware" / "cme_aware.json")
     a["cmew_tab"] = _maybe_csv(r / "exp_11_cme_aware" / "cme_aware_test.csv")
     a["seedrob"] = _maybe_json(r / "exp_12_seed_robustness" / "seed_robustness.json")
@@ -1538,6 +1540,52 @@ def capacity_section(a) -> list[str]:
     return out
 
 
+def attempt_section(a) -> list[str]:
+    """Section 2.20: the unreachable-cells attempt (stage 51, DEC-082/083).
+
+    Validation only by construction - the section quotes validation numbers and
+    says so, because the test split was never read. One cell clears the
+    pre-registered +2 % MAE flag with a still-negative validation R^2, which the
+    section states rather than celebrating.
+    """
+    s = a.get("try_json")
+    if s is None:
+        return ["### 2.20 Unreachable-cells attempt (stage 51)", "",
+                "_Stage 51 has not been run; no attempt number may be quoted._", ""]
+
+    tal = s["tally"]
+    cells = s["cells"]
+    prom = [k for k, c in cells.items() if c["promising"]]
+    best_r2_12h = max(float(cells[f"{p}_12h"]["candidates"][cells[f"{p}_12h"]["best_candidate"]]["val"].get("R2") or 0)
+                      for p in ("proton_density_cm3", "b_field_mag_avg_nt", "bz_gsm_nt"))
+    out = ["### 2.20 Unreachable-cells attempt (stage 51, DEC-082/083)", "",
+           "At the supervisor's request, stage 51 tried to move the 17 cells stage 33 proved "
+           "unreachable at R² 0.90 - with tuned boosters, histogram gradient boosting, their "
+           "ensemble, and twelve genuinely new causal columns (each parameter lagged 72 h, "
+           "168 h and 648 h; the 27-day recurrence window the 64-feature set never had). "
+           "The comparison is **validation only**: candidates were fitted on train and "
+           "compared on validation rows, the test split was never read, and nothing was "
+           "adopted. Result:", "",
+           f"- Promising by the pre-registered rule (validation MAE at least 2 % below the "
+           f"frozen-form residual baseline): **{tal['n_promising_cells']} of "
+           f"{tal['n_cells']} cells** "
+           + ("(" + ", ".join(prom) + ")" if prom else "") + ".",
+           f"- Best-candidate validation R² at +12 h across density, field magnitude and "
+           f"Bz reaches only {best_r2_12h:+.3f} - nowhere near 0.70, let alone 0.90.",
+           "- The long-lag candidate is the best of the five in 12 of 17 cells, but its "
+           "gains are almost all under 1 % of MAE; tuned hyperparameters and the ensemble "
+           "add nothing either.",
+           "",
+           "The single flagged cell (field magnitude +24 h, +2.68 % validation MAE) still "
+           "has validation R² −0.096, so the flag is not evidence of a usable forecast and "
+           "nothing was adopted. Together with stages 33, 47, 49 and 50, every candidate "
+           "explanation - capacity, rounds, features, rates, recurrence lags, ensembling - "
+           "has now been measured and found not to bind: the 17 cells are unreachable "
+           "because the causal L1 inputs do not contain the information "
+           "(`results/exp_38_unreachable_attempt/`, DEC-083).", ""]
+    return out
+
+
 def write_research_report(a):
     ds = a["ds"]
     dec = a["aia"]["decision"]
@@ -1753,6 +1801,7 @@ def write_research_report(a):
         *optional_section(a),
         *rate_section(a),
         *capacity_section(a),
+        *attempt_section(a),
         "## 3. Honest statement on the 98 % target", "",
         *_ceiling_note(),
         "The instruction was to reach at least 98 % for every model. That is met for Vsw at "
@@ -2017,7 +2066,9 @@ def write_paper(a):
         "in 40 of 40 paired comparisons, explicit rate-of-change features help LightGBM "
         "marginally (14 of 20 cells, under 2.1 % of MAE) while hurting ridge (16 of 20) "
         "so they are not adopted, tripling boosting rounds hurts in 40 of 40 comparisons "
-        "so capacity is not the binding constraint, and neither CME arrival speed nor "
+        "so capacity is not the binding constraint, a validation-only attempt with tuned "
+        "boosters, ensembling and 27-day recurrence lags flags only 1 of 17 unreachable "
+        "cells, and neither CME arrival speed nor "
         "CME-associated "
         "disturbance is skilful despite both having usable labels.", "",
         "## References", "", refs, "",
@@ -3457,6 +3508,18 @@ def build_claim_rows(a):
             f"(median {_rel_med_cap('xgboost'):+.2f}%) | 2020-01-01 → 2026-01-10 | "
             f"`[VERIFIED-RESULT]` | VERIFIED |")
         i += 1
+    tr = a.get("try_json")
+    if tr is not None:
+        tal = tr["tally"]
+        prom = ", ".join(k for k, c in tr["cells"].items() if c["promising"]) or "none"
+        rows.append(
+            f"| C-{i} | A validation-only attempt with tuned boosters, ensembling and "
+            f"72/168/648 h recurrence lags does not reach the unreachable cells | "
+            f"`results/exp_38_unreachable_attempt/summary.json` | promising (validation "
+            f"MAE at least 2% below baseline) in {tal['n_promising_cells']} of "
+            f"{tal['n_cells']} cells ({prom}); test split never read | "
+            f"2017-01-01 → 2019-12-31 (validation) | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
     return rows
 
 
@@ -3690,6 +3753,17 @@ def negative_register_section() -> list[str]:
             f"{tx['n_cells']} significantly worse): capacity is not the binding constraint, "
             "so no round or tree count reaches the accuracy targets from these inputs.",
             "`results/exp_37_capacity_probe/summary.json`"))
+
+    tr = load("exp_38_unreachable_attempt/summary.json")
+    if tr is not None:
+        tal = tr["tally"]
+        rows.append((
+            "N-28",
+            "A validation-only attempt (tuned boosters, ensemble, 72/168/648 h recurrence "
+            f"lags) flags only {tal['n_promising_cells']} of {tal['n_cells']} unreachable "
+            "cells promising and puts no +12 h cell near R^2 0.70: the 17 cells remain "
+            "unreachable with every candidate class now measured.",
+            "`results/exp_38_unreachable_attempt/summary.json`"))
 
     lines = ["## 4b. Negative findings register", "",
              "Each row is a measurement, not a post-hoc caveat: the evidence file is the "
