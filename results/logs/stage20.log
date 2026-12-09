@@ -19,5 +19,7 @@
 [figure] fig19_cdaw_donki
 [figure] fig20_deep
 [figure] fig21_multimodal
-[done] 21 figures
+[figure] fig22_parity_all_params
+[figure] fig23_residuals_all_params
+[done] 23 figures
 STAGE 20 OK

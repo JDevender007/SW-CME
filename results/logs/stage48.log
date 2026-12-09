@@ -1,0 +1,18 @@
+======================================================================
+STAGE 48 — optional outputs (arrival speed, disturbance)
+======================================================================
+[speed] events {'train': 79, 'val': 9, 'test': 89}
+[speed median           ] MAE=   83.82 km/s  R2=-0.300  bias= -56.85  within100=0.75  skill_vs_median=+0.000
+[speed physics_constant_speed] MAE=  240.85 km/s  R2=-8.768  bias=+148.92  within100=0.26  skill_vs_median=-1.873
+[speed physics_observed ] MAE= 1197.57 km/s  R2=-214.740  bias=+843.19  within100=0.00  skill_vs_median=-13.287
+[speed physics_predicted] MAE= 1221.25 km/s  R2=-221.190  bias=+864.62  within100=0.00  skill_vs_median=-13.570
+[speed ridge            ] MAE=   97.27 km/s  R2=-0.487  bias= -19.67  within100=0.61  skill_vs_median=-0.161
+[speed lightgbm         ] MAE=   80.82 km/s  R2=-0.153  bias= -41.82  within100=0.71  skill_vs_median=+0.036
+[speed paired constant_speed_minus_median     ] dMAE= -157.03 CI [ -204.83, -113.08] n=89
+[speed paired physics_predicted_minus_median  ] dMAE=-1137.42 CI [-1329.42, -941.85] n=89
+[speed paired ridge_minus_median              ] dMAE=  -13.45 CI [  -28.18,   +0.65] n=89
+[speed paired lightgbm_minus_median           ] dMAE=   +3.00 CI [   -4.73,  +10.36] n=89
+[disturbance] verdict=ESTIMABLE n={'train': 79, 'val': 9, 'test': 88} positives={'train': 47, 'val': 5, 'test': 46}
+[disturbance logistic ] PR-AUC=0.5551 base=0.5227 ROC=0.4930 Brier=0.3628 F1=0.4941
+[disturbance lightgbm ] PR-AUC=0.5175 base=0.5227 ROC=0.4513 Brier=0.4426 F1=0.6446
+STAGE 48 OK

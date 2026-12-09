@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-09T06:19:54Z",
+  "generated_utc": "2026-12-09T06:34:41Z",
   "verdict": "PASS",
   "n_attestations": 26,
   "n_checks": 22,
@@ -459,7 +459,7 @@
         "failed": 0,
         "errors": 0,
         "returncode": 0,
-        "seconds": 134.0
+        "seconds": 136.3
       },
       "label": "VERIFIED-RESULT",
       "source": "results/exp_17_completion/pytest_output.txt"
@@ -475,7 +475,7 @@
         },
         "mypy": {
           "returncode": 0,
-          "seconds": 5.2
+          "seconds": 5.5
         }
       },
       "label": "VERIFIED-RESULT",
@@ -675,7 +675,7 @@
     "failed": 0,
     "errors": 0,
     "returncode": 0,
-    "seconds": 134.0
+    "seconds": 136.3
   },
   "static": {
     "ruff": {
@@ -684,7 +684,7 @@
     },
     "mypy": {
       "returncode": 0,
-      "seconds": 5.2
+      "seconds": 5.5
     },
     "ok": true
   }

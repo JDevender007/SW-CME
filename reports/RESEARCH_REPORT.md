@@ -529,7 +529,7 @@ The image block is the daily cache reduced to 8x8 block means per channel + diff
 
 ΔMAE is `MAE(OMNI) − MAE(OMNI + AIA)`, so a positive value means the images helped; `*` marks an interval that excludes zero. Across the 20 cells the effect is small and mostly negative: the ridge arm gains significantly in 0 cells and loses significantly in 20 (median ΔMAE -0.078), LightGBM gains in 0 and loses in 20 (median -0.077). The block therefore does not improve the frozen tree forms: adding 257 image columns gives the models more ways to fit the training years and the validation block does not prefer the extra capacity, so the paired test delta is neutral to negative, worst at the longest horizons. This is the same conclusion DEC-048 and DEC-049 reached at 24 h and 6 h cadence for the MLP arms — daily imagery carries little incremental information for the L1 state beyond what the OMNI history already contains — now shown for ridge and LightGBM as well. No model, selection or threshold was replaced, and adopting the image block for any cell would need its own pre-registration and a new test read.
 
-Runtime 612 s on CPU, artefact `results/exp_34_multimodal_thin/`.
+Runtime 576 s on CPU, artefact `results/exp_34_multimodal_thin/`.
 
 ### 2.17 Optional outputs: arrival speed and disturbance (stage 48)
 
