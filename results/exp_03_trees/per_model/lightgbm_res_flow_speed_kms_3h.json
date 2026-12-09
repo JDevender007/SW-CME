@@ -5,7 +5,7 @@
   "target": "target_flow_speed_kms_3h",
   "residual_target": true,
   "n_features": 64,
-  "train_seconds": 3.82,
+  "train_seconds": 4.44,
   "n_train": 61348,
   "splits": {
     "train": {

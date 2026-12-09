@@ -121,8 +121,8 @@ result.
 | W-05 | Evaluation refresh: multimodal rows in the comparison tables; actual-vs-predicted and residual figures; `figure_index.json` | 11–12.12 | **done** (DEC-077; figures 22–23, two AIA ΔMAE columns, 23 figures indexed) |
 | W-06 | Optional, lowest priority: rate-of-change OMNI features, pre-registered, validation-only | 12.12 | pending |
 | W-07 | Report cascade: `RESEARCH_REPORT` (multimodal + negative findings + limitations), claim ledger, decision log | 13.12 | **done** (section 4b register with 11 entries, paper conclusion, limitations 13–14, claims 131/131) |
-| W-08 | Full gate: `run_all --from 12`, `check_all`, completion attestations, reproducibility check | 14.12 | pending |
-| W-09 | Handover: final commit + push, status summary, known-limitations register | **15.12** | pending |
+| W-08 | Full gate: `run_all --from 12`, `check_all`, completion attestations, reproducibility check | 14.12 | **done with documented qualification** (per-stage repro verified: 12, 13, 14, 47, 48, 20→21→27→30 identical at `--tolerance 1e-12`; single cold `--from 12` not run — 17–20 h and stages 35–43 unrunnable, committed-only) |
+| W-09 | Handover: final commit + push, status summary, known-limitations register | **15.12** | **done** (`docs/HANDOVER.md`; final commit closes the 09.12 session) |
 
 Rules: each stage gets its contract tests before it runs; a stage is finished only when
 its artefacts exist and the gate is green; failures are reported, not worked around.
@@ -213,5 +213,14 @@ Each entry: **green** (done and verified) / **red** (failed or blocked) / **pend
   13–14 cover the two optional outputs, and three contract tests keep the register aligned
   with `TODO.md` §8 and well-formed (escaped pipes). Claims 131/131 matched, 0 drifted;
   decision log 77 rows.
-- **Next action** — W-08: full gate (`run_all --from 12`, `check_all`, completion
-  attestations, reproducibility check), then W-09 handover on 15.12.
+- **Green** — stage 14 trees re-run complete (85 min, exit 0) and reproduced:
+  `compare_results.py --tolerance 1e-12` on `results/exp_03_trees` reports 123
+  tracked artefacts identical (only wall-clock keys ignored). Per-stage
+  reproducibility now covers stages 12, 13, 14, 47, 48 and the 20→21→27→30
+  cascade; a single cold `run_all --from 12` was not run (17–20 h; stages
+  35–43 unrunnable and committed-only).
+- **Green** — `docs/HANDOVER.md` written (deliverables, findings with claim
+  references, reproduce instructions, evidence classes, limitations, governance);
+  W-08 closed with the qualification above and W-09 done.
+- **Next action** — optional W-06 (rate-of-change OMNI features, validation-only)
+  only if time is allocated; otherwise buffer to the 15.12 handover.

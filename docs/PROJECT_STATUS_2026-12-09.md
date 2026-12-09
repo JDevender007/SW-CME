@@ -134,15 +134,15 @@ Measured on this machine (Windows, CPU for trees, CUDA for the AIA convolutional
 | Block | Scope | Basis | Time |
 |---|---|---|---|
 | Dataset build (stage 12) | 140,496 OMNI rows → 3 parquet splits | estimate, cached today | 5–10 min |
-| Baselines + trees (13/14) | 120 fits (6 forms × 20 cells), measured per fit: ridge 1.7 s, xgb 6.2 s, lgbm 3.6 s, RF 52.4 s | measured calibration × fit count | ≈ 45 min |
+| Baselines + trees (13/14) | stage 13: 46 artefacts; stage 14: 120 fits (6 forms × 20 cells) | measured 2026-12-09: stage 13 = 1719.4 s, stage 14 = 5128.2 s (RF fits run 80–150 s on this machine) | ≈ 114 min |
 | CME and analysis stages (15–19, 22–29, 31–33, 44, 45, 46) | occurrence, parameters, arrival, uncertainty, ablations, deep, ceiling, coronagraph features | mixed; deep 4.7 h train_seconds recorded, coronagraph 7 min | ≈ 6–7 h |
 | AIA convolutional suite (34–43) | 1,200 fits, 5 wavelengths/cadences/windows/resolutions/associations | `compute.total_train_seconds` = 28,999 s (8.05 h) recorded; wall adds loading and preprocessing | ≈ 10–12 h |
 | Thin multimodal (47) | 40 fits on 321 columns | measured 2026-12-09 | 10.2 min |
 | Optional outputs (48) | 2 speed forms + 2 disturbance forms on 79 train events | measured 2026-12-09 | 0.4 min |
-| Figures, reports, claims, completion (20/21/27/30) | 23 figures, 143 claims, 263 tests | measured 2026-12-09 | 3–4 min |
+| Figures, reports, claims, completion (20/21/27/30) | 23 figures, 143 claims, 266 tests | measured 2026-12-09 | 3–4 min |
 
-**Training compute: ≈ 13.6 h** (8.05 h AIA + 4.7 h deep + 0.7 h trees + 0.2 h multimodal).
-**Cold end-to-end wall clock: ≈ 17–20 h**, dominated by the AIA stages; on a CPU-only
+**Training compute: ≈ 14.8 h** (8.05 h AIA + 4.7 h deep + 1.9 h baselines/trees + 0.2 h multimodal).
+**Cold end-to-end wall clock: ≈ 19–22 h**, dominated by the AIA stages; on a CPU-only
 machine the AIA block would be 3–5× slower and the total 30 h+.
 
 The remaining work to 15.12 does **not** retrain anything: optional outputs, evaluation
@@ -158,9 +158,9 @@ refresh, report/paper, one final gate pass and the handover package.
 | 10.12 | W-05 evaluation refresh — **done**: figures 22–23, two AIA ΔMAE columns, 23 figures indexed | 2–3 |
 | 11.12 | W-07 report cascade: limitations, negative-findings register, claim/decision consistency | 3 |
 | 12.12 | W-06 optional rate-of-change OMNI features (validation-only) or buffer | 2 |
-| 13.12 | Final gate: `run_all --from 47`, `check_all`, 263 tests, repro check `--tolerance 1e-12` | 2–3 |
-| 14.12 | Re-run affected reports, verify claims 143/143, completion 22/22, commit + push | 2 |
-| 15.12 | Handover: final commit, status summary, known-limitations register | 2 |
+| 13.12 | Final gate: `run_all --from 47`, `check_all`, 266 tests, repro check `--tolerance 1e-12` — **done early on 09.12** (per-stage repro incl. stages 13/14; see §4) | 2-3 |
+| 14.12 | Re-run affected reports, verify claims, completion 22/22, commit + push — **done early on 09.12** | 2 |
+| 15.12 | Handover: final commit, status summary, known-limitations register — **done early on 09.12** (`docs/HANDOVER.md`) | 2 |
 
 Total ≈ 15–18 person-hours, comfortably inside the deadline. The only irreversible risk
 would be a demand for ≥ 0.90 on the 17 unreachable cells; that requires upstream data the
