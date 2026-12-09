@@ -570,6 +570,17 @@ Work item W-06 asked whether explicit first differences `x(t) - x(t-k)` (4 param
 
 LightGBM's largest absolute gain is Vsw +12 h (32.407 -> 32.122 km/s); ridge is hurt in 16 of 20 cells with a worst relative loss of 1.46 % (Bz +24 h). Validation agrees with the test direction (LightGBM validation-positive in 18 of 20 cells, ridge in 6 of 20), so the split is not a test-set artefact. Every effect is under about 2 % of MAE - real, and immaterial against the margins by which the committed cells beat persistence. Per DEC-078 nothing was adopted: the 20 committed cells keep their models, and the experiment closes as a mechanism measurement (`results/exp_36_rate_of_change/`, DEC-079).
 
+### 2.19 Capacity probe: tripled boosting rounds (stage 50, DEC-080/081)
+
+A reviewer asked for more rounds/trees until every cell clears a fixed accuracy target. DEC-080 declined that inside the committed cells (stage 33 already showed capacity is not the binding constraint) and pre-registered the narrow empirical question instead: identical frozen forms with `n_estimators` tripled (LightGBM 600 to 1800, XGBoost 500 to 1500), identical rows, paired bootstrap on test. The answer is unanimous:
+
+| Form | Significant help | Significant hurt | Neutral | Median relative ΔMAE |
+|---|---|---|---|---|
+| `lightgbm` | 0 | 20 | 0 | -2.02 % |
+| `xgboost` | 0 | 20 | 0 | -2.98 % |
+
+Validation rejects the boosted arm in all 40 comparisons too, so this is overfitting past convergence, not a test-set quirk: the frozen round counts are already beyond the optimum for these features. Combined with stage 33's saturation curves (which flatten before the full training set) and the linear optimum matching the shipped model in 8 of 20 tasks, the conclusion is that accuracy here is bounded by the information in the 64 causal L1 features. No round count puts the +12 h density, field-magnitude or Bz cells near R² 0.70; only upstream data the project does not hold, or leakage, could. Nothing was adopted (`results/exp_37_capacity_probe/`, DEC-081).
+
 ## 3. Honest statement on the 98 % target
 
 **The 90 % threshold is answered separately and by measurement:** stage 33 scores four independent predictors per task on the frozen test split. R² ≥ 0.90 is reached by **3 of 20** tasks; the other 17 are proven unreachable at that threshold with the available inputs; the smallest miss is 0.0081. The linear optimum on all 64 features matches or beats the shipped model in 8 of 20 tasks, and training-size saturation curves flatten before the full training set — capacity and data volume are not the binding constraint, the available information is (`reports/ACCURACY_CEILING.md`, DEC-047).
@@ -625,8 +636,9 @@ Each row is a measurement, not a post-hoc caveat: the evidence file is the one t
 | N-24 | CME arrival speed is not skilful: no arm beats the train-period median (83.82 km/s), and `v_linear + a·tau` is invalid when the catalogue acceleration is extrapolated over 1 AU. | `results/exp_35_optional_outputs/speed.json` |
 | N-25 | CME-associated disturbance (`dst_min ≤ −50 nT`) is not skilful: ROC-AUC is 0.493 (logistic) and 0.451 (LightGBM), and the Brier score is worse than the training base rate (0.363 and 0.443 against 0.255). | `results/exp_35_optional_outputs/disturbance.json` |
 | N-26 | Explicit rate-of-change features are not adopted: ridge is significantly hurt in 16 of 20 cells (the differences lie in the span of existing columns, so ridge gains no information), while LightGBM's significant gains in 14 cells stay under about 2 % of MAE. | `results/exp_36_rate_of_change/summary.json` |
+| N-27 | Tripling boosting rounds hurts in 40 of 40 comparisons (LightGBM 20/20 and XGBoost 20/20 significantly worse): capacity is not the binding constraint, so no round or tree count reaches the accuracy targets from these inputs. | `results/exp_37_capacity_probe/summary.json` |
 
-12 entries; 10 of them are quantitative negative results.
+13 entries; 11 of them are quantitative negative results.
 
 ## 5. Reproduce
 

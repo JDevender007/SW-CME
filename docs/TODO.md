@@ -159,6 +159,7 @@ its artefacts exist and the gate is green; failures are reported, not worked aro
 | N-24 | CME arrival speed is not skilful: no arm beats the train-period median (83.82 km/s MAE), and the propagation geometry `v_linear + a·tau` is invalid when the catalogue acceleration is extrapolated over 1 AU | `results/exp_35_optional_outputs/speed.json` |
 | N-25 | CME-associated disturbance (`dst_min ≤ −50 nT`) is not skilful: ROC-AUC at or below chance, Brier worse than the training base rate | `results/exp_35_optional_outputs/disturbance.json` |
 | N-26 | Rate-of-change features are not adopted: ridge significantly hurt in 16/20 cells (differences lie in the span of existing columns); LightGBM gains in 14/20 stay under ~2 % of MAE | `results/exp_36_rate_of_change/summary.json` |
+| N-27 | Tripling boosting rounds hurts in 40/40 comparisons (median −1.98 % LightGBM, −2.92 % XGBoost): capacity is not the binding constraint; no round/tree count reaches fixed accuracy targets from these inputs | `results/exp_37_capacity_probe/summary.json` |
 
 ---
 
@@ -229,4 +230,10 @@ Each entry: **green** (done and verified) / **red** (failed or blocked) / **pend
   −0.42 % of MAE), LightGBM significantly helped in 14/20 with 0 hurt (median +0.88 %,
   max +2.09 %), validation concordant (18/20 vs 6/20). Nothing adopted; committed cells
   unchanged. Report section 2.18, register entry N-26, one claim row.
+- **Green** — stage 50 capacity probe at the supervisor's request (DEC-080 pre-registration,
+  DEC-081 result): tripled boosting rounds (LightGBM 600→1800, XGBoost 500→1500) are
+  significantly worse in **40 of 40** comparisons (median −1.98 % / −2.92 % of MAE;
+  validation agrees unanimously). Capacity is empirically not the binding constraint,
+  confirming stage 33; the requested fixed accuracy targets remain unreachable from these
+  inputs. Nothing adopted. Report section 2.19, register entry N-27, one claim row.
 - **Next action** — none required: buffer to the 15.12 handover (all work items closed).

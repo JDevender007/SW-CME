@@ -168,7 +168,7 @@ def test_orchestrator_resume_follows_execution_order():
     i24 = m._start_index("24")
     assert labels[i24:] == ["24", "25", "26", "28", "29", "31", "32", "33", "34",
                             "35", "36", "37", "38", "39", "40", "41", "42", "43",
-                            "44", "45", "47", "48", "49", "20", "21", "27", "30"]
+                            "44", "45", "47", "48", "49", "50", "20", "21", "27", "30"]
 
     # labels and numbers resolve to the same place
     assert m._start_index("18b") == m._start_index("18.5")
@@ -223,8 +223,13 @@ def test_orchestrator_resume_follows_execution_order():
     assert scripts[m._start_index("49")] == "49_rate_of_change.py"
     assert m._start_index("49") == m._start_index("48") + 1
     assert m._start_index("49") < m._start_index("20")
+    # stage 50 (DEC-080 capacity probe) runs after 49 and before the reports
+    assert labels[m._start_index("50")] == "50"
+    assert scripts[m._start_index("50")] == "50_capacity_probe.py"
+    assert m._start_index("50") == m._start_index("49") + 1
+    assert m._start_index("50") < m._start_index("20")
     # a number past the newest stage still resolves past the end
-    assert m._start_index("50") == len(m.STAGES)
+    assert m._start_index("51") == len(m.STAGES)
     assert m._start_index("21.5") is None
 
 

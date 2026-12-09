@@ -238,6 +238,8 @@ def load_artifacts():
     a["opt_dist"] = _maybe_json(r / "exp_35_optional_outputs" / "disturbance.json")
     # stage 49 rate-of-change experiment (absent only if the stage has not been run)
     a["rate_json"] = _maybe_json(r / "exp_36_rate_of_change" / "summary.json")
+    # stage 50 capacity probe (absent only if the stage has not been run)
+    a["cap_json"] = _maybe_json(r / "exp_37_capacity_probe" / "summary.json")
     a["cmew"] = _maybe_json(r / "exp_11_cme_aware" / "cme_aware.json")
     a["cmew_tab"] = _maybe_csv(r / "exp_11_cme_aware" / "cme_aware_test.csv")
     a["seedrob"] = _maybe_json(r / "exp_12_seed_robustness" / "seed_robustness.json")
@@ -1490,6 +1492,52 @@ def rate_section(a) -> list[str]:
     return out
 
 
+def capacity_section(a) -> list[str]:
+    """Section 2.19: the capacity probe (stage 50, DEC-080/081).
+
+    Tripled boosting rounds hurt in every one of the 40 comparisons, on
+    validation as well as test. The section reports the unanimous result and
+    the conclusion it licenses: round count is not the binding constraint.
+    """
+    s = a.get("cap_json")
+    if s is None:
+        return ["### 2.19 Capacity probe: tripled boosting rounds (stage 50)", "",
+                "_Stage 50 has not been run; no capacity number may be quoted._", ""]
+
+    def _rel_median(form: str) -> float:
+        rels = []
+        for cell in s["cells"].values():
+            rec = cell["models"][form]
+            rels.append(100.0 * rec["paired"]["delta"] / rec["frozen"]["test"]["MAE"])
+        return float(np.median(rels))
+
+    tal = s["tally"]
+    out = ["### 2.19 Capacity probe: tripled boosting rounds (stage 50, DEC-080/081)", "",
+           "A reviewer asked for more rounds/trees until every cell clears a fixed accuracy "
+           "target. DEC-080 declined that inside the committed cells (stage 33 already showed "
+           "capacity is not the binding constraint) and pre-registered the narrow empirical "
+           "question instead: identical frozen forms with `n_estimators` tripled (LightGBM "
+           "600 to 1800, XGBoost 500 to 1500), identical rows, paired bootstrap on test. "
+           "The answer is unanimous:", "",
+           "| Form | Significant help | Significant hurt | Neutral | Median relative ΔMAE |",
+           "|---|---|---|---|---|"]
+    for form in ("lightgbm", "xgboost"):
+        t = tal[form]
+        out.append(f"| `{form}` | {t['n_boost_help']} | {t['n_boost_hurt']} | "
+                   f"{t['n_cells'] - t['n_significant']} | {_rel_median(form):+.2f} % |")
+    out += ["",
+            "Validation rejects the boosted arm in all 40 comparisons too, so this is "
+            "overfitting past convergence, not a test-set quirk: the frozen round counts are "
+            "already beyond the optimum for these features. Combined with stage 33's "
+            "saturation curves (which flatten before the full training set) and the linear "
+            "optimum matching the shipped model in 8 of 20 tasks, the conclusion is that "
+            "accuracy here is bounded by the information in the 64 causal L1 features. "
+            "No round count puts the +12 h density, field-magnitude or Bz cells near "
+            "R² 0.70; only upstream data the project does not hold, or leakage, could. "
+            "Nothing was adopted (`results/exp_37_capacity_probe/`, DEC-081).", ""]
+    return out
+
+
 def write_research_report(a):
     ds = a["ds"]
     dec = a["aia"]["decision"]
@@ -1704,6 +1752,7 @@ def write_research_report(a):
         *multimodal_section(a),
         *optional_section(a),
         *rate_section(a),
+        *capacity_section(a),
         "## 3. Honest statement on the 98 % target", "",
         *_ceiling_note(),
         "The instruction was to reach at least 98 % for every model. That is met for Vsw at "
@@ -1967,7 +2016,9 @@ def write_paper(a):
         "are not freshly reproducible, the daily image block does not improve the tree forms "
         "in 40 of 40 paired comparisons, explicit rate-of-change features help LightGBM "
         "marginally (14 of 20 cells, under 2.1 % of MAE) while hurting ridge (16 of 20) "
-        "so they are not adopted, and neither CME arrival speed nor CME-associated "
+        "so they are not adopted, tripling boosting rounds hurts in 40 of 40 comparisons "
+        "so capacity is not the binding constraint, and neither CME arrival speed nor "
+        "CME-associated "
         "disturbance is skilful despite both having usable labels.", "",
         "## References", "", refs, "",
     ]
@@ -3388,6 +3439,24 @@ def build_claim_rows(a):
             f"{_rel_med('ridge'):+.2f}%) | 2020-01-01 → 2026-01-10 | "
             f"`[VERIFIED-RESULT]` | VERIFIED |")
         i += 1
+    cp = a.get("cap_json")
+    if cp is not None:
+        def _rel_med_cap(form: str) -> float:
+            rels = [100.0 * c["models"][form]["paired"]["delta"]
+                    / c["models"][form]["frozen"]["test"]["MAE"]
+                    for c in cp["cells"].values()]
+            return float(np.median(rels))
+
+        tl = cp["tally"]["lightgbm"]
+        tx = cp["tally"]["xgboost"]
+        rows.append(
+            f"| C-{i} | Tripled boosting rounds hurt in every comparison; capacity is not "
+            f"the binding constraint | `results/exp_37_capacity_probe/summary.json` | "
+            f"LightGBM 0 help / {tl['n_boost_hurt']} hurt (median relative ΔMAE "
+            f"{_rel_med_cap('lightgbm'):+.2f}%); XGBoost 0 help / {tx['n_boost_hurt']} hurt "
+            f"(median {_rel_med_cap('xgboost'):+.2f}%) | 2020-01-01 → 2026-01-10 | "
+            f"`[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
     return rows
 
 
@@ -3609,6 +3678,18 @@ def negative_register_section() -> list[str]:
             "the span of existing columns, so ridge gains no information), while LightGBM's "
             f"significant gains in {lg_t['n_rates_help']} cells stay under about 2 % of MAE.",
             "`results/exp_36_rate_of_change/summary.json`"))
+
+    cp = load("exp_37_capacity_probe/summary.json")
+    if cp is not None:
+        tl = cp["tally"]["lightgbm"]
+        tx = cp["tally"]["xgboost"]
+        rows.append((
+            "N-27",
+            "Tripling boosting rounds hurts in 40 of 40 comparisons (LightGBM "
+            f"{tl['n_boost_hurt']}/{tl['n_cells']} and XGBoost {tx['n_boost_hurt']}/"
+            f"{tx['n_cells']} significantly worse): capacity is not the binding constraint, "
+            "so no round or tree count reaches the accuracy targets from these inputs.",
+            "`results/exp_37_capacity_probe/summary.json`"))
 
     lines = ["## 4b. Negative findings register", "",
              "Each row is a measurement, not a post-hoc caveat: the evidence file is the "

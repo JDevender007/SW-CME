@@ -61,6 +61,9 @@ Read `reports/RESEARCH_REPORT.md` §4b for the 11-entry negative register. Headl
 9. **Rate-of-change features are not adopted** (stage 49, DEC-078/079): ridge is
    significantly hurt in 16 of 20 cells; LightGBM gains in 14 of 20 stay under
    ~2 % of MAE. The feature block changes no committed cell.
+10. **Tripled boosting rounds hurt everywhere** (stage 50, DEC-080/081): 40 of 40
+    comparisons significantly worse. Capacity is not the binding constraint —
+    accuracy is bounded by the information in the causal L1 inputs.
 
 ## 3. Reproduce
 
@@ -86,9 +89,9 @@ python scripts/compare_results.py --tolerance 1e-12   # numerical reproducibilit
   commits `5a6b8c0`, `01845e1` etc.): stage 12 dataset rebuild; stage 13
   baselines (29 min, 46 artefacts identical); stage 14 trees (85 min, 123
   artefacts identical at `--tolerance 1e-12`); stage 47; stage 48; stage 49
-  rate-of-change (262 s); stage
-  20→21→27→30; whole-tree comparison vs HEAD; `check_all.py`; 274 tests;
-  ruff + mypy; claims re-verification `132/132 matched, 0 drifted`;
+  rate-of-change (262 s); stage 50 capacity probe (938 s); stage
+  20→21→27→30; whole-tree comparison vs HEAD; `check_all.py`; 279 tests;
+  ruff + mypy; claims re-verification `133/133 matched, 0 drifted`;
   completion `22/22 PASS`, 5 documented gaps.
 
 ## 4. Evidence classes
