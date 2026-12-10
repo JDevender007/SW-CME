@@ -24,5 +24,13 @@
 [figure] fig24_rate_features
 [figure] fig25_capacity_probe
 [figure] fig26_unreachable_attempt
-[done] 26 figures
+[figure] fig27_methodology
+[figure] fig28_omni_missingness
+[figure] fig29_aia_examples
+[figure] fig30_cme_distribution
+[figure] fig31_error_by_year
+E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\scripts\20_figures_v2.py:989: UserWarning: Converting to PeriodArray/Index representation will drop timezone information.
+  monthly = times.dt.to_period("M").value_counts().sort_index()
+[figure] fig32_coronagraph_coverage
+[done] 32 figures
 STAGE 20 OK

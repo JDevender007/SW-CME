@@ -73,6 +73,9 @@ STAGES = [
     # stage 51 is the validation-only unreachable-cells attempt (DEC-082); like
     # 49/50 it reads the stage-12 splits only, so it runs before the reports
     (51, "51", "51_unreachable_attempt.py"),
+    # stage 52 is the multimodal ablation completion (DEC-085); like 49-51 it
+    # reads stage-12 splits + caches only, so it runs before the reports
+    (52, "52", "52_multimodal_ablations.py"),
     (20, "20", "20_figures_v2.py"),
     (21, "21", "21_reports_v2.py"),
     (27, "27", "27_verify_claims.py"),

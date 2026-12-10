@@ -591,6 +591,29 @@ At the supervisor's request, stage 51 tried to move the 17 cells stage 33 proved
 
 The single flagged cell (field magnitude +24 h, +2.68 % validation MAE) still has validation R² −0.096, so the flag is not evidence of a usable forecast and nothing was adopted. Together with stages 33, 47, 49 and 50, every candidate explanation - capacity, rounds, features, rates, recurrence lags, ensembling - has now been measured and found not to bind: the 17 cells are unreachable because the causal L1 inputs do not contain the information (`results/exp_38_unreachable_attempt/`, DEC-083).
 
+### 2.21 Multimodal ablations (stage 52, DEC-085/086)
+
+Stage 47 priced only OMNI vs OMNI+AIA. Stage 52 completes the arm set on identical rows (paired MAE difference vs the OMNI anchor, 24-row block bootstrap):
+
+| Form | Arm | Help | Hurt | Neutral |
+|---|---|---:|---:|---:|
+| `ridge` | `aia193` | 0 | 20 | 0 |
+| `ridge` | `aia211` | 0 | 20 | 0 |
+| `ridge` | `aia193211` | 0 | 20 | 0 |
+| `ridge` | `omni_aia` | 0 | 20 | 0 |
+| `ridge` | `omni_cme` | 0 | 11 | 9 |
+| `ridge` | `aia_cme` | 0 | 20 | 0 |
+| `ridge` | `full` | 0 | 20 | 0 |
+| `lightgbm` | `aia193` | 0 | 20 | 0 |
+| `lightgbm` | `aia211` | 0 | 19 | 1 |
+| `lightgbm` | `aia193211` | 0 | 20 | 0 |
+| `lightgbm` | `omni_aia` | 0 | 20 | 0 |
+| `lightgbm` | `omni_cme` | 3 | 10 | 7 |
+| `lightgbm` | `aia_cme` | 0 | 20 | 0 |
+| `lightgbm` | `full` | 0 | 19 | 1 |
+
+Image-only arms trail OMNI by about 1.1–1.2 median MAE units, OMNI+AIA reproduces the stage-47 harm in 20/20 cells for both forms, and the full union helps in none. The single exception is three LightGBM+CME cells helped by +0.003…+0.028 units against 10 hurt in the same arm — noise-scale and not adopted. OMNI+LASCO and a five-branch attention network are recorded as **not estimable** (coronagraph test coverage 0/89; arrival labels n=177), not fitted around missing data. With stages 23, 34–47 and this run, every modality combination the frozen data supports has been measured and none improves the frozen forms (`results/exp_39_multimodal_ablations/`, DEC-086).
+
 ## 3. Honest statement on the 98 % target
 
 **The 90 % threshold is answered separately and by measurement:** stage 33 scores four independent predictors per task on the frozen test split. R² ≥ 0.90 is reached by **3 of 20** tasks; the other 17 are proven unreachable at that threshold with the available inputs; the smallest miss is 0.0081. The linear optimum on all 64 features matches or beats the shipped model in 8 of 20 tasks, and training-size saturation curves flatten before the full training set — capacity and data volume are not the binding constraint, the available information is (`reports/ACCURACY_CEILING.md`, DEC-047).
@@ -648,8 +671,9 @@ Each row is a measurement, not a post-hoc caveat: the evidence file is the one t
 | N-26 | Explicit rate-of-change features are not adopted: ridge is significantly hurt in 16 of 20 cells (the differences lie in the span of existing columns, so ridge gains no information), while LightGBM's significant gains in 14 cells stay under about 2 % of MAE. | `results/exp_36_rate_of_change/summary.json` |
 | N-27 | Tripling boosting rounds hurts in 40 of 40 comparisons (LightGBM 20/20 and XGBoost 20/20 significantly worse): capacity is not the binding constraint, so no round or tree count reaches the accuracy targets from these inputs. | `results/exp_37_capacity_probe/summary.json` |
 | N-28 | A validation-only attempt (tuned boosters, ensemble, 72/168/648 h recurrence lags) flags only 1 of 17 unreachable cells promising and puts no +12 h cell near R^2 0.70: the 17 cells remain unreachable with every candidate class now measured. | `results/exp_38_unreachable_attempt/summary.json` |
+| N-29 | Multimodal ablations complete the picture negatively: image-only arms trail OMNI by ~1.1 MAE units, OMNI+AIA hurts 20/20, and the full OMNI+AIA+CME union helps in 0 of 40 form-cells. OMNI+LASCO and the five-branch network are not estimable on the frozen data. | `results/exp_39_multimodal_ablations/summary.json` |
 
-14 entries; 12 of them are quantitative negative results.
+15 entries; 13 of them are quantitative negative results.
 
 ## 5. Reproduce
 

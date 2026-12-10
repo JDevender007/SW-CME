@@ -1,0 +1,27 @@
+﻿# Exact environment lockfile for the VSSC SW/CME pipeline (Phase 13, 2026-12-09).
+# Generated with: python -m pip freeze  (filtered to project-relevant packages)
+# Interpreter: CPython 3.13.14, shared user environment (D:\\Python_Environment).
+# torch is the cu128 build: pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
+# aiapy is intentionally absent: not installed and not imported by any stage (gap G-02).
+
+astropy==8.0.2
+coverage==7.15.2
+ImageIO==2.38.1
+joblib==1.5.3
+lightgbm==4.6.0
+matplotlib==3.11.0
+mypy==2.3.0
+numpy==2.5.2
+pandas==2.3.3
+pillow==12.3.0
+pyarrow==24.0.0
+pytest==9.1.1
+PyYAML==6.0.3
+requests==2.34.2
+ruff==0.15.22
+scikit-learn==1.9.0
+scipy==1.18.0
+shap==0.52.0
+sunpy==8.0.1
+torch==2.11.0+cu128
+xgboost==3.3.0

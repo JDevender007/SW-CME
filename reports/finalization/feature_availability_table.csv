@@ -1,0 +1,70 @@
+feature,family,source,transform,window_h,availability_lag_h,allowed_default,reason,unit,observation_window,prediction_issue_time,causal
+flow_speed_kms,instantaneous,flow_speed_kms,identity,0,0.0,True,measured at L1 at forecast time,km/s,t,t (row timestamp),True
+proton_density_cm3,instantaneous,proton_density_cm3,identity,0,0.0,True,measured at L1 at forecast time,cm^-3,t,t (row timestamp),True
+b_field_mag_avg_nt,instantaneous,b_field_mag_avg_nt,identity,0,0.0,True,measured at L1 at forecast time,nT,t,t (row timestamp),True
+bz_gsm_nt,instantaneous,bz_gsm_nt,identity,0,0.0,True,measured at L1 at forecast time,nT,t,t (row timestamp),True
+proton_temperature_k,instantaneous,proton_temperature_k,identity,0,0.0,True,measured at L1 at forecast time,K,t,t (row timestamp),True
+alpha_to_proton_ratio,instantaneous,alpha_to_proton_ratio,identity,0,0.0,True,measured at L1 at forecast time,-,t,t (row timestamp),True
+flow_pressure_npa,instantaneous,flow_pressure_npa,identity,0,0.0,True,measured at L1 at forecast time,nPa,t,t (row timestamp),True
+plasma_beta,instantaneous,plasma_beta,identity,0,0.0,True,measured at L1 at forecast time,-,t,t (row timestamp),True
+sigma_b_mag_nt,instantaneous,sigma_b_mag_nt,identity,0,0.0,True,measured at L1 at forecast time,nT,t,t (row timestamp),True
+sigma_bz_nt,instantaneous,sigma_bz_nt,identity,0,0.0,True,measured at L1 at forecast time,nT,t,t (row timestamp),True
+flow_speed_kms_lag_1h,lag,flow_speed_kms,shift(+1),1,1.0,True,past observation only,km/s,t-1h..t,t (row timestamp),True
+flow_speed_kms_lag_3h,lag,flow_speed_kms,shift(+3),3,3.0,True,past observation only,km/s,t-3h..t,t (row timestamp),True
+flow_speed_kms_lag_6h,lag,flow_speed_kms,shift(+6),6,6.0,True,past observation only,km/s,t-6h..t,t (row timestamp),True
+flow_speed_kms_lag_12h,lag,flow_speed_kms,shift(+12),12,12.0,True,past observation only,km/s,t-12h..t,t (row timestamp),True
+flow_speed_kms_lag_24h,lag,flow_speed_kms,shift(+24),24,24.0,True,past observation only,km/s,t-24h..t,t (row timestamp),True
+flow_speed_kms_lag_48h,lag,flow_speed_kms,shift(+48),48,48.0,True,past observation only,km/s,t-48h..t,t (row timestamp),True
+flow_speed_kms_roll_mean_6h,rolling,flow_speed_kms,shift(1).rolling(6).mean(),6,1.0,True,trailing window ending at t-1 h,km/s,t-6h..t,t (row timestamp),True
+flow_speed_kms_roll_std_6h,rolling,flow_speed_kms,shift(1).rolling(6).std(),6,1.0,True,trailing window ending at t-1 h,km/s,t-6h..t,t (row timestamp),True
+flow_speed_kms_roll_mean_12h,rolling,flow_speed_kms,shift(1).rolling(12).mean(),12,1.0,True,trailing window ending at t-1 h,km/s,t-12h..t,t (row timestamp),True
+flow_speed_kms_roll_std_12h,rolling,flow_speed_kms,shift(1).rolling(12).std(),12,1.0,True,trailing window ending at t-1 h,km/s,t-12h..t,t (row timestamp),True
+flow_speed_kms_roll_mean_24h,rolling,flow_speed_kms,shift(1).rolling(24).mean(),24,1.0,True,trailing window ending at t-1 h,km/s,t-24h..t,t (row timestamp),True
+flow_speed_kms_roll_std_24h,rolling,flow_speed_kms,shift(1).rolling(24).std(),24,1.0,True,trailing window ending at t-1 h,km/s,t-24h..t,t (row timestamp),True
+proton_density_cm3_lag_1h,lag,proton_density_cm3,shift(+1),1,1.0,True,past observation only,cm^-3,t-1h..t,t (row timestamp),True
+proton_density_cm3_lag_3h,lag,proton_density_cm3,shift(+3),3,3.0,True,past observation only,cm^-3,t-3h..t,t (row timestamp),True
+proton_density_cm3_lag_6h,lag,proton_density_cm3,shift(+6),6,6.0,True,past observation only,cm^-3,t-6h..t,t (row timestamp),True
+proton_density_cm3_lag_12h,lag,proton_density_cm3,shift(+12),12,12.0,True,past observation only,cm^-3,t-12h..t,t (row timestamp),True
+proton_density_cm3_lag_24h,lag,proton_density_cm3,shift(+24),24,24.0,True,past observation only,cm^-3,t-24h..t,t (row timestamp),True
+proton_density_cm3_lag_48h,lag,proton_density_cm3,shift(+48),48,48.0,True,past observation only,cm^-3,t-48h..t,t (row timestamp),True
+proton_density_cm3_roll_mean_6h,rolling,proton_density_cm3,shift(1).rolling(6).mean(),6,1.0,True,trailing window ending at t-1 h,cm^-3,t-6h..t,t (row timestamp),True
+proton_density_cm3_roll_std_6h,rolling,proton_density_cm3,shift(1).rolling(6).std(),6,1.0,True,trailing window ending at t-1 h,cm^-3,t-6h..t,t (row timestamp),True
+proton_density_cm3_roll_mean_12h,rolling,proton_density_cm3,shift(1).rolling(12).mean(),12,1.0,True,trailing window ending at t-1 h,cm^-3,t-12h..t,t (row timestamp),True
+proton_density_cm3_roll_std_12h,rolling,proton_density_cm3,shift(1).rolling(12).std(),12,1.0,True,trailing window ending at t-1 h,cm^-3,t-12h..t,t (row timestamp),True
+proton_density_cm3_roll_mean_24h,rolling,proton_density_cm3,shift(1).rolling(24).mean(),24,1.0,True,trailing window ending at t-1 h,cm^-3,t-24h..t,t (row timestamp),True
+proton_density_cm3_roll_std_24h,rolling,proton_density_cm3,shift(1).rolling(24).std(),24,1.0,True,trailing window ending at t-1 h,cm^-3,t-24h..t,t (row timestamp),True
+b_field_mag_avg_nt_lag_1h,lag,b_field_mag_avg_nt,shift(+1),1,1.0,True,past observation only,nT,t-1h..t,t (row timestamp),True
+b_field_mag_avg_nt_lag_3h,lag,b_field_mag_avg_nt,shift(+3),3,3.0,True,past observation only,nT,t-3h..t,t (row timestamp),True
+b_field_mag_avg_nt_lag_6h,lag,b_field_mag_avg_nt,shift(+6),6,6.0,True,past observation only,nT,t-6h..t,t (row timestamp),True
+b_field_mag_avg_nt_lag_12h,lag,b_field_mag_avg_nt,shift(+12),12,12.0,True,past observation only,nT,t-12h..t,t (row timestamp),True
+b_field_mag_avg_nt_lag_24h,lag,b_field_mag_avg_nt,shift(+24),24,24.0,True,past observation only,nT,t-24h..t,t (row timestamp),True
+b_field_mag_avg_nt_lag_48h,lag,b_field_mag_avg_nt,shift(+48),48,48.0,True,past observation only,nT,t-48h..t,t (row timestamp),True
+b_field_mag_avg_nt_roll_mean_6h,rolling,b_field_mag_avg_nt,shift(1).rolling(6).mean(),6,1.0,True,trailing window ending at t-1 h,nT,t-6h..t,t (row timestamp),True
+b_field_mag_avg_nt_roll_std_6h,rolling,b_field_mag_avg_nt,shift(1).rolling(6).std(),6,1.0,True,trailing window ending at t-1 h,nT,t-6h..t,t (row timestamp),True
+b_field_mag_avg_nt_roll_mean_12h,rolling,b_field_mag_avg_nt,shift(1).rolling(12).mean(),12,1.0,True,trailing window ending at t-1 h,nT,t-12h..t,t (row timestamp),True
+b_field_mag_avg_nt_roll_std_12h,rolling,b_field_mag_avg_nt,shift(1).rolling(12).std(),12,1.0,True,trailing window ending at t-1 h,nT,t-12h..t,t (row timestamp),True
+b_field_mag_avg_nt_roll_mean_24h,rolling,b_field_mag_avg_nt,shift(1).rolling(24).mean(),24,1.0,True,trailing window ending at t-1 h,nT,t-24h..t,t (row timestamp),True
+b_field_mag_avg_nt_roll_std_24h,rolling,b_field_mag_avg_nt,shift(1).rolling(24).std(),24,1.0,True,trailing window ending at t-1 h,nT,t-24h..t,t (row timestamp),True
+bz_gsm_nt_lag_1h,lag,bz_gsm_nt,shift(+1),1,1.0,True,past observation only,nT,t-1h..t,t (row timestamp),True
+bz_gsm_nt_lag_3h,lag,bz_gsm_nt,shift(+3),3,3.0,True,past observation only,nT,t-3h..t,t (row timestamp),True
+bz_gsm_nt_lag_6h,lag,bz_gsm_nt,shift(+6),6,6.0,True,past observation only,nT,t-6h..t,t (row timestamp),True
+bz_gsm_nt_lag_12h,lag,bz_gsm_nt,shift(+12),12,12.0,True,past observation only,nT,t-12h..t,t (row timestamp),True
+bz_gsm_nt_lag_24h,lag,bz_gsm_nt,shift(+24),24,24.0,True,past observation only,nT,t-24h..t,t (row timestamp),True
+bz_gsm_nt_lag_48h,lag,bz_gsm_nt,shift(+48),48,48.0,True,past observation only,nT,t-48h..t,t (row timestamp),True
+bz_gsm_nt_roll_mean_6h,rolling,bz_gsm_nt,shift(1).rolling(6).mean(),6,1.0,True,trailing window ending at t-1 h,nT,t-6h..t,t (row timestamp),True
+bz_gsm_nt_roll_std_6h,rolling,bz_gsm_nt,shift(1).rolling(6).std(),6,1.0,True,trailing window ending at t-1 h,nT,t-6h..t,t (row timestamp),True
+bz_gsm_nt_roll_mean_12h,rolling,bz_gsm_nt,shift(1).rolling(12).mean(),12,1.0,True,trailing window ending at t-1 h,nT,t-12h..t,t (row timestamp),True
+bz_gsm_nt_roll_std_12h,rolling,bz_gsm_nt,shift(1).rolling(12).std(),12,1.0,True,trailing window ending at t-1 h,nT,t-12h..t,t (row timestamp),True
+bz_gsm_nt_roll_mean_24h,rolling,bz_gsm_nt,shift(1).rolling(24).mean(),24,1.0,True,trailing window ending at t-1 h,nT,t-24h..t,t (row timestamp),True
+bz_gsm_nt_roll_std_24h,rolling,bz_gsm_nt,shift(1).rolling(24).std(),24,1.0,True,trailing window ending at t-1 h,nT,t-24h..t,t (row timestamp),True
+hour_sin,calendar,timestamp,sin(2*pi*hour/24),0,0.0,True,known in advance,-,t,t (row timestamp),True
+hour_cos,calendar,timestamp,cos(2*pi*hour/24),0,0.0,True,known in advance,-,t,t (row timestamp),True
+doy_sin,calendar,timestamp,sin(2*pi*doy/365.25),0,0.0,True,known in advance,-,t,t (row timestamp),True
+doy_cos,calendar,timestamp,cos(2*pi*doy/365.25),0,0.0,True,known in advance,-,t,t (row timestamp),True
+dow_sin,calendar,timestamp,sin(2*pi*dow/7),0,0.0,True,known in advance,-,t,t (row timestamp),True
+dow_cos,calendar,timestamp,cos(2*pi*dow/7),0,0.0,True,known in advance,-,t,t (row timestamp),True
+kp_index,geomagnetic,kp_index,identity,0,,False,"response index, not a driver (DEC-005); ablation only",-,t,t (row timestamp),False
+kp_times_10,geomagnetic,kp_times_10,identity,0,,False,"response index, not a driver (DEC-005); ablation only",-,t,t (row timestamp),False
+dst_index_nt,geomagnetic,dst_index_nt,identity,0,,False,"response index, not a driver (DEC-005); ablation only",-,t,t (row timestamp),False
+ap_index_nt,geomagnetic,ap_index_nt,identity,0,,False,"response index, not a driver (DEC-005); ablation only",-,t,t (row timestamp),False
+ae_index_nt,geomagnetic,ae_index_nt,identity,0,,False,"response index, not a driver (DEC-005); ablation only",-,t,t (row timestamp),False

@@ -30,5 +30,11 @@ All figures are 300 DPI PNG plus vector PDF; the exact plotted data are exported
 | `fig24_rate_features` | `fig24_rate_features.png` | `fig24_rate_features.pdf` | `fig24_rate_features_data.csv` |
 | `fig25_capacity_probe` | `fig25_capacity_probe.png` | `fig25_capacity_probe.pdf` | `fig25_capacity_probe_data.csv` |
 | `fig26_unreachable_attempt` | `fig26_unreachable_attempt.png` | `fig26_unreachable_attempt.pdf` | `fig26_unreachable_attempt_data.csv` |
+| `fig27_methodology` | `fig27_methodology.png` | `fig27_methodology.pdf` | `fig27_methodology_data.csv` |
+| `fig28_omni_missingness` | `fig28_omni_missingness.png` | `fig28_omni_missingness.pdf` | `fig28_omni_missingness_data.csv` |
+| `fig29_aia_examples` | `fig29_aia_examples.png` | `fig29_aia_examples.pdf` | `fig29_aia_examples_data.csv` |
+| `fig30_cme_distribution` | `fig30_cme_distribution.png` | `fig30_cme_distribution.pdf` | `fig30_cme_distribution_data.csv` |
+| `fig31_error_by_year` | `fig31_error_by_year.png` | `fig31_error_by_year.pdf` | `fig31_error_by_year_data.csv` |
+| `fig32_coronagraph_coverage` | `fig32_coronagraph_coverage.png` | `fig32_coronagraph_coverage.pdf` | `fig32_coronagraph_coverage_data.csv` |
 
 Regenerate with `python scripts/20_figures_v2.py`.

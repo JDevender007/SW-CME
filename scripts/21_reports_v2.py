@@ -242,6 +242,8 @@ def load_artifacts():
     a["cap_json"] = _maybe_json(r / "exp_37_capacity_probe" / "summary.json")
     # stage 51 unreachable-cells attempt (absent only if the stage has not been run)
     a["try_json"] = _maybe_json(r / "exp_38_unreachable_attempt" / "summary.json")
+    # stage 52 multimodal ablations (absent only if the stage has not been run)
+    a["abl_json"] = _maybe_json(r / "exp_39_multimodal_ablations" / "summary.json")
     a["cmew"] = _maybe_json(r / "exp_11_cme_aware" / "cme_aware.json")
     a["cmew_tab"] = _maybe_csv(r / "exp_11_cme_aware" / "cme_aware_test.csv")
     a["seedrob"] = _maybe_json(r / "exp_12_seed_robustness" / "seed_robustness.json")
@@ -1586,6 +1588,44 @@ def attempt_section(a) -> list[str]:
     return out
 
 
+def ablation_section(a) -> list[str]:
+    """Section 2.21: multimodal ablation completion (stage 52, DEC-085/086).
+
+    Every arm on identical rows vs the OMNI anchor: image-only arms trail by a
+    wide margin, OMNI+AIA reproduces the stage-47 harm, the full union helps
+    nowhere. OMNI+LASCO and the five-branch network are documented as not
+    estimable rather than fitted on absent data.
+    """
+    s = a.get("abl_json")
+    if s is None:
+        return ["### 2.21 Multimodal ablations (stage 52)", "",
+                "_Stage 52 has not been run; no ablation number may be quoted._", ""]
+
+    tal = s["tally"]
+    out = ["### 2.21 Multimodal ablations (stage 52, DEC-085/086)", "",
+           "Stage 47 priced only OMNI vs OMNI+AIA. Stage 52 completes the arm set on "
+           "identical rows (paired MAE difference vs the OMNI anchor, 24-row block "
+           "bootstrap):", "",
+           "| Form | Arm | Help | Hurt | Neutral |",
+           "|---|---|---:|---:|---:|"]
+    for form in ("ridge", "lightgbm"):
+        for arm in ("aia193", "aia211", "aia193211", "omni_aia", "omni_cme", "aia_cme", "full"):
+            t = tal[form][arm]
+            out.append(f"| `{form}` | `{arm}` | {t['n_help']} | {t['n_hurt']} | "
+                       f"{t['n_cells'] - t['n_significant']} |")
+    out += ["",
+            "Image-only arms trail OMNI by about 1.1–1.2 median MAE units, OMNI+AIA "
+            "reproduces the stage-47 harm in 20/20 cells for both forms, and the full "
+            "union helps in none. The single exception is three LightGBM+CME cells "
+            "helped by +0.003…+0.028 units against 10 hurt in the same arm — noise-scale "
+            "and not adopted. OMNI+LASCO and a five-branch attention network are recorded "
+            "as **not estimable** (coronagraph test coverage 0/89; arrival labels n=177), "
+            "not fitted around missing data. With stages 23, 34–47 and this run, every "
+            "modality combination the frozen data supports has been measured and none "
+            "improves the frozen forms (`results/exp_39_multimodal_ablations/`, DEC-086).", ""]
+    return out
+
+
 def write_research_report(a):
     ds = a["ds"]
     dec = a["aia"]["decision"]
@@ -1802,6 +1842,7 @@ def write_research_report(a):
         *rate_section(a),
         *capacity_section(a),
         *attempt_section(a),
+        *ablation_section(a),
         "## 3. Honest statement on the 98 % target", "",
         *_ceiling_note(),
         "The instruction was to reach at least 98 % for every model. That is met for Vsw at "
@@ -2068,7 +2109,8 @@ def write_paper(a):
         "so they are not adopted, tripling boosting rounds hurts in 40 of 40 comparisons "
         "so capacity is not the binding constraint, a validation-only attempt with tuned "
         "boosters, ensembling and 27-day recurrence lags flags only 1 of 17 unreachable "
-        "cells, and neither CME arrival speed nor "
+        "cells, the completed multimodal ablations help in none of 40 form-cells for the "
+        "full union, and neither CME arrival speed nor "
         "CME-associated "
         "disturbance is skilful despite both having usable labels.", "",
         "## References", "", refs, "",
@@ -3520,6 +3562,18 @@ def build_claim_rows(a):
             f"{tal['n_cells']} cells ({prom}); test split never read | "
             f"2017-01-01 → 2019-12-31 (validation) | `[VERIFIED-RESULT]` | VERIFIED |")
         i += 1
+    ab = a.get("abl_json")
+    if ab is not None:
+        t_r = ab["tally"]["ridge"]["full"]
+        t_l = ab["tally"]["lightgbm"]["full"]
+        rows.append(
+            f"| C-{i} | Multimodal ablation completion: no arm helps the frozen forms on "
+            f"identical rows | `results/exp_39_multimodal_ablations/summary.json` | "
+            f"full union help/hurt ridge {t_r['n_help']}/{t_r['n_hurt']} of "
+            f"{t_r['n_cells']}, LightGBM {t_l['n_help']}/{t_l['n_hurt']}; image-only arms "
+            f"trail OMNI by about 1.1-1.2 median MAE units | 2020-01-01 → 2026-01-10 | "
+            f"`[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
     return rows
 
 
@@ -3764,6 +3818,18 @@ def negative_register_section() -> list[str]:
             "cells promising and puts no +12 h cell near R^2 0.70: the 17 cells remain "
             "unreachable with every candidate class now measured.",
             "`results/exp_38_unreachable_attempt/summary.json`"))
+
+    ab = load("exp_39_multimodal_ablations/summary.json")
+    if ab is not None:
+        t_r = ab["tally"]["ridge"]["full"]
+        t_l = ab["tally"]["lightgbm"]["full"]
+        rows.append((
+            "N-29",
+            "Multimodal ablations complete the picture negatively: image-only arms trail "
+            "OMNI by ~1.1 MAE units, OMNI+AIA hurts 20/20, and the full OMNI+AIA+CME union "
+            f"helps in {t_r['n_help'] + t_l['n_help']} of 40 form-cells. OMNI+LASCO and the "
+            "five-branch network are not estimable on the frozen data.",
+            "`results/exp_39_multimodal_ablations/summary.json`"))
 
     lines = ["## 4b. Negative findings register", "",
              "Each row is a measurement, not a post-hoc caveat: the evidence file is the "

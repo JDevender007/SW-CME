@@ -864,6 +864,143 @@ def fig_unreachable_attempt(figdir: Path) -> dict:
     return save(fig, figdir, "fig26_unreachable_attempt", d)
 
 
+def fig_methodology(figdir: Path) -> dict:
+    """Methodology diagram (DEC-087): sources -> causal features -> split -> models."""
+    from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+
+    fig, ax = plt.subplots(figsize=(7.2, 3.4))
+    ax.set_xlim(0, 10)
+    ax.set_ylim(0, 3.2)
+    ax.axis("off")
+    boxes = [
+        (0.2, 2.0, "OMNI hourly L1\n140,496 rows", PALETTE[0]),
+        (0.2, 1.05, "SDO/AIA 193+211\n5,625 daily frames", PALETTE[3]),
+        (0.2, 0.1, "CDAW/DONKI CME\n42,342 events", PALETTE[2]),
+        (3.1, 1.05, "64 causal features\n(inst. + lags + rolls)", PALETTE[1]),
+        (5.6, 1.05, "Frozen split\ntrain/val/test (embargo)", PALETTE[1]),
+        (8.1, 1.85, "Trees + deep\n(selection on val)", PALETTE[4]),
+        (8.1, 0.35, "Paired evaluation\nclaims + decisions", PALETTE[4]),
+    ]
+    for x, y, txt, col in boxes:
+        ax.add_patch(FancyBboxPatch((x, y), 2.3, 0.8, boxstyle="round,pad=0.06",
+                                    fc=col, ec="none", alpha=0.85))
+        ax.text(x + 1.15, y + 0.4, txt, ha="center", va="center", fontsize=7,
+                color="white")
+    arrows = [((2.5, 2.4), (3.1, 1.8)), ((2.5, 1.45), (3.1, 1.45)),
+              ((2.5, 0.5), (3.1, 1.2)), ((5.4, 1.45), (5.6, 1.45)),
+              ((7.9, 1.7), (8.1, 2.1)), ((7.9, 1.25), (8.1, 0.75))]
+    for (x1, y1), (x2, y2) in arrows:
+        ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="->",
+                                     mutation_scale=12, color="#333333"))
+    ax.set_title("Methodology: causal inputs, frozen split, validation selection",
+                 fontsize=9)
+    fig.tight_layout()
+    data = pd.DataFrame([{"node": txt.replace("\n", " ")} for _, _, txt, _ in boxes])
+    return save(fig, figdir, "fig27_methodology", data)
+
+
+def fig_omni_missingness(figdir: Path) -> dict:
+    """Monthly OMNI missingness per core variable (DEC-087)."""
+    omni = load_omni()
+    cols = ["flow_speed_kms", "proton_density_cm3", "b_field_mag_avg_nt", "bz_gsm_nt"]
+    monthly = omni.set_index("timestamp_utc")[cols].resample("MS").apply(
+        lambda s: s.isna().mean() * 100)
+    fig, ax = plt.subplots(figsize=(6.6, 3.0))
+    for i, c in enumerate(cols):
+        ax.plot(monthly.index, monthly[c], lw=1.0, color=PALETTE[i],
+                label=P_LABEL[c])
+    ax.set_ylabel("Missing (%)")
+    ax.set_xlabel("Month")
+    ax.set_title("OMNI hourly missingness by month (core variables)")
+    ax.legend(fontsize=7)
+    return save(fig, figdir, "fig28_omni_missingness",
+                monthly.reset_index().melt(id_vars="timestamp_utc",
+                                           var_name="variable", value_name="missing_pct"))
+
+
+def fig_aia_examples(figdir: Path) -> dict:
+    """Example cached AIA frames, both channels, two dates (DEC-087)."""
+    z = np.load(paths()["processed"] / "aia_images_64.npz")
+    dates = pd.to_datetime(z["dates"])
+    pick = [str(d.date()) for d in pd.to_datetime(["2010-05-23", "2018-11-24"])]
+    rows = []
+    fig, axes = plt.subplots(2, 2, figsize=(6.4, 5.2))
+    for ri, ds in enumerate(pick):
+        i = int(np.where(dates == pd.Timestamp(ds))[0][0])
+        for ci, ch in enumerate(z["channels"].tolist()):
+            img = z["pixels"][i, ci].astype(float)
+            ax = axes[ri, ci]
+            ax.imshow(np.log1p(np.clip(img, 0, None)), cmap="inferno")
+            ax.set_title(f"{ds}  {ch} A", fontsize=8)
+            ax.axis("off")
+            rows.append(pd.DataFrame({"date": ds, "channel": int(ch),
+                                      "row": np.repeat(np.arange(64), 64),
+                                      "col": np.tile(np.arange(64), 64),
+                                      "value": img.ravel()}))
+    fig.suptitle("SDO/AIA daily cache examples (64x64 block means, log1p display)")
+    fig.tight_layout()
+    return save(fig, figdir, "fig29_aia_examples", pd.concat(rows, ignore_index=True))
+
+
+def fig_cme_distribution(figdir: Path) -> dict:
+    """CDAW catalogue speed/width distributions (DEC-087)."""
+    cat = pd.read_parquet(paths()["cme_dir"] / "cme_catalog.parquet")
+    fig, axes = plt.subplots(1, 2, figsize=(6.6, 3.0))
+    axes[0].hist(cat["linear_speed_kms"].dropna(), bins=60, color=PALETTE[0])
+    axes[0].set_xlabel("Linear speed (km/s)")
+    axes[0].set_ylabel("CMEs")
+    axes[0].set_title("CDAW linear speed")
+    axes[1].hist(cat["width_deg"].dropna(), bins=60, color=PALETTE[1])
+    axes[1].set_xlabel("Angular width (deg)")
+    axes[1].set_title("CDAW angular width")
+    fig.tight_layout()
+    data = cat[["linear_speed_kms", "width_deg"]].copy()
+    return save(fig, figdir, "fig30_cme_distribution", data)
+
+
+def fig_error_by_year(figdir: Path) -> dict:
+    """Vsw +24h committed-model test MAE by year (DEC-087; Phase-8 slice)."""
+    pred = paths()["results"] / "predictions/v2/random_forest_res_flow_speed_kms_24h_test.parquet"
+    if not pred.exists():
+        return {}
+    df = pd.read_parquet(pred)
+    df["timestamp"] = pd.to_datetime(df["timestamp"], utc=True)
+    df["year"] = df["timestamp"].dt.year
+    df["abs_err"] = np.abs(df.y_true - df.y_pred)
+    g = df.groupby("year")["abs_err"].agg(["mean", "count"]).reset_index()
+    fig, ax = plt.subplots(figsize=(6.2, 3.0))
+    ax.bar(g["year"].astype(str), g["mean"], color=PALETTE[0])
+    ax.set_ylabel("MAE (km/s)")
+    ax.set_xlabel("Year (test period)")
+    ax.set_title("Vsw +24 h committed-model MAE by year")
+    annotate_n(ax, f"n={int(g['count'].sum()):,}")
+    return save(fig, figdir, "fig31_error_by_year", g.rename(
+        columns={"mean": "mae_kms", "count": "n"}))
+
+
+def fig_coronagraph_coverage(figdir: Path) -> dict:
+    """Monthly coronagraph frame counts with frozen test start (DEC-087)."""
+    cf = paths()["processed"] / "coronagraph_features.parquet"
+    if not cf.exists():
+        return {}
+    feats = pd.read_parquet(cf)
+    tcol = [c for c in feats.columns if "time" in c.lower()][0]
+    times = pd.Series(pd.to_datetime(feats[tcol], utc=True))
+    monthly = times.dt.to_period("M").value_counts().sort_index()
+    fig, ax = plt.subplots(figsize=(6.6, 3.0))
+    ax.plot(monthly.index.to_timestamp(), monthly.values, color=PALETTE[2], lw=1.0)
+    ax.axvline(pd.Timestamp("2020-01-01", tz="UTC"), color="#333333", ls="--",
+               label="frozen test period starts (2020-01-01)")
+    ax.set_ylabel("Frames / month")
+    ax.set_xlabel("Month")
+    ax.set_title("LASCO C2 browse frames held: coverage ends 2020-10-07 "
+                 "(0/89 test events covered)")
+    ax.legend(fontsize=7)
+    data = pd.DataFrame({"month": monthly.index.astype(str),
+                         "frames": monthly.to_numpy()})
+    return save(fig, figdir, "fig32_coronagraph_coverage", data)
+
+
 def main():
     P = paths()
     figdir = P["figures"] / "v2"
@@ -895,7 +1032,13 @@ def main():
                lambda: fig_residuals_all(figdir, pred),
                lambda: fig_rate_features(figdir),
                lambda: fig_capacity_probe(figdir),
-               lambda: fig_unreachable_attempt(figdir)):
+               lambda: fig_unreachable_attempt(figdir),
+               lambda: fig_methodology(figdir),
+               lambda: fig_omni_missingness(figdir),
+               lambda: fig_aia_examples(figdir),
+               lambda: fig_cme_distribution(figdir),
+               lambda: fig_error_by_year(figdir),
+               lambda: fig_coronagraph_coverage(figdir)):
         try:
             rec = fn()
             if rec:

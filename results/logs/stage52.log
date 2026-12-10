@@ -1,0 +1,56 @@
+======================================================================
+STAGE 52 — multimodal ablation arms (DEC-085)
+======================================================================
+E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\src\vssc_sw\v2\cme_aware.py:70: PerformanceWarning: Adding/subtracting object-dtype array to TimedeltaArray not vectorized.
+  "pred_arrival": cat["t"].to_numpy() + pd.to_timedelta(tau, unit="h"),
+[52] 5625 daily frames, 256 image columns, CME features on 140,496 hourly rows (5s)
+[52] arm omni       64 columns
+[52] arm aia193     129 columns
+[52] arm aia211     129 columns
+[52] arm aia193211  257 columns
+[52] arm omni_aia   321 columns
+[52] arm omni_cme   69 columns
+[52] arm aia_cme    262 columns
+[52] arm full       326 columns
+[52] flow_speed_kms_1h            ridge     full-vs-omni delta -0.076 CI [-0.089, -0.064]
+[52] flow_speed_kms_1h            lightgbm  full-vs-omni delta -0.021 CI [-0.052, +0.013]
+[52] flow_speed_kms_3h            ridge     full-vs-omni delta -0.392 CI [-0.452, -0.339]
+[52] flow_speed_kms_3h            lightgbm  full-vs-omni delta -0.485 CI [-0.588, -0.374]
+[52] flow_speed_kms_6h            ridge     full-vs-omni delta -0.916 CI [-1.054, -0.782]
+[52] flow_speed_kms_6h            lightgbm  full-vs-omni delta -1.215 CI [-1.466, -0.923]
+[52] flow_speed_kms_12h           ridge     full-vs-omni delta -1.825 CI [-2.119, -1.544]
+[52] flow_speed_kms_12h           lightgbm  full-vs-omni delta -3.254 CI [-3.781, -2.650]
+[52] flow_speed_kms_24h           ridge     full-vs-omni delta -2.973 CI [-3.500, -2.404]
+[52] flow_speed_kms_24h           lightgbm  full-vs-omni delta -7.195 CI [-8.228, -6.010]
+[52] proton_density_cm3_1h        ridge     full-vs-omni delta -0.038 CI [-0.041, -0.034]
+[52] proton_density_cm3_1h        lightgbm  full-vs-omni delta -0.066 CI [-0.076, -0.057]
+[52] proton_density_cm3_3h        ridge     full-vs-omni delta -0.127 CI [-0.137, -0.114]
+[52] proton_density_cm3_3h        lightgbm  full-vs-omni delta -0.333 CI [-0.373, -0.294]
+[52] proton_density_cm3_6h        ridge     full-vs-omni delta -0.231 CI [-0.253, -0.209]
+[52] proton_density_cm3_6h        lightgbm  full-vs-omni delta -0.613 CI [-0.676, -0.545]
+[52] proton_density_cm3_12h       ridge     full-vs-omni delta -0.393 CI [-0.428, -0.358]
+[52] proton_density_cm3_12h       lightgbm  full-vs-omni delta -0.630 CI [-0.696, -0.555]
+[52] proton_density_cm3_24h       ridge     full-vs-omni delta -0.534 CI [-0.584, -0.486]
+[52] proton_density_cm3_24h       lightgbm  full-vs-omni delta -0.561 CI [-0.618, -0.501]
+[52] b_field_mag_avg_nt_1h        ridge     full-vs-omni delta -0.005 CI [-0.006, -0.004]
+[52] b_field_mag_avg_nt_1h        lightgbm  full-vs-omni delta -0.005 CI [-0.007, -0.003]
+[52] b_field_mag_avg_nt_3h        ridge     full-vs-omni delta -0.015 CI [-0.018, -0.013]
+[52] b_field_mag_avg_nt_3h        lightgbm  full-vs-omni delta -0.032 CI [-0.038, -0.025]
+[52] b_field_mag_avg_nt_6h        ridge     full-vs-omni delta -0.034 CI [-0.040, -0.028]
+[52] b_field_mag_avg_nt_6h        lightgbm  full-vs-omni delta -0.051 CI [-0.062, -0.038]
+[52] b_field_mag_avg_nt_12h       ridge     full-vs-omni delta -0.092 CI [-0.107, -0.078]
+[52] b_field_mag_avg_nt_12h       lightgbm  full-vs-omni delta -0.123 CI [-0.148, -0.100]
+[52] b_field_mag_avg_nt_24h       ridge     full-vs-omni delta -0.226 CI [-0.253, -0.200]
+[52] b_field_mag_avg_nt_24h       lightgbm  full-vs-omni delta -0.329 CI [-0.379, -0.278]
+[52] bz_gsm_nt_1h                 ridge     full-vs-omni delta -0.009 CI [-0.011, -0.007]
+[52] bz_gsm_nt_1h                 lightgbm  full-vs-omni delta -0.033 CI [-0.039, -0.028]
+[52] bz_gsm_nt_3h                 ridge     full-vs-omni delta -0.024 CI [-0.029, -0.020]
+[52] bz_gsm_nt_3h                 lightgbm  full-vs-omni delta -0.054 CI [-0.068, -0.043]
+[52] bz_gsm_nt_6h                 ridge     full-vs-omni delta -0.039 CI [-0.047, -0.031]
+[52] bz_gsm_nt_6h                 lightgbm  full-vs-omni delta -0.056 CI [-0.072, -0.042]
+[52] bz_gsm_nt_12h                ridge     full-vs-omni delta -0.067 CI [-0.080, -0.054]
+[52] bz_gsm_nt_12h                lightgbm  full-vs-omni delta -0.039 CI [-0.055, -0.023]
+[52] bz_gsm_nt_24h                ridge     full-vs-omni delta -0.075 CI [-0.088, -0.060]
+[52] bz_gsm_nt_24h                lightgbm  full-vs-omni delta -0.020 CI [-0.035, -0.003]
+[52] 20 cells x 2 forms x 8 arms in 2475s -> E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\results\exp_39_multimodal_ablations
+STAGE 52 OK

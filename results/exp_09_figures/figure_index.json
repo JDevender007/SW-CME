@@ -154,5 +154,41 @@
     "png": "results/figures/v2/fig26_unreachable_attempt.png",
     "pdf": "results/figures/v2/fig26_unreachable_attempt.pdf",
     "data": "results/figures/v2/fig26_unreachable_attempt_data.csv"
+  },
+  {
+    "name": "fig27_methodology",
+    "png": "results/figures/v2/fig27_methodology.png",
+    "pdf": "results/figures/v2/fig27_methodology.pdf",
+    "data": "results/figures/v2/fig27_methodology_data.csv"
+  },
+  {
+    "name": "fig28_omni_missingness",
+    "png": "results/figures/v2/fig28_omni_missingness.png",
+    "pdf": "results/figures/v2/fig28_omni_missingness.pdf",
+    "data": "results/figures/v2/fig28_omni_missingness_data.csv"
+  },
+  {
+    "name": "fig29_aia_examples",
+    "png": "results/figures/v2/fig29_aia_examples.png",
+    "pdf": "results/figures/v2/fig29_aia_examples.pdf",
+    "data": "results/figures/v2/fig29_aia_examples_data.csv"
+  },
+  {
+    "name": "fig30_cme_distribution",
+    "png": "results/figures/v2/fig30_cme_distribution.png",
+    "pdf": "results/figures/v2/fig30_cme_distribution.pdf",
+    "data": "results/figures/v2/fig30_cme_distribution_data.csv"
+  },
+  {
+    "name": "fig31_error_by_year",
+    "png": "results/figures/v2/fig31_error_by_year.png",
+    "pdf": "results/figures/v2/fig31_error_by_year.pdf",
+    "data": "results/figures/v2/fig31_error_by_year_data.csv"
+  },
+  {
+    "name": "fig32_coronagraph_coverage",
+    "png": "results/figures/v2/fig32_coronagraph_coverage.png",
+    "pdf": "results/figures/v2/fig32_coronagraph_coverage.pdf",
+    "data": "results/figures/v2/fig32_coronagraph_coverage_data.csv"
   }
 ]
