@@ -3,7 +3,7 @@ STAGE 52 — multimodal ablation arms (DEC-085)
 ======================================================================
 E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\src\vssc_sw\v2\cme_aware.py:70: PerformanceWarning: Adding/subtracting object-dtype array to TimedeltaArray not vectorized.
   "pred_arrival": cat["t"].to_numpy() + pd.to_timedelta(tau, unit="h"),
-[52] 5625 daily frames, 256 image columns, CME features on 140,496 hourly rows (5s)
+[52] 5625 daily frames, 256 image columns, CME features on 140,496 hourly rows (3s)
 [52] arm omni       64 columns
 [52] arm aia193     129 columns
 [52] arm aia211     129 columns
@@ -52,5 +52,5 @@ E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\src\vssc_sw\v2\cme_aware.py:70: 
 [52] bz_gsm_nt_12h                lightgbm  full-vs-omni delta -0.039 CI [-0.055, -0.023]
 [52] bz_gsm_nt_24h                ridge     full-vs-omni delta -0.075 CI [-0.088, -0.060]
 [52] bz_gsm_nt_24h                lightgbm  full-vs-omni delta -0.020 CI [-0.035, -0.003]
-[52] 20 cells x 2 forms x 8 arms in 2475s -> E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\results\exp_39_multimodal_ablations
+[52] 20 cells x 2 forms x 8 arms in 1841s -> E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\results\exp_39_multimodal_ablations
 STAGE 52 OK
