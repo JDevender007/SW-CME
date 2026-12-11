@@ -268,7 +268,16 @@ def save_manifest(path: Path, rows: dict[str, dict]) -> None:
         w.writeheader()
         for sid in sorted(rows):
             w.writerow({k: rows[sid].get(k, "") for k in MANIFEST_COLUMNS})
-    os.replace(tmp, path)
+    # Windows: replace fails while another process (reader/antivirus) holds the
+    # destination open; retry briefly instead of dying at 6 workers (DEC-092 era).
+    for attempt in range(20):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            if attempt == 19:
+                raise
+            time.sleep(0.25)
 
 
 def already_verified(row: dict | None, root: Path) -> bool:
