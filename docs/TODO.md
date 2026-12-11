@@ -168,6 +168,7 @@ its artefacts exist and the gate is green; failures are reported, not worked aro
 | N-34 | Drag-based propagation (train-fitted γ=2.0e-8/km) beats constant-speed physics (+7.72 h paired) but loses significantly to train median and LightGBM | `results/exp_45_drag_model/summary.json` |
 | N-35 | C3-only arm null: LightGBM paired vs base −0.51 h (CI includes 0) on 76 covered test events; ridge worse | `results/exp_47_c3_only/summary.json` |
 | N-36 | STEREO +48h window null (LightGBM −0.45 h, CI includes 0); B-headline NOT ESTIMABLE on test (0 covered, B ended 2014) — train-era diagnostic in-sample only | `results/exp_48_stereo_w72/summary.json` |
+| N-37 | Ambient-profile drag (Carrington-recurrence profile) improves constant-w drag by +2.50 h paired (CI excludes 0) but still loses significantly to train median and LightGBM | `results/exp_49_drag_profile/summary.json` |
 
 ---
 
@@ -273,4 +274,10 @@ Each entry: **green** (done and verified) / **red** (failed or blocked) / **pend
   (LightGBM −0.51 h n.s., 76 covered); STEREO +48h null (−0.45 h n.s., 80 evaluable);
   B-headline NOT ESTIMABLE on test (0 covered, pre-registered; train diagnostic
   in-sample only). Sections 2.28–2.29, registers N-35/N-36, claims C-241/C-242.
-- **Next action** — cold re-run completion checkpoint, then buffer to the 15.12 handover.
+- **Green** — stage 62 ambient-profile drag (DEC-107/108): profile improves constant-w
+  drag by +2.50 h paired (CI excludes 0) but still loses to median (−5.04 h) and
+  LightGBM (−5.31 h). Section 2.30, register N-37, claim C-243.
+- **Green** — supervisor sign-off recorded (DEC-109): handover approved as-is with the
+  documented limitations; paper header now reads supervisor-approved for circulation.
+  AIA-6h acquisition remains separately gated (not started).
+- **Next action** — none required: buffer to the 15.12 handover (all work items closed).

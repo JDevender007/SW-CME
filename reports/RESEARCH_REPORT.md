@@ -661,6 +661,10 @@ Base+C3-only (no LASCO) covers 76/89 primary test events; LightGBM paired delta 
 
 The +48 h window reproduces the stage-57 null (LightGBM paired -0.45 h, CI includes zero; 80 evaluable). The STEREO-B headline arm is **NOT ESTIMABLE** on validation/test by construction (B contact ended 2014-09-27; test coverage 0 events) — its train-era diagnostic is in-sample only and is not generalisation evidence (`results/exp_48_stereo_w72/`, DEC-106).
 
+### 2.30 Ambient-profile drag (stage 62, DEC-107/108)
+
+Replacing stage 58's constant ambient wind with the measured profile one Carrington rotation earlier (causal for all primary transits) improves the drag model itself: test MAE 18.78 h, paired vs constant-w drag +2.50 h (CI [+0.62, +4.42] — excludes zero). It still loses significantly to the train median (-5.04 h) and LightGBM (-5.31 h). This is a measured-recurrence profile proxy, not an ENLIL/WSA run (DEC-107 honesty note); nothing adopted (`results/exp_49_drag_profile/`, DEC-108).
+
 ## 3. Honest statement on the 98 % target
 
 **The 90 % threshold is answered separately and by measurement:** stage 33 scores four independent predictors per task on the frozen test split. R² ≥ 0.90 is reached by **3 of 20** tasks; the other 17 are proven unreachable at that threshold with the available inputs; the smallest miss is 0.0081. The linear optimum on all 64 features matches or beats the shipped model in 8 of 20 tasks, and training-size saturation curves flatten before the full training set — capacity and data volume are not the binding constraint, the available information is (`reports/ACCURACY_CEILING.md`, DEC-047).
@@ -726,8 +730,9 @@ Each row is a measurement, not a post-hoc caveat: the evidence file is the one t
 | N-34 | Drag-based propagation (train-fitted gamma) beats constant-speed physics (paired +7.72 h) but loses significantly to the train median and LightGBM — a better physics baseline, not a forecast improvement. | `results/exp_45_drag_model/summary.json` |
 | N-35 | C3-only arm is null: LightGBM paired vs base -0.51 h (CI includes zero) on 76 covered test events; ridge worse. | `results/exp_47_c3_only/summary.json` |
 | N-36 | STEREO +48h window null (LightGBM CI includes zero); B-headline arm NOT ESTIMABLE on validation/test by construction (B contact ended 2014-09-27, test coverage 0) — train-era diagnostic is in-sample only. | `results/exp_48_stereo_w72/summary.json` |
+| N-37 | Ambient-profile drag (Carrington-recurrence profile, gamma train-fitted) improves constant-w drag by +2.50 h paired (CI excludes zero) but still loses significantly to the train median and LightGBM — a better physics baseline, not a forecast gain. | `results/exp_49_drag_profile/summary.json` |
 
-22 entries; 20 of them are quantitative negative results.
+23 entries; 21 of them are quantitative negative results.
 
 ## 5. Reproduce
 

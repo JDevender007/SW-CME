@@ -1,0 +1,10 @@
+======================================================================
+STAGE 62 — ambient-profile drag (DEC-107)
+======================================================================
+[62] ambient profile matrix (177, 1601) (Carrington-shifted OMNI)
+[62] gamma selected on train: 1.995e-08 /km (train MAE 19.46 h)
+[62] paired vs median      : delta=-5.04h CI [-9.11, -1.67]
+[62] paired vs lightgbm    : delta=-5.31h CI [-8.88, -2.13]
+[62] paired vs drag_const_w: delta=+2.50h CI [+0.62, +4.42]
+[62] test MAE=18.78h within12=43.8% -> E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\results\exp_49_drag_profile
+STAGE 62 OK

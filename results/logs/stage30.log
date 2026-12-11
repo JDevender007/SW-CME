@@ -3,11 +3,11 @@ STAGE 30 - completion report (machine-verified attestations)
 ======================================================================
 [attest] refreshed governance attestations before running the suite
 [tests] python -m pytest tests -q
-[tests] 318 passed, 0 failed, 0 errors in 148.5s (pytest exit 0)
+[tests] 321 passed, 0 failed, 0 errors in 161.5s (pytest exit 0)
 [gate] python -m ruff
-[gate] ruff: exit 0 in 3.0s
+[gate] ruff: exit 0 in 2.2s
 [gate] python -m mypy
-[gate] mypy: exit 0 in 7.1s
+[gate] mypy: exit 0 in 104.3s
 [attest] 26 attestations, 22 checks (22 passed), 5 documented gaps
 [attest] wrote results/exp_17_completion/completion.json and reports/PROJECT_COMPLETION_REPORT.md
 STAGE 30 OK

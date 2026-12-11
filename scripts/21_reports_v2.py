@@ -257,6 +257,8 @@ def load_artifacts():
     # stages 60-61 (absent only if the stages have not been run)
     a["c3only_json"] = _maybe_json(r / "exp_47_c3_only" / "summary.json")
     a["w72_json"] = _maybe_json(r / "exp_48_stereo_w72" / "summary.json")
+    # stage 62 ambient-profile drag (absent only if the stage has not been run)
+    a["dragp_json"] = _maybe_json(r / "exp_49_drag_profile" / "summary.json")
     a["cmew"] = _maybe_json(r / "exp_11_cme_aware" / "cme_aware.json")
     a["cmew_tab"] = _maybe_csv(r / "exp_11_cme_aware" / "cme_aware_test.csv")
     a["seedrob"] = _maybe_json(r / "exp_12_seed_robustness" / "seed_robustness.json")
@@ -1805,6 +1807,27 @@ def final_probes_section(a) -> list[str]:
     return out
 
 
+def drag_profile_section(a) -> list[str]:
+    """Section 2.30: ambient-profile drag variant (stage 62, DEC-107/108)."""
+    s = a.get("dragp_json")
+    if s is None:
+        return ["### 2.30 Ambient-profile drag (stage 62)", "",
+                "_Stage 62 has not been run._", ""]
+    r = s["result"]
+    dc = r["paired_test"]["drag_const_w"]
+    out = ["### 2.30 Ambient-profile drag (stage 62, DEC-107/108)", "",
+           "Replacing stage 58's constant ambient wind with the measured profile "
+           "one Carrington rotation earlier (causal for all primary transits) "
+           f"improves the drag model itself: test MAE {r['splits']['test']['MAE']:.2f} h, "
+           f"paired vs constant-w drag {dc['delta_mae']:+.2f} h (CI "
+           f"[{dc['ci'][0]:+.2f}, {dc['ci'][1]:+.2f}] — excludes zero). It still loses "
+           f"significantly to the train median ({r['paired_test']['median']['delta_mae']:+.2f} h) "
+           f"and LightGBM ({r['paired_test']['lightgbm']['delta_mae']:+.2f} h). This is a "
+           "measured-recurrence profile proxy, not an ENLIL/WSA run (DEC-107 honesty "
+           "note); nothing adopted (`results/exp_49_drag_profile/`, DEC-108).", ""]
+    return out
+
+
 def write_research_report(a):
     ds = a["ds"]
     dec = a["aia"]["decision"]
@@ -2030,6 +2053,7 @@ def write_research_report(a):
         *stereo_section(a),
         *stereo_windowed_section(a),
         *final_probes_section(a),
+        *drag_profile_section(a),
         "## 3. Honest statement on the 98 % target", "",
         *_ceiling_note(),
         "The instruction was to reach at least 98 % for every model. That is met for Vsw at "
@@ -2142,7 +2166,7 @@ def write_paper(a):
     lines = [
         "# Forecasting Near-Earth Solar Wind Parameters and Coronal Mass Ejection Occurrence "
         "from L1 Observations: A Leakage-Controlled Benchmark", "",
-        "**Draft — generated from verified artefacts. Not for circulation without review.**", "",
+        "**Supervisor-approved for circulation 2026-12-11 (DEC-109) — generated from verified artefacts.**", "",
         "## Abstract", "",
         f"We benchmark direct multi-horizon forecasts of solar wind speed, proton density, "
         f"field magnitude and Bz at +1 to +24 h on {ds['splits']['train']['n'] + ds['splits']['val']['n'] + ds['splits']['test']['n']:,} "
@@ -2310,7 +2334,8 @@ def write_paper(a):
         "full union, the extracted STEREO arm is not estimable at the event-time join "
         "(17/89 covered) and null in the windowed design (83 evaluable, LightGBM "
         "paired −0.98 h including zero), a C3 arm is likewise null, a drag-based "
-        "baseline beats naive physics but not the median, a C3-only arm is likewise "
+        "baseline beats naive physics but not the median, its ambient-profile "
+        "variant improves it by 2.5 h yet still trails the median, a C3-only arm is likewise "
         "null, and neither CME arrival "
         "speed nor "
         "CME-associated "
@@ -3868,6 +3893,19 @@ def build_claim_rows(a):
             f"B test covered {wj2['b_test_covered']} events | 2020-01-01 → 2026-01-10 | "
             f"`[VERIFIED-RESULT]` | VERIFIED |")
         i += 1
+    dp = a.get("dragp_json")
+    if dp is not None:
+        r = dp["result"]
+        dc = r["paired_test"]["drag_const_w"]
+        rows.append(
+            f"| C-{i} | Ambient-profile drag improves on constant-w drag but still "
+            f"trails median and LightGBM | `results/exp_49_drag_profile/summary.json` | "
+            f"gamma {r['gamma_per_km']:.2e} /km (train-selected); test MAE "
+            f"{r['splits']['test']['MAE']:.2f} h; paired vs const-w drag "
+            f"{dc['delta_mae']:+.2f} h CI [{dc['ci'][0]:+.2f}, {dc['ci'][1]:+.2f}]; vs median "
+            f"{r['paired_test']['median']['delta_mae']:+.2f} h | 2020-01-01 → 2026-01-10 | "
+            f"`[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
     return rows
 
 
@@ -4206,6 +4244,17 @@ def negative_register_section() -> list[str]:
             "NOT ESTIMABLE on validation/test by construction (B contact ended "
             "2014-09-27, test coverage 0) — train-era diagnostic is in-sample only.",
             "`results/exp_48_stereo_w72/summary.json`"))
+
+    dp = load("exp_49_drag_profile/summary.json")
+    if dp is not None:
+        r = dp["result"]
+        rows.append((
+            "N-37",
+            "Ambient-profile drag (Carrington-recurrence profile, gamma train-fitted) "
+            f"improves constant-w drag by {r['paired_test']['drag_const_w']['delta_mae']:+.2f} h "
+            "paired (CI excludes zero) but still loses significantly to the train "
+            "median and LightGBM — a better physics baseline, not a forecast gain.",
+            "`results/exp_49_drag_profile/summary.json`"))
 
     lines = ["## 4b. Negative findings register", "",
              "Each row is a measurement, not a post-hoc caveat: the evidence file is the "

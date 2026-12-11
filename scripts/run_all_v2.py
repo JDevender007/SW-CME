@@ -93,6 +93,8 @@ STAGES = [
     # stages 60-61 complete the remaining-work items 2-3 (DEC-104/105)
     (60, "60", "60_c3_only_arm.py"),
     (61, "61", "61_stereo_w48.py"),
+    # stage 62 is the ambient-profile drag variant completing item 5 (DEC-107)
+    (62, "62", "62_drag_profile.py"),
     (20, "20", "20_figures_v2.py"),
     (21, "21", "21_reports_v2.py"),
     (27, "27", "27_verify_claims.py"),

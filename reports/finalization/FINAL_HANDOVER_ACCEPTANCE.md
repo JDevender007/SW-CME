@@ -56,15 +56,16 @@ windowed STEREO null (83/89); drag loses to median/LightGBM.
 
 ## 11. Research paper status
 PAPER_DRAFT regenerated from artefacts (stage 21): methods define issue times,
-results include all probes to stage 58, references generated from
-LITERATURE_TABLE.csv (0 invented DOIs). Marked not-for-circulation pending
-supervisor review — correct terminal state.
+results include all probes to stage 62, references generated from
+LITERATURE_TABLE.csv (0 invented DOIs). Supervisor-approved for circulation
+2026-12-11 (DEC-109).
 
 ## 12. Supervisor handover readiness
-**READY.** All required deliverables exist, verify, and reproduce (subject to the
-two classified NOT AVAILABLE items). Suggested sign-off sequence:
-review HANDOVER.md §2/§8 → RESEARCH_REPORT §4b register → this report →
-approve AIA decision (approve/decline) → accept handover.
+**READY — SIGNED OFF 2026-12-11 (DEC-109).** All required deliverables exist, verify,
+and reproduce (subject to the two classified NOT AVAILABLE items). The supervisor has
+reviewed this package, approved the handover and paper circulation (paper header
+updated accordingly), and left the AIA re-acquisition decision (item 1 of the
+approval gates) separately pending — it was not started.
 
 ## Status table
 | Area | Status |

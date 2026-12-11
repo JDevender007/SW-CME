@@ -169,7 +169,7 @@ def test_orchestrator_resume_follows_execution_order():
     assert labels[i24:] == ["24", "25", "26", "28", "29", "31", "32", "33", "34",
                             "35", "36", "37", "38", "39", "40", "41", "42", "43",
                             "44", "45", "47", "48", "49", "50", "51", "52", "53", "54", "55",
-                            "56", "57", "58", "59", "60", "61", "20", "21", "27", "30"]
+                            "56", "57", "58", "59", "60", "61", "62", "20", "21", "27", "30"]
 
     # labels and numbers resolve to the same place
     assert m._start_index("18b") == m._start_index("18.5")
@@ -256,7 +256,7 @@ def test_orchestrator_resume_follows_execution_order():
     assert m._start_index("55") < m._start_index("20")
     # stages 56-59 (DEC-097..100) follow in numeric order before the reports
     for a, b in (("55", "56"), ("56", "57"), ("57", "58"), ("58", "59"),
-                 ("59", "60"), ("60", "61")):
+                 ("59", "60"), ("60", "61"), ("61", "62")):
         assert labels[m._start_index(b)] == b
         assert m._start_index(b) == m._start_index(a) + 1
         assert m._start_index(b) < m._start_index("20")
@@ -266,8 +266,9 @@ def test_orchestrator_resume_follows_execution_order():
     assert scripts[m._start_index("59")] == "59_explainability_probe.py"
     assert scripts[m._start_index("60")] == "60_c3_only_arm.py"
     assert scripts[m._start_index("61")] == "61_stereo_w48.py"
+    assert scripts[m._start_index("62")] == "62_drag_profile.py"
     # a number past the newest stage still resolves past the end
-    assert m._start_index("62") == len(m.STAGES)
+    assert m._start_index("63") == len(m.STAGES)
     assert m._start_index("21.5") is None
 
 

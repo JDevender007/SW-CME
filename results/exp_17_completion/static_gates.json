@@ -1,11 +1,11 @@
 {
   "ruff": {
     "returncode": 0,
-    "seconds": 3.0
+    "seconds": 2.2
   },
   "mypy": {
     "returncode": 0,
-    "seconds": 7.1
+    "seconds": 104.3
   },
   "ok": true
 }

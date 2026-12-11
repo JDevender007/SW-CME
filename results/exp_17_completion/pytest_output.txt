@@ -1,9 +1,23 @@
 ........................................................................ [ 22%]
-........................................................................ [ 45%]
+........................................................................ [ 44%]
 ........................................................................ [ 67%]
-........................................................................ [ 90%]
-..............................                                           [100%]
+........................................................................ [ 89%]
+.................................                                        [100%]
 ============================== warnings summary ===============================
+D:\Environment\Python_Environment\userbase\Python313\site-packages\anyio\pytest_plugin.py:14
+  D:\Environment\Python_Environment\userbase\Python313\site-packages\anyio\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+D:\Environment\Python_Environment\userbase\Python313\site-packages\dash\testing\plugin.py:104
+  D:\Environment\Python_Environment\userbase\Python313\site-packages\dash\testing\plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+  Please use the pytest.hookimpl(tryfirst=True) decorator instead
+   to configure the hooks.
+   See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+    @pytest.mark.tryfirst
+
 tests/test_v2_coronagraph_coverage_eval.py::test_coverage_recomputed_from_the_feature_table_matches
 tests/test_v2_coronagraph_features.py::test_join_uses_the_latest_frame_at_or_before_the_event
 tests/test_v2_coronagraph_features.py::test_join_refuses_a_frame_that_is_in_the_future
@@ -62,4 +76,4 @@ tests/test_v2_stereo_windowed.py::test_evaluable_subset_matches_independent_reco
     issue = pd.DatetimeIndex(pd.to_datetime(df["t"], utc=True)) + pd.Timedelta(hours=24)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-318 passed, 39 warnings in 134.58s (0:02:14)
+321 passed, 41 warnings in 142.02s (0:02:22)

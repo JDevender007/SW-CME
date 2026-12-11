@@ -83,6 +83,9 @@ Read `reports/RESEARCH_REPORT.md` §4b for the 11-entry negative register. Headl
 15. **C3-only and STEREO-B headline closings** (stages 60–61, DEC-104…106): C3-only
     LightGBM Δ −0.51 h n.s. (76 covered); +48h reproduces null; B-headline NOT
     ESTIMABLE on test (0 covered — B ended 2014), train diagnostic in-sample only.
+16. **Ambient-profile drag improves physics, not forecasts** (stage 62, DEC-107/108):
+    Carrington-recurrence profile Δ +2.50 h vs constant-w drag (CI excludes 0) but
+    still −5.04 h vs median. Supervisor sign-off + paper circulation approved (DEC-109).
 
 ## 3. Reproduce
 
@@ -110,8 +113,8 @@ python scripts/compare_results.py --tolerance 1e-12   # numerical reproducibilit
   artefacts identical at `--tolerance 1e-12`); stage 47; stage 48; stage 49
   rate-of-change (262 s); stage 50 capacity probe (938 s); stage 51
   unreachable-cells attempt (1630 s, validation-only); stage
-  20→21→27→30; whole-tree comparison vs HEAD; `check_all.py`; 318 tests;
-  ruff + mypy; claims re-verification `143/143 matched, 0 drifted`;
+  20→21→27→30; whole-tree comparison vs HEAD; `check_all.py`; 321 tests;
+  ruff + mypy; claims re-verification `144/144 matched, 0 drifted`;
   completion `22/22 PASS`, 5 documented gaps.
 
 ## 4. Evidence classes
