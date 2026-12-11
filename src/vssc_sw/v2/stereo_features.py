@@ -17,7 +17,8 @@ import pandas as pd
 
 FRAME_SIZE = 1024
 INSTRUMENTS_A = ("stereo_a_cor1", "stereo_a_cor2")
-INSTRUMENTS_ALL = INSTRUMENTS_A + ("stereo_b_cor1", "stereo_b_cor2")
+INSTRUMENTS_B = ("stereo_b_cor1", "stereo_b_cor2")
+INSTRUMENTS_ALL = INSTRUMENTS_A + INSTRUMENTS_B
 
 
 def resize_array(img: np.ndarray, size: int = FRAME_SIZE) -> np.ndarray:

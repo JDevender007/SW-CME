@@ -90,6 +90,9 @@ STAGES = [
     (57, "57", "57_stereo_w48.py"),
     (58, "58", "58_drag_model.py"),
     (59, "59", "59_explainability_probe.py"),
+    # stages 60-61 complete the remaining-work items 2-3 (DEC-104/105)
+    (60, "60", "60_c3_only_arm.py"),
+    (61, "61", "61_stereo_w48.py"),
     (20, "20", "20_figures_v2.py"),
     (21, "21", "21_reports_v2.py"),
     (27, "27", "27_verify_claims.py"),

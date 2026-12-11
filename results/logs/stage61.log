@@ -1,0 +1,14 @@
+======================================================================
+STAGE 61 — STEREO +48h window and B-headline arms (DEC-105)
+======================================================================
+E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\scripts\61_stereo_w48.py:92: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`).Please use a specific unit instead.
+  issue = t0 + pd.Timedelta(hours=offset_h)
+E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\scripts\61_stereo_w48.py:92: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`).Please use a specific unit instead.
+  issue = t0 + pd.Timedelta(hours=offset_h)
+[61] coverage: {'train': {'n': 79, 'n_evaluable_w48': 65, 'n_b_covered_w24': 54}, 'val': {'n': 9, 'n_evaluable_w48': 6, 'n_b_covered_w24': 0}, 'test': {'n': 89, 'n_evaluable_w48': 80, 'n_b_covered_w24': 0}}
+[61] ridge     stereo_a_w48   delta=-17.78h CI [-23.33, -13.06]
+[61] ridge     stereo_b_w24   delta=+8.04h CI [+5.99, +10.18]
+[61] lightgbm  stereo_a_w48   delta=-0.45h CI [-2.59, +1.59]
+[61] lightgbm  stereo_b_w24   delta=+0.40h CI [+0.25, +0.58]
+[61] w48=ESTIMABLE (80) B-headline=NOT ESTIMABLE (test covered=0) -> E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\results\exp_48_stereo_w72
+STAGE 61 OK

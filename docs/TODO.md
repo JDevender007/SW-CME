@@ -166,6 +166,8 @@ its artefacts exist and the gate is green; failures are reported, not worked aro
 | N-32 | C3 coronagraph arm (76/89 both-covered) is null: LightGBM paired vs LASCO arm +0.74 h, CI includes zero | `results/exp_43_c3_arm/summary.json` |
 | N-33 | STEREO +48 h window and A+B arms null for LightGBM, harmful for ridge — STEREO design grid exhausted at ~0 effect | `results/exp_44_stereo_w48/summary.json` |
 | N-34 | Drag-based propagation (train-fitted γ=2.0e-8/km) beats constant-speed physics (+7.72 h paired) but loses significantly to train median and LightGBM | `results/exp_45_drag_model/summary.json` |
+| N-35 | C3-only arm null: LightGBM paired vs base −0.51 h (CI includes 0) on 76 covered test events; ridge worse | `results/exp_47_c3_only/summary.json` |
+| N-36 | STEREO +48h window null (LightGBM −0.45 h, CI includes 0); B-headline NOT ESTIMABLE on test (0 covered, B ended 2014) — train-era diagnostic in-sample only | `results/exp_48_stereo_w72/summary.json` |
 
 ---
 
@@ -267,5 +269,8 @@ Each entry: **green** (done and verified) / **red** (failed or blocked) / **pend
   STEREO +48h/B arms null, drag baseline beats naive physics but not median/LightGBM,
   mm-arm checkpoint inference bit-exact (LSTM) / 2e-05 (Transformer), CNN-LSTM IG +
   Grad-CAM profile computed. Sections 2.25–2.27, registers N-32…N-34, claims C-238…240.
-- **Next action** — full cold re-run of all runnable stages (detached, ~5–9 h) launched as
-  the final reproducibility proof; 35–43 documented NOT AVAILABLE (corpus absent).
+- **Green** — stages 60–61 complete the last variants (DEC-104…106): C3-only arm null
+  (LightGBM −0.51 h n.s., 76 covered); STEREO +48h null (−0.45 h n.s., 80 evaluable);
+  B-headline NOT ESTIMABLE on test (0 covered, pre-registered; train diagnostic
+  in-sample only). Sections 2.28–2.29, registers N-35/N-36, claims C-241/C-242.
+- **Next action** — cold re-run completion checkpoint, then buffer to the 15.12 handover.

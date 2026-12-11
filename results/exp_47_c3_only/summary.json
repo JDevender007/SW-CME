@@ -1,0 +1,112 @@
+{
+  "stage": 60,
+  "decision": "DEC-104",
+  "design": {
+    "arm": "base + C3-only (stage-56 extraction)",
+    "paired_vs": [
+      "frozen base",
+      "frozen LASCO (stage 53)"
+    ]
+  },
+  "coverage_primary": {
+    "train": {
+      "n": 79,
+      "n_c3": 78,
+      "n_both": 78
+    },
+    "val": {
+      "n": 9,
+      "n_c3": 9,
+      "n_both": 9
+    },
+    "test": {
+      "n": 89,
+      "n_c3": 76,
+      "n_both": 76
+    }
+  },
+  "models": {
+    "ridge": {
+      "test_c3_covered": {
+        "n": 76,
+        "MAE": 21.770450118022183,
+        "RMSE": 33.79051330747509,
+        "R2": -2.9397699870243788,
+        "Bias": -2.5218873069365033,
+        "MAPE": 30.76895835863026,
+        "ci_mae": [
+          16.634013820641545,
+          28.507423967111965
+        ],
+        "within_6h": 0.2631578947368421,
+        "within_12h": 0.4342105263157895,
+        "within_24h": 0.6842105263157895,
+        "skill_vs_ref": -0.47270607995693226
+      },
+      "paired_vs_base": {
+        "n": 76,
+        "mae_without_coronagraph": 14.782617125243917,
+        "mae_with_coronagraph": 21.770450118022183,
+        "delta_mae": -6.987832992778266,
+        "ci": [
+          -13.802946736946446,
+          -1.6647113350030334
+        ]
+      },
+      "paired_vs_lasco_both": {
+        "n": 76,
+        "mae_without_coronagraph": 21.576000842811748,
+        "mae_with_coronagraph": 21.770450118022183,
+        "delta_mae": -0.19444927521043323,
+        "ci": [
+          -7.929694178811757,
+          6.291225305775227
+        ]
+      },
+      "n_test_c3": 76,
+      "n_test_both": 76
+    },
+    "lightgbm": {
+      "test_c3_covered": {
+        "n": 76,
+        "MAE": 13.446791674075337,
+        "RMSE": 16.849723622280532,
+        "R2": 0.020359226241421835,
+        "Bias": 2.742681980106799,
+        "MAPE": 19.808693530490473,
+        "ci_mae": [
+          11.371270479419403,
+          15.652437761852045
+        ],
+        "within_6h": 0.27631578947368424,
+        "within_12h": 0.5131578947368421,
+        "within_24h": 0.8289473684210527,
+        "skill_vs_ref": -0.039700523528880316
+      },
+      "paired_vs_base": {
+        "n": 76,
+        "mae_without_coronagraph": 12.933331637109461,
+        "mae_with_coronagraph": 13.446791674075337,
+        "delta_mae": -0.5134600369658756,
+        "ci": [
+          -2.2163462906410163,
+          1.2356085259097105
+        ]
+      },
+      "paired_vs_lasco_both": {
+        "n": 76,
+        "mae_without_coronagraph": 12.812785862414186,
+        "mae_with_coronagraph": 13.446791674075337,
+        "delta_mae": -0.6340058116611517,
+        "ci": [
+          -2.68080388648455,
+          1.3992955312738122
+        ]
+      },
+      "n_test_c3": 76,
+      "n_test_both": 76
+    }
+  },
+  "estimable": true,
+  "verdict": "ESTIMABLE"
+}

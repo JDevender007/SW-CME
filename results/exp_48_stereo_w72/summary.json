@@ -1,0 +1,131 @@
+{
+  "stage": 61,
+  "decision": "DEC-105",
+  "design": {
+    "arms": [
+      "stereo_a_w48",
+      "stereo_b_w24"
+    ],
+    "forms": [
+      "ridge",
+      "lightgbm"
+    ],
+    "evaluable_w48": "transit>48h and both A covered at +48h",
+    "b_headline": "COR1-B+COR2-B only at +24h; B contact ended 2014-09-27 so test coverage is zero by construction"
+  },
+  "coverage_primary": {
+    "train": {
+      "n": 79,
+      "n_evaluable_w48": 65,
+      "n_b_covered_w24": 54
+    },
+    "val": {
+      "n": 9,
+      "n_evaluable_w48": 6,
+      "n_b_covered_w24": 0
+    },
+    "test": {
+      "n": 89,
+      "n_evaluable_w48": 80,
+      "n_b_covered_w24": 0
+    }
+  },
+  "models": {
+    "ridge": {
+      "stereo_a_w48": {
+        "test_evaluable": {
+          "n": 80,
+          "MAE": 32.22340185115811,
+          "RMSE": 39.33784768447805,
+          "R2": -5.609028595028374,
+          "Bias": -11.993818076150324,
+          "MAPE": 44.56178524084374,
+          "ci_mae": [
+            27.41910674325823,
+            37.675643471251576
+          ],
+          "within_6h": 0.0625,
+          "within_12h": 0.125,
+          "within_24h": 0.4125,
+          "skill_vs_ref": -1.2312800456589024
+        },
+        "paired_vs_base": {
+          "n": 80,
+          "mae_without_coronagraph": 14.441666304438474,
+          "mae_with_coronagraph": 32.22340185115811,
+          "delta_mae": -17.781735546719634,
+          "ci": [
+            -23.334057968829505,
+            -13.05561804589337
+          ]
+        },
+        "n_test_evaluable": 80
+      },
+      "stereo_b_w24": {
+        "test_b_covered": 0,
+        "train_diagnostic_paired_vs_base": {
+          "n": 54,
+          "mae_without_coronagraph": 9.677210846078948,
+          "mae_with_coronagraph": 1.6421929798519475,
+          "delta_mae": 8.035017866227001,
+          "ci": [
+            5.986195362495538,
+            10.17958605332921
+          ]
+        },
+        "n_train_diagnostic": 54,
+        "note": "in-sample diagnostic only; B has no val/test coverage"
+      }
+    },
+    "lightgbm": {
+      "stereo_a_w48": {
+        "test_evaluable": {
+          "n": 80,
+          "MAE": 13.430252874343154,
+          "RMSE": 17.24755743011279,
+          "R2": -0.2704911421974914,
+          "Bias": -0.08095368725334424,
+          "MAPE": 17.775554927694493,
+          "ci_mae": [
+            11.282177878400303,
+            16.2108474436001
+          ],
+          "within_6h": 0.2375,
+          "within_12h": 0.5375,
+          "within_24h": 0.875,
+          "skill_vs_ref": -0.03473960784773156
+        },
+        "paired_vs_base": {
+          "n": 80,
+          "mae_without_coronagraph": 12.979355165767947,
+          "mae_with_coronagraph": 13.430252874343154,
+          "delta_mae": -0.4508977085752085,
+          "ci": [
+            -2.594188605135055,
+            1.5883580149216163
+          ]
+        },
+        "n_test_evaluable": 80
+      },
+      "stereo_b_w24": {
+        "test_b_covered": 0,
+        "train_diagnostic_paired_vs_base": {
+          "n": 54,
+          "mae_without_coronagraph": 0.5909006909378725,
+          "mae_with_coronagraph": 0.19166078165774036,
+          "delta_mae": 0.3992399092801321,
+          "ci": [
+            0.2524880395326878,
+            0.5756034403126195
+          ]
+        },
+        "n_train_diagnostic": 54,
+        "note": "in-sample diagnostic only; B has no val/test coverage"
+      }
+    }
+  },
+  "estimable_w48": true,
+  "b_test_covered": 0,
+  "verdict_w48": "ESTIMABLE",
+  "verdict_b_headline": "NOT ESTIMABLE"
+}

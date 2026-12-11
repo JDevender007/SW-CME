@@ -1,8 +1,8 @@
 ........................................................................ [ 22%]
 ........................................................................ [ 45%]
-........................................................................ [ 68%]
+........................................................................ [ 67%]
 ........................................................................ [ 90%]
-.............................                                            [100%]
+..............................                                           [100%]
 ============================== warnings summary ===============================
 tests/test_v2_coronagraph_coverage_eval.py::test_coverage_recomputed_from_the_feature_table_matches
 tests/test_v2_coronagraph_features.py::test_join_uses_the_latest_frame_at_or_before_the_event
@@ -62,4 +62,4 @@ tests/test_v2_stereo_windowed.py::test_evaluable_subset_matches_independent_reco
     issue = pd.DatetimeIndex(pd.to_datetime(df["t"], utc=True)) + pd.Timedelta(hours=24)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-317 passed, 39 warnings in 90.30s (0:01:30)
+318 passed, 39 warnings in 134.58s (0:02:14)

@@ -80,6 +80,9 @@ Read `reports/RESEARCH_REPORT.md` §4b for the 11-entry negative register. Headl
     DEC-097…102): C3 LightGBM Δ +0.74 h n.s.; +48h/B LightGBM Δ −0.45/+0.57 h n.s.;
     drag (γ=2.0e-8/km train-fitted) beats naive physics but loses to median/LightGBM.
     Stage-59 polish: mm checkpoint inference bit-exact (LSTM), IG/Grad-CAM computed.
+15. **C3-only and STEREO-B headline closings** (stages 60–61, DEC-104…106): C3-only
+    LightGBM Δ −0.51 h n.s. (76 covered); +48h reproduces null; B-headline NOT
+    ESTIMABLE on test (0 covered — B ended 2014), train diagnostic in-sample only.
 
 ## 3. Reproduce
 
@@ -107,8 +110,8 @@ python scripts/compare_results.py --tolerance 1e-12   # numerical reproducibilit
   artefacts identical at `--tolerance 1e-12`); stage 47; stage 48; stage 49
   rate-of-change (262 s); stage 50 capacity probe (938 s); stage 51
   unreachable-cells attempt (1630 s, validation-only); stage
-  20→21→27→30; whole-tree comparison vs HEAD; `check_all.py`; 317 tests;
-  ruff + mypy; claims re-verification `141/141 matched, 0 drifted`;
+  20→21→27→30; whole-tree comparison vs HEAD; `check_all.py`; 318 tests;
+  ruff + mypy; claims re-verification `143/143 matched, 0 drifted`;
   completion `22/22 PASS`, 5 documented gaps.
 
 ## 4. Evidence classes

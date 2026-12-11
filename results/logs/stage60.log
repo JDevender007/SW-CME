@@ -1,0 +1,8 @@
+======================================================================
+STAGE 60 — C3-only arm (DEC-104)
+======================================================================
+[60] coverage: {'train': {'n': 79, 'n_c3': 78, 'n_both': 78}, 'val': {'n': 9, 'n_c3': 9, 'n_both': 9}, 'test': {'n': 89, 'n_c3': 76, 'n_both': 76}}
+[60] ridge     C3-covered n=76 delta_vs_base=-6.99h CI [-13.80, -1.66]
+[60] lightgbm  C3-covered n=76 delta_vs_base=-0.51h CI [-2.22, +1.24]
+[60] verdict=ESTIMABLE C3-covered test=76 -> E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\results\exp_47_c3_only
+STAGE 60 OK

@@ -254,6 +254,9 @@ def load_artifacts():
     a["c3_json"] = _maybe_json(r / "exp_43_c3_arm" / "summary.json")
     a["w48_json"] = _maybe_json(r / "exp_44_stereo_w48" / "summary.json")
     a["drag_json"] = _maybe_json(r / "exp_45_drag_model" / "summary.json")
+    # stages 60-61 (absent only if the stages have not been run)
+    a["c3only_json"] = _maybe_json(r / "exp_47_c3_only" / "summary.json")
+    a["w72_json"] = _maybe_json(r / "exp_48_stereo_w72" / "summary.json")
     a["cmew"] = _maybe_json(r / "exp_11_cme_aware" / "cme_aware.json")
     a["cmew_tab"] = _maybe_csv(r / "exp_11_cme_aware" / "cme_aware_test.csv")
     a["seedrob"] = _maybe_json(r / "exp_12_seed_robustness" / "seed_robustness.json")
@@ -1772,6 +1775,33 @@ def final_probes_section(a) -> list[str]:
                 f"({r['paired_test']['lightgbm']['delta_mae']:+.2f} h). The drag mechanism "
                 f"is real physics that naive propagation lacks; it is not a forecasting "
                 f"improvement over climatology here (`results/exp_45_drag_model/`, DEC-102).", ""]
+    co = a.get("c3only_json")
+    if co is None:
+        out += ["### 2.28 C3-only arm (stage 60)", "",
+                "_Stage 60 has not been run._", ""]
+    else:
+        lg = co["models"]["lightgbm"]["paired_vs_base"]
+        cov = co["coverage_primary"]["test"]
+        out += ["### 2.28 C3-only arm (stage 60, DEC-104/106)", "",
+                f"Base+C3-only (no LASCO) covers {cov['n_c3']}/{cov['n']} primary test "
+                f"events; LightGBM paired delta vs the frozen base arm "
+                f"{lg['delta_mae']:+.2f} h (CI [{lg['ci'][0]:+.2f}, {lg['ci'][1]:+.2f}] — "
+                f"includes zero), ridge significantly worse. Null "
+                f"(`results/exp_47_c3_only/`, DEC-106).", ""]
+    wj = a.get("w72_json")
+    if wj is None:
+        out += ["### 2.29 STEREO +72 h-class windows and B headline (stage 61)", "",
+                "_Stage 61 has not been run._", ""]
+    else:
+        lg = wj["models"]["lightgbm"]["stereo_a_w48"]["paired_vs_base"]
+        out += ["### 2.29 STEREO +48 h confirmation and B headline (stage 61, DEC-105/106)", "",
+                f"The +48 h window reproduces the stage-57 null (LightGBM paired "
+                f"{lg['delta_mae']:+.2f} h, CI includes zero; {wj['coverage_primary']['test']['n_evaluable_w48']} "
+                f"evaluable). The STEREO-B headline arm is **NOT ESTIMABLE** on "
+                f"validation/test by construction (B contact ended 2014-09-27; test "
+                f"coverage {wj['b_test_covered']} events) — its train-era diagnostic is "
+                f"in-sample only and is not generalisation evidence "
+                f"(`results/exp_48_stereo_w72/`, DEC-106).", ""]
     return out
 
 
@@ -2280,7 +2310,8 @@ def write_paper(a):
         "full union, the extracted STEREO arm is not estimable at the event-time join "
         "(17/89 covered) and null in the windowed design (83 evaluable, LightGBM "
         "paired −0.98 h including zero), a C3 arm is likewise null, a drag-based "
-        "baseline beats naive physics but not the median, and neither CME arrival "
+        "baseline beats naive physics but not the median, a C3-only arm is likewise "
+        "null, and neither CME arrival "
         "speed nor "
         "CME-associated "
         "disturbance is skilful despite both having usable labels.", "",
@@ -3815,6 +3846,28 @@ def build_claim_rows(a):
             f"{r['paired_test']['lightgbm']['delta_mae']:+.2f} h | 2020-01-01 → 2026-01-10 | "
             f"`[VERIFIED-RESULT]` | VERIFIED |")
         i += 1
+    co2 = a.get("c3only_json")
+    if co2 is not None:
+        lg = co2["models"]["lightgbm"]["paired_vs_base"]
+        cov = co2["coverage_primary"]["test"]
+        rows.append(
+            f"| C-{i} | C3-only arm is null for LightGBM | "
+            f"`results/exp_47_c3_only/summary.json` | C3-covered test events "
+            f"{cov['n_c3']}/{cov['n']}; paired delta vs base {lg['delta_mae']:+.2f} h "
+            f"CI [{lg['ci'][0]:+.2f}, {lg['ci'][1]:+.2f}] | 2020-01-01 → 2026-01-10 | "
+            f"`[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+    wj2 = a.get("w72_json")
+    if wj2 is not None:
+        lg = wj2["models"]["lightgbm"]["stereo_a_w48"]["paired_vs_base"]
+        rows.append(
+            f"| C-{i} | STEREO +48h window null; B-headline NOT ESTIMABLE on test | "
+            f"`results/exp_48_stereo_w72/summary.json` | w48 evaluable "
+            f"{wj2['coverage_primary']['test']['n_evaluable_w48']}, LightGBM paired "
+            f"{lg['delta_mae']:+.2f} h CI [{lg['ci'][0]:+.2f}, {lg['ci'][1]:+.2f}]; "
+            f"B test covered {wj2['b_test_covered']} events | 2020-01-01 → 2026-01-10 | "
+            f"`[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
     return rows
 
 
@@ -4135,6 +4188,24 @@ def negative_register_section() -> list[str]:
             "loses significantly to the train median and LightGBM — a better physics "
             "baseline, not a forecast improvement.",
             "`results/exp_45_drag_model/summary.json`"))
+
+    co = load("exp_47_c3_only/summary.json")
+    if co is not None:
+        lg = co["models"]["lightgbm"]["paired_vs_base"]
+        rows.append((
+            "N-35",
+            "C3-only arm is null: LightGBM paired vs base "
+            f"{lg['delta_mae']:+.2f} h (CI includes zero) on "
+            f"{co['coverage_primary']['test']['n_c3']} covered test events; ridge worse.",
+            "`results/exp_47_c3_only/summary.json`"))
+    wj = load("exp_48_stereo_w72/summary.json")
+    if wj is not None:
+        rows.append((
+            "N-36",
+            "STEREO +48h window null (LightGBM CI includes zero); B-headline arm "
+            "NOT ESTIMABLE on validation/test by construction (B contact ended "
+            "2014-09-27, test coverage 0) — train-era diagnostic is in-sample only.",
+            "`results/exp_48_stereo_w72/summary.json`"))
 
     lines = ["## 4b. Negative findings register", "",
              "Each row is a measurement, not a post-hoc caveat: the evidence file is the "
