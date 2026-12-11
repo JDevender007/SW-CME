@@ -614,6 +614,15 @@ Stage 47 priced only OMNI vs OMNI+AIA. Stage 52 completes the arm set on identic
 
 Image-only arms trail OMNI by about 1.1–1.2 median MAE units, OMNI+AIA reproduces the stage-47 harm in 20/20 cells for both forms, and the full union helps in none. The single exception is three LightGBM+CME cells helped by +0.003…+0.028 units against 10 hurt in the same arm — noise-scale and not adopted. OMNI+LASCO and a five-branch attention network are recorded as **not estimable** (coronagraph test coverage 0/89; arrival labels n=177), not fitted around missing data. With stages 23, 34–47 and this run, every modality combination the frozen data supports has been measured and none improves the frozen forms (`results/exp_39_multimodal_ablations/`, DEC-086).
 
+### 2.22 Coronagraph arm after acquisition completion (stage 53, DEC-088…090)
+
+The LASCO C2 series was completed to 2026-01-10 under DEC-088 (5,626 verified frames, all SHA-256-checked; C3 stopped after 117 rows by design). With the DEC-072 join (latest frame ≤ event, max age 48 h), primary test coverage is now **77/89 events (86.5 %)** (train 78/79, val 9/9) — the arm is estimable for the first time. Evaluating the **frozen** stage-22 coronagraph models on the covered test events, paired against the frozen non-coronagraph arms on identical rows:
+
+- LightGBM + coronagraph: MAE 12.87 h vs base 13.10 h; paired delta +0.23 h, 95 % CI [-1.40, +1.83] (includes zero — no significant gain).
+- Ridge + coronagraph: MAE 21.81 h vs base 14.86 h; paired delta -6.95 h, CI [-10.88, -3.17] (significantly worse).
+
+Nothing was refitted or adopted. Register entry N-18 is superseded by this measurement (`results/exp_40_coronagraph_coverage/`, DEC-090).
+
 ## 3. Honest statement on the 98 % target
 
 **The 90 % threshold is answered separately and by measurement:** stage 33 scores four independent predictors per task on the frozen test split. R² ≥ 0.90 is reached by **3 of 20** tasks; the other 17 are proven unreachable at that threshold with the available inputs; the smallest miss is 0.0081. The linear optimum on all 64 features matches or beats the shipped model in 8 of 20 tasks, and training-size saturation curves flatten before the full training set — capacity and data volume are not the binding constraint, the available information is (`reports/ACCURACY_CEILING.md`, DEC-047).
@@ -660,7 +669,7 @@ Each row is a measurement, not a post-hoc caveat: the evidence file is the one t
 | X-001 | In-transit CME features do not improve the solar wind forecast: Vsw ΔMAE (CME-aware − OMNI) is +0.08/+0.24/+0.51 km/s at +6/+12/+24 h, i.e. the added block makes it worse. | `results/exp_11_cme_aware/cme_aware.json` |
 | X-004 | Arrival time is weak: the best arm reaches 56 % within ±12 h (lightgbm, MAE 13.47 h against a 66.8 h train median). | `results/exp_10_cme_arrival/arrival.json` |
 | N-17 | 17 of 20 regression cells cannot reach R² 0.90 with these inputs; the smallest miss is 0.0081 and the largest 0.9061. | `results/exp_20_ceiling/ceiling.json` |
-| N-18 | The coronagraph arm is not estimable: 0 of 89 primary test events carry a frame inside the frozen split, so no paired delta exists. | `results/exp_10_cme_arrival/arrival_coronagraph_test.csv` |
+| N-18 | Coronagraph arm after acquisition completion: primary test coverage 77/89 (DEC-072 join); frozen LightGBM paired delta +0.23 h (CI includes zero), ridge -6.95 h (significantly worse) — estimable and null/harmful, nothing adopted. | `results/exp_40_coronagraph_coverage/summary.json` |
 | N-19 | AIA image input is rejected for Vsw and Bz and kept for \|B\| and Np; the 6-hourly cadence does not change that verdict. | `results/exp_21_aia_image/`, `results/exp_22_aia_cadence/` |
 | N-20 | AIA stages 35–43 cannot be re-run: the 6-hourly source corpus and the SWP_{94,131,171,304,335} channels were removed by the 07.12 retention policy. Their committed metrics stand as previously committed results. | `docs/DECISION_LOG.md` (DEC-071), retention policy log |
 | N-21 | CME speed, width and position-angle regression is worse than climatology once only eruption-time catalogue quantities are available. | `results/exp_05_cme_parameters/` |

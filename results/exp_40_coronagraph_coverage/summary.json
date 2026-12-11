@@ -1,0 +1,201 @@
+{
+  "stage": 53,
+  "decision": "DEC-089",
+  "design": {
+    "evaluation": "frozen stage-22 coronagraph-arm models, no refit",
+    "join": "DEC-072 causal join, max age 48 h",
+    "primary_label_set": "primary"
+  },
+  "acquisition": {
+    "manifest_present": true,
+    "rows": 5971,
+    "instruments": {
+      "lasco_c2": {
+        "status": {
+          "verified": 5626,
+          "gap": 228
+        },
+        "target_range": [
+          "2010-01-01",
+          "2026-01-10"
+        ]
+      },
+      "lasco_c3": {
+        "status": {
+          "verified": 116,
+          "gap": 1
+        },
+        "target_range": [
+          "2010-01-01",
+          "2010-04-27"
+        ]
+      }
+    }
+  },
+  "labels": {
+    "primary": {
+      "coverage": {
+        "train": {
+          "n": 79,
+          "n_covered": 78,
+          "frac": 0.9873417721518988
+        },
+        "val": {
+          "n": 9,
+          "n_covered": 9,
+          "frac": 1.0
+        },
+        "test": {
+          "n": 89,
+          "n_covered": 77,
+          "frac": 0.8651685393258427
+        }
+      },
+      "models": {
+        "ridge": {
+          "test_covered": {
+            "n": 77,
+            "MAE": 21.809669066836943,
+            "RMSE": 28.824559230554918,
+            "R2": -1.8536393176347978,
+            "Bias": -9.765038975464192,
+            "MAPE": 30.135902962069146,
+            "ci_mae": [
+              17.922377543906403,
+              26.42975398252605
+            ],
+            "within_6h": 0.16883116883116883,
+            "within_12h": 0.38961038961038963,
+            "within_24h": 0.6363636363636364,
+            "skill_vs_ref": -0.4672924304994508
+          },
+          "paired_vs_base": {
+            "n": 77,
+            "mae_without_coronagraph": 14.863887125358618,
+            "mae_with_coronagraph": 21.809669066836943,
+            "delta_mae": -6.945781941478329,
+            "ci": [
+              -10.879247665915544,
+              -3.174316070091269
+            ]
+          },
+          "n_test_covered": 77,
+          "val_covered_mae": 20.50896906719372
+        },
+        "lightgbm": {
+          "test_covered": {
+            "n": 77,
+            "MAE": 12.866090215390324,
+            "RMSE": 16.905647540072565,
+            "R2": 0.018393669323040873,
+            "Bias": 2.2484160122825405,
+            "MAPE": 18.92065759379958,
+            "ci_mae": [
+              10.487215468603083,
+              15.384305757268848
+            ],
+            "within_6h": 0.2857142857142857,
+            "within_12h": 0.5714285714285714,
+            "within_24h": 0.8441558441558441,
+            "skill_vs_ref": 0.017877673474790523
+          },
+          "paired_vs_base": {
+            "n": 77,
+            "mae_without_coronagraph": 13.10029297563278,
+            "mae_with_coronagraph": 12.866090215390324,
+            "delta_mae": 0.23420276024245737,
+            "ci": [
+              -1.4000681050416632,
+              1.8306682627847612
+            ]
+          },
+          "n_test_covered": 77,
+          "val_covered_mae": 12.169308534665932
+        }
+      }
+    },
+    "all": {
+      "coverage": {
+        "train": {
+          "n": 169,
+          "n_covered": 166,
+          "frac": 0.9822485207100592
+        },
+        "val": {
+          "n": 23,
+          "n_covered": 23,
+          "frac": 1.0
+        },
+        "test": {
+          "n": 125,
+          "n_covered": 108,
+          "frac": 0.864
+        }
+      },
+      "models": {
+        "ridge": {
+          "test_covered": {
+            "n": 108,
+            "MAE": 33.932147475784234,
+            "RMSE": 43.60210655518671,
+            "R2": -1.529640982864941,
+            "Bias": -12.326376339632784,
+            "MAPE": 80.35789375119727,
+            "ci_mae": [
+              28.975983453033198,
+              39.37827746807881
+            ],
+            "within_6h": 0.1111111111111111,
+            "within_12h": 0.25925925925925924,
+            "within_24h": 0.4722222222222222,
+            "skill_vs_ref": -0.49177882255544025
+          },
+          "paired_vs_base": {
+            "n": 108,
+            "mae_without_coronagraph": 22.746098123083648,
+            "mae_with_coronagraph": 33.932147475784234,
+            "delta_mae": -11.186049352700582,
+            "ci": [
+              -15.521300833614887,
+              -6.753026954337441
+            ]
+          },
+          "n_test_covered": 108,
+          "val_covered_mae": 34.578587337696014
+        },
+        "lightgbm": {
+          "test_covered": {
+            "n": 108,
+            "MAE": 19.738746762447665,
+            "RMSE": 27.032082847455907,
+            "R2": 0.027694002950204966,
+            "Bias": -7.7966285799539286,
+            "MAPE": 46.64550087246025,
+            "ci_mae": [
+              16.420808188356123,
+              23.523065608895273
+            ],
+            "within_6h": 0.25925925925925924,
+            "within_12h": 0.48148148148148145,
+            "within_24h": 0.6759259259259259,
+            "skill_vs_ref": 0.016412756513864646
+          },
+          "paired_vs_base": {
+            "n": 108,
+            "mae_without_coronagraph": 20.06811992852559,
+            "mae_with_coronagraph": 19.738746762447665,
+            "delta_mae": 0.3293731660779296,
+            "ci": [
+              -1.5342637221741877,
+              2.1771743727494766
+            ]
+          },
+          "n_test_covered": 108,
+          "val_covered_mae": 30.940949281799554
+        }
+      }
+    }
+  },
+  "estimable": true,
+  "verdict": "ESTIMABLE"
+}

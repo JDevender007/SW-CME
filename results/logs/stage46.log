@@ -1,0 +1,31 @@
+======================================================================
+STAGE 46 - coronagraph frame features (DEC-072)
+======================================================================
+[46] 5626 distinct verified lasco_c2 frames (2010-01-01 00:06:05+00:00 .. 2026-01-10 00:00:09+00:00)
+[coronagraph] 250/5626 frames
+[coronagraph] 500/5626 frames
+[coronagraph] 750/5626 frames
+[coronagraph] 1000/5626 frames
+[coronagraph] 1250/5626 frames
+[coronagraph] 1500/5626 frames
+[coronagraph] 1750/5626 frames
+[coronagraph] 2000/5626 frames
+[coronagraph] 2250/5626 frames
+[coronagraph] 2500/5626 frames
+[coronagraph] 2750/5626 frames
+[coronagraph] 3000/5626 frames
+[coronagraph] 3250/5626 frames
+[coronagraph] 3500/5626 frames
+[coronagraph] 3750/5626 frames
+[coronagraph] 4000/5626 frames
+[coronagraph] 4250/5626 frames
+[coronagraph] 4500/5626 frames
+[coronagraph] 4750/5626 frames
+[coronagraph] 5000/5626 frames
+[coronagraph] 5250/5626 frames
+[coronagraph] 5500/5626 frames
+[46] wrote E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\data\processed\coronagraph_features.parquet (5626 rows x 57 features)
+[46] coverage: 17 year(s) with frames, 2010-01-01 00:06:05+00:00 .. 2026-01-10 00:00:09+00:00
+[46] quality: {'ok': 5626}; unreadable frames: 0
+[46] gap between consecutive used frames: median 24.0 h, p95 24.2 h
+STAGE 46 OK

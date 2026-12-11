@@ -150,7 +150,7 @@ its artefacts exist and the gate is green; failures are reported, not worked aro
 | X-001 | In-transit CME features do not improve the 6–24 h solar wind forecast | `results/exp_11_cme_aware/` |
 | X-004 | Arrival prediction is weak: 56 % within ±12 h, no better than climatology | `results/exp_10_cme_arrival/` |
 | N-17 | 17 of 20 regression cells cannot reach R² 0.90 with these inputs | `results/exp_20_ceiling/` |
-| N-18 | Coronagraph arm not estimable: 0 of 89 test events covered | `arrival_coronagraph_test.csv` |
+| N-18 | Coronagraph arm after acquisition completion (stage 53, DEC-090): primary test coverage 77/89; frozen LightGBM paired delta +0.23 h (CI includes 0), ridge −6.95 h (significantly worse) — estimable, null/harmful, nothing adopted (supersedes the earlier 0/89 not-estimable entry) | `results/exp_40_coronagraph_coverage/summary.json` |
 | N-19 | AIA image input rejected for Vsw and Bz, kept for Bmag and Np | `results/exp_21_aia_image/` |
 | N-20 | AIA stages 35–43 cannot be re-run: source corpus deleted | DEC-071 log, retention policy 07.12 |
 | N-21 | CME speed/width/PA regression is worse than climatology | `results/exp_05_cme_parameters/` |
@@ -243,4 +243,11 @@ Each entry: **green** (done and verified) / **red** (failed or blocked) / **pend
   cells flags promising (|B| +24 h, +2.68 % MAE, validation R² still −0.096); all other
   best gains ≤ +1.26 %. Nothing adopted; the 17 cells remain unreachable. Report section
   2.20, register entry N-28, one claim row.
-- **Next action** — none required: buffer to the 15.12 handover (all work items closed).
+- **Green** — stage 52 reproducibility re-run identical (checkpoint `b0cbcbe`), then DEC-088
+  LASCO completion: C2 series resolved to 2026-01-10 (5,626 verified, all SHA-256 checked),
+  stage-46 features regenerated, coverage recomputed (primary test **77/89**).
+- **Green** — stage 53 frozen coronagraph-arm evaluation (DEC-089/090): LightGBM paired
+  Δ +0.23 h (CI includes 0), ridge −6.95 h (significantly worse). N-18 superseded; nothing
+  adopted or refitted. Report section 2.22, claim C-235.
+- **Next action** — none required: buffer to the 15.12 handover (all work items closed);
+  AIA-6h/STEREO acquisitions remain approval-gated.

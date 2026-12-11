@@ -1,0 +1,10 @@
+======================================================================
+STAGE 53 — coronagraph coverage evaluation, frozen models (DEC-089)
+======================================================================
+[53] feature table: 5626 frames
+[53] primary ridge     covered-test n=77 MAE base=14.86h coro=21.81h delta=-6.95h CI [-10.88, -3.17]
+[53] primary lightgbm  covered-test n=77 MAE base=13.10h coro=12.87h delta=+0.23h CI [-1.40, +1.83]
+[53] all ridge     covered-test n=108 MAE base=22.75h coro=33.93h delta=-11.19h CI [-15.52, -6.75]
+[53] all lightgbm  covered-test n=108 MAE base=20.07h coro=19.74h delta=+0.33h CI [-1.53, +2.18]
+[53] verdict=ESTIMABLE primary test covered 77/89 -> E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\results\exp_40_coronagraph_coverage
+STAGE 53 OK

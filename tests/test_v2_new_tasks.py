@@ -168,7 +168,7 @@ def test_orchestrator_resume_follows_execution_order():
     i24 = m._start_index("24")
     assert labels[i24:] == ["24", "25", "26", "28", "29", "31", "32", "33", "34",
                             "35", "36", "37", "38", "39", "40", "41", "42", "43",
-                            "44", "45", "47", "48", "49", "50", "51", "52", "20", "21", "27", "30"]
+                            "44", "45", "47", "48", "49", "50", "51", "52", "53", "20", "21", "27", "30"]
 
     # labels and numbers resolve to the same place
     assert m._start_index("18b") == m._start_index("18.5")
@@ -238,8 +238,13 @@ def test_orchestrator_resume_follows_execution_order():
     assert scripts[m._start_index("52")] == "52_multimodal_ablations.py"
     assert m._start_index("52") == m._start_index("51") + 1
     assert m._start_index("52") < m._start_index("20")
+    # stage 53 (DEC-089 coronagraph coverage evaluation) runs after 52
+    assert labels[m._start_index("53")] == "53"
+    assert scripts[m._start_index("53")] == "53_coronagraph_coverage_eval.py"
+    assert m._start_index("53") == m._start_index("52") + 1
+    assert m._start_index("53") < m._start_index("20")
     # a number past the newest stage still resolves past the end
-    assert m._start_index("53") == len(m.STAGES)
+    assert m._start_index("54") == len(m.STAGES)
     assert m._start_index("21.5") is None
 
 

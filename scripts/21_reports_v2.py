@@ -244,6 +244,8 @@ def load_artifacts():
     a["try_json"] = _maybe_json(r / "exp_38_unreachable_attempt" / "summary.json")
     # stage 52 multimodal ablations (absent only if the stage has not been run)
     a["abl_json"] = _maybe_json(r / "exp_39_multimodal_ablations" / "summary.json")
+    # stage 53 coronagraph coverage evaluation (absent only if not run)
+    a["coro_json"] = _maybe_json(r / "exp_40_coronagraph_coverage" / "summary.json")
     a["cmew"] = _maybe_json(r / "exp_11_cme_aware" / "cme_aware.json")
     a["cmew_tab"] = _maybe_csv(r / "exp_11_cme_aware" / "cme_aware_test.csv")
     a["seedrob"] = _maybe_json(r / "exp_12_seed_robustness" / "seed_robustness.json")
@@ -1626,6 +1628,42 @@ def ablation_section(a) -> list[str]:
     return out
 
 
+def coronagraph_coverage_section(a) -> list[str]:
+    """Section 2.22: coronagraph arm after acquisition completion (stage 53)."""
+    s = a.get("coro_json")
+    if s is None:
+        return ["### 2.22 Coronagraph arm after acquisition completion (stage 53)", "",
+                "_Stage 53 has not been run._", ""]
+    prim = s["labels"]["primary"]
+    cov = prim["coverage"]["test"]
+    lg = prim["models"]["lightgbm"]
+    rg = prim["models"]["ridge"]
+    out = ["### 2.22 Coronagraph arm after acquisition completion (stage 53, DEC-088…090)", "",
+           "The LASCO C2 series was completed to 2026-01-10 under DEC-088 (5,626 verified "
+           "frames, all SHA-256-checked; C3 stopped after 117 rows by design). With the "
+           "DEC-072 join (latest frame ≤ event, max age 48 h), primary test coverage is now "
+           f"**{cov['n_covered']}/{cov['n']} events ({100 * cov['frac']:.1f} %)** "
+           f"(train {prim['coverage']['train']['n_covered']}/{prim['coverage']['train']['n']}, "
+           f"val {prim['coverage']['val']['n_covered']}/{prim['coverage']['val']['n']}) — "
+           "the arm is estimable for the first time. Evaluating the **frozen** stage-22 "
+           "coronagraph models on the covered test events, paired against the frozen "
+           "non-coronagraph arms on identical rows:", "",
+           f"- LightGBM + coronagraph: MAE {lg['test_covered']['MAE']:.2f} h vs base "
+           f"{lg['paired_vs_base']['mae_without_coronagraph']:.2f} h; paired delta "
+           f"{lg['paired_vs_base']['delta_mae']:+.2f} h, 95 % CI "
+           f"[{lg['paired_vs_base']['ci'][0]:+.2f}, {lg['paired_vs_base']['ci'][1]:+.2f}] "
+           f"(includes zero — no significant gain).",
+           f"- Ridge + coronagraph: MAE {rg['test_covered']['MAE']:.2f} h vs base "
+           f"{rg['paired_vs_base']['mae_without_coronagraph']:.2f} h; paired delta "
+           f"{rg['paired_vs_base']['delta_mae']:+.2f} h, CI "
+           f"[{rg['paired_vs_base']['ci'][0]:+.2f}, {rg['paired_vs_base']['ci'][1]:+.2f}] "
+           f"(significantly worse).",
+           "",
+           "Nothing was refitted or adopted. Register entry N-18 is superseded by this "
+           "measurement (`results/exp_40_coronagraph_coverage/`, DEC-090).", ""]
+    return out
+
+
 def write_research_report(a):
     ds = a["ds"]
     dec = a["aia"]["decision"]
@@ -1843,6 +1881,7 @@ def write_research_report(a):
         *capacity_section(a),
         *attempt_section(a),
         *ablation_section(a),
+        *coronagraph_coverage_section(a),
         "## 3. Honest statement on the 98 % target", "",
         *_ceiling_note(),
         "The instruction was to reach at least 98 % for every model. That is met for Vsw at "
@@ -2102,7 +2141,9 @@ def write_paper(a):
         "The negative results are collected in one place — `reports/RESEARCH_REPORT.md` "
         "section 4b — so that they can be cited as findings rather than looked for across "
         "sections: 17 of 20 regression cells are unreachable at R² 0.90 with these inputs, "
-        "the coronagraph arm is not estimable on the frozen split, the six-hourly AIA stages "
+        "the coronagraph arm, evaluated frozen after acquisition completion (77/89 test "
+        "events covered), shows no significant LightGBM gain and significant ridge harm, "
+        "the six-hourly AIA stages "
         "are not freshly reproducible, the daily image block does not improve the tree forms "
         "in 40 of 40 paired comparisons, explicit rate-of-change features help LightGBM "
         "marginally (14 of 20 cells, under 2.1 % of MAE) while hurting ridge (16 of 20) "
@@ -3574,6 +3615,20 @@ def build_claim_rows(a):
             f"trail OMNI by about 1.1-1.2 median MAE units | 2020-01-01 → 2026-01-10 | "
             f"`[VERIFIED-RESULT]` | VERIFIED |")
         i += 1
+    cj = a.get("coro_json")
+    if cj is not None:
+        prim = cj["labels"]["primary"]
+        cov = prim["coverage"]["test"]
+        lg = prim["models"]["lightgbm"]["paired_vs_base"]
+        rg = prim["models"]["ridge"]["paired_vs_base"]
+        rows.append(
+            f"| C-{i} | Coronagraph arm is estimable after acquisition completion and "
+            f"shows no significant LightGBM gain | "
+            f"`results/exp_40_coronagraph_coverage/summary.json` | primary test coverage "
+            f"{cov['n_covered']}/{cov['n']}; LightGBM paired delta {lg['delta_mae']:+.2f} h "
+            f"CI [{lg['ci'][0]:+.2f}, {lg['ci'][1]:+.2f}]; ridge delta {rg['delta_mae']:+.2f} h | "
+            f"2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
     return rows
 
 
@@ -3717,7 +3772,20 @@ def negative_register_section() -> list[str]:
             "`results/exp_20_ceiling/ceiling.json`"))
 
     coro = res / "exp_10_cme_arrival" / "arrival_coronagraph_test.csv"
-    if coro.exists():
+    cj = load("exp_40_coronagraph_coverage/summary.json")
+    if cj is not None and cj.get("verdict") == "ESTIMABLE":
+        prim = cj["labels"]["primary"]
+        cov = prim["coverage"]["test"]
+        lg = prim["models"]["lightgbm"]["paired_vs_base"]
+        rg = prim["models"]["ridge"]["paired_vs_base"]
+        rows.append((
+            "N-18",
+            f"Coronagraph arm after acquisition completion: primary test coverage "
+            f"{cov['n_covered']}/{cov['n']} (DEC-072 join); frozen LightGBM paired delta "
+            f"{lg['delta_mae']:+.2f} h (CI includes zero), ridge {rg['delta_mae']:+.2f} h "
+            f"(significantly worse) — estimable and null/harmful, nothing adopted.",
+            "`results/exp_40_coronagraph_coverage/summary.json`"))
+    elif coro.exists():
         c = pd.read_csv(coro)
         primary = c[c["label_set"] == "primary"]
         n_tot = int(primary["n_test_total"].iloc[0]) if len(primary) else 0

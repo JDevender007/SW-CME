@@ -47,8 +47,10 @@ Read `reports/RESEARCH_REPORT.md` §4b for the 11-entry negative register. Headl
    40 of 40 paired ΔMAE negative, every interval excludes zero; imagery does
    not improve the frozen tree forms (C-226, C-227). CME-aware in-transit
    features hurt (X-001).
-5. **Coronagraph arm NOT ESTIMABLE** (DEC-072): 0 of 89 primary test events in
-   the frozen split; nothing downloaded.
+5. **Coronagraph arm evaluated after acquisition completion** (stages 46/53,
+   DEC-088…090): primary test coverage 77/89; frozen LightGBM Δ +0.23 h (CI includes
+   0), ridge significantly worse. Estimable and null — supersedes the earlier
+   NOT ESTIMABLE entry. C3 series partially acquired (117 rows, resumable).
 6. **AIA stages 35–43:** committed results only, source corpus removed; **not
    freshly reproduced**; verdict for training inputs on which channels stage 43
    adopted is per-channel, training on 193/211 for the frozen cells.
@@ -94,8 +96,8 @@ python scripts/compare_results.py --tolerance 1e-12   # numerical reproducibilit
   artefacts identical at `--tolerance 1e-12`); stage 47; stage 48; stage 49
   rate-of-change (262 s); stage 50 capacity probe (938 s); stage 51
   unreachable-cells attempt (1630 s, validation-only); stage
-  20→21→27→30; whole-tree comparison vs HEAD; `check_all.py`; 298 tests;
-  ruff + mypy; claims re-verification `135/135 matched, 0 drifted`;
+  20→21→27→30; whole-tree comparison vs HEAD; `check_all.py`; 300 tests;
+  ruff + mypy; claims re-verification `136/136 matched, 0 drifted`;
   completion `22/22 PASS`, 5 documented gaps.
 
 ## 4. Evidence classes
@@ -116,7 +118,8 @@ must not be quoted.
   run, and stages 35–43 cannot be re-run at all (source corpus removed).
 * **W-08 runtime extras:** `check_all.py`, `docs/DECISION_LOG.md` repro note
   `DEC-044`, `compare_results.py` checks.
-* Coronagraph `~8,000` frames not downloaded; stage 46 on disk remains.
+* **Coronagraph:** C2 series completed to 2026-01-10 + features regenerated + frozen arm
+  evaluated (stage 53, DEC-090). C3 partial (117 rows) resumable via the same downloader.
 * Optional outputs remain negative; they must not block completion.
 
 ## 6. Known limitations

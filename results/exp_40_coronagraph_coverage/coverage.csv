@@ -1,0 +1,7 @@
+label_set,split,n,n_covered,frac
+primary,train,79,78,0.9873417721518988
+primary,val,9,9,1.0
+primary,test,89,77,0.8651685393258427
+all,train,169,166,0.9822485207100592
+all,val,23,23,1.0
+all,test,125,108,0.864
