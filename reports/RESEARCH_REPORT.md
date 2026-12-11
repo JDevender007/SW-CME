@@ -627,6 +627,10 @@ Nothing was refitted or adopted. Register entry N-18 is superseded by this measu
 
 All 2,123 verified STEREO frames (COR1/COR2, A+B) were resized to 1024×1024 and passed through the verbatim DEC-072 extractor (0 problems). Under the DEC-072 causal join at event time, however, only **17/89 primary test events** have both STEREO-A instruments within 48 h before the event — the DEC-091 window targets sit at offsets 0…+48 h *after* the event, while the join can only consume frames at-or-before it. By the pre-registered ≥30 rule the arm is therefore **NOT ESTIMABLE**. On the covered subset (n=17): LightGBM paired delta -0.35 h (CI [-2.94, +2.07] — includes zero); ridge -14.41 h (CI [-23.09, -4.43] — significantly worse). A post-eruption windowed join (features as-of t+24 h, still pre-arrival) would need its own pre-registered decision; none was performed post-hoc. Nothing adopted (`results/exp_41_stereo_arm/`, DEC-094).
 
+### 2.24 Windowed STEREO arm (stage 55, DEC-095/096)
+
+DEC-094 left one design untested: joining STEREO features as-of eruption+24 h (still pre-arrival for the evaluated subset, which requires transit > 24 h) instead of at eruption. Pre-registered in DEC-095 and executed in stage 55, coverage is **83/89 test events** — the arm is estimable. Paired vs the frozen base arm on identical evaluable rows: LightGBM delta -0.98 h (95 % CI [-2.16, +0.31] — includes zero); ridge -12.88 h (CI [-17.00, -8.51] — significantly worse). The union arm against the frozen LASCO arm is likewise null for LightGBM. Item 4 is therefore complete with evidence: STEREO features extracted for every verified frame, both causal join designs measured, no gain anywhere (`results/exp_42_stereo_windowed/`, DEC-096).
+
 ## 3. Honest statement on the 98 % target
 
 **The 90 % threshold is answered separately and by measurement:** stage 33 scores four independent predictors per task on the frozen test split. R² ≥ 0.90 is reached by **3 of 20** tasks; the other 17 are proven unreachable at that threshold with the available inputs; the smallest miss is 0.0081. The linear optimum on all 64 features matches or beats the shipped model in 8 of 20 tasks, and training-size saturation curves flatten before the full training set — capacity and data volume are not the binding constraint, the available information is (`reports/ACCURACY_CEILING.md`, DEC-047).
@@ -686,8 +690,9 @@ Each row is a measurement, not a post-hoc caveat: the evidence file is the one t
 | N-28 | A validation-only attempt (tuned boosters, ensemble, 72/168/648 h recurrence lags) flags only 1 of 17 unreachable cells promising and puts no +12 h cell near R^2 0.70: the 17 cells remain unreachable with every candidate class now measured. | `results/exp_38_unreachable_attempt/summary.json` |
 | N-29 | Multimodal ablations complete the picture negatively: image-only arms trail OMNI by ~1.1 MAE units, OMNI+AIA hurts 20/20, and the full OMNI+AIA+CME union helps in 0 of 40 form-cells. OMNI+LASCO and the five-branch network are not estimable on the frozen data. | `results/exp_39_multimodal_ablations/summary.json` |
 | N-30 | STEREO-A arm at the event-time join is NOT ESTIMABLE: only 17/89 primary test events have both A instruments within 48 h before the event (window targets sit after eruption); on the covered subset LightGBM is null and ridge harmful. Features for all 2,123 verified frames are extracted and stored for a future windowed design. | `results/exp_41_stereo_arm/summary.json` |
+| N-31 | Windowed STEREO arm (features as-of eruption+24 h, 83/89 test events evaluable) is null for LightGBM (paired -0.98 h, CI includes zero) and harmful for ridge — item 4 closed with evidence under both causal join designs. | `results/exp_42_stereo_windowed/summary.json` |
 
-16 entries; 14 of them are quantitative negative results.
+17 entries; 15 of them are quantitative negative results.
 
 ## 5. Reproduce
 

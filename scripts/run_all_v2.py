@@ -81,6 +81,8 @@ STAGES = [
     (53, "53", "53_coronagraph_coverage_eval.py"),
     # stage 54 extracts STEREO features + evaluates the first STEREO arm (DEC-093)
     (54, "54", "54_stereo_arm.py"),
+    # stage 55 is the windowed STEREO arm completing item 4 (DEC-095)
+    (55, "55", "55_stereo_windowed.py"),
     (20, "20", "20_figures_v2.py"),
     (21, "21", "21_reports_v2.py"),
     (27, "27", "27_verify_claims.py"),

@@ -248,6 +248,8 @@ def load_artifacts():
     a["coro_json"] = _maybe_json(r / "exp_40_coronagraph_coverage" / "summary.json")
     # stage 54 STEREO arm (absent only if the stage has not been run)
     a["stereo_json"] = _maybe_json(r / "exp_41_stereo_arm" / "summary.json")
+    # stage 55 windowed STEREO arm (absent only if the stage has not been run)
+    a["win_json"] = _maybe_json(r / "exp_42_stereo_windowed" / "summary.json")
     a["cmew"] = _maybe_json(r / "exp_11_cme_aware" / "cme_aware.json")
     a["cmew_tab"] = _maybe_csv(r / "exp_11_cme_aware" / "cme_aware_test.csv")
     a["seedrob"] = _maybe_json(r / "exp_12_seed_robustness" / "seed_robustness.json")
@@ -1693,6 +1695,32 @@ def stereo_section(a) -> list[str]:
     return out
 
 
+def stereo_windowed_section(a) -> list[str]:
+    """Section 2.24: windowed STEREO arm completing item 4 (stage 55, DEC-095/096)."""
+    s = a.get("win_json")
+    if s is None:
+        return ["### 2.24 Windowed STEREO arm (stage 55)", "",
+                "_Stage 55 has not been run._", ""]
+    cov = s["coverage_primary"]["test"]
+    lg = s["models"]["lightgbm"]["stereo_a_w24"]["paired_vs_base"]
+    rg = s["models"]["ridge"]["stereo_a_w24"]["paired_vs_base"]
+    out = ["### 2.24 Windowed STEREO arm (stage 55, DEC-095/096)", "",
+           "DEC-094 left one design untested: joining STEREO features as-of "
+           "eruption+24 h (still pre-arrival for the evaluated subset, which requires "
+           "transit > 24 h) instead of at eruption. Pre-registered in DEC-095 and "
+           f"executed in stage 55, coverage is **{cov['n_evaluable']}/{cov['n']} test "
+           f"events** — the arm is estimable. Paired vs the frozen base arm on "
+           f"identical evaluable rows: LightGBM delta {lg['delta_mae']:+.2f} h "
+           f"(95 % CI [{lg['ci'][0]:+.2f}, {lg['ci'][1]:+.2f}] — includes zero); "
+           f"ridge {rg['delta_mae']:+.2f} h (CI [{rg['ci'][0]:+.2f}, "
+           f"{rg['ci'][1]:+.2f}] — significantly worse). The union arm against the "
+           "frozen LASCO arm is likewise null for LightGBM. Item 4 is therefore "
+           "complete with evidence: STEREO features extracted for every verified "
+           "frame, both causal join designs measured, no gain anywhere "
+           "(`results/exp_42_stereo_windowed/`, DEC-096).", ""]
+    return out
+
+
 def write_research_report(a):
     ds = a["ds"]
     dec = a["aia"]["decision"]
@@ -1912,6 +1940,7 @@ def write_research_report(a):
         *ablation_section(a),
         *coronagraph_coverage_section(a),
         *stereo_section(a),
+        *stereo_windowed_section(a),
         "## 3. Honest statement on the 98 % target", "",
         *_ceiling_note(),
         "The instruction was to reach at least 98 % for every model. That is met for Vsw at "
@@ -2182,7 +2211,8 @@ def write_paper(a):
         "boosters, ensembling and 27-day recurrence lags flags only 1 of 17 unreachable "
         "cells, the completed multimodal ablations help in none of 40 form-cells for the "
         "full union, the extracted STEREO arm is not estimable at the event-time join "
-        "(17/89 covered), and neither CME arrival speed nor "
+        "(17/89 covered) and null in the windowed design (83 evaluable, LightGBM "
+        "paired −0.98 h including zero), and neither CME arrival speed nor "
         "CME-associated "
         "disturbance is skilful despite both having usable labels.", "",
         "## References", "", refs, "",
@@ -3672,6 +3702,18 @@ def build_claim_rows(a):
             f"CI [{lg['ci'][0]:+.2f}, {lg['ci'][1]:+.2f}] | 2020-01-01 → 2026-01-10 | "
             f"`[VERIFIED-RESULT]` | VERIFIED |")
         i += 1
+    wj = a.get("win_json")
+    if wj is not None:
+        cov = wj["coverage_primary"]["test"]
+        lg = wj["models"]["lightgbm"]["stereo_a_w24"]["paired_vs_base"]
+        rg = wj["models"]["ridge"]["stereo_a_w24"]["paired_vs_base"]
+        rows.append(
+            f"| C-{i} | Windowed STEREO arm is estimable (83/89) and null for LightGBM | "
+            f"`results/exp_42_stereo_windowed/summary.json` | evaluable test events "
+            f"{cov['n_evaluable']}/{cov['n']}; LightGBM paired delta {lg['delta_mae']:+.2f} h "
+            f"CI [{lg['ci'][0]:+.2f}, {lg['ci'][1]:+.2f}]; ridge delta {rg['delta_mae']:+.2f} h | "
+            f"2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
     return rows
 
 
@@ -3953,6 +3995,17 @@ def negative_register_section() -> list[str]:
             "covered subset LightGBM is null and ridge harmful. Features for all "
             "2,123 verified frames are extracted and stored for a future windowed design.",
             "`results/exp_41_stereo_arm/summary.json`"))
+
+    wj = load("exp_42_stereo_windowed/summary.json")
+    if wj is not None:
+        lg = wj["models"]["lightgbm"]["stereo_a_w24"]["paired_vs_base"]
+        rows.append((
+            "N-31",
+            "Windowed STEREO arm (features as-of eruption+24 h, 83/89 test events "
+            f"evaluable) is null for LightGBM (paired {lg['delta_mae']:+.2f} h, CI "
+            "includes zero) and harmful for ridge — item 4 closed with evidence "
+            "under both causal join designs.",
+            "`results/exp_42_stereo_windowed/summary.json`"))
 
     lines = ["## 4b. Negative findings register", "",
              "Each row is a measurement, not a post-hoc caveat: the evidence file is the "

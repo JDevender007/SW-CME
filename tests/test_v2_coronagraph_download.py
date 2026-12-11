@@ -233,10 +233,12 @@ def test_error_bodies_and_bad_frames_never_become_verified(tmp_path,
 def test_tier2_refuses_to_start_before_tier1(tmp_path, monkeypatch):
     m = _load()
     monkeypatch.setattr(m, "_log", lambda *a, **k: None)
+    # simulate an incomplete Tier 1 (empty manifest) regardless of the real one,
+    # which completed on 2026-12-11 (DEC-088)
+    monkeypatch.setattr(m, "load_manifest", lambda path: {})
     args = type("A", (), {"tier": "2", "workers": 1, "delay": 0.5,
                           "limit": 0, "dry_run": True,
                           "retry_gaps": False})()
-    # empty manifest -> tier 1 pending -> refused before any network call
     with pytest.raises(SystemExit, match="tier 1 incomplete"):
         m.run(args)
 

@@ -186,6 +186,7 @@ def test_stage_45_is_registered_before_the_reports():
     assert labels[labels.index("51") + 1] == "52"
     assert labels[labels.index("52") + 1] == "53"
     assert labels[labels.index("53") + 1] == "54"
-    assert labels[labels.index("54") + 1] == "20"
+    assert labels[labels.index("54") + 1] == "55"
+    assert labels[labels.index("55") + 1] == "20"
     assert mod._start_index("45") < mod._start_index("20")
     assert mod._start_index("45") > mod._start_index("32")

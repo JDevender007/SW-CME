@@ -162,6 +162,7 @@ its artefacts exist and the gate is green; failures are reported, not worked aro
 | N-27 | Tripling boosting rounds hurts in 40/40 comparisons (median −1.98 % LightGBM, −2.92 % XGBoost): capacity is not the binding constraint; no round/tree count reaches fixed accuracy targets from these inputs | `results/exp_37_capacity_probe/summary.json` |
 | N-28 | Validation-only attempt (tuned boosters, ensemble, 72/168/648 h recurrence lags) flags 1/17 unreachable cells promising (still negative validation R²); no +12 h cell near R² 0.70 | `results/exp_38_unreachable_attempt/summary.json` |
 | N-30 | STEREO-A arm at the event-time join is NOT ESTIMABLE: 17/89 primary test events covered (window targets sit after eruption); LightGBM null, ridge harmful on the covered subset. Features for all 2,123 verified frames extracted and stored | `results/exp_41_stereo_arm/summary.json` |
+| N-31 | Windowed STEREO arm (features as-of eruption+24 h, 83/89 evaluable) is null for LightGBM (paired −0.98 h, CI includes 0) and harmful for ridge — item 4 closed under both causal join designs | `results/exp_42_stereo_windowed/summary.json` |
 
 ---
 
@@ -255,5 +256,9 @@ Each entry: **green** (done and verified) / **red** (failed or blocked) / **pend
   (DEC-093/094): features extracted for all frames, but the event-time STEREO-A join covers
   only 17/89 test events → **NOT ESTIMABLE** by the pre-registered rule (LightGBM null,
   ridge harmful on that subset). Report section 2.23, register N-30, claim C-236.
+- **Green** — stage 55 windowed STEREO arm completing item 4 (DEC-095/096): features
+  as-of eruption+24 h cover **83/89** test events (estimable); LightGBM paired Δ −0.98 h
+  (CI includes 0), ridge significantly worse. Both causal join designs now measured;
+  nothing adopted. Report section 2.24, register N-31, claim C-237.
 - **Next action** — none required: buffer to the 15.12 handover (all work items closed);
   AIA-6h acquisition remains approval-gated future work.

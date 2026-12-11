@@ -1,0 +1,181 @@
+{
+  "stage": 55,
+  "decision": "DEC-095",
+  "design": {
+    "issue_offset_h": 24,
+    "arms": [
+      "stereo_a_w24",
+      "lasco_stereo_a_w24"
+    ],
+    "forms": [
+      "ridge",
+      "lightgbm"
+    ],
+    "evaluable_rule": "transit_hours > 24 and both STEREO-A instruments covered at issue",
+    "min_evaluable": 30
+  },
+  "coverage_primary": {
+    "train": {
+      "n": 79,
+      "n_evaluable": 68,
+      "n_stereo_covered": 68,
+      "n_lasco_covered": 78
+    },
+    "val": {
+      "n": 9,
+      "n_evaluable": 7,
+      "n_stereo_covered": 7,
+      "n_lasco_covered": 9
+    },
+    "test": {
+      "n": 89,
+      "n_evaluable": 83,
+      "n_stereo_covered": 83,
+      "n_lasco_covered": 77
+    }
+  },
+  "models": {
+    "ridge": {
+      "stereo_a_w24": {
+        "test_evaluable": {
+          "n": 83,
+          "MAE": 27.68268745712949,
+          "RMSE": 33.31235749937097,
+          "R2": -2.758730155353571,
+          "Bias": -6.204661307945985,
+          "MAPE": 41.27988131227161,
+          "ci_mae": [
+            23.75346663250453,
+            31.736679725701833
+          ],
+          "within_6h": 0.07228915662650602,
+          "within_12h": 0.20481927710843373,
+          "within_24h": 0.5060240963855421,
+          "skill_vs_ref": -0.8705143266518074
+        },
+        "paired_vs_base": {
+          "n": 83,
+          "mae_without_coronagraph": 14.79950570957726,
+          "mae_with_coronagraph": 27.68268745712949,
+          "delta_mae": -12.883181747552227,
+          "ci": [
+            -16.999836005296288,
+            -8.510985510262689
+          ]
+        },
+        "n_test_evaluable": 83
+      },
+      "lasco_stereo_a_w24": {
+        "test_evaluable_both": {
+          "n": 72,
+          "MAE": 30.642163557859185,
+          "RMSE": 39.946867594330215,
+          "R2": -4.548735689195079,
+          "Bias": -13.054976591787872,
+          "MAPE": 43.487823535100645,
+          "ci_mae": [
+            24.499099758737813,
+            36.954344910531525
+          ],
+          "within_6h": 0.19444444444444445,
+          "within_12h": 0.2777777777777778,
+          "within_24h": 0.4166666666666667,
+          "skill_vs_ref": -0.3465164749607015
+        },
+        "paired_vs_lasco": {
+          "n": 72,
+          "mae_without_coronagraph": 22.756619861449142,
+          "mae_with_coronagraph": 30.642163557859185,
+          "delta_mae": -7.885543696410039,
+          "ci": [
+            -13.888707403880685,
+            -2.6148613408746515
+          ]
+        },
+        "paired_vs_base": {
+          "n": 72,
+          "mae_without_coronagraph": 15.134922474247865,
+          "mae_with_coronagraph": 30.642163557859185,
+          "delta_mae": -15.507241083611312,
+          "ci": [
+            -22.40535505502796,
+            -9.245458093448514
+          ]
+        },
+        "n_test_evaluable_both": 72
+      }
+    },
+    "lightgbm": {
+      "stereo_a_w24": {
+        "test_evaluable": {
+          "n": 83,
+          "MAE": 14.394951688515242,
+          "RMSE": 17.510313820808733,
+          "R2": -0.038528143693820516,
+          "Bias": 4.8110466832740375,
+          "MAPE": 22.77272619462021,
+          "ci_mae": [
+            12.29711743527281,
+            16.687175839073404
+          ],
+          "within_6h": 0.1927710843373494,
+          "within_12h": 0.4819277108433735,
+          "within_24h": 0.8674698795180723,
+          "skill_vs_ref": -0.07310932404709747
+        },
+        "paired_vs_base": {
+          "n": 83,
+          "mae_without_coronagraph": 13.414245283254537,
+          "mae_with_coronagraph": 14.394951688515242,
+          "delta_mae": -0.9807064052607043,
+          "ci": [
+            -2.164418419522987,
+            0.30968760407084867
+          ]
+        },
+        "n_test_evaluable": 83
+      },
+      "lasco_stereo_a_w24": {
+        "test_evaluable_both": {
+          "n": 72,
+          "MAE": 13.445959601015234,
+          "RMSE": 17.004359863010777,
+          "R2": -0.0054237792181475175,
+          "Bias": 3.9727324160092374,
+          "MAPE": 20.347561295364393,
+          "ci_mae": [
+            11.123614125041536,
+            15.830441640806317
+          ],
+          "within_6h": 0.2361111111111111,
+          "within_12h": 0.5138888888888888,
+          "within_24h": 0.8611111111111112,
+          "skill_vs_ref": -0.05342618802242227
+        },
+        "paired_vs_lasco": {
+          "n": 72,
+          "mae_without_coronagraph": 12.764026330365954,
+          "mae_with_coronagraph": 13.445959601015234,
+          "delta_mae": -0.6819332706492798,
+          "ci": [
+            -1.8780470394024236,
+            0.5370516288633612
+          ]
+        },
+        "paired_vs_base": {
+          "n": 72,
+          "mae_without_coronagraph": 13.116226614702356,
+          "mae_with_coronagraph": 13.445959601015234,
+          "delta_mae": -0.32973298631287956,
+          "ci": [
+            -2.390936159360042,
+            1.7111879891552082
+          ]
+        },
+        "n_test_evaluable_both": 72
+      }
+    }
+  },
+  "estimable": true,
+  "verdict": "ESTIMABLE"
+}

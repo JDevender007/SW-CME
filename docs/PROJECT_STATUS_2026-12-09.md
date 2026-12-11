@@ -142,7 +142,7 @@ Measured on this machine (Windows, CPU for trees, CUDA for the AIA convolutional
 | Rate-of-change features (49) | 40 fits (2 forms × 20 cells) on 84 columns | measured 2026-12-09 | 4.4 min |
 | Capacity probe (50) | 80 fits (2 forms × 20 cells × 2 round counts) | measured 2026-12-09 | 15.6 min |
 | Unreachable-cells attempt (51) | 85 fits (5 candidates × 17 cells), validation only | measured 2026-12-09 | 27.2 min |
-| Figures, reports, claims, completion (20/21/27/30) | 32 figures, 149 claims, 307 tests | measured 2026-12-09 | 3–4 min |
+| Figures, reports, claims, completion (20/21/27/30) | 32 figures, 149 claims, 309 tests | measured 2026-12-09 | 3–4 min |
 
 **Training compute: ≈ 14.8 h** (8.05 h AIA + 4.7 h deep + 1.9 h baselines/trees + 0.2 h multimodal).
 **Cold end-to-end wall clock: ≈ 19–22 h**, dominated by the AIA stages; on a CPU-only
@@ -161,7 +161,7 @@ refresh, report/paper, one final gate pass and the handover package.
 | 10.12 | W-05 evaluation refresh — **done**: figures 22–23, two AIA ΔMAE columns, 32 figures indexed | 2–3 |
 | 11.12 | W-07 report cascade: limitations, negative-findings register, claim/decision consistency | 3 |
 | 12.12 | W-06 optional rate-of-change OMNI features (validation-only) or buffer | 2 |
-| 13.12 | Final gate: `run_all --from 47`, `check_all`, 307 tests, repro check `--tolerance 1e-12` — **done early on 09.12** (per-stage repro incl. stages 13/14; see §4) | 2-3 |
+| 13.12 | Final gate: `run_all --from 47`, `check_all`, 309 tests, repro check `--tolerance 1e-12` — **done early on 09.12** (per-stage repro incl. stages 13/14; see §4) | 2-3 |
 | 14.12 | Re-run affected reports, verify claims, completion 22/22, commit + push — **done early on 09.12** | 2 |
 | 15.12 | Handover: final commit, status summary, known-limitations register — **done early on 09.12** (`docs/HANDOVER.md`) | 2 |
 

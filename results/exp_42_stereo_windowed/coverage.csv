@@ -1,0 +1,4 @@
+split,n,n_evaluable,n_stereo_covered,n_lasco_covered
+train,79,68,68,78
+val,9,7,7,9
+test,89,83,83,77

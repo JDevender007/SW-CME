@@ -1,0 +1,12 @@
+======================================================================
+STAGE 55 — windowed STEREO arm, issue at eruption+24h (DEC-095)
+======================================================================
+E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\scripts\55_stereo_windowed.py:90: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`).Please use a specific unit instead.
+  issue_times = pd.DatetimeIndex(pd.to_datetime(df["t"], utc=True)) + pd.Timedelta(
+[55] coverage: {'train': {'n': 79, 'n_evaluable': 68, 'n_stereo_covered': 68, 'n_lasco_covered': 78}, 'val': {'n': 9, 'n_evaluable': 7, 'n_stereo_covered': 7, 'n_lasco_covered': 9}, 'test': {'n': 89, 'n_evaluable': 83, 'n_stereo_covered': 83, 'n_lasco_covered': 77}}
+[55] ridge     stereo_a_w24       fitted
+[55] ridge     lasco_stereo_a_w24 fitted
+[55] lightgbm  stereo_a_w24       fitted
+[55] lightgbm  lasco_stereo_a_w24 fitted
+[55] verdict=ESTIMABLE evaluable test=83 -> E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\results\exp_42_stereo_windowed
+STAGE 55 OK
