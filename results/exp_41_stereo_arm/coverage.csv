@@ -1,0 +1,4 @@
+split,n,n_stereo_a,n_lasco,n_both
+train,79,21,78,21
+val,9,5,9,5
+test,89,17,77,15

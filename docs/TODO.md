@@ -161,6 +161,7 @@ its artefacts exist and the gate is green; failures are reported, not worked aro
 | N-26 | Rate-of-change features are not adopted: ridge significantly hurt in 16/20 cells (differences lie in the span of existing columns); LightGBM gains in 14/20 stay under ~2 % of MAE | `results/exp_36_rate_of_change/summary.json` |
 | N-27 | Tripling boosting rounds hurts in 40/40 comparisons (median −1.98 % LightGBM, −2.92 % XGBoost): capacity is not the binding constraint; no round/tree count reaches fixed accuracy targets from these inputs | `results/exp_37_capacity_probe/summary.json` |
 | N-28 | Validation-only attempt (tuned boosters, ensemble, 72/168/648 h recurrence lags) flags 1/17 unreachable cells promising (still negative validation R²); no +12 h cell near R² 0.70 | `results/exp_38_unreachable_attempt/summary.json` |
+| N-30 | STEREO-A arm at the event-time join is NOT ESTIMABLE: 17/89 primary test events covered (window targets sit after eruption); LightGBM null, ridge harmful on the covered subset. Features for all 2,123 verified frames extracted and stored | `results/exp_41_stereo_arm/summary.json` |
 
 ---
 
@@ -249,5 +250,10 @@ Each entry: **green** (done and verified) / **red** (failed or blocked) / **pend
 - **Green** — stage 53 frozen coronagraph-arm evaluation (DEC-089/090): LightGBM paired
   Δ +0.23 h (CI includes 0), ridge −6.95 h (significantly worse). N-18 superseded; nothing
   adopted or refitted. Report section 2.22, claim C-235.
+- **Green** — STEREO acquisition verified (2,123 frames SHA-checked, 170/177 events ≥1
+  frame; `reports/finalization/STEREO_VERIFICATION_REPORT.md`) and stage-54 arm evaluated
+  (DEC-093/094): features extracted for all frames, but the event-time STEREO-A join covers
+  only 17/89 test events → **NOT ESTIMABLE** by the pre-registered rule (LightGBM null,
+  ridge harmful on that subset). Report section 2.23, register N-30, claim C-236.
 - **Next action** — none required: buffer to the 15.12 handover (all work items closed);
-  AIA-6h/STEREO acquisitions remain approval-gated.
+  AIA-6h acquisition remains approval-gated future work.

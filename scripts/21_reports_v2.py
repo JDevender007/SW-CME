@@ -246,6 +246,8 @@ def load_artifacts():
     a["abl_json"] = _maybe_json(r / "exp_39_multimodal_ablations" / "summary.json")
     # stage 53 coronagraph coverage evaluation (absent only if not run)
     a["coro_json"] = _maybe_json(r / "exp_40_coronagraph_coverage" / "summary.json")
+    # stage 54 STEREO arm (absent only if the stage has not been run)
+    a["stereo_json"] = _maybe_json(r / "exp_41_stereo_arm" / "summary.json")
     a["cmew"] = _maybe_json(r / "exp_11_cme_aware" / "cme_aware.json")
     a["cmew_tab"] = _maybe_csv(r / "exp_11_cme_aware" / "cme_aware_test.csv")
     a["seedrob"] = _maybe_json(r / "exp_12_seed_robustness" / "seed_robustness.json")
@@ -1664,6 +1666,33 @@ def coronagraph_coverage_section(a) -> list[str]:
     return out
 
 
+def stereo_section(a) -> list[str]:
+    """Section 2.23: STEREO features and first arm (stage 54, DEC-093/094)."""
+    s = a.get("stereo_json")
+    if s is None:
+        return ["### 2.23 STEREO arm (stage 54)", "",
+                "_Stage 54 has not been run._", ""]
+    cov = s["coverage_primary"]["test"]
+    lg = s["models"]["lightgbm"]["stereo_a"]["paired_vs_base"]
+    rg = s["models"]["ridge"]["stereo_a"]["paired_vs_base"]
+    out = ["### 2.23 STEREO arm (stage 54, DEC-093/094)", "",
+           "All 2,123 verified STEREO frames (COR1/COR2, A+B) were resized to 1024×1024 "
+           "and passed through the verbatim DEC-072 extractor (0 problems). Under the "
+           "DEC-072 causal join at event time, however, only "
+           f"**{cov['n_stereo_a']}/{cov['n']} primary test events** have both STEREO-A "
+           "instruments within 48 h before the event — the DEC-091 window targets sit "
+           "at offsets 0…+48 h *after* the event, while the join can only consume "
+           "frames at-or-before it. By the pre-registered ≥30 rule the arm is therefore "
+           f"**{s['verdict']}**. On the covered subset (n={cov['n_stereo_a']}): LightGBM "
+           f"paired delta {lg['delta_mae']:+.2f} h (CI [{lg['ci'][0]:+.2f}, "
+           f"{lg['ci'][1]:+.2f}] — includes zero); ridge {rg['delta_mae']:+.2f} h "
+           f"(CI [{rg['ci'][0]:+.2f}, {rg['ci'][1]:+.2f}] — significantly worse). "
+           "A post-eruption windowed join (features as-of t+24 h, still pre-arrival) "
+           "would need its own pre-registered decision; none was performed post-hoc. "
+           "Nothing adopted (`results/exp_41_stereo_arm/`, DEC-094).", ""]
+    return out
+
+
 def write_research_report(a):
     ds = a["ds"]
     dec = a["aia"]["decision"]
@@ -1882,6 +1911,7 @@ def write_research_report(a):
         *attempt_section(a),
         *ablation_section(a),
         *coronagraph_coverage_section(a),
+        *stereo_section(a),
         "## 3. Honest statement on the 98 % target", "",
         *_ceiling_note(),
         "The instruction was to reach at least 98 % for every model. That is met for Vsw at "
@@ -2151,7 +2181,8 @@ def write_paper(a):
         "so capacity is not the binding constraint, a validation-only attempt with tuned "
         "boosters, ensembling and 27-day recurrence lags flags only 1 of 17 unreachable "
         "cells, the completed multimodal ablations help in none of 40 form-cells for the "
-        "full union, and neither CME arrival speed nor "
+        "full union, the extracted STEREO arm is not estimable at the event-time join "
+        "(17/89 covered), and neither CME arrival speed nor "
         "CME-associated "
         "disturbance is skilful despite both having usable labels.", "",
         "## References", "", refs, "",
@@ -3629,6 +3660,18 @@ def build_claim_rows(a):
             f"CI [{lg['ci'][0]:+.2f}, {lg['ci'][1]:+.2f}]; ridge delta {rg['delta_mae']:+.2f} h | "
             f"2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
         i += 1
+    sj = a.get("stereo_json")
+    if sj is not None:
+        cov = sj["coverage_primary"]["test"]
+        lg = sj["models"]["lightgbm"]["stereo_a"]["paired_vs_base"]
+        rows.append(
+            f"| C-{i} | STEREO features extracted for all verified frames; event-time "
+            f"STEREO-A arm NOT ESTIMABLE (coverage below the pre-registered rule) | "
+            f"`results/exp_41_stereo_arm/summary.json` | stereo-A covered test events "
+            f"{cov['n_stereo_a']}/{cov['n']}; LightGBM paired delta {lg['delta_mae']:+.2f} h "
+            f"CI [{lg['ci'][0]:+.2f}, {lg['ci'][1]:+.2f}] | 2020-01-01 → 2026-01-10 | "
+            f"`[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
     return rows
 
 
@@ -3898,6 +3941,18 @@ def negative_register_section() -> list[str]:
             f"helps in {t_r['n_help'] + t_l['n_help']} of 40 form-cells. OMNI+LASCO and the "
             "five-branch network are not estimable on the frozen data.",
             "`results/exp_39_multimodal_ablations/summary.json`"))
+
+    sj = load("exp_41_stereo_arm/summary.json")
+    if sj is not None:
+        cov = sj["coverage_primary"]["test"]
+        rows.append((
+            "N-30",
+            "STEREO-A arm at the event-time join is NOT ESTIMABLE: only "
+            f"{cov['n_stereo_a']}/{cov['n']} primary test events have both A instruments "
+            "within 48 h before the event (window targets sit after eruption); on the "
+            "covered subset LightGBM is null and ridge harmful. Features for all "
+            "2,123 verified frames are extracted and stored for a future windowed design.",
+            "`results/exp_41_stereo_arm/summary.json`"))
 
     lines = ["## 4b. Negative findings register", "",
              "Each row is a measurement, not a post-hoc caveat: the evidence file is the "

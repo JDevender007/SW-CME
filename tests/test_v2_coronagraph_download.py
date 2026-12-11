@@ -125,14 +125,15 @@ def test_already_verified_resume_rule(tmp_path):
 
 def test_rate_envelope_is_enforced_not_merely_documented():
     m = _load()
-    m.check_rate_args(2, 0.5)                        # the registered envelope
+    m.check_rate_args(6, 0.2)                        # the DEC-092 amended envelope
+    m.check_rate_args(2, 0.5)
     m.check_rate_args(1, 1.0)
     with pytest.raises(SystemExit):
-        m.check_rate_args(3, 0.5)                    # > 2 workers forbidden
+        m.check_rate_args(7, 0.2)                    # > 6 workers forbidden (DEC-092)
     with pytest.raises(SystemExit):
         m.check_rate_args(0, 0.5)
     with pytest.raises(SystemExit):
-        m.check_rate_args(1, 0.1)                    # delay below DEC-070
+        m.check_rate_args(1, 0.1)                    # delay below DEC-092
 
 
 def test_decision_row_freezes_the_scope_constants():

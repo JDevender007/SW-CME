@@ -1,0 +1,24 @@
+======================================================================
+STAGE 54 — STEREO features + arrival arm (DEC-093)
+======================================================================
+[54] 2123 distinct frames, 2123 resized copies to write
+[54] resize done (30s); native shapes: [('512x512', 1023), ('2048x2048', 985), ('1024x1024', 74), ('256x256', 22), ('128x128', 19)]; problems=0
+[coronagraph] 250/788 frames
+[coronagraph] 500/788 frames
+[coronagraph] 750/788 frames
+[54] stereo_a_cor1: 788 feature rows, failed=0
+[coronagraph] 250/793 frames
+[coronagraph] 500/793 frames
+[coronagraph] 750/793 frames
+[54] stereo_a_cor2: 793 feature rows, failed=0
+[coronagraph] 250/254 frames
+[54] stereo_b_cor1: 254 feature rows, failed=0
+[coronagraph] 250/288 frames
+[54] stereo_b_cor2: 288 feature rows, failed=0
+[54] combined feature table: (2123, 64) (171s)
+[54] ridge     stereo_a       done
+[54] ridge     lasco_stereo_a done
+[54] lightgbm  stereo_a       done
+[54] lightgbm  lasco_stereo_a done
+[54] verdict=NOT ESTIMABLE stereo-covered test=17 in 179s -> E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\results\exp_41_stereo_arm
+STAGE 54 OK

@@ -69,6 +69,10 @@ Read `reports/RESEARCH_REPORT.md` §4b for the 11-entry negative register. Headl
 11. **The unreachable-cells attempt also fails** (stage 51, DEC-082/083, validation
     only): tuned boosters, ensembling and 72/168/648 h recurrence lags flag 1 of 17
     cells promising, with validation R² still negative there. Nothing adopted.
+12. **STEREO arm not estimable at the event-time join** (stage 54, DEC-093/094):
+    features extracted for all 2,123 verified frames, but only 17/89 test events
+    have both STEREO-A instruments within 48 h before the event (LightGBM null,
+    ridge harmful there). A post-eruption windowed design would need a new decision.
 
 ## 3. Reproduce
 
@@ -96,8 +100,8 @@ python scripts/compare_results.py --tolerance 1e-12   # numerical reproducibilit
   artefacts identical at `--tolerance 1e-12`); stage 47; stage 48; stage 49
   rate-of-change (262 s); stage 50 capacity probe (938 s); stage 51
   unreachable-cells attempt (1630 s, validation-only); stage
-  20→21→27→30; whole-tree comparison vs HEAD; `check_all.py`; 300 tests;
-  ruff + mypy; claims re-verification `136/136 matched, 0 drifted`;
+  20→21→27→30; whole-tree comparison vs HEAD; `check_all.py`; 307 tests;
+  ruff + mypy; claims re-verification `137/137 matched, 0 drifted`;
   completion `22/22 PASS`, 5 documented gaps.
 
 ## 4. Evidence classes

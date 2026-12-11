@@ -1,14 +1,16 @@
-........................................................................ [ 24%]
-........................................................................ [ 48%]
-........................................................................ [ 72%]
-........................................................................ [ 96%]
-............                                                             [100%]
+........................................................................ [ 23%]
+........................................................................ [ 46%]
+........................................................................ [ 70%]
+........................................................................ [ 93%]
+...................                                                      [100%]
 ============================== warnings summary ===============================
 tests/test_v2_coronagraph_coverage_eval.py::test_coverage_recomputed_from_the_feature_table_matches
 tests/test_v2_coronagraph_features.py::test_join_uses_the_latest_frame_at_or_before_the_event
 tests/test_v2_coronagraph_features.py::test_join_refuses_a_frame_that_is_in_the_future
 tests/test_v2_coronagraph_features.py::test_join_refuses_a_stale_frame_and_says_how_old_it_is
 tests/test_v2_coronagraph_features.py::test_join_preserves_the_event_order_it_was_given
+tests/test_v2_stereo_arm.py::test_the_written_arm_matches_independent_coverage
+tests/test_v2_stereo_arm.py::test_the_written_arm_matches_independent_coverage
   E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\src\vssc_sw\v2\coronagraph.py:373: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`).Please use a specific unit instead.
     tolerance=pd.Timedelta(seconds=float(max_age_h) * 3600.0))
 
@@ -54,4 +56,4 @@ tests/test_v2_multimodal.py::test_join_keeps_the_order_of_the_times_it_was_given
     tolerance=pd.Timedelta(hours=float(max_age_h)))
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-300 passed, 34 warnings in 122.75s (0:02:02)
+307 passed, 36 warnings in 117.92s (0:01:57)
