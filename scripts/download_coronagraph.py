@@ -256,8 +256,13 @@ def load_manifest(path: Path) -> dict[str, dict]:
 
 
 def save_manifest(path: Path, rows: dict[str, dict]) -> None:
-    """Atomic rewrite: readers never see a half-written manifest."""
-    tmp = path.with_name(path.name + ".tmp")
+    """Atomic rewrite: readers never see a half-written manifest.
+
+    The temp name is unique per thread (DEC-092 race fix): at 6 workers two
+    flushes can run concurrently, and a shared ``.tmp`` name made their
+    ``os.replace`` calls collide with WinError 5 on Windows.
+    """
+    tmp = path.with_name(f"{path.name}.{threading.get_ident()}.tmp")
     with open(tmp, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=MANIFEST_COLUMNS)
         w.writeheader()
