@@ -179,8 +179,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="STEREO event-window acquisition (DEC-091)")
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--workers", type=int, default=2)
-    ap.add_argument("--delay", type=float, default=0.5)
+    ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--delay", type=float, default=0.2)
     args = ap.parse_args()
 
     targets = plan_targets()

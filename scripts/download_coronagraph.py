@@ -26,8 +26,9 @@ before any frame exists:
 * manifest    -- `download_manifest_coronagraph.csv`, rewritten atomically at
   least every 10 completions, so the run is resumable and every byte is
   attributable (same discipline as DEC-037/DEC-039);
-* rate        -- at most 2 workers, >= 0.5 s delay per worker, exponential
-  backoff on 429/503 (max 5 attempts -> status `failed`);
+* rate        -- 6 workers, >= 0.2 s delay per worker (DEC-092 amendment of the
+  DEC-070 envelope, supervisor-directed 2026-12-11), exponential backoff on
+  429/503 (max 5 attempts -> status `failed`);
 * keyless     -- no API key exists or is needed.
 
 The prompt's section 2 says FITS. The official FITS archives are unreachable
@@ -74,8 +75,8 @@ WINDOW_START = date(2010, 1, 1)
 WINDOW_END = date(2026, 1, 10)
 TARGET_HOUR_UTC = 0          # one target per instrument per day at 00:00 UTC
 TOLERANCE_H = 12             # nearest observation must be within 12 h
-DELAY_S = 0.5                # minimum delay per worker between requests
-MAX_WORKERS = 2              # DEC-070: at most 2 concurrent workers
+DELAY_S = 0.2                # minimum delay per worker (DEC-092 amendment of DEC-070)
+MAX_WORKERS = 6              # DEC-092: amended from 2 for the supervised speed-up
 MAX_ATTEMPTS = 5             # 429/503 retries before status `failed`
 FLUSH_EVERY = 10             # atomic manifest rewrite at least every N done
 TIMEOUT = (10, 120)          # (connect, read) seconds
