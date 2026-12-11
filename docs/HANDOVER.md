@@ -86,6 +86,9 @@ Read `reports/RESEARCH_REPORT.md` §4b for the 11-entry negative register. Headl
 16. **Ambient-profile drag improves physics, not forecasts** (stage 62, DEC-107/108):
     Carrington-recurrence profile Δ +2.50 h vs constant-w drag (CI excludes 0) but
     still −5.04 h vs median. Supervisor sign-off + paper circulation approved (DEC-109).
+17. **STEREO grid exhausted** (stage 63, DEC-105/112): +72h window estimable (38) and
+    null; B-headline NOT ESTIMABLE on test (0 covered — B ended 2014), train diagnostic
+    in-sample only. No STEREO variant helps at any causal join.
 
 ## 3. Reproduce
 
@@ -113,8 +116,8 @@ python scripts/compare_results.py --tolerance 1e-12   # numerical reproducibilit
   artefacts identical at `--tolerance 1e-12`); stage 47; stage 48; stage 49
   rate-of-change (262 s); stage 50 capacity probe (938 s); stage 51
   unreachable-cells attempt (1630 s, validation-only); stage
-  20→21→27→30; whole-tree comparison vs HEAD; `check_all.py`; 321 tests;
-  ruff + mypy; claims re-verification `144/144 matched, 0 drifted`;
+  20→21→27→30; whole-tree comparison vs HEAD; `check_all.py`; 322 tests;
+  ruff + mypy; claims re-verification `145/145 matched, 0 drifted`;
   completion `22/22 PASS`, 5 documented gaps.
 
 ## 4. Evidence classes

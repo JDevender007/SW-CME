@@ -2,7 +2,7 @@
 ........................................................................ [ 44%]
 ........................................................................ [ 67%]
 ........................................................................ [ 89%]
-.................................                                        [100%]
+..................................                                       [100%]
 ============================== warnings summary ===============================
 D:\Environment\Python_Environment\userbase\Python313\site-packages\anyio\pytest_plugin.py:14
   D:\Environment\Python_Environment\userbase\Python313\site-packages\anyio\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
@@ -76,4 +76,4 @@ tests/test_v2_stereo_windowed.py::test_evaluable_subset_matches_independent_reco
     issue = pd.DatetimeIndex(pd.to_datetime(df["t"], utc=True)) + pd.Timedelta(hours=24)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-321 passed, 41 warnings in 142.02s (0:02:22)
+322 passed, 41 warnings in 124.39s (0:02:04)

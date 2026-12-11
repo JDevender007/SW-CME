@@ -95,6 +95,8 @@ STAGES = [
     (61, "61", "61_stereo_w48.py"),
     # stage 62 is the ambient-profile drag variant completing item 5 (DEC-107)
     (62, "62", "62_drag_profile.py"),
+    # stage 63 completes the STEREO window grid at +72h (DEC-111)
+    (63, "63", "63_stereo_w72.py"),
     (20, "20", "20_figures_v2.py"),
     (21, "21", "21_reports_v2.py"),
     (27, "27", "27_verify_claims.py"),

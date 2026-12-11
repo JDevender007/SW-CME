@@ -259,6 +259,8 @@ def load_artifacts():
     a["w72_json"] = _maybe_json(r / "exp_48_stereo_w72" / "summary.json")
     # stage 62 ambient-profile drag (absent only if the stage has not been run)
     a["dragp_json"] = _maybe_json(r / "exp_49_drag_profile" / "summary.json")
+    # stage 63 STEREO +72h/B arms (absent only if the stage has not been run)
+    a["w72b_json"] = _maybe_json(r / "exp_50_stereo_w72" / "summary.json")
     a["cmew"] = _maybe_json(r / "exp_11_cme_aware" / "cme_aware.json")
     a["cmew_tab"] = _maybe_csv(r / "exp_11_cme_aware" / "cme_aware_test.csv")
     a["seedrob"] = _maybe_json(r / "exp_12_seed_robustness" / "seed_robustness.json")
@@ -1828,6 +1830,28 @@ def drag_profile_section(a) -> list[str]:
     return out
 
 
+def stereo_w72_section(a) -> list[str]:
+    """Section 2.31: STEREO +72h window and B headline (stage 63, DEC-105/112)."""
+    s = a.get("w72b_json")
+    if s is None:
+        return ["### 2.31 STEREO +72 h window and B headline (stage 63)", "",
+                "_Stage 63 has not been run._", ""]
+    lg = s["models"]["lightgbm"]["stereo_a_w72"]["paired_vs_base"]
+    rg = s["models"]["ridge"]["stereo_a_w72"]["paired_vs_base"]
+    out = ["### 2.31 STEREO +72 h window and B headline (stage 63, DEC-105/112)", "",
+           f"At issue eruption+72 h, {s['coverage_primary']['test']['n_evaluable_w72']} test "
+           f"events are evaluable (transit > 72 h, both A instruments covered): "
+           f"LightGBM paired delta {lg['delta_mae']:+.2f} h (CI [{lg['ci'][0]:+.2f}, "
+           f"{lg['ci'][1]:+.2f}] — includes zero); ridge {rg['delta_mae']:+.2f} h "
+           f"(significantly worse). The STEREO-B headline arm is **NOT ESTIMABLE** on "
+           f"validation/test by construction (B contact ended 2014-09-27; test "
+           f"coverage {s['b_test_covered']} events) — its train-era diagnostic is "
+           f"in-sample only and is not generalisation evidence. With sections 2.23, "
+           f"2.24 and 2.26, every causal STEREO join design has now been measured "
+           f"(`results/exp_50_stereo_w72/`, DEC-112).", ""]
+    return out
+
+
 def write_research_report(a):
     ds = a["ds"]
     dec = a["aia"]["decision"]
@@ -2054,6 +2078,7 @@ def write_research_report(a):
         *stereo_windowed_section(a),
         *final_probes_section(a),
         *drag_profile_section(a),
+        *stereo_w72_section(a),
         "## 3. Honest statement on the 98 % target", "",
         *_ceiling_note(),
         "The instruction was to reach at least 98 % for every model. That is met for Vsw at "
@@ -2335,7 +2360,9 @@ def write_paper(a):
         "(17/89 covered) and null in the windowed design (83 evaluable, LightGBM "
         "paired −0.98 h including zero), a C3 arm is likewise null, a drag-based "
         "baseline beats naive physics but not the median, its ambient-profile "
-        "variant improves it by 2.5 h yet still trails the median, a C3-only arm is likewise "
+        "variant improves it by 2.5 h yet still trails the median, a +72 h STEREO "
+        "window is likewise null (B-headline not estimable on test, 0 covered), "
+        "a C3-only arm is likewise "
         "null, and neither CME arrival "
         "speed nor "
         "CME-associated "
@@ -3906,6 +3933,17 @@ def build_claim_rows(a):
             f"{r['paired_test']['median']['delta_mae']:+.2f} h | 2020-01-01 → 2026-01-10 | "
             f"`[VERIFIED-RESULT]` | VERIFIED |")
         i += 1
+    wj2 = a.get("w72b_json")
+    if wj2 is not None:
+        lg = wj2["models"]["lightgbm"]["stereo_a_w72"]["paired_vs_base"]
+        rows.append(
+            f"| C-{i} | STEREO +72h window null; B-headline NOT ESTIMABLE on test | "
+            f"`results/exp_50_stereo_w72/summary.json` | evaluable test events "
+            f"{wj2['coverage_primary']['test']['n_evaluable_w72']}; LightGBM paired "
+            f"{lg['delta_mae']:+.2f} h CI [{lg['ci'][0]:+.2f}, {lg['ci'][1]:+.2f}]; "
+            f"B test covered {wj2['b_test_covered']} | 2020-01-01 → 2026-01-10 | "
+            f"`[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
     return rows
 
 
@@ -4255,6 +4293,17 @@ def negative_register_section() -> list[str]:
             "paired (CI excludes zero) but still loses significantly to the train "
             "median and LightGBM — a better physics baseline, not a forecast gain.",
             "`results/exp_49_drag_profile/summary.json`"))
+
+    wj = load("exp_50_stereo_w72/summary.json")
+    if wj is not None:
+        lg = wj["models"]["lightgbm"]["stereo_a_w72"]["paired_vs_base"]
+        rows.append((
+            "N-38",
+            "STEREO +72h window null (LightGBM paired "
+            f"{lg['delta_mae']:+.2f} h, CI includes zero, 38 evaluable); B-headline "
+            "NOT ESTIMABLE on test by construction (0 covered, B ended 2014) — "
+            "train-era diagnostic is in-sample only. STEREO grid exhausted.",
+            "`results/exp_50_stereo_w72/summary.json`"))
 
     lines = ["## 4b. Negative findings register", "",
              "Each row is a measurement, not a post-hoc caveat: the evidence file is the "

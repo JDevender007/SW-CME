@@ -1,0 +1,153 @@
+{
+  "stage": 63,
+  "decision": "DEC-105",
+  "design": {
+    "arms": [
+      "stereo_a_w72",
+      "stereo_b_w24"
+    ],
+    "forms": [
+      "ridge",
+      "lightgbm"
+    ],
+    "evaluable_w72": "transit>72h and both A covered at +72h",
+    "b_headline": "COR1-B+COR2-B only at +24h; B contact ended 2014-09-27 so test coverage is zero by construction"
+  },
+  "coverage_primary": {
+    "train": {
+      "n": 79,
+      "n_evaluable_w72": 28,
+      "n_b_covered_w24": 54
+    },
+    "val": {
+      "n": 9,
+      "n_evaluable_w72": 4,
+      "n_b_covered_w24": 0
+    },
+    "test": {
+      "n": 89,
+      "n_evaluable_w72": 38,
+      "n_b_covered_w24": 0
+    }
+  },
+  "models": {
+    "ridge": {
+      "stereo_a_w72": {
+        "test_evaluable": {
+          "n": 38,
+          "MAE": 35.50207369559911,
+          "RMSE": 43.582360319458594,
+          "R2": -13.371490266156293,
+          "Bias": -20.576664208590966,
+          "MAPE": 41.96048912090743,
+          "ci_mae": [
+            28.19824058504138,
+            44.58744964340193
+          ],
+          "within_6h": 0.05263157894736842,
+          "within_12h": 0.13157894736842105,
+          "within_24h": 0.3684210526315789,
+          "skill_vs_ref": -1.0253910602222
+        },
+        "paired_vs_base": {
+          "n": 38,
+          "mae_without_coronagraph": 17.528503207525894,
+          "mae_with_coronagraph": 35.50207369559911,
+          "delta_mae": -17.973570488073225,
+          "ci": [
+            -27.131415123572832,
+            -9.611900433132256
+          ]
+        },
+        "paired_vs_w24": {
+          "n": 38,
+          "mae_without_coronagraph": 30.664852212020953,
+          "mae_with_coronagraph": 35.50207369559911,
+          "delta_mae": -4.837221483578168,
+          "ci": [
+            -13.686990406098673,
+            2.958771601180348
+          ]
+        },
+        "n_test_evaluable": 38,
+        "n_test_both": 38
+      },
+      "stereo_b_w24": {
+        "test_b_covered": 0,
+        "train_diagnostic_paired_vs_base": {
+          "n": 54,
+          "mae_without_coronagraph": 9.677210846078948,
+          "mae_with_coronagraph": 1.6421929798519475,
+          "delta_mae": 8.035017866227001,
+          "ci": [
+            5.986195362495538,
+            10.17958605332921
+          ]
+        },
+        "n_train_diagnostic": 54,
+        "note": "in-sample diagnostic only; B has no val/test coverage"
+      }
+    },
+    "lightgbm": {
+      "stereo_a_w72": {
+        "test_evaluable": {
+          "n": 38,
+          "MAE": 14.342285808211539,
+          "RMSE": 18.759840308086,
+          "R2": -1.6628002283795085,
+          "Bias": -10.059568932853791,
+          "MAPE": 15.701013365556014,
+          "ci_mae": [
+            10.698702525639668,
+            18.55516280587764
+          ],
+          "within_6h": 0.3157894736842105,
+          "within_12h": 0.5,
+          "within_24h": 0.8157894736842105,
+          "skill_vs_ref": -0.11791328566396908
+        },
+        "paired_vs_base": {
+          "n": 38,
+          "mae_without_coronagraph": 12.829515484014609,
+          "mae_with_coronagraph": 14.342285808211539,
+          "delta_mae": -1.5127703241969321,
+          "ci": [
+            -3.4386369788491344,
+            0.40150116158833216
+          ]
+        },
+        "paired_vs_w24": {
+          "n": 38,
+          "mae_without_coronagraph": 13.44012057802218,
+          "mae_with_coronagraph": 14.342285808211539,
+          "delta_mae": -0.9021652301893605,
+          "ci": [
+            -2.808584964479002,
+            1.1718009353475647
+          ]
+        },
+        "n_test_evaluable": 38,
+        "n_test_both": 38
+      },
+      "stereo_b_w24": {
+        "test_b_covered": 0,
+        "train_diagnostic_paired_vs_base": {
+          "n": 54,
+          "mae_without_coronagraph": 0.5909006909378725,
+          "mae_with_coronagraph": 0.19166078165774036,
+          "delta_mae": 0.3992399092801321,
+          "ci": [
+            0.2524880395326878,
+            0.5756034403126195
+          ]
+        },
+        "n_train_diagnostic": 54,
+        "note": "in-sample diagnostic only; B has no val/test coverage"
+      }
+    }
+  },
+  "estimable_w72": true,
+  "b_test_covered": 0,
+  "verdict_w72": "ESTIMABLE",
+  "verdict_b_headline": "NOT ESTIMABLE"
+}

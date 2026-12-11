@@ -169,6 +169,7 @@ its artefacts exist and the gate is green; failures are reported, not worked aro
 | N-35 | C3-only arm null: LightGBM paired vs base −0.51 h (CI includes 0) on 76 covered test events; ridge worse | `results/exp_47_c3_only/summary.json` |
 | N-36 | STEREO +48h window null (LightGBM −0.45 h, CI includes 0); B-headline NOT ESTIMABLE on test (0 covered, B ended 2014) — train-era diagnostic in-sample only | `results/exp_48_stereo_w72/summary.json` |
 | N-37 | Ambient-profile drag (Carrington-recurrence profile) improves constant-w drag by +2.50 h paired (CI excludes 0) but still loses significantly to train median and LightGBM | `results/exp_49_drag_profile/summary.json` |
+| N-38 | STEREO +72h window null (LightGBM −1.51 h, CI includes 0, 38 evaluable); B-headline NOT ESTIMABLE on test (0 covered, B ended 2014) — train diagnostic in-sample only. STEREO grid exhausted | `results/exp_50_stereo_w72/summary.json` |
 
 ---
 
@@ -280,4 +281,7 @@ Each entry: **green** (done and verified) / **red** (failed or blocked) / **pend
 - **Green** — supervisor sign-off recorded (DEC-109): handover approved as-is with the
   documented limitations; paper header now reads supervisor-approved for circulation.
   AIA-6h acquisition remains separately gated (not started).
+- **Green** — stage 63 completes the STEREO grid (DEC-105/112): +72h window ESTIMABLE
+  (38 evaluable) and null (LightGBM −1.51 h n.s.); B-headline NOT ESTIMABLE on test
+  (0 covered, pre-registered). Section 2.31, register N-38, claim C-244.
 - **Next action** — none required: buffer to the 15.12 handover (all work items closed).
