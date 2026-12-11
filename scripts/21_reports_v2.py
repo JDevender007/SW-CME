@@ -1801,6 +1801,10 @@ def write_research_report(a):
         f"Generated from artefacts on disk. Dataset: {ds['n_features']} causal features, "
         f"horizons 1/3/6/12/24 h, {ds['splits']['test']['n']:,} test hours.", "",
         "## 1. What was built", "",
+        "Every forecast has an explicit **issue time**: the row timestamp *t*. Only "
+        "observations at or before *t* enter the features; the target is the value at "
+        "*t+h*. Event-task issue times are defined per task (eruption time for arrival, "
+        "window start for occurrence) in their sections below.", "",
         "| Task | Status | Artefact |",
         "|---|---|---|",
         "| T1-A audit | complete | `reports/project_audit/PROJECT_AUDIT.md` |",
@@ -2141,7 +2145,10 @@ def write_paper(a):
         "arrival labels for the Tier-2 task.", "",
         "## III. Methods", "",
         f"Inputs are {ds['n_features']} causal features: instantaneous L1 state, lags to 48 h, "
-        "trailing 6/12/24 h moments, and calendar encodings. Geomagnetic indices are excluded "
+        "trailing 6/12/24 h moments, and calendar encodings. The forecast issue time is "
+        "the row timestamp *t*: only observations at or before *t* enter the features, "
+        "and the target is the value at *t+h* (event tasks: eruption/window start as "
+        "defined per task). Geomagnetic indices are excluded "
         "because they are responses, not drivers [7]; an ablation quantifies the apparent "
         "gain they would produce.",
         "Baselines are persistence, 27-day recurrence, monthly–diurnal climatology, Ridge and "
@@ -2165,10 +2172,15 @@ def write_paper(a):
         f"input data, not a tuning failure, and predicting launches requires disc coronagraph "
         f"imagery rather than L1 plasma.", "",
         "### C. CME parameters", "", table_cme(a), "",
-        "These regressions are an **attribution baseline**, not an operational nowcast: no "
-        "coronagraph imagery is held, so the quantity that actually determines CME speed and "
-        "width is absent from the input. Negative test R² is the honest outcome and shows that "
-        "pre-event L1 state carries no usable information about CME geometry.", "",
+        "These regressions are an **attribution baseline**, not an operational nowcast: "
+        "coronagraph frames were acquired and evaluated separately (research report "
+        "sections 2.22/2.25) but are not inputs here, so the quantity that actually "
+        "determines CME speed and width is absent from these regressions. Negative test R² is the honest outcome and shows that "
+        "pre-event L1 state carries no usable information about CME geometry. "
+        "Catalogue label uncertainty is real: CDAW and DONKI halo calls agree barely "
+        "beyond chance (kappa 0.06 at the 60-degree half-angle, DEC-041), so halo-based "
+        "labels carry documented uncertainty and neither catalogue is treated as ground "
+        "truth.", "",
         "### D. Uncertainty", "", table_conformal(a), "",
         "Split-conformal intervals fitted on the validation block under-cover the test period "
         "for all twenty tasks, with the largest shortfall for Bz, because the residual scale "
