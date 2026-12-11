@@ -83,6 +83,13 @@ STAGES = [
     (54, "54", "54_stereo_arm.py"),
     # stage 55 is the windowed STEREO arm completing item 4 (DEC-095)
     (55, "55", "55_stereo_windowed.py"),
+    # stages 56-59: C3 arm (DEC-097), STEREO +48h/B arms (DEC-098), drag model
+    # (DEC-099) and the explainability polish (DEC-100) - all read only frozen
+    # splits/caches/models, so they run after 55 and before the reports
+    (56, "56", "56_c3_arm.py"),
+    (57, "57", "57_stereo_w48.py"),
+    (58, "58", "58_drag_model.py"),
+    (59, "59", "59_explainability_probe.py"),
     (20, "20", "20_figures_v2.py"),
     (21, "21", "21_reports_v2.py"),
     (27, "27", "27_verify_claims.py"),

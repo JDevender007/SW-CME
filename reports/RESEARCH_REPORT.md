@@ -631,6 +631,18 @@ All 2,123 verified STEREO frames (COR1/COR2, A+B) were resized to 1024×1024 and
 
 DEC-094 left one design untested: joining STEREO features as-of eruption+24 h (still pre-arrival for the evaluated subset, which requires transit > 24 h) instead of at eruption. Pre-registered in DEC-095 and executed in stage 55, coverage is **83/89 test events** — the arm is estimable. Paired vs the frozen base arm on identical evaluable rows: LightGBM delta -0.98 h (95 % CI [-2.16, +0.31] — includes zero); ridge -12.88 h (CI [-17.00, -8.51] — significantly worse). The union arm against the frozen LASCO arm is likewise null for LightGBM. Item 4 is therefore complete with evidence: STEREO features extracted for every verified frame, both causal join designs measured, no gain anywhere (`results/exp_42_stereo_windowed/`, DEC-096).
 
+### 2.25 C3 coronagraph arm (stage 56, DEC-097/102)
+
+All 5,628 verified C3 frames were resized to 1024x1024 and passed through the verbatim DEC-072 extractor. Both-covered test events: 76/89. Paired vs the frozen LASCO arm: LightGBM delta +0.74 h (CI [-0.77, +2.20] — includes zero); ridge -1.73 h (CI [-5.91, +2.27]). Null; nothing adopted (`results/exp_43_c3_arm/`, DEC-102).
+
+### 2.26 STEREO +48 h and A+B arms (stage 57, DEC-098/102)
+
+At issue eruption+48 h, 80 test events are evaluable; LightGBM paired delta -0.45 h (CI [-2.59, +1.59] — includes zero), ridge significantly worse. The A+B@+24h arm is likewise null for LightGBM. (`results/exp_44_stereo_w48/`, DEC-102).
+
+### 2.27 Drag-based arrival baseline (stage 58, DEC-099/101/102)
+
+Integrating the 1-D drag equation (gamma = 2.00e-08 /km selected on train only) gives test MAE 21.28 h — significantly better than constant-speed physics (+7.72 h paired, CI excludes zero) but significantly worse than the train median (-7.54 h) and LightGBM (-7.81 h). The drag mechanism is real physics that naive propagation lacks; it is not a forecasting improvement over climatology here (`results/exp_45_drag_model/`, DEC-102).
+
 ## 3. Honest statement on the 98 % target
 
 **The 90 % threshold is answered separately and by measurement:** stage 33 scores four independent predictors per task on the frozen test split. R² ≥ 0.90 is reached by **3 of 20** tasks; the other 17 are proven unreachable at that threshold with the available inputs; the smallest miss is 0.0081. The linear optimum on all 64 features matches or beats the shipped model in 8 of 20 tasks, and training-size saturation curves flatten before the full training set — capacity and data volume are not the binding constraint, the available information is (`reports/ACCURACY_CEILING.md`, DEC-047).
@@ -691,8 +703,11 @@ Each row is a measurement, not a post-hoc caveat: the evidence file is the one t
 | N-29 | Multimodal ablations complete the picture negatively: image-only arms trail OMNI by ~1.1 MAE units, OMNI+AIA hurts 20/20, and the full OMNI+AIA+CME union helps in 0 of 40 form-cells. OMNI+LASCO and the five-branch network are not estimable on the frozen data. | `results/exp_39_multimodal_ablations/summary.json` |
 | N-30 | STEREO-A arm at the event-time join is NOT ESTIMABLE: only 17/89 primary test events have both A instruments within 48 h before the event (window targets sit after eruption); on the covered subset LightGBM is null and ridge harmful. Features for all 2,123 verified frames are extracted and stored for a future windowed design. | `results/exp_41_stereo_arm/summary.json` |
 | N-31 | Windowed STEREO arm (features as-of eruption+24 h, 83/89 test events evaluable) is null for LightGBM (paired -0.98 h, CI includes zero) and harmful for ridge — item 4 closed with evidence under both causal join designs. | `results/exp_42_stereo_windowed/summary.json` |
+| N-32 | C3 coronagraph arm (both-covered test 76/89) is null: LightGBM paired delta vs the LASCO arm +0.74 h, CI includes zero. | `results/exp_43_c3_arm/summary.json` |
+| N-33 | STEREO +48 h window and A+B arms are null for LightGBM (paired -0.45 h, CI includes zero) and harmful for ridge — the STEREO design grid is exhausted at ~0 effect. | `results/exp_44_stereo_w48/summary.json` |
+| N-34 | Drag-based propagation (train-fitted gamma) beats constant-speed physics (paired +7.72 h) but loses significantly to the train median and LightGBM — a better physics baseline, not a forecast improvement. | `results/exp_45_drag_model/summary.json` |
 
-17 entries; 15 of them are quantitative negative results.
+20 entries; 18 of them are quantitative negative results.
 
 ## 5. Reproduce
 

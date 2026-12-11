@@ -1,0 +1,67 @@
+{
+  "stage": 59,
+  "decision": "DEC-100",
+  "device": "cuda",
+  "mm_inference": {
+    "lstm": {
+      "n_compared": 3000,
+      "max_abs_diff_vs_saved": 0.0,
+      "subset_mae": 6.474554237629826
+    },
+    "transformer": {
+      "n_compared": 3000,
+      "max_abs_diff_vs_saved": 2.190712666561012e-05,
+      "subset_mae": 6.605819581381825
+    }
+  },
+  "attribution": {
+    "model": "base_flow_speed_kms_1h_cnn_lstm_seed42",
+    "n_windows": 200,
+    "ig_steps": 20,
+    "top10_features_by_mean_abs_ig": [
+      {
+        "feature": "flow_speed_kms",
+        "mean_abs_ig": 0.02460382878780365
+      },
+      {
+        "feature": "flow_speed_kms_lag_1h",
+        "mean_abs_ig": 0.006427753251045942
+      },
+      {
+        "feature": "proton_density_cm3",
+        "mean_abs_ig": 0.005578622221946716
+      },
+      {
+        "feature": "flow_pressure_npa",
+        "mean_abs_ig": 0.004537839442491531
+      },
+      {
+        "feature": "b_field_mag_avg_nt",
+        "mean_abs_ig": 0.0020396641921252012
+      },
+      {
+        "feature": "flow_speed_kms_lag_6h",
+        "mean_abs_ig": 0.0018999404273927212
+      },
+      {
+        "feature": "hour_sin",
+        "mean_abs_ig": 0.00184253987390548
+      },
+      {
+        "feature": "flow_speed_kms_roll_mean_6h",
+        "mean_abs_ig": 0.0017166495090350509
+      },
+      {
+        "feature": "flow_speed_kms_lag_3h",
+        "mean_abs_ig": 0.0016960909124463797
+      },
+      {
+        "feature": "proton_temperature_k",
+        "mean_abs_ig": 0.001621673465706408
+      }
+    ],
+    "ig_timestep_peak_from_end": 0,
+    "gradcam_timestep_peak_from_end": 0,
+    "note": "descriptive attribution only; not causal evidence"
+  }
+}

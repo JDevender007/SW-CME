@@ -1,5 +1,5 @@
-===== ruff (exit 0, 1.8s) =====
+===== ruff (exit 0, 1.5s) =====
 All checks passed!
 
-===== mypy (exit 0, 5.0s) =====
-Success: no issues found in 48 source files
+===== mypy (exit 0, 2.9s) =====
+Success: no issues found in 49 source files

@@ -1,0 +1,99 @@
+{
+  "stage": 56,
+  "decision": "DEC-097",
+  "design": {
+    "resize": "1024x1024 (INTER_AREA down / INTER_LINEAR up)",
+    "geometry": "DEC-072 verbatim, c3_ prefix",
+    "arm": "base + LASCO-C2 (frozen feats) + C3",
+    "paired_vs": "frozen stage-53 LASCO arm on both-covered test rows"
+  },
+  "extraction": {
+    "frames": 5628,
+    "table_rows": 5628,
+    "resize_problems": 0,
+    "native_shapes": {}
+  },
+  "coverage_primary": {
+    "train": {
+      "n": 79,
+      "n_lasco": 78,
+      "n_c3": 78,
+      "n_both": 78
+    },
+    "val": {
+      "n": 9,
+      "n_lasco": 9,
+      "n_c3": 9,
+      "n_both": 9
+    },
+    "test": {
+      "n": 89,
+      "n_lasco": 77,
+      "n_c3": 76,
+      "n_both": 76
+    }
+  },
+  "models": {
+    "ridge": {
+      "test_both_covered": {
+        "n": 76,
+        "MAE": 23.303954995316843,
+        "RMSE": 29.530806890452293,
+        "R2": -2.0090674060366447,
+        "Bias": -1.653927652981499,
+        "MAPE": 33.1310521831171,
+        "ci_mae": [
+          19.177419013135438,
+          27.48571044968343
+        ],
+        "within_6h": 0.17105263157894737,
+        "within_12h": 0.3026315789473684,
+        "within_24h": 0.618421052631579,
+        "skill_vs_ref": -0.08008685970555018
+      },
+      "paired_vs_lasco": {
+        "n": 76,
+        "mae_without_coronagraph": 21.576000842811748,
+        "mae_with_coronagraph": 23.303954995316843,
+        "delta_mae": -1.7279541525050934,
+        "ci": [
+          -5.9129659769169844,
+          2.274848037609247
+        ]
+      },
+      "n_test_both": 76
+    },
+    "lightgbm": {
+      "test_both_covered": {
+        "n": 76,
+        "MAE": 12.072177380993873,
+        "RMSE": 15.481936141009669,
+        "R2": 0.17294987293509945,
+        "Bias": 0.7623444033330058,
+        "MAPE": 17.312572686189124,
+        "ci_mae": [
+          10.143965839750956,
+          14.226469686432935
+        ],
+        "within_6h": 0.39473684210526316,
+        "within_12h": 0.5921052631578947,
+        "within_24h": 0.9078947368421053,
+        "skill_vs_ref": 0.05780229915438295
+      },
+      "paired_vs_lasco": {
+        "n": 76,
+        "mae_without_coronagraph": 12.812785862414186,
+        "mae_with_coronagraph": 12.072177380993873,
+        "delta_mae": 0.7406084814203139,
+        "ci": [
+          -0.770934883871516,
+          2.195578862787129
+        ]
+      },
+      "n_test_both": 76
+    }
+  },
+  "estimable": true,
+  "verdict": "ESTIMABLE",
+  "elapsed_s": 317.0
+}

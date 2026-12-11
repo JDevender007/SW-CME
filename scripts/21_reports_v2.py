@@ -250,6 +250,10 @@ def load_artifacts():
     a["stereo_json"] = _maybe_json(r / "exp_41_stereo_arm" / "summary.json")
     # stage 55 windowed STEREO arm (absent only if the stage has not been run)
     a["win_json"] = _maybe_json(r / "exp_42_stereo_windowed" / "summary.json")
+    # stages 56-58 final probes (absent only if the stages have not been run)
+    a["c3_json"] = _maybe_json(r / "exp_43_c3_arm" / "summary.json")
+    a["w48_json"] = _maybe_json(r / "exp_44_stereo_w48" / "summary.json")
+    a["drag_json"] = _maybe_json(r / "exp_45_drag_model" / "summary.json")
     a["cmew"] = _maybe_json(r / "exp_11_cme_aware" / "cme_aware.json")
     a["cmew_tab"] = _maybe_csv(r / "exp_11_cme_aware" / "cme_aware_test.csv")
     a["seedrob"] = _maybe_json(r / "exp_12_seed_robustness" / "seed_robustness.json")
@@ -1721,6 +1725,56 @@ def stereo_windowed_section(a) -> list[str]:
     return out
 
 
+def final_probes_section(a) -> list[str]:
+    """Sections 2.25-2.27: C3 arm, STEREO +48h/B arms, drag baseline (stages 56-58)."""
+    out: list[str] = []
+    cj = a.get("c3_json")
+    if cj is None:
+        out += ["### 2.25 C3 coronagraph arm (stage 56)", "",
+                "_Stage 56 has not been run._", ""]
+    else:
+        cov = cj["coverage_primary"]["test"]
+        lg = cj["models"]["lightgbm"]["paired_vs_lasco"]
+        rg = cj["models"]["ridge"]["paired_vs_lasco"]
+        out += ["### 2.25 C3 coronagraph arm (stage 56, DEC-097/102)", "",
+                f"All 5,628 verified C3 frames were resized to 1024x1024 and passed "
+                f"through the verbatim DEC-072 extractor. Both-covered test events: "
+                f"{cov['n_both']}/{cov['n']}. Paired vs the frozen LASCO arm: LightGBM "
+                f"delta {lg['delta_mae']:+.2f} h (CI [{lg['ci'][0]:+.2f}, "
+                f"{lg['ci'][1]:+.2f}] — includes zero); ridge {rg['delta_mae']:+.2f} h "
+                f"(CI [{rg['ci'][0]:+.2f}, {rg['ci'][1]:+.2f}]). Null; nothing adopted "
+                f"(`results/exp_43_c3_arm/`, DEC-102).", ""]
+    wj = a.get("w48_json")
+    if wj is None:
+        out += ["### 2.26 STEREO +48 h and A+B arms (stage 57)", "",
+                "_Stage 57 has not been run._", ""]
+    else:
+        lg = wj["models"]["lightgbm"]["stereo_a_w48"]["paired_vs_base"]
+        out += ["### 2.26 STEREO +48 h and A+B arms (stage 57, DEC-098/102)", "",
+                f"At issue eruption+48 h, {wj['coverage_primary']['test']['n_evaluable_w48']} "
+                f"test events are evaluable; LightGBM paired delta {lg['delta_mae']:+.2f} h "
+                f"(CI [{lg['ci'][0]:+.2f}, {lg['ci'][1]:+.2f}] — includes zero), ridge "
+                f"significantly worse. The A+B@+24h arm is likewise null for LightGBM. "
+                f"(`results/exp_44_stereo_w48/`, DEC-102).", ""]
+    dj = a.get("drag_json")
+    if dj is None:
+        out += ["### 2.27 Drag-based arrival baseline (stage 58)", "",
+                "_Stage 58 has not been run._", ""]
+    else:
+        r = dj["result"]
+        out += ["### 2.27 Drag-based arrival baseline (stage 58, DEC-099/101/102)", "",
+                f"Integrating the 1-D drag equation (gamma = {r['gamma_per_km']:.2e} /km "
+                f"selected on train only) gives test MAE {r['splits']['test']['MAE']:.2f} h "
+                f"— significantly better than constant-speed physics "
+                f"({r['paired_test']['physics']['delta_mae']:+.2f} h paired, CI excludes "
+                f"zero) but significantly worse than the train median "
+                f"({r['paired_test']['median']['delta_mae']:+.2f} h) and LightGBM "
+                f"({r['paired_test']['lightgbm']['delta_mae']:+.2f} h). The drag mechanism "
+                f"is real physics that naive propagation lacks; it is not a forecasting "
+                f"improvement over climatology here (`results/exp_45_drag_model/`, DEC-102).", ""]
+    return out
+
+
 def write_research_report(a):
     ds = a["ds"]
     dec = a["aia"]["decision"]
@@ -1941,6 +1995,7 @@ def write_research_report(a):
         *coronagraph_coverage_section(a),
         *stereo_section(a),
         *stereo_windowed_section(a),
+        *final_probes_section(a),
         "## 3. Honest statement on the 98 % target", "",
         *_ceiling_note(),
         "The instruction was to reach at least 98 % for every model. That is met for Vsw at "
@@ -2212,7 +2267,9 @@ def write_paper(a):
         "cells, the completed multimodal ablations help in none of 40 form-cells for the "
         "full union, the extracted STEREO arm is not estimable at the event-time join "
         "(17/89 covered) and null in the windowed design (83 evaluable, LightGBM "
-        "paired −0.98 h including zero), and neither CME arrival speed nor "
+        "paired −0.98 h including zero), a C3 arm is likewise null, a drag-based "
+        "baseline beats naive physics but not the median, and neither CME arrival "
+        "speed nor "
         "CME-associated "
         "disturbance is skilful despite both having usable labels.", "",
         "## References", "", refs, "",
@@ -3714,6 +3771,38 @@ def build_claim_rows(a):
             f"CI [{lg['ci'][0]:+.2f}, {lg['ci'][1]:+.2f}]; ridge delta {rg['delta_mae']:+.2f} h | "
             f"2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
         i += 1
+    cj2 = a.get("c3_json")
+    if cj2 is not None:
+        cov = cj2["coverage_primary"]["test"]
+        lg = cj2["models"]["lightgbm"]["paired_vs_lasco"]
+        rows.append(
+            f"| C-{i} | C3 coronagraph arm is estimable and null for LightGBM | "
+            f"`results/exp_43_c3_arm/summary.json` | both-covered test events "
+            f"{cov['n_both']}/{cov['n']}; LightGBM paired delta vs LASCO arm "
+            f"{lg['delta_mae']:+.2f} h CI [{lg['ci'][0]:+.2f}, {lg['ci'][1]:+.2f}] | "
+            f"2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+    wj2 = a.get("w48_json")
+    if wj2 is not None:
+        lg = wj2["models"]["lightgbm"]["stereo_a_w48"]["paired_vs_base"]
+        rows.append(
+            f"| C-{i} | STEREO +48h window arm is null for LightGBM | "
+            f"`results/exp_44_stereo_w48/summary.json` | evaluable test events "
+            f"{wj2['coverage_primary']['test']['n_evaluable_w48']}; paired delta "
+            f"{lg['delta_mae']:+.2f} h CI [{lg['ci'][0]:+.2f}, {lg['ci'][1]:+.2f}] | "
+            f"2020-01-01 → 2026-01-10 | `[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
+    dj2 = a.get("drag_json")
+    if dj2 is not None:
+        r = dj2["result"]
+        rows.append(
+            f"| C-{i} | Drag-based baseline beats naive physics but not median/LightGBM | "
+            f"`results/exp_45_drag_model/summary.json` | gamma {r['gamma_per_km']:.2e} /km "
+            f"(train-selected); test MAE {r['splits']['test']['MAE']:.2f} h; paired vs "
+            f"physics {r['paired_test']['physics']['delta_mae']:+.2f} h, vs LightGBM "
+            f"{r['paired_test']['lightgbm']['delta_mae']:+.2f} h | 2020-01-01 → 2026-01-10 | "
+            f"`[VERIFIED-RESULT]` | VERIFIED |")
+        i += 1
     return rows
 
 
@@ -4006,6 +4095,34 @@ def negative_register_section() -> list[str]:
             "includes zero) and harmful for ridge — item 4 closed with evidence "
             "under both causal join designs.",
             "`results/exp_42_stereo_windowed/summary.json`"))
+
+    cj = load("exp_43_c3_arm/summary.json")
+    if cj is not None:
+        lg = cj["models"]["lightgbm"]["paired_vs_lasco"]
+        rows.append((
+            "N-32",
+            "C3 coronagraph arm (both-covered test "
+            f"{cj['coverage_primary']['test']['n_both']}/89) is null: LightGBM paired "
+            f"delta vs the LASCO arm {lg['delta_mae']:+.2f} h, CI includes zero.",
+            "`results/exp_43_c3_arm/summary.json`"))
+    wj = load("exp_44_stereo_w48/summary.json")
+    if wj is not None:
+        lg = wj["models"]["lightgbm"]["stereo_a_w48"]["paired_vs_base"]
+        rows.append((
+            "N-33",
+            "STEREO +48 h window and A+B arms are null for LightGBM (paired "
+            f"{lg['delta_mae']:+.2f} h, CI includes zero) and harmful for ridge — "
+            "the STEREO design grid is exhausted at ~0 effect.",
+            "`results/exp_44_stereo_w48/summary.json`"))
+    dj = load("exp_45_drag_model/summary.json")
+    if dj is not None:
+        rows.append((
+            "N-34",
+            "Drag-based propagation (train-fitted gamma) beats constant-speed physics "
+            f"(paired {dj['result']['paired_test']['physics']['delta_mae']:+.2f} h) but "
+            "loses significantly to the train median and LightGBM — a better physics "
+            "baseline, not a forecast improvement.",
+            "`results/exp_45_drag_model/summary.json`"))
 
     lines = ["## 4b. Negative findings register", "",
              "Each row is a measurement, not a post-hoc caveat: the evidence file is the "

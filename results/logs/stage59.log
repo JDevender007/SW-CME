@@ -1,0 +1,9 @@
+======================================================================
+STAGE 59 — explainability polish (DEC-100)
+======================================================================
+[59] mm arm: 64 core + 52 AIA-rel columns
+[59] mm lstm        max|infer-saved|=0.000e+00 subsetMAE=6.4746
+[59] mm transformer max|infer-saved|=2.191e-05 subsetMAE=6.6058
+[59] IG top feature: flow_speed_kms (0.0246); gradcam peak t-from-end=0
+[59] -> E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\results\exp_46_explainability
+STAGE 59 OK

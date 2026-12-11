@@ -76,6 +76,10 @@ Read `reports/RESEARCH_REPORT.md` §4b for the 11-entry negative register. Headl
 13. **Windowed STEREO arm estimable and null** (stage 55, DEC-095/096): features
     as-of eruption+24 h cover 83/89 test events; LightGBM paired Δ −0.98 h (CI
     includes 0), ridge harmful. Item 4 closed under both join designs.
+14. **C3 arm, STEREO +48h/B arms, drag baseline all null-or-worse** (stages 56–58,
+    DEC-097…102): C3 LightGBM Δ +0.74 h n.s.; +48h/B LightGBM Δ −0.45/+0.57 h n.s.;
+    drag (γ=2.0e-8/km train-fitted) beats naive physics but loses to median/LightGBM.
+    Stage-59 polish: mm checkpoint inference bit-exact (LSTM), IG/Grad-CAM computed.
 
 ## 3. Reproduce
 
@@ -103,8 +107,8 @@ python scripts/compare_results.py --tolerance 1e-12   # numerical reproducibilit
   artefacts identical at `--tolerance 1e-12`); stage 47; stage 48; stage 49
   rate-of-change (262 s); stage 50 capacity probe (938 s); stage 51
   unreachable-cells attempt (1630 s, validation-only); stage
-  20→21→27→30; whole-tree comparison vs HEAD; `check_all.py`; 309 tests;
-  ruff + mypy; claims re-verification `137/137 matched, 0 drifted`;
+  20→21→27→30; whole-tree comparison vs HEAD; `check_all.py`; 317 tests;
+  ruff + mypy; claims re-verification `141/141 matched, 0 drifted`;
   completion `22/22 PASS`, 5 documented gaps.
 
 ## 4. Evidence classes

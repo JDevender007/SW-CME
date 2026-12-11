@@ -1,0 +1,12 @@
+======================================================================
+STAGE 58 — drag-based arrival baseline (DEC-099)
+======================================================================
+E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\scripts\58_drag_model.py:68: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`).Please use a specific unit instead.
+  direction="backward", tolerance=pd.Timedelta(hours=2))
+[58] ambient w: as-of matches=163/177 fallback=400.0 km/s
+[58] gamma selected on train: 1.995e-08 /km (train MAE 19.10 h)
+[58] paired vs median   : delta=-7.54h CI [-12.07, -3.67]
+[58] paired vs physics  : delta=+7.72h CI [+3.91, +12.21]
+[58] paired vs lightgbm : delta=-7.81h CI [-11.74, -4.23]
+[58] test MAE=21.28h within12=39.3% -> E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\results\exp_45_drag_model
+STAGE 58 OK

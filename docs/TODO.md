@@ -163,6 +163,9 @@ its artefacts exist and the gate is green; failures are reported, not worked aro
 | N-28 | Validation-only attempt (tuned boosters, ensemble, 72/168/648 h recurrence lags) flags 1/17 unreachable cells promising (still negative validation R²); no +12 h cell near R² 0.70 | `results/exp_38_unreachable_attempt/summary.json` |
 | N-30 | STEREO-A arm at the event-time join is NOT ESTIMABLE: 17/89 primary test events covered (window targets sit after eruption); LightGBM null, ridge harmful on the covered subset. Features for all 2,123 verified frames extracted and stored | `results/exp_41_stereo_arm/summary.json` |
 | N-31 | Windowed STEREO arm (features as-of eruption+24 h, 83/89 evaluable) is null for LightGBM (paired −0.98 h, CI includes 0) and harmful for ridge — item 4 closed under both causal join designs | `results/exp_42_stereo_windowed/summary.json` |
+| N-32 | C3 coronagraph arm (76/89 both-covered) is null: LightGBM paired vs LASCO arm +0.74 h, CI includes zero | `results/exp_43_c3_arm/summary.json` |
+| N-33 | STEREO +48 h window and A+B arms null for LightGBM, harmful for ridge — STEREO design grid exhausted at ~0 effect | `results/exp_44_stereo_w48/summary.json` |
+| N-34 | Drag-based propagation (train-fitted γ=2.0e-8/km) beats constant-speed physics (+7.72 h paired) but loses significantly to train median and LightGBM | `results/exp_45_drag_model/summary.json` |
 
 ---
 
@@ -260,5 +263,9 @@ Each entry: **green** (done and verified) / **red** (failed or blocked) / **pend
   as-of eruption+24 h cover **83/89** test events (estimable); LightGBM paired Δ −0.98 h
   (CI includes 0), ridge significantly worse. Both causal join designs now measured;
   nothing adopted. Report section 2.24, register N-31, claim C-237.
-- **Next action** — none required: buffer to the 15.12 handover (all work items closed);
-  AIA-6h acquisition remains approval-gated future work.
+- **Green** — stages 56–59 complete (DEC-097…102): C3 arm null (LightGBM +0.74 h n.s.),
+  STEREO +48h/B arms null, drag baseline beats naive physics but not median/LightGBM,
+  mm-arm checkpoint inference bit-exact (LSTM) / 2e-05 (Transformer), CNN-LSTM IG +
+  Grad-CAM profile computed. Sections 2.25–2.27, registers N-32…N-34, claims C-238…240.
+- **Next action** — full cold re-run of all runnable stages (detached, ~5–9 h) launched as
+  the final reproducibility proof; 35–43 documented NOT AVAILABLE (corpus absent).

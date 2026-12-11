@@ -1,0 +1,33 @@
+======================================================================
+STAGE 56 — C3 coronagraph arm (DEC-097)
+======================================================================
+[56] 5628 distinct C3 frames, 0 resized copies to write
+[56] resize done (1s) shapes=[] problems=0
+[coronagraph] 250/5628 frames
+[coronagraph] 500/5628 frames
+[coronagraph] 750/5628 frames
+[coronagraph] 1000/5628 frames
+[coronagraph] 1250/5628 frames
+[coronagraph] 1500/5628 frames
+[coronagraph] 1750/5628 frames
+[coronagraph] 2000/5628 frames
+[coronagraph] 2250/5628 frames
+[coronagraph] 2500/5628 frames
+[coronagraph] 2750/5628 frames
+[coronagraph] 3000/5628 frames
+[coronagraph] 3250/5628 frames
+[coronagraph] 3500/5628 frames
+[coronagraph] 3750/5628 frames
+[coronagraph] 4000/5628 frames
+[coronagraph] 4250/5628 frames
+[coronagraph] 4500/5628 frames
+[coronagraph] 4750/5628 frames
+[coronagraph] 5000/5628 frames
+[coronagraph] 5250/5628 frames
+[coronagraph] 5500/5628 frames
+[56] C3 feature table: (5628, 64) failed=0 (311s)
+[56] coverage: {'train': {'n': 79, 'n_lasco': 78, 'n_c3': 78, 'n_both': 78}, 'val': {'n': 9, 'n_lasco': 9, 'n_c3': 9, 'n_both': 9}, 'test': {'n': 89, 'n_lasco': 77, 'n_c3': 76, 'n_both': 76}}
+[56] ridge     both-covered n=76 delta=-1.73h CI [-5.91, +2.27]
+[56] lightgbm  both-covered n=76 delta=+0.74h CI [-0.77, +2.20]
+[56] verdict=ESTIMABLE both-covered test=76 in 317s -> E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\results\exp_43_c3_arm
+STAGE 56 OK

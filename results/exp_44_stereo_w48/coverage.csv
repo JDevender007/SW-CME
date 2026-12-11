@@ -1,0 +1,4 @@
+split,n,n_evaluable_w48,n_evaluable_w24
+train,79,65,68
+val,9,6,7
+test,89,80,83
