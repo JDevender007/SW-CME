@@ -143,9 +143,9 @@
     "model": "random_forest_res",
     "90pct": {
       "nominal": 0.9,
-      "q": 91.71758134920634,
+      "q": 91.71758134920628,
       "coverage": 0.8855799677525885,
-      "mean_width": 183.43516269841268,
+      "mean_width": 183.43516269841254,
       "n_test": 51477,
       "under_covered": false
     },
@@ -633,17 +633,17 @@
     "model": "random_forest",
     "90pct": {
       "nominal": 0.9,
-      "q": 3.307675,
+      "q": 3.3076749999999997,
       "coverage": 0.7917738278943057,
-      "mean_width": 6.615350000000001,
+      "mean_width": 6.615349999999999,
       "n_test": 52491,
       "under_covered": true
     },
     "80pct": {
       "nominal": 0.8,
-      "q": 2.3868160714285716,
+      "q": 2.386816071428571,
       "coverage": 0.6641328989731573,
-      "mean_width": 4.773632142857144,
+      "mean_width": 4.773632142857141,
       "n_test": 52491,
       "under_covered": true
     },

@@ -448,7 +448,7 @@
       ],
       "significant": false,
       "favours": "neither",
-      "mae_reference": 2.241370426496865,
+      "mae_reference": 2.2413704264968644,
       "r2_reference": -0.0032769739299278733,
       "epochs_tabular": 12.0,
       "epochs_fusion": 11.5,
@@ -535,6 +535,6 @@
   "compute": {
     "device": "cuda",
     "fits": 80,
-    "total_train_seconds": 1182.8
+    "total_train_seconds": 995.0
   }
 }

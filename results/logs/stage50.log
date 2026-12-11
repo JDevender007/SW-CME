@@ -41,5 +41,5 @@ STAGE 50 — capacity probe (tripled boosting rounds, DEC-080)
 [50] bz_gsm_nt_12h                xgboost   n= 52491 MAE 2.271 -> 2.315 (delta -0.045, CI -0.050..-0.039)
 [50] bz_gsm_nt_24h                lightgbm  n= 52479 MAE 2.286 -> 2.323 (delta -0.037, CI -0.042..-0.033)
 [50] bz_gsm_nt_24h                xgboost   n= 52479 MAE 2.297 -> 2.346 (delta -0.050, CI -0.056..-0.045)
-[50] 20 cells x 2 forms in 794s -> E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\results\exp_37_capacity_probe
+[50] 20 cells x 2 forms in 976s -> E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\results\exp_37_capacity_probe
 STAGE 50 OK

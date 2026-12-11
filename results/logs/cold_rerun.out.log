@@ -1,0 +1,118 @@
+[run_all] stage 12 -> stage12.log
+[run_all] stage 12 exit=0 in 3.3s
+[run_all] stage 13 -> stage13.log
+[run_all] stage 13 exit=0 in 1485.1s
+[run_all] stage 14 -> stage14.log
+[run_all] stage 14 exit=0 in 3903.4s
+[run_all] stage 15 -> stage15.log
+[run_all] stage 15 exit=0 in 161.1s
+[run_all] stage 16 -> stage16.log
+[run_all] stage 16 exit=0 in 9.6s
+[run_all] stage 17 -> stage17.log
+[run_all] stage 17 exit=0 in 13.7s
+[run_all] stage 18 -> stage18.log
+[run_all] stage 18 exit=0 in 58.1s
+[run_all] stage 18b -> stage18b.log
+[run_all] stage 18b exit=0 in 135.1s
+[run_all] stage 19 -> stage19.log
+[run_all] stage 19 exit=0 in 52.1s
+[run_all] stage 46 -> stage46.log
+[run_all] stage 46 exit=0 in 538.4s
+[run_all] stage 22 -> stage22.log
+[run_all] stage 22 exit=0 in 13.5s
+[run_all] stage 23 -> stage23.log
+[run_all] stage 23 exit=0 in 145.5s
+[run_all] stage 24 -> stage24.log
+[run_all] stage 24 exit=0 in 1313.4s
+[run_all] stage 25 -> stage25.log
+[run_all] stage 25 exit=0 in 2.8s
+[run_all] stage 26 -> stage26.log
+[run_all] stage 26 exit=0 in 34.5s
+[run_all] stage 28 -> stage28.log
+[run_all] stage 28 exit=0 in 144.0s
+[run_all] stage 29 -> stage29.log
+[run_all] stage 29 exit=0 in 10.2s
+[run_all] stage 31 -> stage31.log
+[run_all] stage 31 exit=0 in 10.4s
+[run_all] stage 32 -> stage32.log
+[run_all] stage 32 exit=0 in 26.9s
+[run_all] stage 33 -> stage33.log
+[run_all] stage 33 exit=0 in 45.1s
+[run_all] stage 34 -> stage34.log
+[run_all] stage 34 exit=0 in 1002.0s
+[run_all] stage 44 -> stage44.log
+[run_all] stage 44 exit=0 in 36.7s
+[run_all] stage 45 -> stage45.log
+[run_all] stage 45 exit=0 in 47.1s
+[run_all] stage 47 -> stage47.log
+[run_all] stage 47 exit=0 in 655.7s
+[run_all] stage 48 -> stage48.log
+[run_all] stage 48 exit=0 in 14.4s
+[run_all] stage 49 -> stage49.log
+[run_all] stage 49 exit=0 in 468.5s
+[run_all] stage 50 -> stage50.log
+[run_all] stage 50 exit=0 in 984.3s
+[run_all] stage 51 -> stage51.log
+[run_all] stage 51 exit=0 in 1873.8s
+[run_all] stage 52 -> stage52.log
+[run_all] stage 52 exit=0 in 2759.5s
+[run_all] stage 53 -> stage53.log
+[run_all] stage 53 exit=0 in 7.7s
+[run_all] stage 54 -> stage54.log
+[run_all] stage 54 exit=0 in 154.7s
+[run_all] stage 55 -> stage55.log
+[run_all] stage 55 exit=0 in 8.6s
+[run_all] stage 56 -> stage56.log
+[run_all] stage 56 exit=0 in 329.9s
+[run_all] stage 57 -> stage57.log
+[run_all] stage 57 exit=0 in 7.0s
+[run_all] stage 58 -> stage58.log
+[run_all] stage 58 exit=0 in 3.0s
+[run_all] stage 59 -> stage59.log
+[run_all] stage 59 exit=0 in 14.1s
+[run_all] stage 20 -> stage20.log
+[run_all] stage 20 exit=0 in 41.8s
+[run_all] stage 21 -> stage21.log
+[run_all] stage 21 exit=0 in 4.1s
+[run_all] stage 27 -> stage27.log
+[run_all] stage 27 exit=0 in 3.0s
+[run_all] stage 30 -> stage30.log
+[run_all] stage 30 exit=0 in 113.5s
+[run_all] all stages OK
+======================================================================
+COMPARE RESULTS - working tree vs HEAD
+======================================================================
+[compare] 652 tracked artefacts under results data/manifests
+[compare] 8 file(s) differ:
+            results/exp_10_cme_arrival/arrival.json: 71 cell(s)
+            results/exp_10_cme_arrival/arrival_coronagraph_test.csv: 40 cell(s)
+            data/manifests/model_manifest.json: 5 cell(s)
+            results/exp_17_completion/completion.json: 5 cell(s)
+            results/exp_41_stereo_arm/summary.json: 5 cell(s)
+            results/exp_12_seed_robustness/seed_robustness.csv: 4 cell(s)
+            results/exp_40_coronagraph_coverage/summary.json: 4 cell(s)
+            data/manifests/model_manifest.csv: 1 cell(s)
+[compare] counted differences by field: ci_mae x8, ci x8, test x4, MAE x4, RMSE x4, R2 x4, Bias x4, MAPE x4
+[compare] ignored run-time metadata: 377 cell(s) (elapsed_s, finished_utc, fit_seconds, generated_utc, predict_seconds, run_utc, runtime_s, seconds, started_utc, timestamp_utc_run, total_train_seconds, train_seconds, wall_seconds)
+            rows: <rows>: 1015 -> 1255
+            changed: n_files: 1015 -> 1255
+            changed: total_bytes: 20084629986 -> 20543926002
+            changed: total_gb: 20.085 -> 20.544
+            changed: n_models: 164 -> 404
+            rows: files: 1015 -> 1255
+            changed: primary.coronagraph_arm.n_covered.test: 0 -> 77
+            changed: primary.coronagraph_arm.coverage_frac.test: 0.0 -> 0.8651685393258427
+            changed: primary.coronagraph_arm.models.ridge.test.MAE: 15.639860097742671 -> 21.677558023190755
+            changed: primary.coronagraph_arm.models.ridge.test.RMSE: 20.083731418258154 -> 28.244012382107798
+            changed: primary.coronagraph_arm.models.ridge.test.R2: -0.3624552580359186 -> -1.694549870981794
+            changed: primary.coronagraph_arm.models.ridge.test.Bias: 6.83907281296818 -> -5.788760013167371
+            changed: primary.coronagraph_arm.models.ridge.test.MAPE: 23.819278450245815 -> 31.026214735112912
+            changed: primary.coronagraph_arm.models.ridge.test.ci_mae[0]: 13.183977830851756 -> 18.222707558433118
+            changed: primary.coronagraph_arm.models.ridge.test.ci_mae[1]: 18.44417504774256 -> 25.606717339321428
+            changed: primary.coronagraph_arm.models.ridge.test.within_6h: 0.2247191011235955 -> 0.14606741573033707
+            changed: primary.coronagraph_arm.models.ridge.test.within_12h: 0.449438202247191 -> 0.3707865168539326
+            changed: primary.coronagraph_arm.models.ridge.test.within_24h: 0.8089887640449438 -> 0.651685393258427
+            changed: primary.coronagraph_arm.models.ridge.test.skill_vs_physics: 0.4608138813761402 -> 0.2526634957908148
+            changed: primary.coronagraph_arm.models.ridge.paired_test.n: 0 -> 77
+[compare] VERDICT: DRIFT - 135 cell(s) differ (kinds: {'changed': 108, 'removed': 5, 'rows': 2, 'type': 20})
+[COMPARE FAILED]

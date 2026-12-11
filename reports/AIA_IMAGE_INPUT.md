@@ -81,4 +81,4 @@ Kernels are run deterministically (cuDNN deterministic algorithms, `use_determin
 
 Neither arm is trained to convergence in the usual sense: the epoch budget is 30 with patience 5 on validation MAE, and the median run stopped after 8 epochs (tabular 11, fusion 7). The fusion arm stops earlier on average, which is what one expects when a branch adds parameters without adding signal. More epochs would not change the verdict: the ceiling stage (33) already shows that capacity, not training length, is not the binding constraint here.
 
-Compute: 80 fits, 19.7 min of training, device `cuda`.
+Compute: 80 fits, 16.6 min of training, device `cuda`.

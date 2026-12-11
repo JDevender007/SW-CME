@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-11T09:49:13Z",
+  "generated_utc": "2026-12-11T14:40:34Z",
   "verdict": "PASS",
   "n_attestations": 26,
   "n_checks": 22,
@@ -14,11 +14,11 @@
     {
       "id": "A-001",
       "section": "Governance",
-      "statement": "append-only decision log holds 102 decisions (DEC-001 to DEC-102)",
+      "statement": "append-only decision log holds 103 decisions (DEC-001 to DEC-103)",
       "value": {
-        "n_decisions": 102,
+        "n_decisions": 103,
         "first": "DEC-001",
-        "last": "DEC-102"
+        "last": "DEC-103"
       },
       "label": "VERIFIED-DATA",
       "source": "docs/DECISION_LOG.md"
@@ -173,12 +173,12 @@
     {
       "id": "A-010",
       "section": "Data",
-      "statement": "artefact manifest pins 1015 model and prediction files (20.1 GB) by sha256; 0 paths do not resolve, 0 hashes malformed",
+      "statement": "artefact manifest pins 1255 model and prediction files (20.5 GB) by sha256; 0 paths do not resolve, 0 hashes malformed",
       "value": {
-        "n_files": 1015,
-        "n_models": 164,
+        "n_files": 1255,
+        "n_models": 404,
         "n_predictions": 851,
-        "total_gb": 20.085,
+        "total_gb": 20.544,
         "missing_paths": 0,
         "bad_sha": 0
       },
@@ -459,7 +459,7 @@
         "failed": 0,
         "errors": 0,
         "returncode": 0,
-        "seconds": 89.0
+        "seconds": 98.1
       },
       "label": "VERIFIED-RESULT",
       "source": "results/exp_17_completion/pytest_output.txt"
@@ -471,11 +471,11 @@
       "value": {
         "ruff": {
           "returncode": 0,
-          "seconds": 1.5
+          "seconds": 1.6
         },
         "mypy": {
           "returncode": 0,
-          "seconds": 2.9
+          "seconds": 4.6
         }
       },
       "label": "VERIFIED-RESULT",
@@ -529,7 +529,7 @@
       "id": "K-07",
       "name": "model manifest hashes every pinned artefact",
       "ok": true,
-      "detail": "1015 files, 0 missing, 0 bad sha",
+      "detail": "1255 files, 0 missing, 0 bad sha",
       "source": "data/manifests/model_manifest.json"
     },
     {
@@ -675,16 +675,16 @@
     "failed": 0,
     "errors": 0,
     "returncode": 0,
-    "seconds": 89.0
+    "seconds": 98.1
   },
   "static": {
     "ruff": {
       "returncode": 0,
-      "seconds": 1.5
+      "seconds": 1.6
     },
     "mypy": {
       "returncode": 0,
-      "seconds": 2.9
+      "seconds": 4.6
     },
     "ok": true
   }

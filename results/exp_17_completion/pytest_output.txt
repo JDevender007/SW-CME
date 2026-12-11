@@ -62,4 +62,4 @@ tests/test_v2_stereo_windowed.py::test_evaluable_subset_matches_independent_reco
     issue = pd.DatetimeIndex(pd.to_datetime(df["t"], utc=True)) + pd.Timedelta(hours=24)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-317 passed, 39 warnings in 81.83s (0:01:21)
+317 passed, 39 warnings in 90.30s (0:01:30)

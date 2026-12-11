@@ -4,6 +4,8 @@ Generated from artefacts on disk. Dataset: 64 causal features, horizons 1/3/6/12
 
 ## 1. What was built
 
+Every forecast has an explicit **issue time**: the row timestamp *t*. Only observations at or before *t* enter the features; the target is the value at *t+h*. Event-task issue times are defined per task (eruption time for arrival, window start for occurrence) in their sections below.
+
 | Task | Status | Artefact |
 |---|---|---|
 | T1-A audit | complete | `reports/project_audit/PROJECT_AUDIT.md` |
@@ -235,9 +237,17 @@ Constant-speed propagation (`1 AU / v`) is a poor transit model here: MAE 29.0 h
 
 Stage 46 turns the DEC-070 LASCO C2 frames into contrast features (ring, sector and frame-difference statistics) and stage 22 joins them causally: an event may only use the latest frame at or before its eruption, and only if that frame is at most 48 h old. The four a-priori models above are unchanged; this is a separate arm with the same two learned forms and the same hyperparameters, compared by a paired MAE difference on the events that actually have a frame.
 
-Frame coverage of the primary test events is 0 % (0 of 89). The acquisition stopped at a fixed date, so the later part of the test period has no frames at all; those events are excluded from the paired comparison rather than filled with a stale frame.
+Frame coverage of the primary test events is 87 % (77 of 89). The acquisition stopped at a fixed date, so the later part of the test period has no frames at all; those events are excluded from the paired comparison rather than filled with a stale frame.
 
-**The arm is not estimable on the pre-registered test split**: no primary test event has a frame at or before its eruption, so no ΔMAE is quoted here. The table below reports the coverage, which is the honest outcome of running the arm on the acquired corpus; the arm becomes estimable once the acquisition reaches the test period.
+| Label set | Model | Frames covered (test) | n paired | MAE without (h) | MAE with (h) | ΔMAE (h) | 95% CI |
+|---|---|---|---|---|---|---|---|
+| primary | ridge | 77 of 89 (87%) | 77 | 14.86 | 21.81 | -6.95 | [-10.88, -3.17] |
+| primary | lightgbm | 77 of 89 (87%) | 77 | 13.10 | 12.87 | +0.23 | [-1.40, +1.83] |
+| all | ridge | 108 of 125 (86%) | 108 | 22.75 | 33.93 | -11.19 | [-15.52, -6.75] |
+| all | lightgbm | 108 of 125 (86%) | 108 | 20.07 | 19.74 | +0.33 | [-1.53, +2.18] |
+
+`ridge`: ΔMAE -6.95 h on 77 paired events, 95 % CI [-10.88, -3.17] — the frames hurt.
+`lightgbm`: ΔMAE +0.23 h on 77 paired events, 95 % CI [-1.40, +1.83] — the interval straddles zero, so the frames do not change the forecast measurably on this subset.
 
 ### 2.8 CME-aware solar wind (blocked claim X-001)
 
@@ -529,7 +539,7 @@ The image block is the daily cache reduced to 8x8 block means per channel + diff
 
 ΔMAE is `MAE(OMNI) − MAE(OMNI + AIA)`, so a positive value means the images helped; `*` marks an interval that excludes zero. Across the 20 cells the effect is small and mostly negative: the ridge arm gains significantly in 0 cells and loses significantly in 20 (median ΔMAE -0.078), LightGBM gains in 0 and loses in 20 (median -0.077). The block therefore does not improve the frozen tree forms: adding 257 image columns gives the models more ways to fit the training years and the validation block does not prefer the extra capacity, so the paired test delta is neutral to negative, worst at the longest horizons. This is the same conclusion DEC-048 and DEC-049 reached at 24 h and 6 h cadence for the MLP arms — daily imagery carries little incremental information for the L1 state beyond what the OMNI history already contains — now shown for ridge and LightGBM as well. No model, selection or threshold was replaced, and adopting the image block for any cell would need its own pre-registration and a new test read.
 
-Runtime 576 s on CPU, artefact `results/exp_34_multimodal_thin/`.
+Runtime 648 s on CPU, artefact `results/exp_34_multimodal_thin/`.
 
 ### 2.17 Optional outputs: arrival speed and disturbance (stage 48)
 

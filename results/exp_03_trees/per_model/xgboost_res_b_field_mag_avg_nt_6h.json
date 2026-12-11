@@ -5,7 +5,7 @@
   "target": "target_b_field_mag_avg_nt_6h",
   "residual_target": true,
   "n_features": 64,
-  "train_seconds": 7.21,
+  "train_seconds": 3.96,
   "n_train": 61360,
   "splits": {
     "train": {

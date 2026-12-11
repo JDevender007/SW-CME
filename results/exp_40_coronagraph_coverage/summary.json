@@ -8,7 +8,7 @@
   },
   "acquisition": {
     "manifest_present": true,
-    "rows": 5971,
+    "rows": 11708,
     "instruments": {
       "lasco_c2": {
         "status": {
@@ -22,12 +22,12 @@
       },
       "lasco_c3": {
         "status": {
-          "verified": 116,
-          "gap": 1
+          "verified": 5628,
+          "gap": 226
         },
         "target_range": [
           "2010-01-01",
-          "2010-04-27"
+          "2026-01-10"
         ]
       }
     }

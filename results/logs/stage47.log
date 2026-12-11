@@ -1,7 +1,7 @@
 ======================================================================
 STAGE 47 — thin multimodal experiment (OMNI + AIA 193/211)
 ======================================================================
-[47] 5625 daily frames, 256 image columns (+ frame age = 257 block columns) (2010-05-13 00:00:00+00:00 .. 2025-12-31 00:00:00+00:00), 1.6s
+[47] 5625 daily frames, 256 image columns (+ frame age = 257 block columns) (2010-05-13 00:00:00+00:00 .. 2025-12-31 00:00:00+00:00), 1.4s
 [47] train:  57242/ 61368 rows have a frame (93.3%), median age 12.0 h
 [47] val:  25908/ 26280 rows have a frame (98.6%), median age 12.0 h
 [47] test:  51914/ 52848 rows have a frame (98.2%), median age 12.0 h
@@ -45,5 +45,5 @@ STAGE 47 — thin multimodal experiment (OMNI + AIA 193/211)
 [47] bz_gsm_nt_12h                lightgbm n= 51569 MAE 2.252 -> 2.288 (delta -0.036, CI -0.052..-0.021)
 [47] bz_gsm_nt_24h                ridge    n= 51569 MAE 2.249 -> 2.323 (delta -0.074, CI -0.088..-0.059)
 [47] bz_gsm_nt_24h                lightgbm n= 51569 MAE 2.283 -> 2.313 (delta -0.030, CI -0.047..-0.014)
-[47] wrote E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\results\exp_34_multimodal_thin\summary.json (20 cells, 40 rows) in 575.6s
+[47] wrote E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\results\exp_34_multimodal_thin\summary.json (20 cells, 40 rows) in 648.4s
 STAGE 47 OK

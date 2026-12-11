@@ -253,12 +253,12 @@
       "n_covered": {
         "train": 78,
         "val": 9,
-        "test": 0
+        "test": 77
       },
       "coverage_frac": {
         "train": 0.9873417721518988,
         "val": 1.0,
-        "test": 0.0
+        "test": 0.8651685393258427
       },
       "max_age_hours": 48.0,
       "note": "The four a-priori models above are unchanged. This arm adds the causally joined frame features to the same forms and is compared by a paired MAE difference on the test events that have a frame at or before the eruption (max age 48 h).",
@@ -281,28 +281,28 @@
           },
           "test": {
             "n": 89,
-            "MAE": 15.639860097742671,
-            "RMSE": 20.083731418258154,
-            "R2": -0.3624552580359186,
-            "Bias": 6.83907281296818,
-            "MAPE": 23.819278450245815,
+            "MAE": 21.677558023190755,
+            "RMSE": 28.244012382107798,
+            "R2": -1.694549870981794,
+            "Bias": -5.788760013167371,
+            "MAPE": 31.026214735112912,
             "ci_mae": [
-              13.183977830851756,
-              18.44417504774256
+              18.222707558433118,
+              25.606717339321428
             ],
-            "within_6h": 0.2247191011235955,
-            "within_12h": 0.449438202247191,
-            "within_24h": 0.8089887640449438,
-            "skill_vs_physics": 0.4608138813761402
+            "within_6h": 0.14606741573033707,
+            "within_12h": 0.3707865168539326,
+            "within_24h": 0.651685393258427,
+            "skill_vs_physics": 0.2526634957908148
           },
           "paired_test": {
-            "n": 0,
-            "mae_without_coronagraph": null,
-            "mae_with_coronagraph": null,
-            "delta_mae": null,
+            "n": 77,
+            "mae_without_coronagraph": 14.863887125358618,
+            "mae_with_coronagraph": 21.809669066836943,
+            "delta_mae": -6.945781941478329,
             "ci": [
-              null,
-              null
+              -10.879247665915544,
+              -3.174316070091269
             ]
           }
         },
@@ -324,28 +324,28 @@
           },
           "test": {
             "n": 89,
-            "MAE": 12.629260771830651,
-            "RMSE": 16.355362626104654,
-            "R2": 0.09644666178114591,
-            "Bias": 2.60071080037538,
-            "MAPE": 19.9263739647994,
+            "MAE": 13.429823307263216,
+            "RMSE": 17.240544403075912,
+            "R2": -0.004003878024311236,
+            "Bias": 3.7511376590640886,
+            "MAPE": 21.026655404550777,
             "ci_mae": [
-              10.520556895715576,
-              14.864128516085861
+              11.237760363147341,
+              15.731156891971787
             ],
-            "within_6h": 0.3258426966292135,
-            "within_12h": 0.5955056179775281,
+            "within_6h": 0.25842696629213485,
+            "within_12h": 0.5393258426966292,
             "within_24h": 0.8426966292134831,
-            "skill_vs_physics": 0.5646046669154815
+            "skill_vs_physics": 0.5370051741132498
           },
           "paired_test": {
-            "n": 0,
-            "mae_without_coronagraph": null,
-            "mae_with_coronagraph": null,
-            "delta_mae": null,
+            "n": 77,
+            "mae_without_coronagraph": 13.10029297563278,
+            "mae_with_coronagraph": 12.866090215390324,
+            "delta_mae": 0.23420276024245737,
             "ci": [
-              null,
-              null
+              -1.4000681050416632,
+              1.8306682627847612
             ]
           }
         }
@@ -606,12 +606,12 @@
       "n_covered": {
         "train": 166,
         "val": 23,
-        "test": 1
+        "test": 108
       },
       "coverage_frac": {
         "train": 0.9822485207100592,
         "val": 1.0,
-        "test": 0.008
+        "test": 0.864
       },
       "max_age_hours": 48.0,
       "note": "The four a-priori models above are unchanged. This arm adds the causally joined frame features to the same forms and is compared by a paired MAE difference on the test events that have a frame at or before the eruption (max age 48 h).",
@@ -634,28 +634,28 @@
           },
           "test": {
             "n": 125,
-            "MAE": 22.428084734419286,
-            "RMSE": 29.180875282306317,
-            "R2": -0.16219430720473071,
-            "Bias": -8.498854433470937,
-            "MAPE": 54.95956300930529,
+            "MAE": 32.588617087331976,
+            "RMSE": 42.12957680675895,
+            "R2": -1.4224582906112024,
+            "Bias": -12.317633476591679,
+            "MAPE": 76.76471104169799,
             "ci_mae": [
-              19.27497304421997,
-              25.684867646048122
+              28.04489524637022,
+              37.299086891359536
             ],
-            "within_6h": 0.216,
-            "within_12h": 0.416,
-            "within_24h": 0.632,
-            "skill_vs_physics": 0.5821036336298692
+            "within_6h": 0.12,
+            "within_12h": 0.28,
+            "within_24h": 0.488,
+            "skill_vs_physics": 0.40042421691510943
           },
           "paired_test": {
-            "n": 1,
-            "mae_without_coronagraph": null,
-            "mae_with_coronagraph": null,
-            "delta_mae": null,
+            "n": 108,
+            "mae_without_coronagraph": 22.746098123083648,
+            "mae_with_coronagraph": 33.932147475784234,
+            "delta_mae": -11.186049352700582,
             "ci": [
-              null,
-              null
+              -15.521300833614887,
+              -6.753026954337441
             ]
           }
         },
@@ -677,28 +677,28 @@
           },
           "test": {
             "n": 125,
-            "MAE": 20.761163031693208,
-            "RMSE": 28.454629455085797,
-            "R2": -0.10506540669592823,
-            "Bias": -9.73426527014863,
-            "MAPE": 47.61634010154203,
+            "MAE": 20.24820173603697,
+            "RMSE": 27.4123289291265,
+            "R2": -0.025590486748282126,
+            "Bias": -8.44010823719721,
+            "MAPE": 47.696877475145634,
             "ci_mae": [
-              17.58662669808204,
-              24.238083029554403
+              17.268717775837196,
+              23.362321569211556
             ],
-            "within_6h": 0.272,
-            "within_12h": 0.432,
-            "within_24h": 0.664,
-            "skill_vs_physics": 0.6160561438054646
+            "within_6h": 0.256,
+            "within_12h": 0.472,
+            "within_24h": 0.656,
+            "skill_vs_physics": 0.6261237425906269
           },
           "paired_test": {
-            "n": 1,
-            "mae_without_coronagraph": null,
-            "mae_with_coronagraph": null,
-            "delta_mae": null,
+            "n": 108,
+            "mae_without_coronagraph": 20.06811992852559,
+            "mae_with_coronagraph": 19.738746762447665,
+            "delta_mae": 0.3293731660779296,
             "ci": [
-              null,
-              null
+              -1.5342637221741877,
+              2.1771743727494766
             ]
           }
         }

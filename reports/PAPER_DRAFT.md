@@ -18,7 +18,7 @@ CME events come from the CDAW catalogue; Richardson–Cane associations provide 
 
 ## III. Methods
 
-Inputs are 64 causal features: instantaneous L1 state, lags to 48 h, trailing 6/12/24 h moments, and calendar encodings. Geomagnetic indices are excluded because they are responses, not drivers [7]; an ablation quantifies the apparent gain they would produce.
+Inputs are 64 causal features: instantaneous L1 state, lags to 48 h, trailing 6/12/24 h moments, and calendar encodings. The forecast issue time is the row timestamp *t*: only observations at or before *t* enter the features, and the target is the value at *t+h* (event tasks: eruption/window start as defined per task). Geomagnetic indices are excluded because they are responses, not drivers [7]; an ablation quantifies the apparent gain they would produce.
 Baselines are persistence, 27-day recurrence, monthly–diurnal climatology, Ridge and SVR. Models are Random Forest, XGBoost and LightGBM, selected per task on validation MAE only.
 Two target forms are fitted for every task: the level `y(t+h)` and the residual `y(t+h) - y(t)`. The residual form starts from persistence and learns only the departure from it, which is what a tree ensemble can represent; the level form has to reproduce persistence implicitly and underperforms it at +1 h. The better form is chosen on validation, never on test.
 
@@ -77,7 +77,7 @@ The occurrence task is reported for completeness but is **causally ill-posed fro
 | y_pa_sin | ridge | 0.8515 | 0.7677 | n/a | -0.0252 | 9,747 |
 | y_pa_cos | median | 0.3516 | 0.4952 | n/a | -0.0288 | 9,747 |
 
-These regressions are an **attribution baseline**, not an operational nowcast: no coronagraph imagery is held, so the quantity that actually determines CME speed and width is absent from the input. Negative test R² is the honest outcome and shows that pre-event L1 state carries no usable information about CME geometry.
+These regressions are an **attribution baseline**, not an operational nowcast: coronagraph frames were acquired and evaluated separately (research report sections 2.22/2.25) but are not inputs here, so the quantity that actually determines CME speed and width is absent from these regressions. Negative test R² is the honest outcome and shows that pre-event L1 state carries no usable information about CME geometry. Catalogue label uncertainty is real: CDAW and DONKI halo calls agree barely beyond chance (kappa 0.06 at the 60-degree half-angle, DEC-041), so halo-based labels carry documented uncertainty and neither catalogue is treated as ground truth.
 
 ### D. Uncertainty
 

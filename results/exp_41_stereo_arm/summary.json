@@ -36,13 +36,7 @@
       "table_rows": 288
     }
   },
-  "native_shapes": {
-    "512x512": 1023,
-    "2048x2048": 985,
-    "1024x1024": 74,
-    "256x256": 22,
-    "128x128": 19
-  },
+  "native_shapes": {},
   "resize_problems": 0,
   "coverage_primary": {
     "train": {
@@ -208,5 +202,5 @@
   },
   "estimable": false,
   "verdict": "NOT ESTIMABLE",
-  "elapsed_s": 178.7
+  "elapsed_s": 151.2
 }

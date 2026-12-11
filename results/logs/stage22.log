@@ -1,19 +1,19 @@
 ======================================================================
 STAGE 22 — CME transit-time forecasting
 ======================================================================
-[22] coronagraph table: 3751 frames (2010-01-01 00:06:05+00:00 .. 2020-10-07 00:00:08+00:00)
+[22] coronagraph table: 5626 frames (2010-01-01 00:06:05+00:00 .. 2026-01-10 00:00:09+00:00)
 [arrival primary] events train=79 val=9 test=89
 [arrival primary median  ] test MAE= 13.74 h CI [ 11.40, 16.13]  R2=-0.066  within12h=0.55  skill_vs_physics=+0.526
 [arrival primary physics ] test MAE= 29.01 h CI [ 23.49, 35.02]  R2=-4.745  within12h=0.35  skill_vs_physics=+0.000
 [arrival primary ridge   ] test MAE= 14.92 h CI [ 12.53, 17.65]  R2=-0.258  within12h=0.53  skill_vs_physics=+0.486
 [arrival primary lightgbm] test MAE= 13.47 h CI [ 11.37, 15.72]  R2=+0.011  within12h=0.56  skill_vs_physics=+0.536
-[arrival primary ridge    +coronagraph] n=  0 MAE nan -> nan h (delta +nan h, CI +nan..+nan)
-[arrival primary lightgbm +coronagraph] n=  0 MAE nan -> nan h (delta +nan h, CI +nan..+nan)
+[arrival primary ridge    +coronagraph] n= 77 MAE 14.86 -> 21.81 h (delta -6.95 h, CI -10.88..-3.17)
+[arrival primary lightgbm +coronagraph] n= 77 MAE 13.10 -> 12.87 h (delta +0.23 h, CI -1.40..+1.83)
 [arrival all] events train=169 val=23 test=125
 [arrival all median  ] test MAE= 28.08 h CI [ 25.39, 30.90]  R2=-0.408  within12h=0.14  skill_vs_physics=+0.478
 [arrival all physics ] test MAE= 54.04 h CI [ 42.62, 66.28]  R2=-8.766  within12h=0.27  skill_vs_physics=+0.000
 [arrival all ridge   ] test MAE= 23.00 h CI [ 20.00, 26.22]  R2=-0.190  within12h=0.36  skill_vs_physics=+0.573
 [arrival all lightgbm] test MAE= 20.80 h CI [ 17.79, 24.22]  R2=-0.062  within12h=0.42  skill_vs_physics=+0.615
-[arrival all ridge    +coronagraph] n=  1 MAE nan -> nan h (delta +nan h, CI +nan..+nan)
-[arrival all lightgbm +coronagraph] n=  1 MAE nan -> nan h (delta +nan h, CI +nan..+nan)
+[arrival all ridge    +coronagraph] n=108 MAE 22.75 -> 33.93 h (delta -11.19 h, CI -15.52..-6.75)
+[arrival all lightgbm +coronagraph] n=108 MAE 20.07 -> 19.74 h (delta +0.33 h, CI -1.53..+2.18)
 STAGE 22 OK
