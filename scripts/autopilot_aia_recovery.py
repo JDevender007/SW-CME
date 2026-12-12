@@ -3,8 +3,8 @@
 One controlled, sequential chain, launched detached after the DEC-037
 downloader is already running:
 
-1. wait for the downloader PID to exit (up to 2 gentler resume passes,
-   3 workers / 0.5 s delay, if manifest validation falls below 98 %);
+1. wait for any running ``download_aia_6h.py`` process to exit (up to 2 gentler
+   resume passes, 3 workers / 0.5 s delay, if manifest validation < 98 %);
 2. validate every manifest row against the files on disk (size equality);
 3. snapshot the committed exp_22..exp_30 artefacts outside the tree and move
    any pre-existing 6-hourly cache aside so stage 35 rebuilds it;
@@ -43,7 +43,6 @@ from vssc_sw.config import paths  # noqa: E402
 os.environ.setdefault("PYTHONUSERBASE", r"D:\Environment\Python_Environment\userbase")
 os.environ.setdefault("PYTHONIOENCODING", "utf-8")
 
-DOWNLOADER_PID = 16360
 EXP_STAGES = [f"results/exp_{n}_aia_{s}" for n, s in (
     (22, "cadence"), (23, "window"), (24, "resolution"), (25, "association"),
     (26, "launch"), (27, "content"), (28, "capacity"), (29, "fov"),
@@ -81,30 +80,63 @@ def run(cmd: list[str], capture: bool = False) -> subprocess.CompletedProcess:
                           encoding="utf-8", errors="replace")
 
 
-def pid_alive(pid: int) -> bool:
-    """True if pid exists and its command line mentions the AIA downloader."""
-    out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/FO", "CSV"],
-                         capture_output=True, text=True).stdout
-    if f'"{pid}"' not in out:
-        return False
-    cmd = subprocess.run(
+def find_downloader_pids() -> list[int]:
+    """PIDs of running ``download_aia_6h.py`` python processes (any launch)."""
+    out = subprocess.run(
         ["powershell", "-NoProfile", "-Command",
-         f"(Get-CimInstance Win32_Process -Filter \"ProcessId={pid}\").CommandLine"],
+         "Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | "
+         "Where-Object { $_.CommandLine -match 'download_aia_6h' } | "
+         "Select-Object -ExpandProperty ProcessId"],
         capture_output=True, text=True).stdout
-    return "download_aia" in cmd
+    return [int(x) for x in out.split() if x.strip().isdigit()]
 
 
-def wait_downloader(pid: int, max_hours: float = 16.0) -> bool:
-    """Poll until the downloader exits; False on timeout."""
+def wait_downloader(max_hours: float = 16.0) -> bool:
+    """Poll until no downloader process remains; False on timeout."""
     deadline = time.time() + max_hours * 3600
-    while pid_alive(pid):
+    while True:
+        pids = find_downloader_pids()
+        if not pids:
+            log("no downloader process running")
+            return True
         if time.time() > deadline:
             log("downloader wait timed out")
             return False
-        log(f"downloader pid={pid} still running; recheck in 120s")
+        log(f"downloader pids={pids} still running; recheck in 120s")
         time.sleep(120)
-    log(f"downloader pid={pid} exited")
-    return True
+
+
+def merge_shard_manifests() -> int:
+    """Merge per-shard downloader manifests back into the main manifest.
+
+    Parallel shard downloaders (``--manifest download_manifest_6h_shardN.csv``)
+    flush only their own copy; without a merge the main manifest would keep
+    stale statuses for every shard but the last writer. Newer timestamp wins
+    per filename. Returns the number of rows updated. The main manifest is
+    never staged by the autopilot's commit step.
+    """
+    ds = Path(paths()["dataset_root"])
+    main_path = ds / "download_manifest_6h.csv"
+    shards = sorted(ds.glob("download_manifest_6h_shard*.csv"))
+    if not shards or not main_path.exists():
+        return 0
+    main = pd.read_csv(main_path, low_memory=False, dtype=str).fillna("")
+    records = {r["filename"]: r for r in main.to_dict("records")}
+    updated = 0
+    for shard in shards:
+        sdf = pd.read_csv(shard, low_memory=False, dtype=str).fillna("")
+        for row in sdf.to_dict("records"):
+            fn = row.get("filename", "")
+            cur = records.get(fn)
+            if cur is None or str(row.get("timestamp", "")) >= str(cur.get("timestamp", "")):
+                if cur is None or row.get("status") != cur.get("status"):
+                    updated += 1
+                records[fn] = row
+    merged = pd.DataFrame(list(records.values()), columns=list(main.columns))
+    merged.to_csv(main_path, index=False)
+    log(f"merged {len(shards)} shard manifest(s) into {main_path.name}: "
+        f"{updated} row(s) changed")
+    return updated
 
 
 def validate_corpus() -> dict:
@@ -218,7 +250,12 @@ def main() -> int:
     save_status()
 
     # 1. wait for the downloader, with gentler resume passes if needed
-    finished = wait_downloader(DOWNLOADER_PID)
+    finished = wait_downloader()
+    try:
+        STATUS["shard_rows_merged"] = merge_shard_manifests()
+    except Exception as exc:  # noqa: BLE001 - merge failure must not kill the chain
+        STATUS["shard_rows_merged"] = f"FAILED: {exc}"
+        log(f"shard manifest merge failed (continuing): {exc}")
     validation = validate_corpus()
     passes = 0
     while finished and validation["ok_fraction"] < MIN_OK_FRACTION and passes < 2:

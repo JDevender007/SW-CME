@@ -318,7 +318,7 @@ def run(args: argparse.Namespace) -> int:
     log_dir = dataset_root / "logs"
     log_dir.mkdir(parents=True, exist_ok=True)
     log_file = log_dir / "download_6h.log"
-    manifest_path = dataset_root / MANIFEST_NAME
+    manifest_path = dataset_root / (getattr(args, "manifest", None) or MANIFEST_NAME)
 
     start = date.fromisoformat(args.start) if args.start else daily_range(dataset_root)[0]
     end = date.fromisoformat(args.end) if args.end else daily_range(dataset_root)[1]
@@ -447,6 +447,12 @@ def main() -> int:
     ap.add_argument("--delay", type=float, default=0.0,
                     help="seconds to wait before each request (politeness gap, default 0)")
     ap.add_argument("--limit", type=int, default=0, help="stop after N pending files (smoke test)")
+    ap.add_argument("--manifest", default=None,
+                    help="manifest filename under the dataset root (default: "
+                         "download_manifest_6h.csv). Parallel shard downloaders must "
+                         "each use their own copy (e.g. download_manifest_6h_shard1.csv) "
+                         "so concurrent flushes cannot clobber each other's rows; the "
+                         "autopilot merges shard manifests back afterwards.")
     args = ap.parse_args()
 
     dataset_root = paths()["dataset_root"]
