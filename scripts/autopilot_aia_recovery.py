@@ -11,7 +11,9 @@ downloader is already running:
 4. re-run stages 35-43 in place;
 5. compare regenerated artefacts vs HEAD (DEC-044, tolerance 1e-12); on drift,
    restore the committed artefacts and reports from git (DEC-113);
-6. write ``reports/finalization/AIA_RECOVERY_COMPARISON.md``;
+6. write ``reports/finalization/AIA_RECOVERY_COMPARISON.md`` (including the
+   daily 1/day vs 6-hourly 4/day stage-35 comparison) and
+   ``reports/finalization/DAILY_VS_6H_COMPARISON.md``;
 7. run stage 64 (DEC-114); append result decisions DEC-115/116;
 8. cascade stages 20/21/27/30; run pytest;
 9. commit + push only if every gate is green (manifests and logs are never
@@ -156,6 +158,60 @@ def append_decisions(rows: list[tuple[str, str]]) -> None:
     path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
+CADENCE_LABEL = {"flow_speed_kms": "Vsw", "proton_density_cm3": "Np",
+                 "b_field_mag_avg_nt": "|B|", "bz_gsm_nt": "Bz"}
+
+
+def build_cadence_lines() -> list[str]:
+    """Daily (1 frame/day) vs 6-hourly (4 frames/day) table from stage 35 (DEC-049).
+
+    Reads ``results/exp_22_aia_cadence/aia_cadence.json`` as it stands after the
+    compare/restore step, so the section always quotes the artefacts of record.
+    """
+    head = ["## Daily (1 frame/day) vs 6-hourly (4 frames/day): stage 35 cadence ablation",
+            ""]
+    src = ROOT / "results" / "exp_22_aia_cadence" / "aia_cadence.json"
+    if not src.exists():
+        return head + ["Stage 35 artefact not available at report time.", ""]
+    d = json.loads(src.read_text(encoding="utf-8"))
+    caches, rows = d["caches"], d["rows"]["kept"]
+    lines = head + [
+        "One frame per day (daily corpus) against four frames per day (6-hourly "
+        "corpus), same rows, same fusion branch, same seeds - only the selected "
+        "frame differs (DEC-049). "
+        f"Caches: daily {caches['daily']['frames']:,} frames, 6-hourly "
+        f"{caches['six_hourly']['frames']:,} frames. Rows kept: train "
+        f"{rows['train']:,}, val {rows['val']:,}, test {rows['test']:,}.",
+        "",
+        "| Task | MAE tabular (no image) | MAE daily (1/day) | MAE 6-hourly (4/day) | "
+        "6h - daily | 95% CI | Significant | Material vs daily |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    tasks = sorted(d["tasks"].values(),
+                   key=lambda t: (t["param"], t["horizon_h"]))
+    for t in tasks:
+        lab = CADENCE_LABEL.get(t["param"], t["param"]).replace("|", "\\|")
+        sd = t["six_vs_daily"]
+        lines.append(
+            f"| {lab} +{t['horizon_h']} h | {t['mae_tabular']:.4f} | "
+            f"{t['mae_daily']:.4f} | {t['mae_six']:.4f} | {sd['delta_mae']:+.4f} | "
+            f"[{sd['ci95'][0]:+.4f}, {sd['ci95'][1]:+.4f}] | {sd['significant']} | "
+            f"{t.get('material_vs_daily', '')} |")
+    for tag, title in (("six_vs_daily", "6-hourly (4/day) vs daily (1/day)"),
+                       ("six_vs_tabular", "6-hourly (4/day) vs tabular (no image)")):
+        m = d[tag]["materiality"]
+        lines += ["", f"**{title}:** {m['n_wins']} material win(s), {m['n_losses']} "
+                  f"material loss(es) of {len(tasks)} tasks "
+                  f"(material = |delta| >= {m['floor_pct']} % of the reference MAE)."]
+        for param, v in d[tag]["verdicts"].items():
+            lab = CADENCE_LABEL.get(param, param).replace("|", "\\|")
+            lines.append(f"* {lab}: `{v['verdict_material']}` "
+                         f"({v['material_wins']}w/{v['material_losses']}l)")
+    lines += ["", "Negative 6h - daily deltas favour the 4-frames/day training. "
+              "Full stage report: `reports/AIA_IMAGE_CADENCE.md`.", ""]
+    return lines
+
+
 def main() -> int:
     save_status()
     STATUS["state"] = "waiting_for_downloader"
@@ -235,6 +291,7 @@ def main() -> int:
                "reports were restored from HEAD unchanged; the regenerated cells "
                "did not replace the record. The differing cells are classified "
                "in the raw compare output alongside this report.")
+    cadence_lines = build_cadence_lines()
     (fin / "AIA_RECOVERY_COMPARISON.md").write_text("\n".join([
         "# AIA 6-hourly recovery comparison (DEC-113)",
         "",
@@ -262,6 +319,17 @@ def main() -> int:
         "",
         "Full compare output: `reports/finalization/AIA_RECOVERY_COMPARE_RAW.txt`.",
         "",
+        *cadence_lines,
+    ]), encoding="utf-8")
+    (fin / "DAILY_VS_6H_COMPARISON.md").write_text("\n".join([
+        "# Daily (1/day) vs 6-hourly (4/day) AIA training comparison",
+        "",
+        f"Generated {datetime.now():%Y-%m-%d %H:%M} by "
+        "`scripts/autopilot_aia_recovery.py` from "
+        "`results/exp_22_aia_cadence/aia_cadence.json` (stage 35, DEC-049), "
+        "after the DEC-113 recovery re-run and compare/restore step.",
+        "",
+        *cadence_lines,
     ]), encoding="utf-8")
     step("recovery_report", True, str(fin / "AIA_RECOVERY_COMPARISON.md"))
     STATUS["state"] = "running_stage_64"
