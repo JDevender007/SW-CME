@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -30,8 +31,12 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+import pandas as pd
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+
+from vssc_sw.config import paths  # noqa: E402
 
 os.environ.setdefault("PYTHONUSERBASE", r"D:\Environment\Python_Environment\userbase")
 os.environ.setdefault("PYTHONIOENCODING", "utf-8")
@@ -102,8 +107,6 @@ def wait_downloader(pid: int, max_hours: float = 16.0) -> bool:
 
 def validate_corpus() -> dict:
     """Size-check every manifest row against the SWP 6-hourly roots on disk."""
-    import pandas as pd
-    from vssc_sw.config import paths
     P = paths()
     man = pd.read_csv(P["aia_193_6h"].parent / "download_manifest_6h.csv",
                       low_memory=False)
@@ -141,7 +144,6 @@ def resume_pass(n: int) -> bool:
 
 def append_decisions(rows: list[tuple[str, str]]) -> None:
     """Append DEC rows (idempotent) to the append-only decision log."""
-    import re
     path = ROOT / "docs" / "DECISION_LOG.md"
     text = path.read_text(encoding="utf-8")
     lines = text.rstrip("\n").split("\n")
@@ -186,7 +188,6 @@ def main() -> int:
         src = ROOT / rel
         if src.exists():
             shutil.copytree(src, SNAPSHOT / src.name, dirs_exist_ok=True)
-    from vssc_sw.config import paths
     cache = Path(paths()["processed"]) / "aia_images_6h_64.npz"
     cache_moved = False
     if cache.exists():
