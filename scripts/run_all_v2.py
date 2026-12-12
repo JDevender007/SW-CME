@@ -97,6 +97,9 @@ STAGES = [
     (62, "62", "62_drag_profile.py"),
     # stage 63 completes the STEREO window grid at +72h (DEC-111)
     (63, "63", "63_stereo_w72.py"),
+    # stage 64 is the bounded accuracy-improvement probe (DEC-114); like 49-63 it
+    # reads only frozen splits/predictions, so it runs after 63 and before the reports
+    (64, "64", "64_improvement_probe.py"),
     (20, "20", "20_figures_v2.py"),
     (21, "21", "21_reports_v2.py"),
     (27, "27", "27_verify_claims.py"),
