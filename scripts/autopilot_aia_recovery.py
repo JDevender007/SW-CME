@@ -142,7 +142,7 @@ def merge_shard_manifests() -> int:
 def validate_corpus() -> dict:
     """Size-check every manifest row against the SWP 6-hourly roots on disk."""
     P = paths()
-    man = pd.read_csv(P["aia_193_6h"].parent / "download_manifest_6h.csv",
+    man = pd.read_csv(Path(P["dataset_root"]) / "download_manifest_6h.csv",
                       low_memory=False)
     on_disk: dict[str, int] = {}
     for root_key in ("aia_193_6h", "aia_211_6h"):
