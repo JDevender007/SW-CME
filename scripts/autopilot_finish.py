@@ -29,6 +29,9 @@ TRACK_A_LOG = ROOT / "results" / "logs" / "trackA.out.log"
 TRACK_A_ARGS = "run_all_v2.py --only 37 39 41 43"
 TRACK_A_STAGES = [37, 39, 41, 43]
 QUEUED_STAGES = [38, 40, 42]
+# stage 43 needs the DEC-064 seven-channel daily corpus, absent from disk
+# (only download_manifest_channels.csv survives); exp_30 stays committed
+SKIPPED_STAGES = {43: "DEC-064 seven-channel corpus absent from disk; exp_30 carried over committed"}
 
 STATUS: dict = {"state": "starting", "started_at": datetime.now().isoformat(),
                 "stages": {}}
@@ -95,8 +98,14 @@ def main() -> int:
     save()
     log(f"Track A finished; exits={exits}")
 
-    # 2. retry any Track A stage that failed or never ran
+    # 2. retry any Track A stage that failed or never ran (skipped stages logged)
     for n in TRACK_A_STAGES:
+        if n in SKIPPED_STAGES:
+            STATUS["stages"][str(n)] = "skipped"
+            STATUS.setdefault("skipped_stages", {})[str(n)] = SKIPPED_STAGES[n]
+            save()
+            log(f"stage {n} SKIPPED: {SKIPPED_STAGES[n]}")
+            continue
         if exits.get(n) != 0:
             log(f"stage {n} missing/failed in Track A (exit={exits.get(n)}); retrying solo")
             if run_stage(n) != 0 and run_stage(n) != 0:

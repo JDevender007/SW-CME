@@ -207,6 +207,16 @@ def main() -> int:
     cols = list(man["feature_cols"])
 
     dates, images = A.load_cache(cache)
+    if len(dates) == 0:
+        # an empty-roots build (seven-channel corpus absent from disk) leaves a
+        # 0-frame cache that would trap every later run at the dates[0] print;
+        # remove it and say why, instead of crashing with an IndexError
+        cache.unlink(missing_ok=True)
+        raise SystemExit(
+            "[43] ABORT: seven-channel cache holds 0 frames - the DEC-064 daily "
+            "corpus roots (94/131/171/304/335) are absent from disk. Restore the "
+            "acquisition with scripts/download_aia_channels.py, then re-run. "
+            "The empty cache was removed so it cannot trap later runs.")
     with np.load(cache) as z:
         cache_channels = tuple(int(c) for c in z["channels"])
     assert cache_channels == CH7, f"cache channel order {cache_channels} != {CH7}"

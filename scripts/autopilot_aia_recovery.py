@@ -373,8 +373,11 @@ def main() -> int:
         "",
         "## Regeneration (DEC-113 steps 3-5)",
         "",
-        "Stages 35-43 were re-run in place against the recovered corpus "
-        "(the 6-hourly cache was rebuilt by stage 35). Verdict of "
+        "Stages 35-42 were re-run in place against the recovered corpus "
+        "(the 6-hourly cache was rebuilt by stage 35). Stage 43 was NOT "
+        "re-run: the DEC-064 seven-channel daily corpus is absent from disk "
+        "(only download_manifest_channels.csv survives), so exp_30 is carried "
+        "over from the committed record. Verdict of "
         "`scripts/compare_results.py --tolerance 1e-12` over "
         "exp_22..exp_30:",
         "",
@@ -427,7 +430,11 @@ def main() -> int:
          f"| DEC-115 | {today} | **AIA 6-hourly recovery outcome.** Corpus validation: "
          f"{validation['ok']:,}/{validation['manifest_rows']:,} manifest rows present "
          f"with exact size ({validation['wrong_size']} size mismatches, "
-         f"{validation['missing']} recorded gaps). Stages 35-43 re-ran in place; the "
+         f"{validation['missing']} recorded gaps). Stages 35-42 re-ran in place "
+         f"(stage 43 excepted: the DEC-064 seven-channel daily corpus is absent "
+         f"from disk - only its manifest survives - so exp_30 is carried over "
+         f"committed and the compare confirms it identical; the December cold "
+         f"rerun stands as its regeneration evidence); the "
          f"DEC-044 comparison at --tolerance 1e-12 {outcome}. "
          "| Executed exactly as pre-registered in DEC-113 on supervisor direction; the "
          "snapshot/compare/restore protocol makes the outcome evidence either way. | "
