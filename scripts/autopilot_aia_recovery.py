@@ -23,6 +23,7 @@ Progress is mirrored to ``results/logs/autopilot_status.json`` after each step.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import re
@@ -245,26 +246,39 @@ def build_cadence_lines() -> list[str]:
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--from-stage", type=int, default=35,
+                    help="resume the re-run at this stage (37 skips the download "
+                         "wait and stages 35-36, keeping their regenerated "
+                         "artefacts for the DEC-113 compare)")
+    args = ap.parse_args()
+    from_stage = args.from_stage
+    if not 35 <= from_stage <= 43:
+        ap.error("--from-stage must be between 35 and 43")
     save_status()
-    STATUS["state"] = "waiting_for_downloader"
+    STATUS["state"] = "waiting_for_downloader" if from_stage == 35 else "resuming"
     save_status()
 
     # 1. wait for the downloader, with gentler resume passes if needed
-    finished = wait_downloader()
-    try:
-        STATUS["shard_rows_merged"] = merge_shard_manifests()
-    except Exception as exc:  # noqa: BLE001 - merge failure must not kill the chain
-        STATUS["shard_rows_merged"] = f"FAILED: {exc}"
-        log(f"shard manifest merge failed (continuing): {exc}")
+    finished = wait_downloader() if from_stage == 35 else True
+    if from_stage == 35:
+        try:
+            STATUS["shard_rows_merged"] = merge_shard_manifests()
+        except Exception as exc:  # noqa: BLE001 - merge failure must not kill the chain
+            STATUS["shard_rows_merged"] = f"FAILED: {exc}"
+            log(f"shard manifest merge failed (continuing): {exc}")
+    else:
+        STATUS["shard_rows_merged"] = "skipped on resume (merged before the pause)"
     validation = validate_corpus()
     passes = 0
-    while finished and validation["ok_fraction"] < MIN_OK_FRACTION and passes < 2:
+    while finished and from_stage == 35 and validation["ok_fraction"] < MIN_OK_FRACTION and passes < 2:
         passes += 1
         if not resume_pass(passes):
             break
         validation = validate_corpus()
     STATUS["validation"] = validation
     STATUS["resume_passes"] = passes
+    STATUS["resume_from_stage"] = from_stage
     step("download_and_validate", finished and validation["ok_fraction"] >= MIN_OK_FRACTION,
          f"ok={validation['ok']}/{validation['manifest_rows']} "
          f"wrong={validation['wrong_size']} missing={validation['missing']} "
@@ -279,21 +293,28 @@ def main() -> int:
     SNAPSHOT.mkdir(parents=True, exist_ok=True)
     for rel in EXP_STAGES:
         src = ROOT / rel
-        if src.exists():
+        if src.exists() and (from_stage == 35 or not (SNAPSHOT / src.name).exists()):
             shutil.copytree(src, SNAPSHOT / src.name, dirs_exist_ok=True)
     cache = Path(paths()["processed"]) / "aia_images_6h_64.npz"
     cache_moved = False
-    if cache.exists():
+    if cache.exists() and from_stage == 35:
         shutil.move(str(cache), str(SNAPSHOT / "aia_images_6h_64.npz.bak"))
         cache_moved = True
+    if from_stage > 35:
+        # a stage killed mid-cache-build (e.g. stage 37 stopped at the pause
+        # boundary) must not leave a truncated 128px cache behind
+        c128 = Path(paths()["processed"]) / "aia_images_6h_128.npz"
+        if c128.exists():
+            c128.unlink()
+            log(f"resume: removed stale 128px cache {c128}")
     step("snapshot", True, f"snapshot={SNAPSHOT} cache_moved_aside={cache_moved}")
     STATUS["state"] = "rerunning_stages_35_43"
     save_status()
 
-    # 3. re-run stages 35-43 in place
-    r = run([sys.executable, "-u", "scripts/run_all_v2.py", "--only",
-             "35", "36", "37", "38", "39", "40", "41", "42", "43"])
-    step("stages_35_43", r.returncode == 0, f"exit={r.returncode}")
+    # 3. re-run stages (from_stage)-43 in place
+    stage_nums = [str(n) for n in range(from_stage, 44)]
+    r = run([sys.executable, "-u", "scripts/run_all_v2.py", "--only", *stage_nums])
+    step(f"stages_{from_stage}_43", r.returncode == 0, f"exit={r.returncode}")
     if r.returncode != 0:
         STATUS["state"] = "failed_stages_35_43"
         save_status()
