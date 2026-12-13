@@ -1,0 +1,13 @@
+======================================================================
+STAGE 43 - wavelength gate: 193/211 against all seven channels (DEC-066)
+======================================================================
+[43] download manifest complete: 28,319 verified, 241 archive-missing, 0 failed
+[43] using the existing cache aia_images_7ch_64.npz
+Traceback (most recent call last):
+  File "E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\scripts\43_aia_channels.py", line 592, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "E:\VSSC_Project\VSSC_SOLAR_WIND_CME_FORECASTING\scripts\43_aia_channels.py", line 213, in main
+    print(f"[43] cache: {len(dates):,} frames {dates[0]} -> {dates[-1]}, "
+                                               ~~~~~^^^
+IndexError: index 0 is out of bounds for axis 0 with size 0

@@ -1,0 +1,65 @@
+======================================================================
+COMPARE RESULTS - working tree vs HEAD
+======================================================================
+[compare] 18 tracked artefacts under results/exp_22_aia_cadence results/exp_23_aia_window results/exp_24_aia_resolution results/exp_25_aia_association results/exp_26_aia_launch results/exp_27_aia_content results/exp_28_aia_capacity results/exp_29_aia_fov results/exp_30_aia_channels
+[compare] 16 file(s) differ:
+            results/exp_28_aia_capacity/aia_capacity.json: 391 cell(s)
+            results/exp_26_aia_launch/aia_launch.json: 366 cell(s)
+            results/exp_27_aia_content/aia_content.json: 262 cell(s)
+            results/exp_25_aia_association/aia_association.json: 254 cell(s)
+            results/exp_29_aia_fov/aia_fov.json: 252 cell(s)
+            results/exp_24_aia_resolution/aia_resolution.json: 250 cell(s)
+            results/exp_28_aia_capacity/aia_capacity.csv: 222 cell(s)
+            results/exp_23_aia_window/aia_window.json: 205 cell(s)
+            results/exp_22_aia_cadence/aia_cadence.json: 204 cell(s)
+            results/exp_23_aia_window/aia_window.csv: 160 cell(s)
+            results/exp_24_aia_resolution/aia_resolution.csv: 160 cell(s)
+            results/exp_25_aia_association/aia_association.csv: 160 cell(s)
+            results/exp_26_aia_launch/aia_launch.csv: 160 cell(s)
+            results/exp_29_aia_fov/aia_fov.csv: 160 cell(s)
+            results/exp_27_aia_content/aia_content.csv: 148 cell(s)
+            results/exp_22_aia_cadence/aia_cadence.csv: 80 cell(s)
+[compare] counted differences by field: ci95 x680, test_MAE x625, test_R2 x625, delta_mae x360, pct_vs_tabular x140, mae_align_fc x120, r2_align_fc x120, pct_vs_align_fc x60
+[compare] ignored run-time metadata: 1006 cell(s) (elapsed_s, finished_utc, fit_seconds, generated_utc, predict_seconds, run_utc, runtime_s, seconds, started_utc, timestamp_utc_run, total_train_seconds, train_seconds, wall_seconds)
+            changed: test_MAE[row 4]: '8.519841178733142' -> '8.519931758048047'
+            changed: test_R2[row 4]: '0.9808273375131507' -> '0.9808268907229495'
+            changed: test_MAE[row 7]: '8.518370970191175' -> '8.518314659047075'
+            changed: test_R2[row 7]: '0.9808061417840899' -> '0.9808067687438888'
+            changed: test_MAE[row 10]: '15.273286526162146' -> '15.273784712037086'
+            changed: test_R2[row 10]: '0.9405648707968819' -> '0.9405513156439248'
+            changed: test_MAE[row 13]: '15.347882146858446' -> '15.34624407480547'
+            changed: test_R2[row 13]: '0.940218899879885' -> '0.9402173716158114'
+            changed: test_MAE[row 16]: '22.301073780534743' -> '22.306900607512027'
+            changed: test_R2[row 16]: '0.8762044618430765' -> '0.8761321740675515'
+            changed: test_MAE[row 19]: '22.70809447272364' -> '22.696601833937258'
+            changed: test_R2[row 19]: '0.8744824368620137' -> '0.8745281853238711'
+            changed: test_MAE[row 22]: '33.57702900764195' -> '33.595389345653295'
+            changed: test_R2[row 22]: '0.7376809035182177' -> '0.7373532379912608'
+            changed: test_MAE[row 25]: '35.333311045015456' -> '35.336251984102475'
+            changed: test_R2[row 25]: '0.7285904417786105' -> '0.7284641523349751'
+            changed: test_MAE[row 28]: '49.38906606485807' -> '49.42031395050008'
+            changed: test_R2[row 28]: '0.4819790648064529' -> '0.4814238378069017'
+            changed: test_MAE[row 31]: '51.1721241712899' -> '51.19819693741871'
+            changed: test_R2[row 31]: '0.46247885827698565' -> '0.46195144870730065'
+            changed: test_MAE[row 34]: '0.8746629885792864' -> '0.8746631837767446'
+            changed: test_R2[row 34]: '0.8484487868056219' -> '0.8484487853543008'
+            changed: test_MAE[row 37]: '0.8766636525069166' -> '0.8766635080320101'
+            changed: test_R2[row 37]: '0.8484215169440261' -> '0.8484215094150559'
+            changed: test_MAE[row 40]: '1.6556731507310327' -> '1.6556721541015402'
+            changed: test_R2[row 40]: '0.5400683922399303' -> '0.540068618134447'
+            changed: test_MAE[row 43]: '1.6598311536141577' -> '1.6598307857265384'
+            changed: test_R2[row 43]: '0.5401811579057767' -> '0.5401810578424711'
+            changed: test_MAE[row 46]: '2.296049937458859' -> '2.2960730362046746'
+            changed: test_R2[row 46]: '0.24490474201007362' -> '0.24489558242710674'
+            changed: test_MAE[row 49]: '2.303635719955' -> '2.303639104196216'
+            changed: test_R2[row 49]: '0.24430479696713814' -> '0.24430292101846096'
+            changed: test_MAE[row 52]: '2.985690068081941' -> '2.9857539715145025'
+            changed: test_R2[row 52]: '-0.0942372876495019' -> '-0.09424489417434878'
+            changed: test_MAE[row 55]: '3.0066553185808775' -> '3.006666744166152'
+            changed: test_R2[row 55]: '-0.09716239221348477' -> '-0.09716400594337382'
+            changed: test_MAE[row 58]: '3.7352503164653488' -> '3.7355562214895635'
+            changed: test_R2[row 58]: '-0.5057676933867417' -> '-0.5058741425775481'
+            changed: test_MAE[row 61]: '3.7798421670893747' -> '3.780555692456889'
+            changed: test_R2[row 61]: '-0.503994698632892' -> '-0.5042429336990435'
+[compare] VERDICT: DRIFT - 3434 cell(s) differ (kinds: {'changed': 3434})
+[COMPARE FAILED]

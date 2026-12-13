@@ -50,7 +50,7 @@ EXP_STAGES = [f"results/exp_{n}_aia_{s}" for n, s in (
     (30, "channels"))]
 STAGE_REPORTS = [f"reports/AIA_IMAGE_{s}.md" for s in (
     "CADENCE", "WINDOW", "RESOLUTION", "ASSOCIATION", "LAUNCH", "CONTENT",
-    "CAPACITY", "FOV", "CHANNELS")]
+    "CAPACITY", "FOV")] + ["reports/AIA_CHANNELS.md"]
 SNAPSHOT = ROOT.parent / "_aia_recovery_snapshot"
 STATUS_PATH = ROOT / "results" / "logs" / "autopilot_status.json"
 MIN_OK_FRACTION = 0.98
@@ -335,7 +335,12 @@ def main() -> int:
     reproduces = cmp_run.returncode == 0
     restored = False
     if not reproduces:
-        run(["git", "checkout", "HEAD", "--", *EXP_STAGES, *STAGE_REPORTS])
+        r = run(["git", "checkout", "HEAD", "--", *EXP_STAGES, *STAGE_REPORTS])
+        if r.returncode != 0:
+            # one bad pathspec vetoes the whole checkout; restore path-by-path
+            log("bulk checkout failed; restoring path-by-path")
+            for p in [*EXP_STAGES, *STAGE_REPORTS]:
+                run(["git", "checkout", "HEAD", "--", p])
         restored = True
     STATUS["compare"] = {"reproduces": reproduces, "restored_from_head": restored,
                          "exit": cmp_run.returncode}
