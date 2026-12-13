@@ -253,8 +253,8 @@ def main() -> int:
                          "artefacts for the DEC-113 compare)")
     args = ap.parse_args()
     from_stage = args.from_stage
-    if not 35 <= from_stage <= 43:
-        ap.error("--from-stage must be between 35 and 43")
+    if not 35 <= from_stage <= 44:
+        ap.error("--from-stage must be between 35 and 44")
     save_status()
     STATUS["state"] = "waiting_for_downloader" if from_stage == 35 else "resuming"
     save_status()
@@ -300,7 +300,7 @@ def main() -> int:
     if cache.exists() and from_stage == 35:
         shutil.move(str(cache), str(SNAPSHOT / "aia_images_6h_64.npz.bak"))
         cache_moved = True
-    if from_stage > 35:
+    if from_stage == 37:
         # a stage killed mid-cache-build (e.g. stage 37 stopped at the pause
         # boundary) must not leave a truncated 128px cache behind
         c128 = Path(paths()["processed"]) / "aia_images_6h_128.npz"
@@ -311,9 +311,14 @@ def main() -> int:
     STATUS["state"] = "rerunning_stages_35_43"
     save_status()
 
-    # 3. re-run stages (from_stage)-43 in place
+    # 3. re-run stages (from_stage)-43 in place (44 = already done elsewhere,
+    # e.g. two parallel tracks; run_all with an empty stage list would run all)
     stage_nums = [str(n) for n in range(from_stage, 44)]
-    r = run([sys.executable, "-u", "scripts/run_all_v2.py", "--only", *stage_nums])
+    if stage_nums:
+        r = run([sys.executable, "-u", "scripts/run_all_v2.py", "--only", *stage_nums])
+    else:
+        log("stage re-run skipped (--from-stage 44: stages completed externally)")
+        r = subprocess.CompletedProcess([], 0)
     step(f"stages_{from_stage}_43", r.returncode == 0, f"exit={r.returncode}")
     if r.returncode != 0:
         STATUS["state"] = "failed_stages_35_43"
