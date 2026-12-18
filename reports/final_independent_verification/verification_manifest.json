@@ -1,0 +1,57 @@
+{
+ "audit_date": "2026-12-13",
+ "head": "13c1d1f9f97fbdfb75ebafcd8c3f190660e4750a",
+ "head_short": "13c1d1f",
+ "branch": "main",
+ "remote": "origin\thttps://github.com/JDevender007/SW-CME.git (fetch)\norigin\thttps://github.com/JDevender007/SW-CME.git (push)",
+ "scope": "read-only independent verification; no training/downloads/commits",
+ "commands_executed": [
+  "git branch/rev-parse/log/remote/status (read-only)",
+  "audit_compute.py (OMNI/splits/AIA spots/leakage spot-checks/metrics/cme-multimodal extraction)",
+  "supplement.py (target tz spot-check, FITS headers, float16 pipeline check)",
+  "supplement2.py (persistence skill, occurrence PR/ROC/Brier/F1 recompute, arrival recompute)",
+  "supplement3.py (arrival primary values, occurrence JSON model matching, param tasks)",
+  "pytest tests -q -> 322 passed",
+  "ruff check . -> clean; mypy src -> clean (49 files)",
+  "compare_results.py --tolerance 1e-12 -> 661 tracked reproduce; 2 untracked status logs differ"
+ ],
+ "key_results": {
+  "max_abs_mae_diff_vs_reported": 7.105427357601002e-15,
+  "selection_val_argmin": "20/20",
+  "persistence_all_beat": true,
+  "reachable_r2_090": 3,
+  "target_spotcheck_max_diff": {
+   "value": 0.0
+  },
+  "pytest": "322 passed",
+  "ruff": "clean",
+  "mypy": "clean",
+  "tracked_artefacts": 661
+ },
+ "category_verdicts": {
+  "Dataset integrity": "PASS",
+  "Data provenance": "PASS",
+  "Temporal alignment": "PASS",
+  "Leakage prevention": "PASS",
+  "Feature engineering": "PASS",
+  "Solar wind prediction": "PASS",
+  "CME occurrence": "CONDITIONAL PASS",
+  "CME parameter prediction": "CONDITIONAL PASS",
+  "CME arrival prediction": "CONDITIONAL PASS",
+  "Multimodal integration": "CONDITIONAL PASS",
+  "Uncertainty estimation": "PARTIAL",
+  "Explainability": "PARTIAL",
+  "Model reproducibility": "CONDITIONAL PASS",
+  "Software quality": "PASS",
+  "Scientific novelty": "PARTIAL",
+  "Research documentation": "PARTIAL",
+  "Final presentation readiness": "CONDITIONAL PASS"
+ },
+ "overall": "CONDITIONAL PASS",
+ "counts_by_status": {
+  "note": "category verdict counts (17 categories); per-check statuses are in each report's tables",
+  "PASS": 7,
+  "CONDITIONAL PASS": 6,
+  "PARTIAL": 4
+ }
+}
